@@ -35,6 +35,8 @@ internal sealed class SchematicSender
 
     private void Start(int pad, string name)
     {
+        if (_file != null)
+            return;
         byte[] file = SchematicFolder.Local.Read(name);
         int size = file?.Length ?? 0;
         ClientPlayNetworking.Send(Minecraft.GetInstance().LocalPlayers[pad].PacketListener, SchematicUploads.Begin,
