@@ -14,6 +14,9 @@
     "minecraft:bucket",
     "minecraft:water_bucket",
     "minecraft:lava_bucket",
-    "minecraft:milk_bucket"
+    "minecraft:milk_bucket",
+    "create:honey_bucket",
+    "create:chocolate_bucket",
+    "create:builders_tea"
   ]
 }

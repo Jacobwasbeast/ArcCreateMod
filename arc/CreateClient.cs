@@ -5,8 +5,11 @@ using Arc.Api.Client.Models;
 using Arc.Api.Client.Particles;
 using Arc.Api.Client.Rendering;
 using Arc.Api.Util;
+using ArcCreate.Fluids.Liquids;
 using ArcCreate.Fluids.Tanks;
 using ArcCreate.Rendering;
+using ConsolesForever.Blocks;
+using ConsolesForever.Blocks.Liquids;
 using ConsolesForever.Items;
 
 namespace ArcCreate;
@@ -40,6 +43,13 @@ public sealed class CreateClient : IClientModInitializer
         {
             renderers.Register(type, dispatcher => new TankRenderer());
             BlockEntityRenderData.Register(type, tank => tank.ControllerPos);
+        }
+
+        foreach (LiquidBlock fluid in CreateFluids.All)
+        {
+            string art = CreateMod.Id + ":fluid/" + Block.BlockRegistry.GetKey(fluid).Path;
+            FluidRenderHandlerRegistry.Register(
+                new FluidRenderHandler(new Identifier(art + "_still"), new Identifier(art + "_flow")), fluid);
         }
 
         ParticleFactoryRegistry.Instance.Register(CreateMod.AirFlow, sprites => new AirFlowProvider(sprites));

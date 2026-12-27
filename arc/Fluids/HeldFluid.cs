@@ -59,6 +59,17 @@ internal static class HeldFluid
         return FluidVariant.Blank;
     }
 
+    internal static void Fill(Player player, InteractionHand hand, FluidVariant fluid, bool keepsItem)
+    {
+        ItemInstance held = player.GetItemInHand(hand);
+        var container = new ItemContainer(held);
+        if (container.Fill(fluid) == 0)
+            return;
+        PlaySound(player, fluid, SoundEvents.BucketFill, SoundEvents.BucketFillLava);
+        if (!keepsItem)
+            Swap(player, hand, held, container.Item);
+    }
+
     private static List<FluidVariant> FindFluids(IStorage<FluidVariant> source)
     {
         using Transaction transaction = Transaction.OpenOuter();

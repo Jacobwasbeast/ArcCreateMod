@@ -1,4 +1,5 @@
 using Arc.Api.Transfer;
+using ArcCreate.Fluids.Liquids;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.Crafting;
@@ -73,7 +74,7 @@ internal static class WorldFluid
 
     internal static bool CanSpill(Level level, BlockPos pos, FluidVariant fluid)
     {
-        if (!level.HasChunkAt(pos))
+        if (fluid.Fluid is StoredFluidBlock || !level.HasChunkAt(pos))
             return false;
         BlockState state = level.GetBlockState(pos);
         if (!state.GetBlock().MayReplaceWithPlace(level, pos))
