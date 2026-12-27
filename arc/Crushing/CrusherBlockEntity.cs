@@ -47,10 +47,11 @@ public sealed class CrusherBlockEntity : BlockEntity, IBlockEntityClientSerializ
 
     public CrusherBlockEntity()
     {
-        Inventory = new CrusherInventory(_ => !IsOccupied, () => _changed = true);
+        Inventory = new ProcessingInventory("block.create.crushing_wheel_controller", _ => !IsOccupied,
+            () => _changed = true);
     }
 
-    public CrusherInventory Inventory { get; }
+    public ProcessingInventory Inventory { get; }
     public bool CarriesFunnels => false;
     private bool IsOccupied => _entity != null || !_shown.IsEmpty() || !Inventory.IsEmpty();
     private Direction Output => CrusherBlock.OutputOf(Level.GetBlockState(Pos));

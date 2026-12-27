@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using ArcCreate.Logistics.Filters;
 using ArcCreate.Wrenches;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
@@ -9,16 +10,11 @@ using ConsolesForever.Entities.Ai.Pathfinding;
 using ConsolesForever.Entities.Players;
 using ConsolesForever.Items;
 using ConsolesForever.Levels;
-using ConsolesForever.Sounds;
 
 namespace ArcCreate.Logistics.Funnels;
 
 public abstract class BaseFunnelBlock : BaseEntityBlock, IWrenchable
 {
-    private const float FilterVolume = 0.25f;
-    private const float FilterPitch = 0.1f;
-    private const float SoundRange = 16.0f;
-
     protected BaseFunnelBlock(bool hasFilter) : base(Material.Stone)
     {
         HasFilter = hasFilter;
@@ -89,16 +85,8 @@ public abstract class BaseFunnelBlock : BaseEntityBlock, IWrenchable
     public override bool Use(Level level, BlockPos pos, BlockState state, Player player, InteractionHand hand,
         Direction direction, float hitX, float hitY, float hitZ, bool clientSide)
     {
-        ItemInstance held = player.GetItemInHand(hand);
-        if (!HasFilter || !player.Abilities.MayBuild || held.GetItem() is WrenchItem ||
-            FunnelFilterSlots.Find(state, direction) is not { } slot || !slot.Contains(hitX, hitY, hitZ))
-            return false;
-        if (level.IsClientSide || level.GetBlockEntity(pos) is not FunnelBlockEntity funnel)
-            return true;
-        funnel.SetFilter(held);
-        level.PlaySound(null, pos, SoundEvents.ItemframeAddItem, SoundSource.Blocks, FilterVolume, FilterPitch,
-            SoundRange);
-        return true;
+        return HasFilter && FilterClick.Use(level, pos, player, hand, FunnelFilterSlots.Find(state, direction), hitX,
+            hitY, hitZ);
     }
 
     public override void GetIdentity(BlockState state, BlockIdentity identity)

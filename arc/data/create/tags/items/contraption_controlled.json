@@ -8,6 +8,7 @@
     "minecraft:soul_campfire",
     "minecraft:dispenser",
     "minecraft:dropper",
-    "create:mechanical_drill"
+    "create:mechanical_drill",
+    "create:mechanical_saw"
   ]
 }

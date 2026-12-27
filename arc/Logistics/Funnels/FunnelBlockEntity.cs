@@ -16,7 +16,8 @@ using ConsolesForever.Sounds;
 
 namespace ArcCreate.Logistics.Funnels;
 
-public sealed class FunnelBlockEntity : BlockEntity, ITickable, IBeltTarget, IBlockEntityClientSerializable
+public sealed class FunnelBlockEntity : BlockEntity, ITickable, IBeltTarget, IFiltered,
+    IBlockEntityClientSerializable
 {
     private const string WaitTag = "TransferCooldown";
     private const string FilterTag = "Filter";
@@ -65,7 +66,7 @@ public sealed class FunnelBlockEntity : BlockEntity, ITickable, IBeltTarget, IBl
 
     internal void Hurry() => _wait = 0;
 
-    internal void SetFilter(ItemInstance item)
+    public void SetFilter(ItemInstance item)
     {
         Filter.Set(item);
         _insertAfter = 0;

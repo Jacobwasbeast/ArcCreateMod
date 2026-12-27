@@ -7,5 +7,6 @@ internal static class MachineRenderers
     internal static void Register(BlockEntityRendererRegistry renderers)
     {
         renderers.Register(CreateMachines.DrillType, dispatcher => new DrillRenderer());
+        renderers.Register(CreateMachines.SawType, dispatcher => new SawRenderer());
     }
 }

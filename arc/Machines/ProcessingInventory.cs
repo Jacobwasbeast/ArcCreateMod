@@ -1,18 +1,23 @@
 using System;
-using ArcCreate.Machines;
 using ConsolesForever.Core;
 using ConsolesForever.Items;
 
-namespace ArcCreate.Crushing;
+namespace ArcCreate.Machines;
 
-public sealed class CrusherInventory : MachineInventory
+public sealed class ProcessingInventory : MachineInventory
 {
     private const int Outputs = 31;
+    private const int StackSize = 64;
 
-    internal CrusherInventory(Predicate<ItemInstance> accepts, Action changed)
-        : base("block.create.crushing_wheel_controller", 1, Outputs, accepts, changed)
+    private readonly int _limit;
+
+    internal ProcessingInventory(string id, Predicate<ItemInstance> accepts, Action changed, int limit = StackSize)
+        : base(id, 1, Outputs, accepts, changed)
     {
+        _limit = limit;
     }
+
+    public override int GetMaxStackSize() => _limit;
 
     public override bool CanTakeItemThroughFace(int slot, ItemInstance item, Direction face) => false;
 

@@ -3,6 +3,7 @@ using Arc.Api.ObjectBuilder;
 using Arc.Api.Tool;
 using ArcCreate.Drills;
 using ArcCreate.Kinetics;
+using ArcCreate.Saws;
 using ConsolesForever.Blocks;
 using static ArcCreate.CreateRegistry;
 
@@ -13,15 +14,20 @@ internal static class CreateMachines
     private const float Hardness = 1.5f;
     private const float Resistance = 6.0f;
     private const float DrillImpact = 4.0f;
+    private const float SawImpact = 4.0f;
 
     internal static BlockEntityType<DrillBlockEntity> DrillType { get; private set; }
+    internal static BlockEntityType<SawBlockEntity> SawType { get; private set; }
 
     internal static void Register()
     {
         DrillBlock drill = AddMachine("mechanical_drill", SoundType.Stone,
             new DrillBlock { StressImpact = DrillImpact });
         AddItem("mechanical_drill", new AlignedItem(drill));
+        SawBlock saw = AddMachine("mechanical_saw", SoundType.Stone, new SawBlock { StressImpact = SawImpact });
+        AddItem("mechanical_saw", new AlignedItem(saw));
         DrillType = AddType("drill", () => new DrillBlockEntity(), drill);
+        SawType = AddType("saw", () => new SawBlockEntity(), saw);
     }
 
     private static T AddMachine<T>(string name, SoundType sounds, T block, float hardness = Hardness) where T : Block

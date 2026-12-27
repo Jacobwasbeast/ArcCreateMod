@@ -4,6 +4,7 @@ using Arc.Api.Recipes;
 using ArcCreate.Burners;
 using ArcCreate.Fluids;
 using ConsolesForever.Items;
+using ConsolesForever.Items.Recipes;
 using ConsolesForever.Packs;
 using ConsolesForever.Util.Io;
 using Random = ConsolesForever.Util.Math.Random;
@@ -69,6 +70,12 @@ public sealed class ProcessingRecipe
             ingredients.Add(new ItemIngredient(ingredient));
         return new ProcessingRecipe(ingredients, new List<ProcessingResult> { new(result, 1.0f) }, 0,
             HeatLevel.None);
+    }
+
+    internal static ProcessingRecipe FromStonecutting(StonecutterRecipesRecipe recipe)
+    {
+        return new ProcessingRecipe(new List<ItemIngredient> { new(recipe.Ingredient) },
+            new List<ProcessingResult> { new(StonecutterRecipes.Assemble(recipe), 1.0f) }, 0, HeatLevel.None);
     }
 
     internal void Apply(int times, Random random, List<ItemInstance> results)

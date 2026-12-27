@@ -76,9 +76,9 @@ public class MachineInventory : SimpleContainer, IWorldlyContainer
             if (!CanPlaceItem(i, stack))
                 continue;
             if (Items[i].IsEmpty())
-                room += stack.GetMaxStackSize();
+                room += GetLimit(stack);
             else if (IsSameItem(Items[i], stack))
-                room += Items[i].GetMaxStackSize() - Items[i].GetCount();
+                room += GetLimit(stack) - Items[i].GetCount();
         }
 
         return Math.Min(room, stack.GetCount());
@@ -122,12 +122,14 @@ public class MachineInventory : SimpleContainer, IWorldlyContainer
             Items[i] = ItemInstance.Empty;
     }
 
+    private int GetLimit(ItemInstance stack) => Math.Min(GetMaxStackSize(), stack.GetMaxStackSize());
+
     private void Merge(int slot, ItemInstance stack)
     {
         ItemInstance current = Items[slot];
         if (current.IsEmpty())
         {
-            Items[slot] = stack.Split(Math.Min(stack.GetCount(), stack.GetMaxStackSize()));
+            Items[slot] = stack.Split(Math.Min(stack.GetCount(), GetLimit(stack)));
             SetChanged();
         }
         else if (IsSameItem(current, stack))

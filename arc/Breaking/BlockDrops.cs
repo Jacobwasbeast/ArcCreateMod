@@ -11,9 +11,10 @@ internal static class BlockDrops
 {
     internal static List<ItemInstance> Caught { get; private set; }
 
-    internal static List<ItemInstance> Destroy(Level level, BlockPos pos, BlockState state)
+    internal static List<ItemInstance> Destroy(Level level, BlockPos pos, BlockState state, float effectChance = 1.0f)
     {
-        level.LevelEvent(LevelEvent.ParticlesDestroyBlock, pos, Block.GetStateId(state));
+        if (level.Random.NextFloat() < effectChance)
+            level.LevelEvent(LevelEvent.ParticlesDestroyBlock, pos, Block.GetStateId(state));
         List<ItemInstance> drops = Collect(level, pos, state);
         level.SetBlock(pos, Blocks.Air.DefaultBlockState, Block.UpdateAll, false);
         return drops;
