@@ -51,15 +51,12 @@ internal sealed class ItemDrainRenderer : BlockEntityRenderer
         Direction movement = item.InsertedFrom;
         bool alongX = movement.Axis == DirectionAxis.X;
         float position = item.LastPosition + (item.Position - item.LastPosition) * partialTicks;
-        float aside = item.LastOffset + (item.Offset - item.LastOffset) * partialTicks;
-        float x = origin.X + 0.5f + movement.StepX * (position - 0.5f) + (alongX ? 0.0f : aside);
-        float y = origin.Y + BeltItemPainter.Height;
-        float z = origin.Z + 0.5f + movement.StepZ * (position - 0.5f) - (alongX ? aside : 0.0f);
+        (float x, float y, float z) = BeltItemPainter.PlaceOnBlock(item, origin, position, partialTicks);
         float turn = (movement.StepZ - movement.StepX) * position * FullTurn;
         GlStateManager.PushMatrix();
         GlStateManager.Translatef(x, y, z);
         GlStateManager.Rotatef(turn, alongX ? 0.0f : 1.0f, 0.0f, alongX ? 1.0f : 0.0f);
-        BeltItemPainter.DrawStack(item, x, y, z);
+        BeltItemPainter.DrawStack(item.Stack, item.Angle, x, y, z);
         GlStateManager.PopMatrix();
     }
 }

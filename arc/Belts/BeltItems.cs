@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using ArcCreate.Fans;
 using ArcCreate.Fans.Treatments;
 using ArcCreate.Kinetics;
 using ConsolesForever.Core;
@@ -141,16 +140,9 @@ internal sealed class BeltItems
                 continue;
             }
 
-            if (item.Air == null || !item.Air.IsFrom(treatment))
-            {
-                item.Air = AirProgress.Start(treatment, item.Stack);
-                continue;
-            }
-
-            if (!item.Air.Advance())
-                continue;
             _results.Clear();
-            treatment.Treat(Level, item.Stack, _results);
+            if (!item.Treat(Level, treatment, _results))
+                continue;
             _items.RemoveAt(i);
             foreach (ItemInstance result in _results)
                 _items.Insert(i++, item.MakeResult(result, Level.Random));

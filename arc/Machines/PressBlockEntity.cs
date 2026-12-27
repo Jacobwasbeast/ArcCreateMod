@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using ArcCreate.Belts;
-using ArcCreate.Kinetics;
 using ArcCreate.Processing;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Core;
@@ -180,7 +179,7 @@ public sealed class PressBlockEntity : BasinMachineBlockEntity, IBeltProcessor
     private void Scan()
     {
         _untilScan = ScanInterval;
-        if (Basin == null && Level.GetBlockEntity(Pos.Below(2)) is not BeltBlockEntity && FindItem(ScanInset) != null)
+        if (Basin == null && Level.GetBlockEntity(Pos.Below(2)) is not IBeltTarget && FindItem(ScanInset) != null)
             Start(PressMode.Ground);
     }
 

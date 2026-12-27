@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using ArcCreate.Fans;
 using ArcCreate.Fans.Treatments;
 using ArcCreate.Kinetics;
 using ConsolesForever.Blocks.BlockEntities;
@@ -10,7 +11,7 @@ using ConsolesForever.Nbt;
 
 namespace ArcCreate.Belts;
 
-public sealed class BeltBlockEntity : KineticBlockEntity, IBeltTarget
+public sealed class BeltBlockEntity : KineticBlockEntity, IBeltTarget, IAirTarget
 {
     private const string IndexTag = "Index";
     private const string LengthTag = "Length";
@@ -104,7 +105,7 @@ public sealed class BeltBlockEntity : KineticBlockEntity, IBeltTarget
         return true;
     }
 
-    internal void Treat(AirTreatment treatment) => Controller?.Items.Treat(Index, treatment);
+    void IAirTarget.Treat(AirTreatment treatment) => Controller?.Items.Treat(Index, treatment);
 
     internal void MarkItemsChanged()
     {

@@ -18,6 +18,7 @@ using ArcCreate.Fluids.Tanks;
 using ArcCreate.Foods;
 using ArcCreate.Generators;
 using ArcCreate.Kinetics;
+using ArcCreate.Logistics.Depots;
 using ArcCreate.Machines;
 using ArcCreate.Materials;
 using ArcCreate.Processing;
@@ -68,6 +69,7 @@ public sealed class CreateMod : IModInitializer
     internal static BlockEntityType<ValveBlockEntity> ValveType { get; private set; }
     internal static BlockEntityType<SpoutBlockEntity> SpoutType { get; private set; }
     internal static BlockEntityType<ItemDrainBlockEntity> ItemDrainType { get; private set; }
+    internal static BlockEntityType<DepotBlockEntity> DepotType { get; private set; }
     internal static SoundEvent SpoutSound { get; private set; }
     internal static ParticleType AirFlow { get; private set; }
     internal static ParticleType FluidDrop { get; private set; }
@@ -135,6 +137,8 @@ public sealed class CreateMod : IModInitializer
         AddItem("spout", new SpoutItem(spout));
         ItemDrainBlock drain = AddBlock("item_drain", SoundType.Metal, new ItemDrainBlock());
         AddItem("item_drain", new BlockItem(drain));
+        DepotBlock depot = AddBlock("depot", SoundType.Stone, new DepotBlock());
+        AddItem("depot", new BlockItem(depot));
         CreateFluids.Register();
         CreateFoods.Register();
         RelayType = AddType("simple_kinetic", () => new RelayBlockEntity(), Shaft, cogwheel, large);
@@ -156,6 +160,7 @@ public sealed class CreateMod : IModInitializer
         ValveType = AddType("fluid_valve", () => new ValveBlockEntity(), valve);
         SpoutType = AddType("spout", () => new SpoutBlockEntity(), spout);
         ItemDrainType = AddType("item_drain", () => new ItemDrainBlockEntity(), drain);
+        DepotType = AddType("depot", () => new DepotBlockEntity(), depot);
         FluidStorage.Sided.RegisterForBlockEntity(TankType, (entity, side) => entity.Controller?.Storage);
         FluidStorage.Sided.RegisterForBlockEntity(CreativeTankType, (entity, side) => entity.Controller?.Storage);
         FluidStorage.Sided.RegisterForBlockEntity(BasinType, (entity, side) => entity.Fluids);

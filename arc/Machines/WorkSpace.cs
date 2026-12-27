@@ -1,4 +1,5 @@
 using ArcCreate.Belts;
+using ArcCreate.Logistics.Depots;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
 using ConsolesForever.Levels;
@@ -12,7 +13,7 @@ internal static class WorkSpace
     internal static bool IsAt(Level level, BlockPos pos, Direction clicked)
     {
         BlockState state = level.GetBlockState(pos);
-        return clicked == Direction.UP && (state.GetBlock() is BasinBlock ||
+        return clicked == Direction.UP && (state.GetBlock() is BasinBlock or DepotBlock ||
                                            BeltBlock.IsBelt(state) &&
                                            BeltBlock.SlopeOf(state) == BeltSlope.Horizontal);
     }

@@ -42,7 +42,7 @@ public sealed class ItemDrainBlock : FluidMachineBlock
     public override void UpdateEntityAfterFallOn(Level level, Entity entity)
     {
         base.UpdateEntityAfterFallOn(level, entity);
-        if (!level.IsClientSide && entity is ItemEntity { Removed: false } dropped &&
+        if (!level.IsClientSide && entity is ItemEntity dropped &&
             level.GetBlockEntity(new BlockPos(entity)) is ItemDrainBlockEntity drain)
             drain.Catch(dropped);
     }

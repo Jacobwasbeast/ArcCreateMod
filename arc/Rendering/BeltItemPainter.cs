@@ -5,6 +5,7 @@ using ConsolesForever.Client;
 using ConsolesForever.Client.Renderer;
 using ConsolesForever.Client.Renderer.Items;
 using ConsolesForever.Client.Renderer.State;
+using ConsolesForever.Core;
 using ConsolesForever.Items;
 
 namespace ArcCreate.Rendering;
@@ -51,27 +52,37 @@ internal static class BeltItemPainter
         GlStateManager.Translatef(x, y, z);
         if (path.IsOnSlope(position, segment.Length))
             Tilt(path, BeltItem.IsUpright(item.Stack));
-        DrawStack(item, x, y, z);
+        DrawStack(item.Stack, item.Angle, x, y, z);
         GlStateManager.PopMatrix();
     }
 
-    internal static void DrawStack(BeltItem item, float x, float y, float z)
+    internal static (float X, float Y, float Z) PlaceOnBlock(BeltItem item, (float X, float Y, float Z) origin,
+        float position, float partialTicks)
     {
-        bool upright = BeltItem.IsUpright(item.Stack);
-        bool solid = IsSolid(item.Stack);
+        Direction movement = item.InsertedFrom;
+        bool alongX = movement.Axis == DirectionAxis.X;
+        float aside = item.LastOffset + (item.Offset - item.LastOffset) * partialTicks;
+        return (origin.X + 0.5f + movement.StepX * (position - 0.5f) + (alongX ? 0.0f : aside), origin.Y + Height,
+            origin.Z + 0.5f + movement.StepZ * (position - 0.5f) - (alongX ? aside : 0.0f));
+    }
+
+    internal static void DrawStack(ItemInstance stack, int angle, float x, float y, float z)
+    {
+        bool upright = BeltItem.IsUpright(stack);
+        bool solid = IsSolid(stack);
         bool detailed = x * x + y * y + z * z < DetailDistance * DetailDistance;
-        int copies = detailed ? (int)MathF.Log2(item.Stack.GetCount()) / 2 : 0;
+        int copies = detailed ? (int)MathF.Log2(stack.GetCount()) / 2 : 0;
         if (upright)
         {
             GlStateManager.Rotatef(MathF.Atan2(x, z) * DegreesPerRadian + 180.0f, 0.0f, 1.0f, 0.0f);
             GlStateManager.Translatef(0.0f, UprightLift, UprightLayer);
         }
 
-        uint seed = (uint)item.Angle;
+        uint seed = (uint)angle;
         for (int i = 0; i <= copies; i++)
         {
             GlStateManager.PushMatrix();
-            GlStateManager.Rotatef(item.Angle, 0.0f, 1.0f, 0.0f);
+            GlStateManager.Rotatef(angle, 0.0f, 1.0f, 0.0f);
             if (!solid && !upright)
             {
                 GlStateManager.Translatef(0.0f, FlatDrop, 0.0f);
@@ -84,7 +95,7 @@ internal static class BeltItemPainter
             }
 
             GlStateManager.Scalef(ItemScale, ItemScale, ItemScale);
-            Minecraft.GetInstance().ItemRenderer.RenderStatic(item.Stack, null, TransformType.Fixed, 1.0f, false,
+            Minecraft.GetInstance().ItemRenderer.RenderStatic(stack, null, TransformType.Fixed, 1.0f, false,
                 null);
             GlStateManager.PopMatrix();
             if (upright)

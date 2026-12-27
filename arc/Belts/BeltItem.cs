@@ -1,9 +1,12 @@
 using System;
+using System.Collections.Generic;
 using Arc.Api.Tags;
 using Arc.Api.Util;
 using ArcCreate.Fans;
+using ArcCreate.Fans.Treatments;
 using ConsolesForever.Core;
 using ConsolesForever.Items;
+using ConsolesForever.Levels;
 using ConsolesForever.Nbt;
 using Random = ConsolesForever.Util.Math.Random;
 
@@ -56,7 +59,7 @@ public sealed class BeltItem
     internal float LastPosition { get; private set; }
     internal float Offset { get; private set; }
     internal float LastOffset { get; private set; }
-    internal int Angle { get; }
+    internal int Angle { get; private set; }
     internal int InsertedAt { get; private set; }
     internal Direction InsertedFrom { get; private set; }
     internal bool IsHeld { get; set; }
@@ -105,6 +108,8 @@ public sealed class BeltItem
         Position = LastPosition = position;
     }
 
+    internal void Turn() => Angle++;
+
     internal void StopAt(float position) => Position = position;
 
     internal void Remember()
@@ -118,6 +123,20 @@ public sealed class BeltItem
         Position += distance;
         float left = RestingOffset - Offset;
         Offset += Math.Clamp(left * Math.Abs(distance) * Straightening, -Math.Abs(left), Math.Abs(left));
+    }
+
+    internal bool Treat(Level level, AirTreatment treatment, List<ItemInstance> results)
+    {
+        if (Air == null || !Air.IsFrom(treatment))
+        {
+            Air = AirProgress.Start(treatment, Stack);
+            return false;
+        }
+
+        if (!Air.Advance())
+            return false;
+        treatment.Treat(level, Stack, results);
+        return true;
     }
 
     internal CompoundTag Save()

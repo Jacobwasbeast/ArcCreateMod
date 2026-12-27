@@ -72,17 +72,9 @@ public sealed class ItemDrainBlockEntity : BlockEntity, IBlockEntityClientSerial
 
     internal void Catch(ItemEntity dropped)
     {
-        if (Item != null)
-            return;
-        Direction movement = Math.Abs(dropped.Xd) > Math.Abs(dropped.Zd)
+        LandedItems.Catch(this, dropped, Math.Abs(dropped.Xd) > Math.Abs(dropped.Zd)
             ? dropped.Xd > 0.0 ? Direction.East : Direction.West
-            : dropped.Zd < 0.0 ? Direction.North : Direction.South;
-        var item = new BeltItem(dropped.GetItem().Copy(), Level.Random);
-        Receive(item, movement);
-        if (item.Stack.IsEmpty())
-            dropped.Remove();
-        else
-            dropped.SetItem(item.Stack);
+            : dropped.Zd < 0.0 ? Direction.North : Direction.South);
     }
 
     internal void GiveItem(Player player)
