@@ -10,6 +10,7 @@ namespace ArcCreate.Contraptions;
 public sealed class AssemblyException : Exception
 {
     private const string ErrorTag = "LastException";
+    private const string FullKey = "create.";
     private const string TitleKey = "create.gui.assembly.exception";
     private const string KeyTag = "Key";
     private const string ArgumentsTag = "Arguments";
@@ -46,8 +47,16 @@ public sealed class AssemblyException : Exception
     internal void AddInfo(InfoText text)
     {
         text.Add().Tell(TitleKey, InfoColour.Gold);
-        foreach (string line in InfoLine.Fill(TitleKey + "." + Key, Array.ConvertAll(Arguments, Translate)).Split('\n'))
+        foreach (string line in GetMessage().Split('\n'))
             text.AddParagraph(line);
+    }
+
+    internal string Describe() => InfoText.Plain(GetMessage());
+
+    private string GetMessage()
+    {
+        string key = Key.StartsWith(FullKey, StringComparison.Ordinal) ? Key : TitleKey + "." + Key;
+        return InfoLine.Fill(key, Array.ConvertAll(Arguments, Translate));
     }
 
     private static string Translate(string argument) => L10N.GetJavaString(argument) ?? argument;

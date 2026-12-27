@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using ArcCreate.Contraptions;
 using ArcCreate.Decoration.Doors;
 using ArcCreate.Screens.Boards;
 using ArcCreate.Trains.Graph;
@@ -254,7 +253,7 @@ internal sealed class TrainStationScene : BoardScene
             Write(L10N.GetString(KeyPrefix + "failed"));
             if (_station.FailedCarriage > 0)
                 Write(Fill(KeyPrefix + "carriage_number", _station.FailedCarriage.ToString()));
-            Write(AssemblyErrors.Describe(error));
+            Write(error.Describe());
             Write(L10N.GetString(KeyPrefix + "retry"));
             return;
         }

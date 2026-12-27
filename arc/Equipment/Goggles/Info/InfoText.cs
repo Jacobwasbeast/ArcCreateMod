@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using ConsolesForever.Util.Text;
 
@@ -14,6 +15,8 @@ internal sealed class InfoText
     internal List<InfoLine> Lines { get; } = new();
 
     internal bool IsSectionEmpty => Lines.Count == _sectionStart;
+
+    internal static string Plain(string text) => text.Replace(Highlight.ToString(), "", StringComparison.Ordinal);
 
     internal void Clear()
     {
