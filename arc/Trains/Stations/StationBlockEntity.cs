@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Arc.Api.BlockEntities;
 using Arc.Api.Util;
 using ArcCreate.Contraptions;
+using ArcCreate.Decoration.Doors;
 using ArcCreate.Trains.Graph;
 using ArcCreate.Trains.Running;
 using ArcCreate.Trains.Targets;
@@ -23,6 +24,7 @@ public sealed class StationBlockEntity : BlockEntity, ITickable, IBlockEntityCli
     private const string DisassemblyTag = "TrainCanDisassemble";
     private const string BackwardsTag = "TrainBackwards";
     private const string FailedTag = "FailedCarriageIndex";
+    private const string DoorsTag = "DoorControl";
     private const string LastNameTag = "PrevTrainName";
     private const string LastColorTag = "PrevTrainColor";
     private const double ViewDistance = 192.0;
@@ -43,6 +45,7 @@ public sealed class StationBlockEntity : BlockEntity, ITickable, IBlockEntityCli
     internal TrackTarget Target => _target;
     internal StationPoint Station => _target.Point as StationPoint;
     internal StationStatus Status { get; private set; }
+    internal DoorControl Doors { get; private set; }
     internal AssemblyException Error { get; private set; }
     internal int FailedCarriage { get; private set; }
     internal StationFlag Flag { get; } = new();
@@ -129,18 +132,25 @@ public sealed class StationBlockEntity : BlockEntity, ITickable, IBlockEntityCli
 
     internal void Rename(string name)
     {
-        if (Station is not { } station)
+        if (Station is not { } station || string.IsNullOrWhiteSpace(name))
             return;
-        station.Name = name;
+        station.Name = name.Trim();
         Railway.Server.Announce(station);
         Publish();
+    }
+
+    internal void SetDoors(DoorControl doors)
+    {
+        Doors = doors;
+        if (!Level.IsClientSide)
+            Publish();
     }
 
     public override BlockEntity Clone()
     {
         var copy = new StationBlockEntity
         {
-            Status = Status, Error = Error, FailedCarriage = FailedCarriage, _lastName = _lastName,
+            Status = Status, Doors = Doors, Error = Error, FailedCarriage = FailedCarriage, _lastName = _lastName,
             _lastColor = _lastColor
         };
         Clone(copy);
@@ -222,6 +232,7 @@ public sealed class StationBlockEntity : BlockEntity, ITickable, IBlockEntityCli
     {
         AssemblyException.Save(tag, Error);
         tag.PutInt(FailedTag, FailedCarriage);
+        tag.PutInt(DoorsTag, (int)Doors);
         _target.Save(tag);
         return tag;
     }
@@ -230,6 +241,7 @@ public sealed class StationBlockEntity : BlockEntity, ITickable, IBlockEntityCli
     {
         Error = AssemblyException.Load(tag);
         FailedCarriage = tag.GetInt(FailedTag);
+        Doors = DoorControls.FromIndex(tag.GetInt(DoorsTag));
         _target.Load(tag);
     }
 }

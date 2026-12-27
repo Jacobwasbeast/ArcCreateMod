@@ -11,12 +11,13 @@ internal static class GuiSheets
 
     private static readonly Dictionary<string, MenuTexture> s_loaded = new();
 
-    internal static void Draw(MenuPainter painter, string sheet, int u, int v, int width, int height, float x, float y)
+    internal static void Draw(MenuPainter painter, string sheet, int u, int v, int width, int height, float x, float y,
+        uint colour = White)
     {
         MenuTexture texture = Get(sheet);
         if (texture.Ready())
             painter.Image(texture, x, y, x + width, y + height, u / Size, v / Size, (u + width) / Size,
-                (v + height) / Size, White);
+                (v + height) / Size, colour);
     }
 
     private static MenuTexture Get(string sheet)

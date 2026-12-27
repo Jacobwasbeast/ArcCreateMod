@@ -23,7 +23,7 @@ internal static class TrainMessages
         messages.Clear();
     }
 
-    internal static void Write(PacketByteBuf buffer, TrainMessage message)
+    private static void Write(PacketByteBuf buffer, TrainMessage message)
     {
         buffer.WriteString(message.Key).WriteBoolean(message.IsGood).WriteVarInt(message.Arguments.Length);
         foreach (string argument in message.Arguments)

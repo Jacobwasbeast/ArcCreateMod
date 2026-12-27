@@ -4,6 +4,7 @@ using Arc.Api.Networking;
 using Arc.Api.Util;
 using ArcCreate.Trains.Carriages;
 using ArcCreate.Trains.Driving;
+using ArcCreate.Trains.Running;
 using ConsolesForever.Client;
 using ConsolesForever.Client.Network;
 using ConsolesForever.Client.Players;
@@ -24,6 +25,11 @@ internal static class TrainReceivers
             (session, buffer) => session.Start(buffer.ReadVarInt(), buffer.ReadBlockPos()));
         Listen(DrivePackets.Stop, (session, buffer) => session.Stop());
         Listen(DrivePackets.Status, (session, buffer) => session.Receive(DriveStatus.Read(buffer)));
+        ClientPlayNetworking.RegisterGlobalReceiver(TrainMessages.Channel, (client, handler, buffer, sender) =>
+        {
+            if (FindPlayer(client, handler) is { UserIndex: >= 0 } player)
+                TrainNotices.Show(player, buffer);
+        });
         ClientPlayConnectionEvents.Disconnect.Register((handler, client) => DriveSession.StopAll());
     }
 

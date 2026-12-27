@@ -209,6 +209,16 @@ internal sealed class Train
         StationId = 0L;
     }
 
+    internal void Describe(string name, int look)
+    {
+        if (!string.IsNullOrWhiteSpace(name))
+            Name = name.Trim();
+        if (look is >= 0 and < TrainLooks.Count)
+            Look = look;
+        Railway.Feed?.DescribeTrain(this);
+        Railway.MarkChanged();
+    }
+
     internal void TakeControl()
     {
         Navigation.Cancel();

@@ -13,5 +13,6 @@ internal static class CreateStations
         StationBlock block = CreateRegistry.AddBlock("track_station", new StationBlock(), TargetItem.MakeSettings());
         CreateRegistry.AddItem("track_station", new TargetItem(block, EdgePointKind.Station));
         StationType = CreateRegistry.AddType("track_station", () => new StationBlockEntity(), block);
+        StationPackets.Register();
     }
 }

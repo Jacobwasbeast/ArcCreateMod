@@ -165,5 +165,12 @@
   "arccreate.gauge.address": "The address these packages are sent to",
   "arccreate.gauge.links": "Connected to a link. Press to disconnect it",
   "arccreate.gauge.promised": "%1$s promised. Press to forget them",
-  "arccreate.gauge.no_inputs": "Connect other gauges to add ingredients"
+  "arccreate.gauge.no_inputs": "Connect other gauges to add ingredients",
+  "arccreate.train.look": "Icon: %1$s",
+  "arccreate.train.look.traditional": "Traditional",
+  "arccreate.train.look.electric": "Electric",
+  "arccreate.train.look.modern": "Modern",
+  "arccreate.station.name": "Station Name",
+  "arccreate.station.train_name": "Train Name",
+  "arccreate.station.doors": "Train Doors: %1$s"
 }

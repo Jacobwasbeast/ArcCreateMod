@@ -1,4 +1,5 @@
 using ArcCreate.Decoration;
+using ArcCreate.Settings;
 using ArcCreate.Wrenches;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
@@ -44,6 +45,19 @@ public sealed class StationBlock : BoxedBlock, IWrenchable, IEntityBlock
 
     public override bool IsPathfindable(BlockState state, LevelSource levelSource, BlockPos pos,
         PathComputationType type) => false;
+
+    public override bool TestUse() => true;
+
+    public override bool Use(Level level, BlockPos pos, BlockState state, Player player, InteractionHand hand,
+        Direction direction, float hitX, float hitY, float hitZ, bool clientSide)
+    {
+        if (player.IsSneaking() || player.GetItemInHand(hand).GetItem() is WrenchItem ||
+            !SettingRights.MayChange(player))
+            return false;
+        if (!level.IsClientSide && level.GetBlockEntity(pos) is StationBlockEntity { Station: not null })
+            StationPackets.Open(player, pos);
+        return true;
+    }
 
     public override void OnRemove(Level level, BlockPos pos, BlockState state)
     {

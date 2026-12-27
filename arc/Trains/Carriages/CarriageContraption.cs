@@ -2,14 +2,17 @@ using System.Collections.Generic;
 using ArcCreate.Burners;
 using ArcCreate.Contraptions;
 using ArcCreate.Contraptions.Geometry;
+using ArcCreate.Decoration.Doors;
 using ArcCreate.Decoration.Seats;
 using ArcCreate.Trains.Bogeys;
 using ArcCreate.Trains.Driving;
 using ArcCreate.Trains.Running;
+using ArcCreate.Trains.Stations;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
 using ConsolesForever.Levels;
 using ConsolesForever.Nbt;
+using ConsolesForever.Server;
 
 namespace ArcCreate.Trains.Carriages;
 
@@ -173,6 +176,15 @@ internal sealed class CarriageContraption : Contraption
             HasBackControls = true;
         else
             _hasSidewaysControls = true;
+    }
+
+    internal override DoorControl? FindDoorControl(Level level)
+    {
+        return !IsStalled && Entity is CarriageEntity { Carriage.Train.Station: { } station } &&
+               MinecraftServer.Instance.GetLevel(station.BlockDimension)?.GetBlockEntity(station.BlockPos) is
+                   StationBlockEntity block
+            ? block.Doors
+            : null;
     }
 
     private void FindDrivers()
