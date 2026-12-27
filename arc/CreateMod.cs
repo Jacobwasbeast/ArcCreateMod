@@ -35,6 +35,7 @@ using ArcCreate.Processing;
 using ArcCreate.Relays;
 using ArcCreate.Relays.Encased;
 using ArcCreate.Sandpaper;
+using ArcCreate.Sequencing;
 using ArcCreate.Settings;
 using ArcCreate.Wrenches;
 using ConsolesForever.Blocks;
@@ -256,6 +257,7 @@ public sealed class CreateMod : IModInitializer
                     stacks.Add(new ItemInstance(item));
             }).Build();
         BlockNumbers.Register();
+        SequenceChannel.Register();
         UseBlockCallback.Event.Register(BlockNumbers.Use);
         UseBlockCallback.Event.Register(CasingApplication.Use);
         UseBlockCallback.Event.Register(Encasings.Use);

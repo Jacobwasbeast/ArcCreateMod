@@ -8,6 +8,7 @@ internal static class RotationRenderers
     internal static void Register(BlockEntityRendererRegistry renderers)
     {
         renderers.Register(CreateRotation.SplitShaftType, dispatcher => new ShaftHalvesRenderer());
+        renderers.Register(CreateRotation.SequencerType, dispatcher => new ShaftHalvesRenderer());
         renderers.Register(CreateRotation.ChainDriveType, dispatcher => new RelayRenderer());
         renderers.Register(CreateRotation.ChainGearshiftType, dispatcher => new RelayRenderer());
         renderers.Register(CreateRotation.SpeedControllerType, dispatcher => new SpeedControllerRenderer());

@@ -147,10 +147,10 @@ public abstract class KineticBlockEntity : BlockEntity, IBlockEntityClientSerial
         ScheduleConnect();
     }
 
-    internal void Switch(BlockState changed)
+    internal void Switch(BlockState changed, int flags = Block.UpdateClients)
     {
         DetachNeighbours();
-        Level.SetBlock(Pos, changed, Block.UpdateClients, false);
+        Level.SetBlock(Pos, changed, flags, false);
         ScheduleConnect();
     }
 

@@ -13,6 +13,8 @@
     "create:rotation_speed_controller",
     "create:mechanical_piston",
     "create:sticky_mechanical_piston",
-    "create:rope_pulley"
+    "create:rope_pulley",
+    "create:rotation_speed_controller",
+    "create:sequenced_gearshift"
   ]
 }

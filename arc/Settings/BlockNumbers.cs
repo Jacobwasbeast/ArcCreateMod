@@ -13,7 +13,6 @@ namespace ArcCreate.Settings;
 
 internal static class BlockNumbers
 {
-    private const double Reach = 20.0;
     private const float ClickVolume = 0.25f;
     private const float ClickPitch = 2.0f;
     private const float ChimeVolume = 0.03f;
@@ -37,7 +36,7 @@ internal static class BlockNumbers
 
     internal static InteractionResult Use(Player player, Level level, InteractionHand hand, HitResult hit)
     {
-        if (player.IsSneaking() || !MayChange(player) || Find(player, level, hit) == null)
+        if (player.IsSneaking() || !SettingRights.MayChange(player) || Find(player, level, hit) == null)
             return InteractionResult.Pass;
         if (level.IsClientSide)
             Opening?.Invoke(player, hit.AsBlockPos);
@@ -61,8 +60,7 @@ internal static class BlockNumbers
     private static void Change(Player player, BlockPos pos, int value)
     {
         Level level = player.Level;
-        if (!MayChange(player) || pos.DistSqr(player.X, player.Y, player.Z) > Reach * Reach ||
-            !level.HasChunkAt(pos) || level.GetBlockEntity(pos) is not INumbered numbered ||
+        if (!SettingRights.MayChange(player, pos) || level.GetBlockEntity(pos) is not INumbered numbered ||
             !numbered.Number.Set(value))
             return;
         numbered.OnNumberChanged();
@@ -73,6 +71,4 @@ internal static class BlockNumbers
         level.PlaySound(null, pos, SoundEvents.NoteIronXylophone, SoundSource.Blocks, ChimeVolume, ChimePitch,
             SoundRange);
     }
-
-    private static bool MayChange(Player player) => player.Abilities.MayBuild && !player.IsSpectator();
 }

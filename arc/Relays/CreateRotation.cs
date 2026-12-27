@@ -8,6 +8,7 @@ using ArcCreate.Kinetics;
 using ArcCreate.Materials;
 using ArcCreate.Regulators;
 using ArcCreate.Relays.Encased;
+using ArcCreate.Sequencing;
 using ArcCreate.Turntables;
 using ConsolesForever.Blocks;
 using static ArcCreate.CreateRegistry;
@@ -24,6 +25,7 @@ internal static class CreateRotation
     private const float TurntableImpact = 4.0f;
 
     internal static BlockEntityType<SplitShaftBlockEntity> SplitShaftType { get; private set; }
+    internal static BlockEntityType<SequencedGearshiftBlockEntity> SequencerType { get; private set; }
     internal static BlockEntityType<ChainDriveBlockEntity> ChainDriveType { get; private set; }
     internal static BlockEntityType<ChainGearshiftBlockEntity> ChainGearshiftType { get; private set; }
 
@@ -45,6 +47,8 @@ internal static class CreateRotation
         SplitShaftBlock clutch = AddKinetic("clutch", new SplitShaftBlock(SplitShaftBlock.Released), Stone());
         SplitShaftBlock gearshift = AddKinetic("gearshift", new SplitShaftBlock(SplitShaftBlock.Reversed), Stone());
         SplitShaftType = AddType("split_shaft", () => new SplitShaftBlockEntity(), clutch, gearshift);
+        SequencedGearshiftBlock sequencer = AddKinetic("sequenced_gearshift", new SequencedGearshiftBlock(), Stone());
+        SequencerType = AddType("sequenced_gearshift", () => new SequencedGearshiftBlockEntity(), sequencer);
         ChainDriveBlock chainDrive = AddKinetic("encased_chain_drive", new ChainDriveBlock(), Stone());
         ChainDriveType = AddType("encased_chain_drive", () => new ChainDriveBlockEntity(), chainDrive);
         ChainGearshiftBlock chainGearshift =

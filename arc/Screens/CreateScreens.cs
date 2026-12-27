@@ -1,6 +1,7 @@
 using Arc.Api.Client.Hints;
 using Arc.Api.Client.Screen;
 using Arc.Api.Util;
+using ArcCreate.Sequencing;
 using ArcCreate.Settings;
 using ConsolesForever.Client;
 using ConsolesForever.Client.Players;
@@ -14,14 +15,23 @@ internal static class CreateScreens
     private const string ChangePrompt = "tooltip.arccreate.change";
 
     private static ClientScreenType s_number;
+    private static ClientScreenType s_sequence;
+    private static ClientScreenType s_step;
 
     internal static int NumberId => s_number.SceneId;
+    internal static int SequenceId => s_sequence.SceneId;
+    internal static int StepId => s_step.SceneId;
 
     internal static void Register()
     {
         s_number = ClientScreenType.Register(new Identifier(CreateMod.Id, "number"),
             (pad, data, layer) => new NumberScene(pad, layer, (NumberRequest)data));
+        s_sequence = ClientScreenType.Register(new Identifier(CreateMod.Id, "sequence"),
+            (pad, data, layer) => new SequenceScene(pad, layer, (SequenceRequest)data));
+        s_step = ClientScreenType.Register(new Identifier(CreateMod.Id, "sequence_step"),
+            (pad, data, layer) => new StepScene(pad, layer, (StepRequest)data));
         BlockNumbers.Opening += OpenNumber;
+        SequencedGearshiftBlock.Opening += OpenSequence;
         ButtonPromptCallback.Event.Register(ShowPrompt);
     }
 
@@ -31,11 +41,22 @@ internal static class CreateScreens
             s_number.Open(local.UserIndex, new NumberRequest(pos, numbered.Number.Range, numbered.Number.Value));
     }
 
+    internal static void OpenStep(int pad, StepRequest request) => s_step.Open(pad, request);
+
+    private static void OpenSequence(Player player, BlockPos pos)
+    {
+        if (player is LocalPlayer local &&
+            player.Level.GetBlockEntity(pos) is SequencedGearshiftBlockEntity sequencer)
+            s_sequence.Open(local.UserIndex, new SequenceRequest(pos, new Sequence(sequencer.Sequence)));
+    }
+
     private static void ShowPrompt(ButtonPrompts prompts)
     {
         Player player = prompts.GetPlayer();
-        if (!player.IsSneaking() &&
-            BlockNumbers.Find(player, player.Level, Minecraft.GetInstance().HitResult) != null)
+        HitResult hit = Minecraft.GetInstance().HitResult;
+        if (!player.IsSneaking() && (BlockNumbers.Find(player, player.Level, hit) != null ||
+                                     prompts.GetTargetBlock()?.GetBlock() is SequencedGearshiftBlock block &&
+                                     block.OpensFor(player, prompts.GetTargetBlock(), hit.Direction)))
             prompts.SetUse(ChangePrompt);
     }
 }
