@@ -1,0 +1,75 @@
+using System;
+using System.Collections.Generic;
+using ConsolesForever.Blocks;
+using ConsolesForever.Levels;
+
+namespace ArcCreate.Redstone.Links;
+
+internal static class LinkNetworks
+{
+    private const double Range = 256.0;
+
+    private static readonly Dictionary<Level, Dictionary<FrequencyPair, List<ILinked>>> s_levels = new();
+
+    internal static void Add(Level level, ILinked link)
+    {
+        if (!s_levels.TryGetValue(level, out Dictionary<FrequencyPair, List<ILinked>> networks))
+        {
+            networks = new Dictionary<FrequencyPair, List<ILinked>>();
+            s_levels.Add(level, networks);
+        }
+
+        if (!networks.TryGetValue(link.Frequencies, out List<ILinked> network))
+        {
+            network = new List<ILinked>();
+            networks.Add(link.Frequencies, network);
+        }
+
+        if (!network.Contains(link))
+            network.Add(link);
+        Update(network, link);
+    }
+
+    internal static void Remove(Level level, ILinked link)
+    {
+        if (!s_levels.TryGetValue(level, out Dictionary<FrequencyPair, List<ILinked>> networks) ||
+            !networks.TryGetValue(link.Frequencies, out List<ILinked> network) || !network.Remove(link))
+            return;
+        if (network.Count == 0)
+            networks.Remove(link.Frequencies);
+        else
+            Update(network, link);
+    }
+
+    internal static void Update(Level level, ILinked link)
+    {
+        if (s_levels.TryGetValue(level, out Dictionary<FrequencyPair, List<ILinked>> networks) &&
+            networks.TryGetValue(link.Frequencies, out List<ILinked> network))
+            Update(network, link);
+    }
+
+    internal static void Forget(Level level) => s_levels.Remove(level);
+
+    internal static void Clear() => s_levels.Clear();
+
+    private static void Update(List<ILinked> network, ILinked link)
+    {
+        int power = 0;
+        for (int i = network.Count - 1; i >= 0; i--)
+        {
+            if (!network[i].IsAlive)
+                network.RemoveAt(i);
+            else if (power < Block.SignalMax && IsInRange(link, network[i]))
+                power = Math.Max(network[i].SentPower, power);
+        }
+
+        foreach (ILinked other in network)
+            if (other.IsListening && IsInRange(link, other))
+                other.Receive(power);
+    }
+
+    private static bool IsInRange(ILinked from, ILinked to)
+    {
+        return from == to || from.Location.DistSqr(to.Location) < Range * Range;
+    }
+}

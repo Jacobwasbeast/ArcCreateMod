@@ -36,6 +36,7 @@
     "create:black_valve_handle",
     "create:light_gray_valve_handle",
     "create:peculiar_bell",
-    "create:haunted_bell"
+    "create:haunted_bell",
+    "create:redstone_link"
   ]
 }

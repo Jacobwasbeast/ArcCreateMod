@@ -49,11 +49,13 @@ internal readonly struct FilterSlot
             Z + towards.StepZ * distance, Yaw, Pitch);
     }
 
-    internal bool Contains(float x, float y, float z)
+    internal bool Contains(float x, float y, float z) => DistanceSqrTo(x, y, z) < Reach * Reach;
+
+    internal float DistanceSqrTo(float x, float y, float z)
     {
         float dx = x - X;
         float dy = y - Y;
         float dz = z - Z;
-        return dx * dx + dy * dy + dz * dz < Reach * Reach;
+        return dx * dx + dy * dy + dz * dz;
     }
 }

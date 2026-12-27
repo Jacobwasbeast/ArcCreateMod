@@ -5,6 +5,8 @@
   "block.create.milk": "Milk",
   "block.create.tea": "Builder's Tea",
   "tooltip.arccreate.change": "Change",
+  "tooltip.arccreate.set_frequency": "Set Frequency",
+  "tooltip.arccreate.switch_mode": "Switch Mode",
   "tooltip.arccreate.glue_select": "Select",
   "tooltip.arccreate.glue_confirm": "Glue",
   "tooltip.arccreate.glue_discard": "Discard",

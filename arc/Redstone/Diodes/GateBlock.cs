@@ -131,10 +131,7 @@ public abstract class GateBlock : HorizontalBlock, IDustFixture
         return GetSignal(state, levelSource, pos, direction);
     }
 
-    public override bool TestUse(Level level, BlockPos pos, BlockState state, Player player)
-    {
-        return player.Abilities.MayBuild && player.GetMainHandItem().GetItem() is not WrenchItem;
-    }
+    public override bool TestUse() => true;
 
     public override string GetInteractTooltip(BlockTooltipDataHolder tooltipData) => StringId.TooltipsUse;
 

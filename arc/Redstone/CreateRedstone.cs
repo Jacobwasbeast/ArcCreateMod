@@ -8,6 +8,7 @@ using ArcCreate.Contraptions.Movement;
 using ArcCreate.Redstone.Contacts;
 using ArcCreate.Redstone.Diodes;
 using ArcCreate.Redstone.Levers;
+using ArcCreate.Redstone.Links;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Core;
@@ -36,6 +37,7 @@ internal static class CreateRedstone
         PulseRepeaterType = AddPulse("pulse_repeater", () => new PulseRepeaterBlockEntity());
         PulseExtenderType = AddPulse("pulse_extender", () => new PulseExtenderBlockEntity());
         PulseTimerType = AddPulse("pulse_timer", () => new PulseTimerBlockEntity());
+        CreateLinks.Register();
     }
 
     private static void RegisterContact()
@@ -71,7 +73,7 @@ internal static class CreateRedstone
         return gate;
     }
 
-    private static T Add<T>(string name, T block, ArcBlockSettings settings) where T : Block
+    internal static T Add<T>(string name, T block, ArcBlockSettings settings) where T : Block
     {
         CreateRegistry.AddBlock(name, block, settings);
         CreateRegistry.AddItem(name, new BlockItem(block));

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "C",
+    "S"
+  ],
+  "key": {
+    "C": {
+      "item": "create:transmitter"
+    },
+    "S": {
+      "item": "create:andesite_casing"
+    }
+  },
+  "result": {
+    "item": "create:redstone_link",
+    "count": 2
+  }
+}
