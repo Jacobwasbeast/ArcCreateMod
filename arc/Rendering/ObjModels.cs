@@ -14,15 +14,11 @@ internal static class ObjModels
 {
     private const string Loader = "neoforge:obj";
     private const string Library = "mtllib ";
-    private const string WheelModel = "block/water_wheel/";
-    private const float WheelItemScale = 0.8f;
 
-    private static readonly Identifier s_wheelItem = new(CreateMod.Id, "item/water_wheel");
-
-    private static readonly Dictionary<string, string> s_wheelWood = new()
+    private static readonly Dictionary<Identifier, float> s_itemScales = new()
     {
-        ["log"] = "block/spruce_log",
-        ["planks"] = "block/spruce_planks"
+        [new Identifier(CreateMod.Id, "item/water_wheel")] = 0.8f,
+        [new Identifier(CreateMod.Id, "item/large_water_wheel")] = 0.4f
     };
 
     internal static void Load(ModelLoadingContext context)
@@ -44,8 +40,6 @@ internal static class ObjModels
             JsonValue json = context.LoadModel(at);
             if (json == null)
                 break;
-            if (at.GetPath().StartsWith(WheelModel, StringComparison.Ordinal))
-                AddTextures(textures, s_wheelWood);
             if (JavaData.JsonMember(json, "textures") is { } named)
                 foreach (KeyValuePair<string, JsonValue> texture in named.Members)
                     textures.TryAdd(texture.Key, texture.Value.Text);
@@ -59,13 +53,7 @@ internal static class ObjModels
             return;
         List<string> lines = ReadLines(context, file);
         model.Quads = ObjModel.Read(lines, atlas, ReadMaterials(context, file, lines, textures),
-            id == s_wheelItem ? WheelItemScale : 1.0f);
-    }
-
-    private static void AddTextures(Dictionary<string, string> textures, Dictionary<string, string> added)
-    {
-        foreach (KeyValuePair<string, string> texture in added)
-            textures.TryAdd(texture.Key, texture.Value);
+            s_itemScales.GetValueOrDefault(id, 1.0f));
     }
 
     private static Dictionary<string, string> ReadMaterials(ModelLoadingContext context, string file,

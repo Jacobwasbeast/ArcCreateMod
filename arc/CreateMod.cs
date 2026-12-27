@@ -22,6 +22,7 @@ using ArcCreate.Fluids.Spouts;
 using ArcCreate.Fluids.Tanks;
 using ArcCreate.Foods;
 using ArcCreate.Generators;
+using ArcCreate.Generators.Wheels;
 using ArcCreate.Kinetics;
 using ArcCreate.Logistics.Chutes;
 using ArcCreate.Logistics.Depots;

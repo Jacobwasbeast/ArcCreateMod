@@ -43,6 +43,8 @@ public sealed class WrenchItem : Item
             return InteractionResult.Success;
         }
 
+        if (removes && wrenchable is IWrenchTarget part)
+            pos = part.GetWrenched(level, pos, state);
         float pitch = level.Random.NextFloat();
         if (removes)
         {

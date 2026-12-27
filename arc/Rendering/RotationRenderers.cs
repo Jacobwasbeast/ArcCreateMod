@@ -11,6 +11,7 @@ internal static class RotationRenderers
         renderers.Register(CreateRotation.SequencerType, dispatcher => new ShaftHalvesRenderer());
         renderers.Register(CreateRotation.ChainDriveType, dispatcher => new RelayRenderer());
         renderers.Register(CreateRotation.ChainGearshiftType, dispatcher => new RelayRenderer());
+        renderers.Register(CreateRotation.LargeWaterWheelType, dispatcher => new WaterWheelRenderer());
         renderers.Register(CreateRotation.SpeedControllerType, dispatcher => new SpeedControllerRenderer());
         renderers.Register(CreateRotation.SpeedometerType,
             dispatcher => new GaugeRenderer(RotationParts.SpeedometerHead));

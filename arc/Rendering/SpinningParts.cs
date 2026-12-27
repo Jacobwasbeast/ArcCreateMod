@@ -20,7 +20,6 @@ internal static class SpinningParts
     internal static SpinningPart MixerHead { get; } = new("block/mechanical_mixer/head", Direction.UP);
     internal static SpinningPart Propeller { get; } = new("block/encased_fan/propeller", Direction.South);
     internal static SpinningPart BeltPulley { get; } = new("block/belt_pulley", Direction.UP);
-    internal static SpinningPart WaterWheel { get; } = new("block/water_wheel/wheel", Direction.UP);
     internal static SpinningPart CrushingWheel { get; } = new("block/crushing_wheel/block", Direction.UP);
     internal static SpinningPart PumpCog { get; } = new("block/mechanical_pump/cog", Direction.South);
     internal static SpinningPart BearingTop { get; } = new("block/bearing/top", Direction.UP);
@@ -42,7 +41,7 @@ internal static class SpinningParts
         foreach (SpinningPart part in new[]
                  {
                      Shaft, ShaftHalf, Cogwheel, CogwheelShaft, LargeCogwheel, CrankBase, CrankHandle, MillstoneCog,
-                     PressHead, CogwheelRim, MixerPole, MixerHead, Propeller, BeltPulley, WaterWheel, CrushingWheel,
+                     PressHead, CogwheelRim, MixerPole, MixerHead, Propeller, BeltPulley, CrushingWheel,
                      PumpCog, FunnelFlap, BeltFunnelFlap, TunnelFlap, ValvePointer, SpoutNozzle[0],
                      SpoutNozzle[1], SpoutNozzle[2], BearingTop, WoodenBearingTop
                  })
@@ -53,10 +52,12 @@ internal static class SpinningParts
         RotationParts.Request(context);
         HangingRope.Request(context);
         ObjModels.Load(context);
+        WheelPart.Load(context);
         TankModels.Load(context);
         PipeModels.Load(context);
         BeltCasingModel.Load(context);
         TunnelModel.Load(context);
         VaultModel.Load(context);
+        ShapedModel.Load(context);
     }
 }

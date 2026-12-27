@@ -1,10 +1,11 @@
 using ConsolesForever.Client.Models;
 using ConsolesForever.Client.Renderer.State;
+using ConsolesForever.Client.Renderer.Textures;
 using ConsolesForever.Core;
 
 namespace ArcCreate.Rendering;
 
-internal sealed class SpinningPart : RecordedPart
+internal class SpinningPart : RecordedPart
 {
     private const int Sides = 6;
     private readonly Direction _forward;
@@ -27,11 +28,13 @@ internal sealed class SpinningPart : RecordedPart
         GlStateManager.PopMatrix();
     }
 
+    protected virtual TextureAtlasSprite GetSprite(JavaModelQuad quad) => quad.Sprite;
+
     protected override (float U, float V) GetUv(JavaModelQuad quad, int corner)
     {
         float u = 0.0f;
         float v = 0.0f;
-        JavaBlockModels.SpriteUv(quad, quad.Sprite, corner, ref u, ref v);
+        JavaBlockModels.SpriteUv(quad, GetSprite(quad), corner, ref u, ref v);
         return (u, v);
     }
 
