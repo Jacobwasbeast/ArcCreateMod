@@ -5,6 +5,7 @@ using Arc.Api.Networking;
 using Arc.Api.Util;
 using ArcCreate.Contraptions;
 using ArcCreate.Contraptions.Collisions;
+using ArcCreate.Contraptions.Gantries;
 using ArcCreate.Contraptions.Geometry;
 using ArcCreate.Contraptions.Networking;
 using ConsolesForever.Blocks;
@@ -21,6 +22,8 @@ internal static class ClientContraptions
     {
         EntityRendererRegistry.Instance.Register(CreateContraptions.ControlledType,
             (dispatcher, context) => new ContraptionRenderer(dispatcher));
+        EntityRendererRegistry.Instance.Register(CreateContraptions.GantryType,
+            (dispatcher, context) => new ContraptionRenderer(dispatcher));
         BlockEntityRendererRegistry.Instance.Register(CreateContraptions.MechanicalBearingType,
             dispatcher => new BearingRenderer(SpinningParts.BearingTop));
         BlockEntityRendererRegistry.Instance.Register(CreateContraptions.WindmillBearingType,
@@ -29,6 +32,10 @@ internal static class ClientContraptions
             dispatcher => new PistonRenderer());
         BlockEntityRendererRegistry.Instance.Register(CreateContraptions.RopePulleyType,
             dispatcher => new RopePulleyRenderer());
+        BlockEntityRendererRegistry.Instance.Register(CreateContraptions.GantryShaftType,
+            dispatcher => new GantryShaftRenderer());
+        BlockEntityRendererRegistry.Instance.Register(CreateContraptions.GantryCarriageType,
+            dispatcher => new GantryCarriageRenderer());
         var world = new ContraptionWorld();
         ClientEntityEvents.EntityLoad.Register((entity, level) => world.Add(entity));
         ClientEntityEvents.EntityUnload.Register((entity, level) =>
@@ -61,6 +68,8 @@ internal static class ClientContraptions
             entity.Contraption.IsStalled = buf.ReadBoolean();
             entity.FollowServer(new Vector3d(buf.ReadDouble(), buf.ReadDouble(), buf.ReadDouble()), buf.ReadFloat());
         });
+        Receive(ContraptionPackets.Gantry, (entity, buf) =>
+            (entity as GantryContraptionEntity)?.FollowServer(buf.ReadDouble(), buf.ReadFloat(), buf.ReadFloat()));
         Receive(ContraptionPackets.Block, (entity, buf) =>
         {
             BlockPos pos = buf.ReadBlockPos();

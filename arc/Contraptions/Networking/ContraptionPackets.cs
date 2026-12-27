@@ -20,6 +20,7 @@ internal static class ContraptionPackets
     internal static Identifier Stall { get; } = new(CreateMod.Id, "contraption_stall");
     internal static Identifier Block { get; } = new(CreateMod.Id, "contraption_block");
     internal static Identifier Disassembly { get; } = new(CreateMod.Id, "contraption_disassembly");
+    internal static Identifier Gantry { get; } = new(CreateMod.Id, "gantry_contraption");
     internal static Identifier Motion { get; } = new(CreateMod.Id, "client_motion");
 
     internal static void Register()
@@ -92,6 +93,16 @@ internal static class ContraptionPackets
         buf.WriteVarInt(entity.Id);
         transform.Write(buf);
         SendToTracking(entity, Disassembly, buf);
+    }
+
+    internal static void SendGantry(ContraptionEntity entity, double coordinate, float speed, float limit)
+    {
+        PacketByteBuf buf = PacketByteBufs.Create();
+        buf.WriteVarInt(entity.Id);
+        buf.WriteDouble(coordinate);
+        buf.WriteFloat(speed);
+        buf.WriteFloat(limit);
+        SendToTracking(entity, Gantry, buf);
     }
 
     private static void SendToTracking(ContraptionEntity entity, Identifier channel, PacketByteBuf buf)

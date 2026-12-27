@@ -19,15 +19,19 @@ internal class SpinningPart : RecordedPart
 
     internal void Draw(float x, float y, float z, Direction towards, DirectionAxis axis, float degrees)
     {
-        int list = GetList(towards.Data3D);
-        if (list == NoList)
-            return;
         GlStateManager.PushMatrix();
         GlStateManager.Translatef(x + 0.5f, y + 0.5f, z + 0.5f);
         GlStateManager.Rotatef(degrees, axis == DirectionAxis.X ? 1.0f : 0.0f, axis == DirectionAxis.Y ? 1.0f : 0.0f,
             axis == DirectionAxis.Z ? 1.0f : 0.0f);
-        GlStateManager.CallList(list);
+        DrawHere(towards);
         GlStateManager.PopMatrix();
+    }
+
+    internal void DrawHere(Direction towards)
+    {
+        int list = GetList(towards.Data3D);
+        if (list != NoList)
+            GlStateManager.CallList(list);
     }
 
     protected virtual TextureAtlasSprite GetSprite(JavaModelQuad quad) => quad.Sprite;

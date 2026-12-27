@@ -1,15 +1,18 @@
+using System;
 using Arc.Api.BlockEntities;
 using Arc.Api.Entity;
 using Arc.Api.Event.Lifecycle;
 using Arc.Api.ObjectBuilder;
 using Arc.Api.Registries;
 using ArcCreate.Contraptions.Bearings;
+using ArcCreate.Contraptions.Gantries;
 using ArcCreate.Contraptions.Movement;
 using ArcCreate.Contraptions.Networking;
 using ArcCreate.Contraptions.Pistons;
 using ArcCreate.Contraptions.Pulleys;
 using ArcCreate.Kinetics;
 using ConsolesForever.Blocks;
+using ConsolesForever.Levels;
 
 namespace ArcCreate.Contraptions;
 
@@ -26,10 +29,13 @@ internal static class CreateContraptions
     private const int UpdateRate = 40;
 
     internal static EntityType<ControlledContraptionEntity> ControlledType { get; private set; }
+    internal static EntityType<GantryContraptionEntity> GantryType { get; private set; }
     internal static BlockEntityType<MechanicalBearingBlockEntity> MechanicalBearingType { get; private set; }
     internal static BlockEntityType<WindmillBearingBlockEntity> WindmillBearingType { get; private set; }
     internal static BlockEntityType<MechanicalPistonBlockEntity> PistonType { get; private set; }
     internal static BlockEntityType<RopePulleyBlockEntity> RopePulleyType { get; private set; }
+    internal static BlockEntityType<GantryShaftBlockEntity> GantryShaftType { get; private set; }
+    internal static BlockEntityType<GantryCarriageBlockEntity> GantryCarriageType { get; private set; }
     internal static RopeBlock Rope { get; private set; }
     internal static RopeBlock PulleyMagnet { get; private set; }
     internal static PistonPoleBlock PistonPole { get; private set; }
@@ -38,12 +44,7 @@ internal static class CreateContraptions
     internal static void Register()
     {
         ContraptionTypes.Register(BearingContraption.Id, () => new BearingContraption());
-        ControlledType = Registry.Register(Registry.EntityTypes, CreateMod.Id + ":stationary_contraption",
-            ArcEntityTypeBuilder.Create<ControlledContraptionEntity>(SpawnGroup.Misc,
-                    (type, level) => new ControlledContraptionEntity(level))
-                .Dimensions(EntityDimensions.Fixed(1.0f, 1.0f)).TrackRangeBlocks(TrackRange)
-                .TrackedUpdateRate(UpdateRate).ForceTrackedVelocityUpdates(false).FireImmune().DisableSummon()
-                .Build());
+        ControlledType = AddMover("stationary_contraption", level => new ControlledContraptionEntity(level));
         var bearing = CreateRegistry.AddBlock("mechanical_bearing", SoundType.Wood,
             new MechanicalBearingBlock { StressImpact = BearingImpact }, BearingHardness, BearingResistance);
         var windmill = CreateRegistry.AddBlock("windmill_bearing", SoundType.Wood,
@@ -56,6 +57,7 @@ internal static class CreateContraptions
             windmill);
         RegisterPistons();
         RegisterPulley();
+        RegisterGantry();
         ContraptionPackets.Register();
         var world = new ContraptionWorld();
         ServerEntityEvents.EntityLoad.Register((entity, level) => world.Add(entity));
@@ -66,6 +68,15 @@ internal static class CreateContraptions
             world.Forget(level);
             ContraptionLevel.Forget(level);
         });
+    }
+
+    private static EntityType<T> AddMover<T>(string name, Func<Level, T> create) where T : ContraptionEntity
+    {
+        return Registry.Register(Registry.EntityTypes, CreateMod.Id + ":" + name,
+            ArcEntityTypeBuilder.Create<T>(SpawnGroup.Misc, (type, level) => create(level))
+                .Dimensions(EntityDimensions.Fixed(1.0f, 1.0f)).TrackRangeBlocks(TrackRange)
+                .TrackedUpdateRate(UpdateRate).ForceTrackedVelocityUpdates(false).FireImmune().DisableSummon()
+                .Build());
     }
 
     private static void RegisterPistons()
@@ -105,5 +116,21 @@ internal static class CreateContraptions
             new RopeBlock(pulley, new BoxShape((3, -3, 3, 13, 2, 13), (6, 0, 6, 10, 16, 10)), true));
         RopePulleyType = CreateRegistry.AddType("rope_pulley", () => new RopePulleyBlockEntity(), pulley);
         BlockMovement.Register(pulley, new PulleyMovement());
+    }
+
+    private static void RegisterGantry()
+    {
+        ContraptionTypes.Register(GantryContraption.Id, () => new GantryContraption());
+        GantryType = AddMover("gantry_contraption", level => new GantryContraptionEntity(level));
+        GantryShaftBlock shaft = CreateRegistry.AddBlock("gantry_shaft", SoundType.Stone, new GantryShaftBlock());
+        CreateRegistry.AddItem("gantry_shaft", new PoleItem(shaft, shaft.GetRotationAxis));
+        GantryShaftType = CreateRegistry.AddType("gantry_shaft", () => new GantryShaftBlockEntity(), shaft);
+        GantryCarriageBlock carriage = CreateRegistry.AddBlock("gantry_carriage", SoundType.Stone,
+            new GantryCarriageBlock());
+        CreateRegistry.AddItem("gantry_carriage", new KineticItem(carriage));
+        GantryCarriageType = CreateRegistry.AddType("gantry_pinion", () => new GantryCarriageBlockEntity(),
+            carriage);
+        BlockMovement.Register(shaft, new GantryShaftMovement());
+        BlockMovement.Register(carriage, new GantryCarriageMovement());
     }
 }

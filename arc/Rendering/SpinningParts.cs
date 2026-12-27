@@ -51,6 +51,7 @@ internal static class SpinningParts
         BurnerParts.Request(context);
         RotationParts.Request(context);
         HangingRope.Request(context);
+        GantryParts.Request(context);
         ObjModels.Load(context);
         WheelPart.Load(context);
         TankModels.Load(context);
