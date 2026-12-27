@@ -14,6 +14,7 @@ using ArcCreate.Redstone.DisplayLinks;
 using ArcCreate.Rendering.Equipment;
 using ArcCreate.Screens.Clipboards;
 using ArcCreate.Screens.Filters;
+using ArcCreate.Screens.Packages;
 using ArcCreate.Sequencing;
 using ArcCreate.Settings;
 using ConsolesForever.Client;
@@ -99,6 +100,8 @@ internal static class CreateScreens
             (handler, inventory, title) => new ListFilterScreen(handler, inventory, title));
         ScreenRegistry.Register(CreateFilters.AttributeMenuType,
             (handler, inventory, title) => new AttributeFilterScreen(handler, inventory, title));
+        ScreenRegistry.Register(CreateFilters.PackageMenuType,
+            (handler, inventory, title) => new PackageFilterScreen(handler, inventory, title));
         ScreenRegistry.Register(CreateBlueprints.MenuType,
             (handler, inventory, title) => new BlueprintScreen(handler, inventory, title));
     }

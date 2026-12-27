@@ -7,7 +7,7 @@ internal static class PackageAddress
 {
     internal const int Longest = 25;
     internal const string Anything = "*";
-    private const string AddressTag = "Address";
+    internal const string AddressTag = "Address";
 
     internal static string Read(ItemInstance box) => box.Tag?.GetString(AddressTag) ?? "";
 
