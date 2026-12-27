@@ -4,6 +4,7 @@ using ArcCreate.Carts;
 using ArcCreate.Carts.Couplings;
 using ArcCreate.Contraptions.Geometry;
 using ArcCreate.Contraptions.Interactions;
+using ArcCreate.Kinetics;
 using ConsolesForever.Core;
 using ConsolesForever.Entities;
 using ConsolesForever.Entities.Players;
@@ -94,6 +95,14 @@ public sealed class CartContraptionEntity : ContraptionEntity
     internal float GetTurn(float partialTicks) => -Angles.Between(_previousYaw, _yaw, partialTicks);
 
     internal float GetPitch(float partialTicks) => Angles.Between(_previousPitch, _pitch, partialTicks);
+
+    internal override float GetTurnAround(DirectionAxis axis, float partialTicks)
+    {
+        if (axis == DirectionAxis.Y)
+            return InitialYaw + GetTurn(partialTicks);
+        double towardsTilt = Vector3d.StepOf(AxisMath.Positive(axis)).Rotate(InitialYaw, DirectionAxis.Y).Z;
+        return (float)towardsTilt * GetPitch(partialTicks);
+    }
 
     internal override Vector3d ApplyRotation(Vector3d local, float partialTicks)
     {

@@ -42,6 +42,11 @@ internal sealed class ClockworkContraption : Contraption
         return pos == Anchor.Relative(Facing.GetOpposite(), _offset + 1) || _otherHand.Contains(pos);
     }
 
+    internal override bool Stabilizes(Direction facing, BlockPos local)
+    {
+        return facing.Axis == Facing.Axis && local != BlockPos.Zero && local.Relative(facing) != BlockPos.Zero;
+    }
+
     internal override void SaveDetails(CompoundTag tag)
     {
         tag.PutByte(FacingTag, (byte)Facing.Data3D);

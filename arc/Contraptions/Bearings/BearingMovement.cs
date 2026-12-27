@@ -6,7 +6,7 @@ using ConsolesForever.Levels;
 
 namespace ArcCreate.Contraptions.Bearings;
 
-internal sealed class BearingMovement : FrontedMovement
+internal class BearingMovement : FrontedMovement
 {
     public override bool IsAllowed(Level level, BlockPos pos, BlockState state)
     {

@@ -11,6 +11,7 @@ using ArcCreate.Contraptions.Gantries;
 using ArcCreate.Contraptions.Geometry;
 using ArcCreate.Contraptions.Glue;
 using ArcCreate.Contraptions.Mounted;
+using ArcCreate.Contraptions.Stabilizing;
 using ArcCreate.Contraptions.Networking;
 using ArcCreate.Rendering.Contraptions.Actors;
 using ConsolesForever.Blocks;
@@ -31,6 +32,8 @@ internal static class ClientContraptions
             (dispatcher, context) => new ContraptionRenderer(dispatcher));
         EntityRendererRegistry.Instance.Register(CreateMounted.EntityType,
             (dispatcher, context) => new CartContraptionRenderer(dispatcher));
+        EntityRendererRegistry.Instance.Register(CreateStabilizing.EntityType,
+            (dispatcher, context) => new StabilizedContraptionRenderer(dispatcher));
         BlockEntityRendererRegistry.Instance.Register(CreateMounted.AssemblerType,
             dispatcher => new NumberedRenderer());
         BlockEntityRendererRegistry.Instance.Register(CreateContraptions.MechanicalBearingType,

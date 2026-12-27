@@ -47,6 +47,8 @@ internal sealed class CartContraption : Contraption
         return state.GetBlock() is CartAnchorBlock;
     }
 
+    internal override bool Stabilizes(Direction facing, BlockPos local) => true;
+
     internal override void SaveDetails(CompoundTag tag) => tag.PutByte(TurningTag, (byte)Turning);
 
     internal override void LoadDetails(CompoundTag tag) => Turning = (CartTurning)tag.GetByte(TurningTag);

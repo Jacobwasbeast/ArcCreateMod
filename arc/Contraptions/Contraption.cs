@@ -5,6 +5,7 @@ using ArcCreate.Contraptions.Collisions;
 using ArcCreate.Contraptions.Glue;
 using ArcCreate.Contraptions.Movement;
 using ArcCreate.Contraptions.Riding;
+using ArcCreate.Contraptions.Stabilizing;
 using ArcCreate.Contraptions.Storage;
 using ArcCreate.Decoration.Doors;
 using ArcCreate.Decoration.Seats;
@@ -28,6 +29,7 @@ public abstract class Contraption
     protected Contraption()
     {
         Seats = new ContraptionSeats(this);
+        Parts = new StabilizedParts(this);
     }
 
     internal IReadOnlyDictionary<BlockPos, MovedBlock> Blocks => _blocks;
@@ -46,6 +48,7 @@ public abstract class Contraption
     }
 
     internal ContraptionSeats Seats { get; }
+    internal StabilizedParts Parts { get; }
     internal ContraptionEntity Entity { get; set; }
     internal BlockPos Anchor { get; set; }
     internal AABB Bounds { get; set; }
@@ -64,6 +67,8 @@ public abstract class Contraption
     internal virtual bool KeepsInWorld(Level level, BlockPos pos, BlockState state) => false;
 
     internal virtual bool MergesIntoWorld(Level level, BlockPos pos, BlockState state) => false;
+
+    internal virtual bool Stabilizes(Direction facing, BlockPos local) => false;
 
     internal virtual DoorControl? FindDoorControl(Level level) => null;
 

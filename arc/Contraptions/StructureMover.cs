@@ -38,6 +38,7 @@ internal static class StructureMover
 
         foreach (MovedBlock block in contraption.Blocks.Values)
             level.BlockUpdated(block.Pos + contraption.Origin, block.State.GetBlock(), true);
+        contraption.Parts.Take(level);
     }
 
     internal static void Place(Level level, Contraption contraption, StructureTransform transform)

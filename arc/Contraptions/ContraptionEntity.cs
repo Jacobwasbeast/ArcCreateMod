@@ -3,6 +3,7 @@ using ArcCreate.Contraptions.Actors;
 using ArcCreate.Contraptions.Geometry;
 using ArcCreate.Contraptions.Interactions;
 using ArcCreate.Contraptions.Networking;
+using ArcCreate.Contraptions.Stabilizing;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
 using ConsolesForever.Entities.Damage;
@@ -48,6 +49,8 @@ public abstract class ContraptionEntity : Entity
     internal abstract Vector3d ApplyRotation(Vector3d local, float partialTicks);
 
     internal abstract Vector3d ReverseRotation(Vector3d world, float partialTicks);
+
+    internal virtual float GetTurnAround(DirectionAxis axis, float partialTicks) => 0.0f;
 
     internal abstract void FollowServer(Vector3d position, float angle);
 
@@ -124,7 +127,13 @@ public abstract class ContraptionEntity : Entity
         Contraption.RebuildColliders();
         Contraption.StartActors(Level);
         if (!Level.IsClientSide)
-            Contraption.Seats.SeatBoarding();
+            JoinRiders();
+    }
+
+    private void JoinRiders()
+    {
+        Contraption.Parts.Join();
+        Contraption.Seats.SeatBoarding();
     }
 
     private void ForgetTouching()
@@ -156,6 +165,7 @@ public abstract class ContraptionEntity : Entity
 
         if (Level.IsClientSide || Removed)
             return;
+        stalls |= Contraption.Parts.AreStalled;
         Contraption.IsStalled = stalls;
         if (wasStalled == stalls)
             return;
@@ -226,6 +236,7 @@ public abstract class ContraptionEntity : Entity
         ContraptionPackets.SendDisassembly(this, transform);
         StructureMover.Place(Level, Contraption, transform);
         Contraption.Seats.PlaceInWorld(Level, transform);
+        Contraption.Parts.PlaceInWorld(transform);
         Remove();
         EjectPassengers();
         CarryTouching(transform);
@@ -294,7 +305,8 @@ public abstract class ContraptionEntity : Entity
 
     public override bool CanAddPassenger(Entity passenger)
     {
-        return Contraption != null && Contraption.Seats.Expects(passenger);
+        return passenger is StabilizedContraptionEntity ||
+               Contraption != null && Contraption.Seats.Expects(passenger);
     }
 
     public override void AddPassenger(Entity passenger)

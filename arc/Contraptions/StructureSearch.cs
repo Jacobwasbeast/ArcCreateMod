@@ -43,6 +43,14 @@ public sealed class StructureSearch
             _contraption.AddBlock(Level, pos);
     }
 
+    internal bool Stabilizes(BlockPos bearing, Direction facing)
+    {
+        if (!_contraption.Stabilizes(facing, bearing - _contraption.Origin))
+            return false;
+        _contraption.Parts.Add(bearing, facing);
+        return true;
+    }
+
     internal void Run()
     {
         while (_frontier.Count > 0)

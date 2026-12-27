@@ -75,6 +75,11 @@ public sealed class ControlledContraptionEntity : ContraptionEntity
             : _previousAngle + Angles.Shortest(_previousAngle, Angle) * partialTicks;
     }
 
+    internal override float GetTurnAround(DirectionAxis axis, float partialTicks)
+    {
+        return axis == Axis ? GetAngle(partialTicks) : 0.0f;
+    }
+
     internal override Vector3d ApplyRotation(Vector3d local, float partialTicks)
     {
         return local.Rotate(GetAngle(partialTicks), Axis);

@@ -34,6 +34,11 @@ internal sealed class BearingContraption : Contraption
 
     internal override bool IsAnchor(BlockPos pos) => pos == Anchor.Relative(Facing.GetOpposite());
 
+    internal override bool Stabilizes(Direction facing, BlockPos local)
+    {
+        return facing.Axis == Facing.Axis && (facing != Facing.GetOpposite() || local != BlockPos.Zero);
+    }
+
     protected override void OnBlockAdded(BlockState state)
     {
         if (s_sails.Contains(state.GetBlock()))

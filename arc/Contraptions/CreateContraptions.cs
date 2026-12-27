@@ -15,6 +15,7 @@ using ArcCreate.Contraptions.Movement;
 using ArcCreate.Contraptions.Networking;
 using ArcCreate.Contraptions.Pistons;
 using ArcCreate.Contraptions.Pulleys;
+using ArcCreate.Contraptions.Stabilizing;
 using ArcCreate.Contraptions.Sails;
 using ArcCreate.Contraptions.Stickers;
 using ArcCreate.Kinetics;
@@ -39,6 +40,7 @@ internal static class CreateContraptions
 
     private static readonly SailBlock[] s_sails = new SailBlock[DyeColor.ByBlockData.Length + 1];
 
+    internal static MechanicalBearingBlock MechanicalBearing { get; private set; }
     internal static EntityType<ControlledContraptionEntity> ControlledType { get; private set; }
     internal static EntityType<GantryContraptionEntity> GantryType { get; private set; }
     internal static BlockEntityType<MechanicalBearingBlockEntity> MechanicalBearingType { get; private set; }
@@ -58,17 +60,17 @@ internal static class CreateContraptions
     {
         ContraptionTypes.Register(BearingContraption.Id, () => new BearingContraption());
         ControlledType = AddMover("stationary_contraption", level => new ControlledContraptionEntity(level));
-        var bearing = CreateRegistry.AddBlock("mechanical_bearing", SoundType.Wood,
+        MechanicalBearing = CreateRegistry.AddBlock("mechanical_bearing", SoundType.Wood,
             new MechanicalBearingBlock { StressImpact = BearingImpact }, BearingHardness, BearingResistance);
         var windmill = CreateRegistry.AddBlock("windmill_bearing", SoundType.Wood,
             new WindmillBearingBlock { StressCapacity = WindmillCapacity }, BearingHardness, BearingResistance);
-        CreateRegistry.AddItem("mechanical_bearing", new KineticItem(bearing));
+        CreateRegistry.AddItem("mechanical_bearing", new KineticItem(MechanicalBearing));
         CreateRegistry.AddItem("windmill_bearing", new KineticItem(windmill));
         MechanicalBearingType = CreateRegistry.AddType("mechanical_bearing",
-            () => new MechanicalBearingBlockEntity(), bearing);
+            () => new MechanicalBearingBlockEntity(), MechanicalBearing);
         WindmillBearingType = CreateRegistry.AddType("windmill_bearing", () => new WindmillBearingBlockEntity(),
             windmill);
-        BlockMovement.Register(bearing, new BearingMovement());
+        CreateStabilizing.Register(MechanicalBearing);
         BlockMovement.Register(windmill, new WindmillMovement());
         RegisterClockwork();
         RegisterPistons();

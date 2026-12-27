@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Arc.Api.Networking;
 using ArcCreate.Contraptions.Geometry;
 using ArcCreate.Contraptions.Networking;
+using ArcCreate.Contraptions.Stabilizing;
 using ArcCreate.Decoration.Seats;
 using ConsolesForever.Core;
 using ConsolesForever.Entities;
@@ -97,7 +98,9 @@ internal sealed class ContraptionSeats
 
     internal void Carry(Entity rider)
     {
-        if (FindPlace(rider) is { } place)
+        if (rider is StabilizedContraptionEntity part)
+            part.Follow(_contraption.Entity);
+        else if (FindPlace(rider) is { } place)
             rider.SetPos(place.X, place.Y + SeatHeights.Get(rider) - SeatRise, place.Z);
     }
 
@@ -116,6 +119,12 @@ internal sealed class ContraptionSeats
         {
             if (reference.LockRef() is not { } rider)
                 continue;
+            if (rider is StabilizedContraptionEntity part)
+            {
+                part.MoveForSaving(entity.X, entity.Z);
+                continue;
+            }
+
             rider.X = entity.X;
             rider.Z = entity.Z;
         }
