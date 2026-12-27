@@ -9,10 +9,12 @@ internal class SpinningPart : RecordedPart
 {
     private const int Sides = 6;
     private readonly Direction _forward;
+    private readonly float _shiftU;
 
-    internal SpinningPart(string model, Direction forward) : base(model, Sides)
+    internal SpinningPart(string model, Direction forward, float shiftU = 0.0f) : base(model, Sides)
     {
         _forward = forward;
+        _shiftU = shiftU;
     }
 
     internal void Draw(float x, float y, float z, Direction towards, DirectionAxis axis, float degrees)
@@ -34,8 +36,9 @@ internal class SpinningPart : RecordedPart
     {
         float u = 0.0f;
         float v = 0.0f;
-        JavaBlockModels.SpriteUv(quad, GetSprite(quad), corner, ref u, ref v);
-        return (u, v);
+        TextureAtlasSprite sprite = GetSprite(quad);
+        JavaBlockModels.SpriteUv(quad, sprite, corner, ref u, ref v);
+        return (u + _shiftU * (sprite.GetU1(false) - sprite.GetU0(false)), v);
     }
 
     protected override (float X, float Y, float Z) Turn((float X, float Y, float Z) point, int list)

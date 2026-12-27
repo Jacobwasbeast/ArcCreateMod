@@ -17,6 +17,15 @@ internal static class MachineParts
     internal static SpinningPart PointingHand { get; } = new("block/deployer/hand_pointing", Direction.South);
     internal static SpinningPart HoldingHand { get; } = new("block/deployer/hand_holding", Direction.South);
 
+    internal static SpinningPart CrafterLid { get; } = MakeCrafterPart("lid");
+    internal static SpinningPart CrafterArrow { get; } = MakeCrafterPart("arrow");
+    internal static SpinningPart CrafterBeltFrame { get; } = MakeCrafterPart("belt");
+    internal static SpinningPart[] CrafterBelts { get; } =
+    {
+        MakeCrafterPart("belt_animated"), MakeCrafterPart("belt_animated", 0.25f),
+        MakeCrafterPart("belt_animated", 0.5f), MakeCrafterPart("belt_animated", 0.75f)
+    };
+
     internal static void Request(ModelLoadingContext context)
     {
         DrillHead.Request(context);
@@ -26,6 +35,15 @@ internal static class MachineParts
         PunchingHand.Request(context);
         PointingHand.Request(context);
         HoldingHand.Request(context);
+        CrafterLid.Request(context);
+        CrafterArrow.Request(context);
+        CrafterBeltFrame.Request(context);
+        CrafterBelts[0].Request(context);
+    }
+
+    private static SpinningPart MakeCrafterPart(string name, float shiftU = 0.0f)
+    {
+        return new SpinningPart("block/mechanical_crafter/" + name, Direction.West, shiftU);
     }
 
     private static SpinningPart MakeBlade(string name)

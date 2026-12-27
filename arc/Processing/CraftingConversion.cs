@@ -31,7 +31,7 @@ internal static class CraftingConversion
         return ProcessingRecipe.FromCrafting(ingredients, recipe.GetResultItem());
     }
 
-    private static bool IsManual(Recipe recipe) => recipe.Id != null && recipe.Id.EndsWith(ManualOnly);
+    internal static bool IsManual(Recipe recipe) => recipe.Id != null && recipe.Id.EndsWith(ManualOnly);
 
     private static bool IsSquare(IReadOnlyList<ItemInstance> ingredients)
     {

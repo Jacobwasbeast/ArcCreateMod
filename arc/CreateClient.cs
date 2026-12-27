@@ -61,6 +61,7 @@ public sealed class CreateClient : IClientModInitializer
         RotationRenderers.Register(renderers);
         MachineRenderers.Register(renderers);
         AssemblyTooltip.Register();
+        CrafterEdgeOutline.Register();
         foreach (BlockEntityType<TankBlockEntity> type in new[] { CreateMod.TankType, CreateMod.CreativeTankType })
         {
             renderers.Register(type, dispatcher => new TankRenderer());

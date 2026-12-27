@@ -54,7 +54,7 @@ public sealed class WrenchItem : Item
             level.PlaySound(null, pos, SoundType.NetheriteBlock.HitSound, SoundSource.Blocks, Volume,
                 RemovePitch * (pitch * 0.5f + 0.5f), SoundRange);
         }
-        else if (wrenchable is IWrenchedPart part && part.Adjust(level, pos, state, direction, hitX, hitY, hitZ) ||
+        else if (!(wrenchable is IWrenchedPart part && part.Adjust(level, pos, state, direction, hitX, hitY, hitZ)) &&
                  wrenchable.Turn(level, pos, state, direction, player))
         {
             level.PlaySound(null, pos, SoundEvents.WoodenTrapdoorClose, SoundSource.Blocks, Volume,

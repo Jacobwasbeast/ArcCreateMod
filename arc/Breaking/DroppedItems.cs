@@ -16,6 +16,13 @@ internal static class DroppedItems
             new Vec3(0.0, 0.0, 0.0));
     }
 
+    internal static void DropLoose(Level level, Vec3 at, ItemInstance stack)
+    {
+        var entity = new ItemEntity(level, at.X, at.Y, at.Z, stack);
+        entity.SetDefaultPickUpDelay();
+        level.AddEntity(entity);
+    }
+
     internal static void Drop(Level level, Vec3 at, ItemInstance stack, Vec3 motion)
     {
         var entity = new ItemEntity(level, at.X, at.Y, at.Z, stack);

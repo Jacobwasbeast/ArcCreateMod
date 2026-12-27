@@ -59,5 +59,6 @@ internal static class SpinningParts
         TunnelModel.Load(context);
         VaultModel.Load(context);
         ShapedModel.Load(context);
+        CrafterModel.Load(context);
     }
 }
