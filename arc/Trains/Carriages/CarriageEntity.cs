@@ -141,6 +141,8 @@ public sealed class CarriageEntity : OrientedContraptionEntity
                 TrainAdvancements.Crash.AwardTo(player);
     }
 
+    internal override Vector3d Strike(Entity entity, Vector3d motion) => TrainImpact.Strike(this, entity, motion);
+
     internal override void ShareSwitch(ItemInstance filter, bool isOn)
     {
         if (Carriage == null || filter.GetItem() is not BlockItem item || item.Block is not DoorBlock)

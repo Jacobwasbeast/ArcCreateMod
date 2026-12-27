@@ -89,6 +89,8 @@ public abstract class ContraptionEntity : Entity
         return MovedInteraction.Of(block.State);
     }
 
+    internal virtual Vector3d Strike(Entity entity, Vector3d motion) => motion;
+
     internal virtual void ShareSwitch(ItemInstance filter, bool isOn)
     {
     }

@@ -19,6 +19,8 @@ internal sealed class MachineDamage : DamageSource
     internal static MachineDamage Roller { get; } = new(" was flattened by a Mechanical Roller");
     internal static MachineDamage Saw { get; } = new(" got cut in half by a Mechanical Saw");
 
+    internal static MachineDamage Train(string name) => new(" was run over by " + name);
+
     public override ClientboundChatPacket GetDeathMessagePacket(LivingEntity entity)
     {
         return new ClientboundChatPacket(entity.GetNetworkName() + _death, ChatPacketMessage.Text, -1);

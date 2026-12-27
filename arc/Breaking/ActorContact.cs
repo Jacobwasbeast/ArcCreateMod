@@ -21,6 +21,8 @@ internal static class ActorContact
     {
         if (damage == null && !throws)
             return;
+        if (context.Contraption.Entity is OrientedContraptionEntity { IsSparing: true })
+            return;
         bool isClient = context.Level.IsClientSide;
         foreach (Entity entity in context.Level.GetEntitiesOfClass(typeof(Entity),
                      AABB.NewTemp(pos.X, pos.Y, pos.Z, pos.X + 1.0, pos.Y + 1.0, pos.Z + 1.0)))

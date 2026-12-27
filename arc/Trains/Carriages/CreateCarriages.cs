@@ -12,6 +12,7 @@ internal static class CreateCarriages
     {
         ContraptionTypes.Register(CarriageContraption.Id, () => new CarriageContraption());
         EntityType = CreateContraptions.AddMover("carriage_contraption", level => new CarriageEntity(level));
+        TrainImpact.Register();
         ServerPlayConnectionEvents.Disconnect.Register((handler, server) =>
         {
             if (handler.Player.GetVehicle() is CarriageEntity)

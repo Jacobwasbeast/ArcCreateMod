@@ -11,6 +11,7 @@ internal static class TrainAdvancements
     internal static Advancement LongTrain { get; private set; }
     internal static Advancement LongTravel { get; private set; }
     internal static Advancement RedSignal { get; private set; }
+    internal static Advancement Roadkill { get; private set; }
     internal static Advancement Crash { get; private set; }
     internal static Advancement BackwardsCrash { get; private set; }
 
@@ -28,6 +29,7 @@ internal static class TrainAdvancements
         LongTrain = page.Add("long_train", "minecraft:minecart");
         LongTravel = page.Add("long_travel", "create:green_seat");
         RedSignal = page.AddHidden("red_signal", "create:track_signal");
+        Roadkill = page.AddHidden("train_roadkill", "minecraft:diamond_sword");
         Crash = page.AddHidden("train_crash", "create:incomplete_track");
         BackwardsCrash = page.AddHidden("train_crash_backwards", "create:incomplete_track");
     }

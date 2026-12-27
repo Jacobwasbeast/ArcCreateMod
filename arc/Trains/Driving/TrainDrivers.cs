@@ -80,6 +80,13 @@ internal static class TrainDrivers
                 TrainAdvancements.BackwardsCrash.AwardTo(driver.Player);
     }
 
+    internal static void AwardRoadkill(Train train)
+    {
+        foreach (TrainDriver driver in s_drivers)
+            if (driver.Body.Carriage?.Train == train)
+                TrainAdvancements.Roadkill.AwardTo(driver.Player);
+    }
+
     private static void Stop(TrainDriver driver)
     {
         s_drivers.Remove(driver);

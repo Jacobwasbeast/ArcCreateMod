@@ -181,6 +181,7 @@ internal sealed class ContraptionCollider
         Vector3d allowed = WorldMovement.Limit(entity, push);
         entity.SetPos(entity.X + allowed.X, entity.Y + allowed.Y, entity.Z + allowed.Z);
         entity.HurtMarked = true;
+        motion = contraption.Strike(entity, motion);
         Vector3d carried = Vector3d.Zero;
         if (onSurface)
         {

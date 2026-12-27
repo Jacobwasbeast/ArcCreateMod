@@ -11,7 +11,10 @@ public abstract class OrientedContraptionEntity : ContraptionEntity
     private const string FacingTag = "InitialOrientation";
     private const string YawTag = "Yaw";
     private const string PitchTag = "Pitch";
+    private const int SpareTicks = 10;
     private static readonly Vector3d s_anchorOffset = new(0.5, 0.0, 0.5);
+
+    private int _sparing = SpareTicks;
 
     protected OrientedContraptionEntity(Level level) : base(level)
     {
@@ -20,6 +23,7 @@ public abstract class OrientedContraptionEntity : ContraptionEntity
     internal override Vector3d Anchor => base.Anchor - s_anchorOffset;
     internal override Vector3d PreviousAnchor => base.PreviousAnchor - s_anchorOffset;
     internal override float StalledAngle => Yaw;
+    internal bool IsSparing => _sparing > 0;
     internal Direction Facing { get; private set; } = Direction.South;
     internal float InitialYaw => Facing.ToYRot();
     internal override ContraptionRotation Rotation => Pitch != 0.0f && Yaw != 0.0f
@@ -29,6 +33,15 @@ public abstract class OrientedContraptionEntity : ContraptionEntity
     protected float Pitch { get; set; }
     protected float PreviousYaw { get; set; }
     protected float PreviousPitch { get; set; }
+
+    public override void Tick()
+    {
+        if (_sparing > 0)
+            _sparing--;
+        base.Tick();
+    }
+
+    internal void SpareNearby() => _sparing = SpareTicks;
 
     internal float GetTurn(float partialTicks) => -Angles.Between(PreviousYaw, Yaw, partialTicks);
 
