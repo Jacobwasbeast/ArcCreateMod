@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using ArcCreate.Ponder.Building;
 using ArcCreate.Ponder.Drawing;
 using ArcCreate.Ponder.Levels;
@@ -8,6 +9,7 @@ using ConsolesForever.Client;
 using ConsolesForever.Client.Gui.Components;
 using ConsolesForever.Client.Gui.Scenes;
 using ConsolesForever.Items;
+using ConsolesForever.Platform;
 using ConsolesForever.Sounds;
 using ConsolesForever.Util.Text;
 
@@ -20,8 +22,9 @@ internal sealed class PonderScene : BoardScene
     private const int PlayCell = 2;
     private const int ReplayCell = 3;
     private const int NextCell = 4;
-    private const int IconCell = 5;
-    private const int Buttons = 4;
+    private const int IndexCell = 5;
+    private const int IconCell = 6;
+    private const int Buttons = 5;
     private const float WidestPanel = 560.0f;
     private const float SlotSize = 18.0f;
     private const float TitleRoom = 22.0f;
@@ -44,6 +47,7 @@ internal sealed class PonderScene : BoardScene
     private const uint LoadingColour = 0xFFE0E0E0;
 
     private readonly PonderRequest _request;
+    private readonly IReadOnlyList<PonderEntry> _entries;
     private readonly ItemInstance _item;
     private readonly WindowPainter _windows = new();
     private SceneLoad _load;
@@ -55,6 +59,7 @@ internal sealed class PonderScene : BoardScene
     internal PonderScene(int pad, UILayer layer, PonderRequest request) : base(pad, layer)
     {
         _request = request;
+        _entries = PonderBook.Get(request.Item);
         _item = new ItemInstance(Item.ByRegistryName(request.Item));
         FocusOn(PlayCell, 0);
         Show(request.First);
@@ -84,6 +89,8 @@ internal sealed class PonderScene : BoardScene
     public override void Tick()
     {
         base.Tick();
+        if (!HasFocus(PlayerId))
+            return;
         if (_player == null)
         {
             Start();
@@ -102,7 +109,13 @@ internal sealed class PonderScene : BoardScene
 
     public override void UpdateTooltips()
     {
-        bool isMany = _request.Entries.Count > 1;
+        if (C4JInput.Instance.UsesTouch(PlayerId))
+        {
+            SetPrompts(null, null, null);
+            return;
+        }
+
+        bool isMany = _entries.Count > 1;
         SetPrompts(StringId.TooltipsSelect,
             IsStopped ? "tooltip.arccreate.ponder_play" : "tooltip.arccreate.ponder_pause",
             "tooltip.arccreate.ponder_replay", isMany ? TooltipsComponent.GlyphOnly : null,
@@ -150,13 +163,20 @@ internal sealed class PonderScene : BoardScene
             case PreviousCell when _index > 0:
                 Turn(-1);
                 break;
-            case NextCell when _index + 1 < _request.Entries.Count:
+            case NextCell when _index + 1 < _entries.Count:
                 Turn(1);
                 break;
             case ReplayCell:
                 Play(SoundEvents.UIPress);
                 Seek(0);
                 SetPaused(false);
+                break;
+            case IndexCell:
+                Play(SoundEvents.UIPress);
+                if (_request.IsFromIndex)
+                    NavigateBack();
+                else
+                    PonderScreens.OpenIndex(PlayerId, _request.Item);
                 break;
             case PlayCell:
                 Play(SoundEvents.UIPress);
@@ -170,7 +190,7 @@ internal sealed class PonderScene : BoardScene
 
     protected override void Turn(int pages)
     {
-        int next = Math.Clamp(_index + pages, 0, _request.Entries.Count - 1);
+        int next = Math.Clamp(_index + pages, 0, _entries.Count - 1);
         if (next == _index)
             return;
         Play(SoundEvents.UIPress);
@@ -201,7 +221,7 @@ internal sealed class PonderScene : BoardScene
             Seek((int)(Math.Clamp(share, 0.0f, 1.0f) * _player.Length));
     }
 
-    private bool HasNext() => _player is { HasNext: true } && _index + 1 < _request.Entries.Count;
+    private bool HasNext() => _player is { HasNext: true } && _index + 1 < _entries.Count;
 
     private void Show(int index)
     {
@@ -209,14 +229,14 @@ internal sealed class PonderScene : BoardScene
         _index = index;
         _isPaused = false;
         _wasOver = false;
-        _load = SceneLoad.Start(_request.Entries[index].Structure);
+        _load = SceneLoad.Start(_entries[index].Structure);
     }
 
     private void Start()
     {
         if (_load is not { Structure: { } structure } || Player == null)
             return;
-        _player = new ScenePlayer(Player.Level, structure, _request.Entries[_index]);
+        _player = new ScenePlayer(Player.Level, structure, _entries[_index]);
         _load = null;
     }
 
@@ -245,7 +265,7 @@ internal sealed class PonderScene : BoardScene
         float x = PanelX + Room;
         float y = PanelY + Room - 1.0f;
         Pen.Slot(painter, new BoardCell(IconCell, 0, x, y, SlotSize, SlotSize), false, _item, BoardPen.NoCount);
-        string pages = _request.Entries.Count > 1 ? _index + 1 + "/" + _request.Entries.Count : "";
+        string pages = _entries.Count > 1 ? _index + 1 + "/" + _entries.Count : "";
         float textX = x + SlotSize + Gap;
         float textY = y + SlotSize / 2.0f - TextRise;
         float room = PanelX + PanelWidth - Room - textX - painter.Width(pages) - Gap;
@@ -290,7 +310,8 @@ internal sealed class PonderScene : BoardScene
         DrawControl(painter, PreviousCell, "arccreate.ponder.previous", _index > 0);
         DrawControl(painter, PlayCell, IsStopped ? "arccreate.ponder.play" : "arccreate.ponder.pause", true);
         DrawControl(painter, ReplayCell, "arccreate.ponder.replay", true);
-        DrawControl(painter, NextCell, "arccreate.ponder.next", _index + 1 < _request.Entries.Count);
+        DrawControl(painter, NextCell, "arccreate.ponder.next", _index + 1 < _entries.Count);
+        DrawControl(painter, IndexCell, "arccreate.ponder.more", true);
     }
 
     private void DrawControl(MenuPainter painter, int kind, string label, bool isEnabled)

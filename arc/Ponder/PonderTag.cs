@@ -4,17 +4,17 @@ namespace ArcCreate.Ponder;
 
 internal sealed class PonderTag
 {
-    internal PonderTag(string name, string icon, bool isListed)
+    private const string KeyStart = "create.ponder.tag.";
+
+    internal PonderTag(string name, string icon, params string[] items)
     {
-        Name = name;
+        TitleKey = KeyStart + name;
         Icon = icon;
-        IsListed = isListed;
+        Items = items;
     }
 
-    internal string Name { get; }
-    internal string Icon { get; }
-    internal bool IsListed { get; }
-    internal List<string> Items { get; } = new();
-    internal string TitleKey => "create.ponder.tag." + Name;
+    internal string TitleKey { get; }
     internal string DescriptionKey => TitleKey + ".description";
+    internal string Icon { get; }
+    internal IReadOnlyList<string> Items { get; }
 }
