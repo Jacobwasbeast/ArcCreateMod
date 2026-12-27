@@ -25,6 +25,8 @@ public sealed class SequencedGearshiftBlockEntity : KineticBlockEntity
 
     internal Sequence Sequence { get; private set; } = new();
 
+    protected override bool SetsTurnGoal => true;
+
     private int Factor => Sequence.Get(_step)?.Factor ?? 0;
 
     public override ulong GetType() => CreateRotation.SequencerType.GetGameType();
@@ -103,6 +105,7 @@ public sealed class SequencedGearshiftBlockEntity : KineticBlockEntity
         {
             _step = Idle;
             _duration = Idle;
+            TurnGoal = null;
             RequestSync();
             if (!Level.HasNeighborSignal(Pos))
                 ShowStep(0);
@@ -111,6 +114,9 @@ public sealed class SequencedGearshiftBlockEntity : KineticBlockEntity
 
         _step = index;
         _duration = step.GetDuration(0.0f, TheoreticalSpeed);
+        TurnGoal = step.Type.Measure is { } unit
+            ? TurnTarget.At(unit, step.Value, TheoreticalSpeed * step.Factor)
+            : null;
         RequestSync();
         ShowStep(index + 1);
     }

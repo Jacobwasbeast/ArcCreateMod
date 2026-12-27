@@ -19,6 +19,7 @@ public abstract class BearingBlockEntity : GeneratorBlockEntity, IContraptionCon
     private const int SyncInterval = 3;
 
     private readonly NumberSetting _choice;
+    private readonly TurnLimit _limit = new();
     private float _angle;
     private float _angleError;
     private int _untilSync;
@@ -41,7 +42,7 @@ public abstract class BearingBlockEntity : GeneratorBlockEntity, IContraptionCon
     protected virtual int FewestSails => 0;
     protected virtual bool NeedsRotation => true;
     private Direction Facing => FacingKineticBlock.FacingOf(GetState());
-    private float DegreesNow => Speed == 0.0f ? 0.0f : TurningSpeed * DegreesPerTick;
+    private float DegreesNow => Speed == 0.0f ? 0.0f : _limit.Clamp(TurningSpeed * DegreesPerTick);
     private bool IsReturned => System.Math.Abs(_angle) is < ReturnedAngle or > FullTurn - ReturnedAngle;
 
     protected abstract bool PlacesWhenStopped(bool isReturned);
@@ -118,7 +119,11 @@ public abstract class BearingBlockEntity : GeneratorBlockEntity, IContraptionCon
         if (!IsRunning)
             return;
         if (Moved is not { IsStalled: true })
+        {
             _angle = (_angle + degrees) % FullTurn;
+            _limit.Use(DegreesNow);
+        }
+
         ApplyAngle();
     }
 
@@ -162,6 +167,7 @@ public abstract class BearingBlockEntity : GeneratorBlockEntity, IContraptionCon
         if (!IsRunning && Moved == null)
             return;
         _angle = 0.0f;
+        _limit.Clear();
         if (!NeedsRotation)
             ApplyAngle();
         Moved?.Disassemble();
@@ -176,6 +182,8 @@ public abstract class BearingBlockEntity : GeneratorBlockEntity, IContraptionCon
     {
         base.OnSpeedChanged(before);
         AssembleNextTick = true;
+        if (NeedsRotation)
+            _limit.Follow(this, TurnUnit.Degrees);
         if (Moved?.Contraption == null || before == 0.0f || System.Math.Sign(before) == System.Math.Sign(Speed))
             return;
         if (!Moved.IsStalled)
@@ -251,6 +259,7 @@ public abstract class BearingBlockEntity : GeneratorBlockEntity, IContraptionCon
         IsRunning = tag.GetBoolean(RunningTag);
         Error = AssemblyException.Load(tag);
         _choice.Load(tag);
+        _limit.Load(tag);
     }
 
     private void SaveState(CompoundTag tag)
@@ -259,5 +268,6 @@ public abstract class BearingBlockEntity : GeneratorBlockEntity, IContraptionCon
         tag.PutFloat(AngleTag, _angle);
         AssemblyException.Save(tag, Error);
         _choice.Save(tag);
+        _limit.Save(tag);
     }
 }

@@ -40,11 +40,13 @@ public abstract class KineticBlockEntity : BlockEntity, IBlockEntityClientSerial
     public bool Overstressed { get; private set; }
     public float Speed => Overstressed ? 0.0f : TheoreticalSpeed;
     internal BlockPos? Source { get; private set; }
+    internal TurnTarget? TurnGoal { get; private protected set; }
     internal int Flicker { get; private set; }
     internal bool IsGenerating => GeneratedSpeed != 0.0f;
     internal float AppliedStress => _impact * System.Math.Abs(TheoreticalSpeed);
     internal float ProvidedCapacity => _capacity * System.Math.Abs(GeneratedSpeed);
     protected virtual float GeneratedSpeed => 0.0f;
+    protected virtual bool SetsTurnGoal => false;
     protected float NetworkCapacity => _networkCapacity;
     protected float NetworkStress => _networkStress;
 
@@ -68,6 +70,7 @@ public abstract class KineticBlockEntity : BlockEntity, IBlockEntityClientSerial
         tag.Remove(SpeedTag);
         tag.Remove(SourceTag);
         tag.Remove(NetworkTag);
+        TurnTarget.Forget(tag);
     }
 
     internal BlockState GetState() => Level.GetBlockState(Pos);
@@ -169,6 +172,8 @@ public abstract class KineticBlockEntity : BlockEntity, IBlockEntityClientSerial
         Source = source.Pos;
         Join(source.Network);
         TheoreticalSpeed = speed;
+        if (!SetsTurnGoal)
+            TurnGoal = source.TurnGoal;
         OnDriven(source);
         OnSpeedChanged(before);
     }
@@ -182,6 +187,7 @@ public abstract class KineticBlockEntity : BlockEntity, IBlockEntityClientSerial
         float before = Speed;
         TheoreticalSpeed = 0.0f;
         Source = null;
+        TurnGoal = null;
         Join(null);
         OnSpeedChanged(before);
     }
@@ -291,6 +297,7 @@ public abstract class KineticBlockEntity : BlockEntity, IBlockEntityClientSerial
         base.Load(tag);
         TheoreticalSpeed = tag.GetFloat(SpeedTag);
         Source = LoadSource(tag);
+        TurnGoal = TurnTarget.Load(tag);
         if (!tag.Contains(NetworkTag))
             return;
         CompoundTag network = tag.GetCompound(NetworkTag);
@@ -309,6 +316,7 @@ public abstract class KineticBlockEntity : BlockEntity, IBlockEntityClientSerial
         base.Save(tag);
         tag.PutFloat(SpeedTag, TheoreticalSpeed);
         SaveSource(tag);
+        TurnTarget.Save(tag, TurnGoal);
         long? id = _network?.Id ?? _savedNetwork;
         if (!id.HasValue)
             return tag;

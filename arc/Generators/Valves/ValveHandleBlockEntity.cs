@@ -43,6 +43,8 @@ public sealed class ValveHandleBlockEntity : GeneratorBlockEntity, INumbered
 
     internal bool TurnsWithNetwork => _turning == 0 && Source.HasValue && Speed != 0.0f;
 
+    protected override bool SetsTurnGoal => true;
+
     protected override float GeneratedSpeed
     {
         get
@@ -87,6 +89,7 @@ public sealed class ValveHandleBlockEntity : GeneratorBlockEntity, INumbered
         _target = Math.Sign(_angle.Value) * (angle > LargeAngle ? LargeTurn : SmallTurn);
         _backwards = backwards;
         _cooldown = Cooldown;
+        TurnGoal = TurnTarget.At(TurnUnit.Degrees, angle, TurnSpeed);
         UpdateGeneratedSpeed();
         this.Sync();
     }

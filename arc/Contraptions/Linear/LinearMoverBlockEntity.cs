@@ -27,6 +27,7 @@ public abstract class LinearMoverBlockEntity : KineticBlockEntity, IContraptionC
         new NumberOption("create.contraptions.movement_mode.move_never_place", 11, IconRow));
 
     private readonly NumberSetting _mode = new(s_modes, 0);
+    private readonly TurnLimit _limit = new();
     private bool _assembleNextTick;
     private bool _isWaiting;
     private bool _forcesPosition = true;
@@ -46,7 +47,7 @@ public abstract class LinearMoverBlockEntity : KineticBlockEntity, IContraptionC
     protected virtual bool IsPassive => false;
     protected virtual float DirectedSpeed => Speed;
     private float Movement => Math.Clamp(BasicMovement + _offsetError / 2.0f, -Offset, Range - Offset);
-    protected float BasicMovement => Math.Clamp(DirectedSpeed / SpeedPerBlock, -FastestMove, FastestMove);
+    protected float BasicMovement => _limit.Clamp(Math.Clamp(DirectedSpeed / SpeedPerBlock, -FastestMove, FastestMove));
 
     NumberSetting INumbered.Number => _mode;
 
@@ -180,6 +181,12 @@ public abstract class LinearMoverBlockEntity : KineticBlockEntity, IContraptionC
             return;
         float movement = Movement;
         float next = Offset + movement;
+        if (_limit.Use(BasicMovement))
+        {
+            _forcesPosition = true;
+            RequestSync();
+        }
+
         if ((int)next != (int)Offset)
             OnCellChanged();
         if (!IsRunning)
@@ -301,6 +308,7 @@ public abstract class LinearMoverBlockEntity : KineticBlockEntity, IContraptionC
     protected override void OnSpeedChanged(float before)
     {
         base.OnSpeedChanged(before);
+        _limit.Follow(this, TurnUnit.Blocks);
         if (IsPassive)
             return;
         _assembleNextTick = true;
@@ -385,6 +393,7 @@ public abstract class LinearMoverBlockEntity : KineticBlockEntity, IContraptionC
         _isWaiting = tag.GetBoolean(WaitingTag);
         Error = AssemblyException.Load(tag);
         _mode.Load(tag);
+        _limit.Load(tag);
     }
 
     protected virtual void SaveState(CompoundTag tag)
@@ -394,5 +403,6 @@ public abstract class LinearMoverBlockEntity : KineticBlockEntity, IContraptionC
         tag.PutFloat(OffsetTag, Offset);
         AssemblyException.Save(tag, Error);
         _mode.Save(tag);
+        _limit.Save(tag);
     }
 }

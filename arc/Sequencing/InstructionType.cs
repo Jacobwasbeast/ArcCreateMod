@@ -1,4 +1,5 @@
 using System;
+using ArcCreate.Kinetics;
 
 namespace ArcCreate.Sequencing;
 
@@ -20,12 +21,12 @@ internal sealed class InstructionType
 
     internal static InstructionType TurnAngle { get; } = new("TURN_ANGLE", "turn_angle", "angle")
     {
-        Highest = 360, Start = 90, Unit = "\u00b0", IsTurning = true, PerTick = DegreesPerTick
+        Highest = 360, Start = 90, Unit = "\u00b0", Measure = TurnUnit.Degrees, PerTick = DegreesPerTick
     };
 
     internal static InstructionType TurnDistance { get; } = new("TURN_DISTANCE", "turn_distance", "distance")
     {
-        Highest = 128, Start = 5, Unit = "m", IsTurning = true, PerTick = BlocksPerTick
+        Highest = 128, Start = 5, Unit = "m", Measure = TurnUnit.Blocks, PerTick = BlocksPerTick
     };
 
     internal static InstructionType Delay { get; } = new("DELAY", "delay", "duration")
@@ -43,7 +44,8 @@ internal sealed class InstructionType
     internal string ValueKey { get; }
     internal int Highest { get; private init; }
     internal int Start { get; private init; }
-    internal bool IsTurning { get; private init; }
+    internal TurnUnit? Measure { get; private init; }
+    internal bool IsTurning => Measure.HasValue;
     private string Unit { get; init; }
     private float PerTick { get; init; }
 
