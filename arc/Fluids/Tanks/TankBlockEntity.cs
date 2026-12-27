@@ -144,6 +144,11 @@ public sealed class TankBlockEntity : MultiblockEntity, IBlockEntityClientSerial
         Cell.Set(FluidVariant.Blank, 0);
     }
 
+    protected override void CopySettings(MultiblockEntity next)
+    {
+        ((TankBlockEntity)next)._hasWindows = _hasWindows;
+    }
+
     protected override void OnReshaped()
     {
         Cell.Resize(Size * BlockCapacity);

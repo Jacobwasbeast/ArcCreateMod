@@ -6,6 +6,7 @@ namespace ArcCreate.Contraptions.Bearings;
 
 public sealed class WindmillBearingBlockEntity : BearingBlockEntity
 {
+    private const string ResumesTag = "QueueAssembly";
     private const string LastGeneratedTag = "LastGenerated";
     private const int SailsPerSpeed = 8;
     private const int FastestSpeed = 16;
@@ -15,6 +16,7 @@ public sealed class WindmillBearingBlockEntity : BearingBlockEntity
         new NumberOption("create.generic.counter_clockwise", 4, 5));
 
     private float _lastGenerated;
+    private bool _resumes;
 
     public WindmillBearingBlockEntity() : base(s_directions)
     {
@@ -45,6 +47,24 @@ public sealed class WindmillBearingBlockEntity : BearingBlockEntity
         Clone(copy);
         CopyChoice(copy);
         return copy;
+    }
+
+    internal void DisassembleForMovement()
+    {
+        if (!IsRunning)
+            return;
+        Disassemble();
+        _resumes = true;
+    }
+
+    protected override void TickServer()
+    {
+        base.TickServer();
+        if (!_resumes || IsRemoved())
+            return;
+        _resumes = false;
+        if (!IsRunning)
+            AssembleNextTick = true;
     }
 
     protected override bool PlacesWhenStopped(bool isReturned) => true;
@@ -92,10 +112,12 @@ public sealed class WindmillBearingBlockEntity : BearingBlockEntity
     private void LoadDetails(CompoundTag tag)
     {
         _lastGenerated = tag.GetFloat(LastGeneratedTag);
+        _resumes = tag.GetBoolean(ResumesTag);
     }
 
     private void SaveDetails(CompoundTag tag)
     {
         tag.PutFloat(LastGeneratedTag, _lastGenerated);
+        tag.PutBoolean(ResumesTag, _resumes);
     }
 }

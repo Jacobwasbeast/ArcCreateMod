@@ -22,11 +22,17 @@ internal static class AlignedPlacement
     }
 
     internal static InteractionResult Place(Player player, Level level, BlockPos pos, InteractionHand hand,
-        DirectionAxis except, (float X, float Y, float Z) hit, bool simulate)
+        BlockState placed, DirectionAxis except, (float X, float Y, float Z) hit, bool simulate)
     {
-        return FindSide(level, pos, except, hit) is { } side
-            ? PlaceCopy(player, level, level.GetBlockState(pos), pos.Relative(side), side, hand, simulate)
+        return FindSide(except, hit, CanFill) is { } side
+            ? PlaceCopy(player, level, placed, pos.Relative(side), side, hand, simulate)
             : InteractionResult.Fail;
+
+        bool CanFill(Direction towards)
+        {
+            BlockPos beside = pos.Relative(towards);
+            return level.GetBlockState(beside).GetBlock().MayReplaceWithPlace(level, beside);
+        }
     }
 
     internal static InteractionResult Extend(Player player, Level level, BlockPos pos, InteractionHand hand,
@@ -83,17 +89,15 @@ internal static class AlignedPlacement
         return InteractionResult.Success;
     }
 
-    private static Direction FindSide(Level level, BlockPos pos, DirectionAxis except,
-        (float X, float Y, float Z) hit)
+    internal static Direction FindSide(DirectionAxis except, (float X, float Y, float Z) hit,
+        Predicate<Direction> accepts)
     {
         Direction best = null;
         float furthest = float.MinValue;
         foreach (Direction side in Direction.Values)
         {
             float reach = Reach(side, hit);
-            BlockPos beside = pos.Relative(side);
-            if (side.Axis == except || reach <= furthest ||
-                !level.GetBlockState(beside).GetBlock().MayReplaceWithPlace(level, beside))
+            if (side.Axis == except || reach <= furthest || !accepts(side))
                 continue;
             best = side;
             furthest = reach;

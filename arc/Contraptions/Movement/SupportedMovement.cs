@@ -5,7 +5,7 @@ using ConsolesForever.Levels;
 
 namespace ArcCreate.Contraptions.Movement;
 
-internal sealed class SupportedMovement : BlockMovement
+internal sealed class SupportedMovement : BrittleMovement
 {
     private readonly Func<BlockState, Direction> _findSupport;
 
@@ -13,8 +13,6 @@ internal sealed class SupportedMovement : BlockMovement
     {
         _findSupport = findSupport;
     }
-
-    public override bool IsBrittle(BlockState state) => true;
 
     public override bool IsAttachedTowards(Level level, BlockPos pos, BlockState state, Direction side)
     {

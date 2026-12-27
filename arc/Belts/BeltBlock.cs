@@ -61,6 +61,11 @@ public sealed class BeltBlock : HorizontalKineticBlock, IWorldlyContainerHolder
 
     internal static bool HasPulley(BlockState state) => PartOf(state) != BeltPart.Middle;
 
+    internal static BlockState With(BlockState state, Direction facing, BeltSlope slope)
+    {
+        return state.SetValue(FacingProperty, facing).SetValue(Slope, slope);
+    }
+
     public override DirectionAxis GetRotationAxis(BlockState state)
     {
         if (SlopeOf(state) == BeltSlope.Sideways)

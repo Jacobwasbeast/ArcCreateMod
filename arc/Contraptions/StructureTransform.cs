@@ -39,6 +39,8 @@ public sealed class StructureTransform
 
     public BlockPos Apply(BlockPos local) => Apply(Vector3d.CentreOf(local)).ToBlockPos();
 
+    public BlockPos ApplyOffset(BlockPos offset) => Apply(offset) - Apply(BlockPos.Zero);
+
     public BlockPos Unapply(BlockPos global)
     {
         Vector3d local = Vector3d.CentreOf(global) - Vector3d.CornerOf(Offset);

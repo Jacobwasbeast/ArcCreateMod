@@ -11,6 +11,7 @@ using Arc.Api.Util;
 using ArcCreate.Belts;
 using ArcCreate.Burners;
 using ArcCreate.Contraptions;
+using ArcCreate.Contraptions.Movement;
 using ArcCreate.Crushing;
 using ArcCreate.Decoration;
 using ArcCreate.Decoration.Copper;
@@ -200,6 +201,7 @@ public sealed class CreateMod : IModInitializer
         Wrench = AddItem("wrench", new WrenchItem());
         Sandpaper = AddItem("sand_paper", new SandpaperItem());
         RedSandpaper = AddItem("red_sand_paper", new SandpaperItem());
+        RegisterMovements(crank, andesiteFunnel, brassFunnel, tank, creativeTank, vault);
         CreateRotation.Register();
         CreateMachines.Register();
         CreateFluids.Register();
@@ -289,5 +291,16 @@ public sealed class CreateMod : IModInitializer
             KineticNetworks.Clear();
             DeployerPlayer.Clear();
         });
+    }
+
+    private static void RegisterMovements(HandCrankBlock crank, FunnelBlock andesiteFunnel, FunnelBlock brassFunnel,
+        params Block[] multiblocks)
+    {
+        BlockMovement.Register(crank, HandleBlock.Movement);
+        BlockMovement.Register(Belt, new BeltMovement());
+        BlockMovement.Register(andesiteFunnel.BeltForm, new BrittleMovement());
+        BlockMovement.Register(brassFunnel.BeltForm, new BrittleMovement());
+        foreach (Block block in multiblocks)
+            BlockMovement.Register(block, new MultiblockMovement());
     }
 }

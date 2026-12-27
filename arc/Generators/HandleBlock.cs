@@ -1,3 +1,4 @@
+using ArcCreate.Contraptions.Movement;
 using ArcCreate.Kinetics;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.States;
@@ -9,6 +10,8 @@ namespace ArcCreate.Generators;
 
 public abstract class HandleBlock : FacingKineticBlock
 {
+    internal static BlockMovement Movement { get; } = new SupportedMovement(state => FacingOf(state).GetOpposite());
+
     protected HandleBlock(Material material) : base(material)
     {
     }

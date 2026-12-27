@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using ArcCreate.Contraptions;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
@@ -7,7 +8,7 @@ using ConsolesForever.Nbt;
 
 namespace ArcCreate.Multiblocks;
 
-public abstract class MultiblockEntity : BlockEntity
+public abstract class MultiblockEntity : BlockEntity, IMovedBlockEntity
 {
     internal const int MaxWidth = 3;
 
@@ -101,16 +102,46 @@ public abstract class MultiblockEntity : BlockEntity
     protected void Assemble()
     {
         if (!_isChecked)
-        {
-            _isChecked = true;
-            if (Level.HasChunkAt(ControllerPos) && FindController() == null)
-                Detach();
-        }
+            CheckShape();
 
         if (!_isLoose)
             return;
         _isLoose = false;
         new MultiblockAssembly(this).Join();
+    }
+
+    void IMovedBlockEntity.OnPlacedByContraption(StructureTransform transform)
+    {
+        _offset = transform.ApplyOffset(_offset);
+    }
+
+    private void CheckShape()
+    {
+        _isChecked = true;
+        if (IsController)
+            _isChecked = Size == 1 || new MultiblockRepair(this).Run();
+        else if (Level.HasChunkAt(ControllerPos) && FindController() == null)
+            Detach();
+    }
+
+    internal void HandOver(List<MultiblockEntity> parts, MultiblockEntity next)
+    {
+        int width = Width;
+        int length = Length;
+        next._offset = BlockPos.Zero;
+        next.Reshape(width, length);
+        CopySettings(next);
+        MoveContentTo(next);
+        foreach (MultiblockEntity part in parts)
+            if (part != next)
+                part.Attach(next);
+        next._isChecked = true;
+        next.Settle();
+        next.Arrange();
+    }
+
+    protected virtual void CopySettings(MultiblockEntity next)
+    {
     }
 
     protected void UpdateSignals()

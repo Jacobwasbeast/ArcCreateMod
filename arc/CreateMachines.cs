@@ -1,6 +1,7 @@
 using Arc.Api.BlockEntities;
 using Arc.Api.ObjectBuilder;
 using Arc.Api.Tool;
+using ArcCreate.Contraptions.Movement;
 using ArcCreate.Crafters;
 using ArcCreate.Deployers;
 using ArcCreate.Drills;
@@ -35,6 +36,8 @@ internal static class CreateMachines
         AddItem("mechanical_saw", new AlignedItem(saw));
         DeployerBlock deployer = AddMachine("deployer", SoundType.Stone,
             new DeployerBlock { StressImpact = DeployerImpact });
+        BlockMovement.Register(drill, new FrontedMovement());
+        BlockMovement.Register(saw, new FrontedMovement());
         AddItem("deployer", new DeployerItem(deployer));
         CrafterBlock crafter = AddMachine("mechanical_crafter", SoundType.Metal,
             new CrafterBlock { StressImpact = CrafterImpact }, GoldHardness);

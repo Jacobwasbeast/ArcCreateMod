@@ -46,6 +46,9 @@ internal static class StructureMover
         foreach (MovedBlock block in blocks)
             Place(level, contraption, block, transform);
         foreach (MovedBlock block in blocks)
+            if (level.GetBlockEntity(transform.Apply(block.Pos)) is IMovedBlockEntity moved)
+                moved.OnPlacedByContraption(transform);
+        foreach (MovedBlock block in blocks)
             level.BlockUpdated(transform.Apply(block.Pos), block.State.GetBlock(), true);
     }
 
@@ -80,8 +83,6 @@ internal static class StructureMover
 
         if (transform.Axis == DirectionAxis.Y)
             entity.Rotate(Rotation.Values[transform.Quarters]);
-        if (entity is IMovedBlockEntity moved)
-            moved.OnPlacedByContraption(transform);
         entity.SetChanged();
     }
 

@@ -4,14 +4,17 @@ using Arc.Api.Entity;
 using Arc.Api.Event.Lifecycle;
 using Arc.Api.ObjectBuilder;
 using Arc.Api.Registries;
+using Arc.Api.Tool;
 using ArcCreate.Contraptions.Bearings;
 using ArcCreate.Contraptions.Gantries;
 using ArcCreate.Contraptions.Movement;
 using ArcCreate.Contraptions.Networking;
 using ArcCreate.Contraptions.Pistons;
 using ArcCreate.Contraptions.Pulleys;
+using ArcCreate.Contraptions.Sails;
 using ArcCreate.Kinetics;
 using ConsolesForever.Blocks;
+using ConsolesForever.Items;
 using ConsolesForever.Levels;
 
 namespace ArcCreate.Contraptions;
@@ -25,8 +28,11 @@ internal static class CreateContraptions
     private const float PistonImpact = 4.0f;
     private const float PulleyImpact = 4.0f;
     private const float PoleHardness = 1.5f;
+    private const float SailHardness = 2.0f;
     private const int TrackRange = 320;
     private const int UpdateRate = 40;
+
+    private static readonly SailBlock[] s_sails = new SailBlock[DyeColor.ByBlockData.Length + 1];
 
     internal static EntityType<ControlledContraptionEntity> ControlledType { get; private set; }
     internal static EntityType<GantryContraptionEntity> GantryType { get; private set; }
@@ -55,9 +61,12 @@ internal static class CreateContraptions
             () => new MechanicalBearingBlockEntity(), bearing);
         WindmillBearingType = CreateRegistry.AddType("windmill_bearing", () => new WindmillBearingBlockEntity(),
             windmill);
+        BlockMovement.Register(bearing, new BearingMovement());
+        BlockMovement.Register(windmill, new WindmillMovement());
         RegisterPistons();
         RegisterPulley();
         RegisterGantry();
+        RegisterSails();
         ContraptionPackets.Register();
         var world = new ContraptionWorld();
         ServerEntityEvents.EntityLoad.Register((entity, level) => world.Add(entity));
@@ -68,6 +77,11 @@ internal static class CreateContraptions
             world.Forget(level);
             ContraptionLevel.Forget(level);
         });
+    }
+
+    internal static SailBlock FindSail(DyeColor color)
+    {
+        return s_sails[color == null ? s_sails.Length - 1 : Array.IndexOf(DyeColor.ByBlockData, color)];
     }
 
     private static EntityType<T> AddMover<T>(string name, Func<Level, T> create) where T : ContraptionEntity
@@ -132,5 +146,21 @@ internal static class CreateContraptions
             carriage);
         BlockMovement.Register(shaft, new GantryShaftMovement());
         BlockMovement.Register(carriage, new GantryCarriageMovement());
+    }
+
+    private static void RegisterSails()
+    {
+        var movement = new SailMovement();
+        for (int i = 0; i < s_sails.Length; i++)
+        {
+            var sail = new SailBlock(i < DyeColor.ByBlockData.Length ? DyeColor.ByBlockData[i] : null);
+            s_sails[i] = CreateRegistry.AddBlock(sail.Name, sail,
+                ArcBlockSettings.Of(Material.Wood).Strength(SailHardness, BearingResistance)
+                    .Sounds(SoundType.Scaffolding).NonOpaque().BreakByTool(ArcToolTags.Axes));
+            BlockMovement.Register(sail, movement);
+        }
+
+        foreach (SailBlock sail in new[] { FindSail(null), FindSail(DyeColor.White) })
+            CreateRegistry.AddItem(sail.Name, new SailItem(sail));
     }
 }

@@ -2,8 +2,10 @@ using System.Collections.Generic;
 using Arc.Api.BlockEntities;
 using Arc.Api.ObjectBuilder;
 using Arc.Api.Tool;
+using ArcCreate.Contraptions.Movement;
 using ArcCreate.Flywheels;
 using ArcCreate.Gauges;
+using ArcCreate.Generators;
 using ArcCreate.Generators.Valves;
 using ArcCreate.Generators.Wheels;
 using ArcCreate.Kinetics;
@@ -92,6 +94,7 @@ internal static class CreateRotation
                 StressCapacity = ValveHandleCapacity
             };
             ValveHandles[i] = AddKinetic(handle.Name, handle, Copper());
+            BlockMovement.Register(handle, HandleBlock.Movement);
         }
 
         ValveHandleType = AddType("valve_handle", () => new ValveHandleBlockEntity(), ValveHandles);
