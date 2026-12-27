@@ -50,5 +50,6 @@ internal static class SpinningParts
         PipeModels.Load(context);
         BeltCasingModel.Load(context);
         TunnelModel.Load(context);
+        VaultModel.Load(context);
     }
 }

@@ -3,6 +3,7 @@ using Arc.Api.BlockEntities;
 using Arc.Api.Event.Lifecycle;
 using Arc.Api.Event.Player;
 using Arc.Api.ItemGroups;
+using Arc.Api.ObjectBuilder;
 using Arc.Api.Particles;
 using Arc.Api.Registries;
 using Arc.Api.Transfer;
@@ -22,6 +23,7 @@ using ArcCreate.Logistics.Chutes;
 using ArcCreate.Logistics.Depots;
 using ArcCreate.Logistics.Funnels;
 using ArcCreate.Logistics.Tunnels;
+using ArcCreate.Logistics.Vaults;
 using ArcCreate.Machines;
 using ArcCreate.Materials;
 using ArcCreate.Multiblocks;
@@ -54,6 +56,8 @@ public sealed class CreateMod : IModInitializer
     private const float PumpImpact = 4.0f;
     private const float BurnerHardness = 3.0f;
     private const float BurnerResistance = 6.0f;
+    private const float VaultHardness = 3.0f;
+    private const float VaultResistance = 1200.0f;
 
     internal static BlockEntityType<RelayBlockEntity> RelayType { get; private set; }
     internal static BlockEntityType<GearboxBlockEntity> GearboxType { get; private set; }
@@ -78,6 +82,7 @@ public sealed class CreateMod : IModInitializer
     internal static BlockEntityType<DepotBlockEntity> DepotType { get; private set; }
     internal static BlockEntityType<ChuteBlockEntity> ChuteType { get; private set; }
     internal static BlockEntityType<FunnelBlockEntity> FunnelType { get; private set; }
+    internal static BlockEntityType<VaultBlockEntity> VaultType { get; private set; }
     internal static BlockEntityType<TunnelBlockEntity> TunnelType { get; private set; }
     internal static BlockEntityType<BrassTunnelBlockEntity> BrassTunnelType { get; private set; }
     internal static SoundEvent SpoutSound { get; private set; }
@@ -167,6 +172,9 @@ public sealed class CreateMod : IModInitializer
         AddItem("andesite_tunnel", new BlockItem(andesiteTunnel));
         BrassTunnelBlock brassTunnel = AddBlock("brass_tunnel", SoundType.Metal, new BrassTunnelBlock());
         AddItem("brass_tunnel", new BlockItem(brassTunnel));
+        VaultBlock vault = AddBlock("item_vault", new VaultBlock(), ArcBlockSettings.Of(Material.Metal)
+            .Strength(VaultHardness, VaultResistance).Sounds(SoundType.NetheriteBlock));
+        AddItem("item_vault", new MultiblockItem(vault));
         Wrench = AddItem("wrench", new WrenchItem());
         Sandpaper = AddItem("sand_paper", new SandpaperItem());
         RedSandpaper = AddItem("red_sand_paper", new SandpaperItem());
@@ -196,7 +204,9 @@ public sealed class CreateMod : IModInitializer
             brassFunnel, brassFunnel.BeltForm);
         TunnelType = AddType("andesite_tunnel", () => new TunnelBlockEntity(), andesiteTunnel);
         BrassTunnelType = AddType("brass_tunnel", () => new BrassTunnelBlockEntity(), brassTunnel);
+        VaultType = AddType("item_vault", () => new VaultBlockEntity(), vault);
         ChuteType = AddType("chute", () => new ChuteBlockEntity(), chute);
+        ItemStorage.Sided.RegisterForBlockEntity(VaultType, (entity, side) => entity.Controller?.Contents.Storage);
         FluidStorage.Sided.RegisterForBlockEntity(TankType, (entity, side) => entity.Controller?.Storage);
         FluidStorage.Sided.RegisterForBlockEntity(CreativeTankType, (entity, side) => entity.Controller?.Storage);
         FluidStorage.Sided.RegisterForBlockEntity(BasinType, (entity, side) => entity.Fluids);
@@ -229,6 +239,8 @@ public sealed class CreateMod : IModInitializer
                 kinetic.Unload();
             if (entity is IPipe holder)
                 holder.Flow.Unload();
+            if (entity is VaultBlockEntity part)
+                part.Unload();
         });
         ServerWorldEvents.Unload.Register((server, world) => KineticNetworks.Forget(world));
         ServerLifecycleEvents.ServerStopped.Register(server => KineticNetworks.Clear());

@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using Arc.Api.Client.Models;
-using Arc.Api.Client.Rendering;
 using ConsolesForever.Client.Models;
 using ConsolesForever.Core;
 
@@ -10,7 +9,6 @@ namespace ArcCreate.Rendering;
 internal sealed class TankModel : ContextualBlockModel
 {
     private const int NoSide = -1;
-    private const int Sides = 6;
 
     private readonly int[] _sides;
     private readonly JavaModelQuad[] _joined;
@@ -32,11 +30,7 @@ internal sealed class TankModel : ContextualBlockModel
 
     protected override void EmitQuads(BlockModelContext context, List<JavaModelQuad> quads)
     {
-        var isJoined = new bool[Sides];
-        if (BlockEntityRenderData.Get(context.View, context.Pos) is { } controller)
-            foreach (Direction side in Direction.Values)
-                isJoined[side.Data3D] = controller.Equals(
-                    BlockEntityRenderData.Get(context.View, context.Pos.Relative(side)));
+        bool[] isJoined = JoinedSides.Find(context);
         for (int i = 0; i < _sides.Length; i++)
         {
             if (_sides[i] != NoSide && isJoined[_sides[i]] &&
@@ -59,7 +53,6 @@ internal sealed class TankModel : ContextualBlockModel
             right = right.GetOpposite();
         }
 
-        return JoinedSprite.GetTile(isJoined[up.Data3D], isJoined[up.GetOpposite().Data3D],
-            isJoined[right.GetOpposite().Data3D], isJoined[right.Data3D]);
+        return JoinedSprite.GetTile(isJoined, up, right);
     }
 }

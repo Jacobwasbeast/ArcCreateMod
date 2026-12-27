@@ -1,5 +1,6 @@
 using ConsolesForever.Client.Models;
 using ConsolesForever.Client.Renderer.Textures;
+using ConsolesForever.Core;
 
 namespace ArcCreate.Rendering;
 
@@ -14,13 +15,24 @@ internal sealed class JoinedSprite
     private readonly int _grid;
 
     internal JoinedSprite(IIconRegister atlas, string name, int grid = Grid)
+        : this(atlas, name, name + "_connected", grid)
     {
-        _grid = grid;
-        _single = atlas.RegisterIcon(CreateMod.Id + ":block/" + name);
-        _joined = atlas.RegisterIcon(CreateMod.Id + ":block/" + name + "_connected");
     }
 
-    internal static int GetTile(bool up, bool down, bool left, bool right)
+    internal JoinedSprite(IIconRegister atlas, string single, string joined, int grid = Grid)
+    {
+        _grid = grid;
+        _single = atlas.RegisterIcon(CreateMod.Id + ":block/" + single);
+        _joined = atlas.RegisterIcon(CreateMod.Id + ":block/" + joined);
+    }
+
+    internal static int GetTile(bool[] isJoined, Direction up, Direction right)
+    {
+        return GetTile(isJoined[up.Data3D], isJoined[up.GetOpposite().Data3D],
+            isJoined[right.GetOpposite().Data3D], isJoined[right.Data3D]);
+    }
+
+    private static int GetTile(bool up, bool down, bool left, bool right)
     {
         int column = left ? right ? 2 : 3 : right ? 1 : 0;
         int row = up ? down ? 1 : 2 : down ? 0 : 3;

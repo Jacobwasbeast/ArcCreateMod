@@ -21,25 +21,43 @@ internal static class ItemStorages
     {
         using var transaction = Transaction.OpenOuter();
         var views = new List<IStorageView<ItemVariant>>();
-        storage.GetViews(transaction, views);
-        foreach (IStorageView<ItemVariant> view in views)
+        var combined = storage as ICombinedStorage;
+        int parts = combined?.PartCount ?? 1;
+        for (int part = 0; part < parts; part++)
         {
-            if (view.Resource.IsBlank || view.Amount <= 0)
-                continue;
-            ItemVariant resource = view.Resource;
-            int limit = Math.Min(most, resource.ToStack().GetMaxStackSize());
-            using Transaction attempt = transaction.OpenNested();
-            int taken = (int)storage.Extract(resource, limit, attempt);
-            if (taken == 0 || exactly && taken < most)
-                continue;
-            ItemInstance stack = resource.ToStack(taken);
-            if (!accepts(stack))
-                continue;
-            attempt.Commit();
-            transaction.Commit();
-            return stack;
+            views.Clear();
+            if (combined == null)
+                storage.GetViews(transaction, views);
+            else
+                combined.GetPartViews(part, transaction, views);
+            foreach (IStorageView<ItemVariant> view in views)
+            {
+                ItemInstance stack = Take(storage, view, most, exactly, accepts, transaction);
+                if (stack.IsEmpty())
+                    continue;
+                transaction.Commit();
+                return stack;
+            }
         }
 
         return ItemInstance.Empty;
+    }
+
+    private static ItemInstance Take(IStorage<ItemVariant> storage, IStorageView<ItemVariant> view, int most,
+        bool exactly, Predicate<ItemInstance> accepts, Transaction transaction)
+    {
+        ItemVariant resource = view.Resource;
+        if (resource.IsBlank || view.Amount <= 0)
+            return ItemInstance.Empty;
+        int limit = Math.Min(most, resource.ToStack().GetMaxStackSize());
+        using Transaction attempt = transaction.OpenNested();
+        int taken = (int)storage.Extract(resource, limit, attempt);
+        if (taken == 0 || exactly && taken < most)
+            return ItemInstance.Empty;
+        ItemInstance stack = resource.ToStack(taken);
+        if (!accepts(stack))
+            return ItemInstance.Empty;
+        attempt.Commit();
+        return stack;
     }
 }
