@@ -1,7 +1,12 @@
 {
+  "replace": false,
   "values": [
     "#c:nuggets/copper",
     "#c:nuggets/zinc",
-    "#c:nuggets/brass"
+    "#c:nuggets/brass",
+    "create:copper_nugget",
+    "create:zinc_nugget",
+    "create:brass_nugget",
+    "create:experience_nugget"
   ]
 }

@@ -1,7 +1,9 @@
 {
+  "replace": false,
   "values": [
     "#c:ingots/copper",
     "#c:ingots/zinc",
-    "#c:ingots/brass"
+    "#c:ingots/brass",
+    "#create:create_ingots"
   ]
 }

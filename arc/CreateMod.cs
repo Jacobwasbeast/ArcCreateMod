@@ -10,6 +10,7 @@ using Arc.Api.Transfer;
 using Arc.Api.Util;
 using ArcCreate.Belts;
 using ArcCreate.Burners;
+using ArcCreate.Crushing;
 using ArcCreate.Fans;
 using ArcCreate.Fluids.Drains;
 using ArcCreate.Fluids.Liquids;
@@ -52,6 +53,7 @@ public sealed class CreateMod : IModInitializer
     private const float PressImpact = 8.0f;
     private const float MixerImpact = 4.0f;
     private const float FanImpact = 2.0f;
+    private const float CrushingWheelImpact = 8.0f;
     private const int BottlesPerBucket = 4;
     private const float PumpImpact = 4.0f;
     private const float BurnerHardness = 3.0f;
@@ -85,6 +87,9 @@ public sealed class CreateMod : IModInitializer
     internal static BlockEntityType<VaultBlockEntity> VaultType { get; private set; }
     internal static BlockEntityType<TunnelBlockEntity> TunnelType { get; private set; }
     internal static BlockEntityType<BrassTunnelBlockEntity> BrassTunnelType { get; private set; }
+    internal static BlockEntityType<CrushingWheelBlockEntity> CrushingWheelType { get; private set; }
+    internal static BlockEntityType<CrusherBlockEntity> CrusherType { get; private set; }
+    internal static CrusherBlock Crusher { get; private set; }
     internal static SoundEvent SpoutSound { get; private set; }
     internal static SoundEvent SandingSound { get; private set; }
     internal static ParticleType AirFlow { get; private set; }
@@ -127,6 +132,10 @@ public sealed class CreateMod : IModInitializer
         MillstoneBlock millstone = AddBlock("millstone", SoundType.Stone,
             new MillstoneBlock { StressImpact = MillstoneImpact });
         AddItem("millstone", new KineticItem(millstone));
+        CrushingWheelBlock crushingWheel = AddBlock("crushing_wheel", SoundType.Stone,
+            new CrushingWheelBlock { StressImpact = CrushingWheelImpact });
+        AddItem("crushing_wheel", new KineticItem(crushingWheel));
+        Crusher = AddBlock("crushing_wheel_controller", SoundType.Stone, new CrusherBlock());
         PressBlock press = AddBlock("mechanical_press", SoundType.Stone, new PressBlock { StressImpact = PressImpact });
         AddItem("mechanical_press", new ProcessorItem(press));
         MixerBlock mixer = AddBlock("mechanical_mixer", SoundType.Stone, new MixerBlock { StressImpact = MixerImpact });
@@ -186,6 +195,8 @@ public sealed class CreateMod : IModInitializer
         WaterWheelType = AddType("water_wheel", () => new WaterWheelBlockEntity(), wheel);
         CreativeMotorType = AddType("motor", () => new CreativeMotorBlockEntity(), motor);
         MillstoneType = AddType("millstone", () => new MillstoneBlockEntity(), millstone);
+        CrushingWheelType = AddType("crushing_wheel", () => new CrushingWheelBlockEntity(), crushingWheel);
+        CrusherType = AddType("crushing_wheel_controller", () => new CrusherBlockEntity(), Crusher);
         PressType = AddType("mechanical_press", () => new PressBlockEntity(), press);
         MixerType = AddType("mechanical_mixer", () => new MixerBlockEntity(), mixer);
         BasinType = AddType("basin", () => new BasinBlockEntity(), basin);
@@ -224,6 +235,7 @@ public sealed class CreateMod : IModInitializer
         ChuteAir = Registry.Register(Registry.ParticleTypes, Id + ":air", ArcParticleTypes.WithData(2));
         FluidDrop = Registry.Register(Registry.ParticleTypes, Id + ":fluid_drop", ArcParticleTypes.WithData(1));
         DroppedItemAir.Register();
+        CrushedEntities.Register();
         ProcessingRecipes.Register();
         ArcItemGroupBuilder.Create(new Identifier(Id, "base")).Icon(() => new ItemInstance(wheelItem))
             .AppendItems(stacks =>

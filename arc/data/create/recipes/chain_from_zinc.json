@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "S",
+    "C",
+    "S"
+  ],
+  "key": {
+    "C": {
+      "tag": "c:ingots/zinc"
+    },
+    "S": {
+      "tag": "c:nuggets/zinc"
+    }
+  },
+  "result": {
+    "item": "minecraft:chain"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "tag": "c:dyes/black"
+    },
+    {
+      "tag": "c:strings"
+    },
+    {
+      "item": "create:cardboard"
+    }
+  ],
+  "result": {
+    "item": "minecraft:name_tag"
+  }
+}

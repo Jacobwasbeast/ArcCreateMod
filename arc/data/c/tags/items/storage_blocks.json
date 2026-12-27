@@ -1,7 +1,13 @@
 {
+  "replace": false,
   "values": [
     "#c:storage_blocks/copper",
     "#c:storage_blocks/zinc",
-    "#c:storage_blocks/brass"
+    "#c:storage_blocks/brass",
+    "create:raw_zinc_block",
+    "create:zinc_block",
+    "create:andesite_alloy_block",
+    "create:brass_block",
+    "create:experience_block"
   ]
 }

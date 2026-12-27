@@ -11,6 +11,8 @@ internal static class CreateMaterials
     private const int IronLevel = 2;
     private const float CasingHardness = 1.5f;
     private const float OreStrength = 3.0f;
+    private const float AndesiteHardness = 1.5f;
+    private const int FullLight = 15;
     private const float MetalHardness = 5.0f;
     private const float MetalResistance = 6.0f;
     private const int CopperVein = 18;
@@ -31,9 +33,25 @@ internal static class CreateMaterials
         AndesiteCasing = AddCasing("andesite_casing");
         AddCasing("copper_casing");
         BrassCasing = AddCasing("brass_casing");
-        OreGeneration.Add("copper_ore", AddOre("copper_ore", StoneLevel), CopperVein, CopperVeins, CopperBottom,
-            CopperTop);
-        OreGeneration.Add("zinc_ore", AddOre("zinc_ore", IronLevel), ZincVein, ZincVeins, ZincBottom, ZincTop);
+        Item rawZinc = CreateRegistry.AddItem("raw_zinc", new Item());
+        OreGeneration.Add("copper_ore", AddOre("copper_ore", new Block(Material.Stone), StoneLevel), CopperVein,
+            CopperVeins, CopperBottom, CopperTop);
+        OreGeneration.Add("zinc_ore", AddOre("zinc_ore", new RawOreBlock(rawZinc), IronLevel), ZincVein, ZincVeins,
+            ZincBottom, ZincTop);
+        AddCube("raw_zinc_block", ArcBlockSettings.Of(Material.Stone).Strength(MetalHardness, MetalResistance)
+            .BreakByTool(ArcToolTags.Pickaxes, IronLevel).BreakByHand(false));
+        foreach (string metal in new[]
+                 {
+                     "iron", "gold", "copper", "zinc", "osmium", "platinum", "silver", "tin", "lead", "quicksilver",
+                     "aluminum", "uranium", "nickel"
+                 })
+            CreateRegistry.AddItem("crushed_raw_" + metal, new Item());
+        AddCube("andesite_alloy_block", ArcBlockSettings.Of(Material.Stone).Strength(AndesiteHardness, MetalResistance)
+            .BreakByTool(ArcToolTags.Pickaxes).BreakByHand(false));
+        CreateRegistry.AddItem("experience_nugget", new ExperienceNuggetItem());
+        AddCube("experience_block", new ExperienceBlock(), ArcBlockSettings.Of(Material.Metal)
+            .Strength(MetalHardness, MetalResistance).Sounds(SoundType.Glass).Luminance(FullLight)
+            .BreakByTool(ArcToolTags.Pickaxes).BreakByHand(false));
         AddMetal("copper", StoneLevel);
         AddMetal("zinc", IronLevel);
         AddMetal("brass", IronLevel);
@@ -41,6 +59,14 @@ internal static class CreateMaterials
         CreateRegistry.AddItem("brass_sheet", new Item());
         CreateRegistry.AddItem("iron_sheet", new Item());
         CreateRegistry.AddItem("golden_sheet", new Item());
+        CreateRegistry.AddItem("powdered_obsidian", new Item());
+        CreateRegistry.AddItem("sturdy_sheet", new Item());
+        CreateRegistry.AddItem("pulp", new Item());
+        CreateRegistry.AddItem("cardboard", new Item());
+        CreateRegistry.AddItem("transmitter", new Item());
+        CreateRegistry.AddItem("precision_mechanism", new Item());
+        CreateRegistry.AddItem("brass_hand", new Item());
+        CreateRegistry.AddItem("crafter_slot_cover", new Item());
         CreateRegistry.AddItem("wheat_flour", new Item());
         CreateRegistry.AddItem("dough", new Item());
         CreateRegistry.AddItem("cinder_flour", new Item());
@@ -59,9 +85,9 @@ internal static class CreateMaterials
             .Sounds(SoundType.Wood));
     }
 
-    private static Block AddOre(string name, int level)
+    private static Block AddOre(string name, Block block, int level)
     {
-        return AddCube(name, ArcBlockSettings.Of(Material.Stone).Strength(OreStrength)
+        return AddCube(name, block, ArcBlockSettings.Of(Material.Stone).Strength(OreStrength)
             .BreakByTool(ArcToolTags.Pickaxes, level).BreakByHand(false));
     }
 
@@ -75,7 +101,12 @@ internal static class CreateMaterials
 
     private static Block AddCube(string name, ArcBlockSettings settings)
     {
-        Block block = CreateRegistry.AddBlock(name, new Block(settings.GetMaterial()), settings);
+        return AddCube(name, new Block(settings.GetMaterial()), settings);
+    }
+
+    private static Block AddCube(string name, Block block, ArcBlockSettings settings)
+    {
+        CreateRegistry.AddBlock(name, block, settings);
         CreateRegistry.AddItem(name, new BlockItem(block));
         return block;
     }

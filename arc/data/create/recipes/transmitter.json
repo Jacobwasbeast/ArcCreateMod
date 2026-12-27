@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " N ",
+    "LLL",
+    " R "
+  ],
+  "key": {
+    "L": {
+      "tag": "c:plates/copper"
+    },
+    "N": {
+      "item": "minecraft:redstone_torch"
+    },
+    "R": {
+      "tag": "c:dusts/redstone"
+    }
+  },
+  "result": {
+    "item": "create:transmitter"
+  }
+}

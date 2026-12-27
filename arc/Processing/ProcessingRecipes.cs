@@ -3,6 +3,7 @@ namespace ArcCreate.Processing;
 public static class ProcessingRecipes
 {
     public static RecipeBook Milling { get; private set; }
+    public static RecipeBook Crushing { get; private set; }
     public static RecipeBook Pressing { get; private set; }
     public static RecipeBook Mixing { get; private set; }
     public static RecipeBook Compacting { get; private set; }
@@ -16,6 +17,7 @@ public static class ProcessingRecipes
     internal static void Register()
     {
         Milling = new RecipeBook("milling");
+        Crushing = new RecipeBook("crushing");
         Pressing = new RecipeBook("pressing");
         Mixing = new RecipeBook("mixing", CraftingConversion.ToMixing);
         Compacting = new RecipeBook("compacting", CraftingConversion.ToCompacting);

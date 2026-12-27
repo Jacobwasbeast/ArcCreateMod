@@ -9,7 +9,7 @@
       "item": "minecraft:andesite"
     },
     "B": {
-      "item": "minecraft:iron_nugget"
+      "tag": "c:nuggets/iron"
     }
   },
   "result": {

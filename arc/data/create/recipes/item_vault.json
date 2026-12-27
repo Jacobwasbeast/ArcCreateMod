@@ -10,7 +10,7 @@
       "tag": "c:plates/iron"
     },
     "C": {
-      "item": "minecraft:barrel"
+      "tag": "c:barrels/wooden"
     }
   },
   "result": {
