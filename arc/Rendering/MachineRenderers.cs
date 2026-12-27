@@ -13,6 +13,8 @@ internal static class MachineRenderers
         renderers.Register(CreateMachines.ArmType, dispatcher => new ArmRenderer());
         renderers.Register(CreateActors.HarvesterType, dispatcher => new HarvesterRenderer());
         renderers.Register(CreateActors.RollerType, dispatcher => new RollerRenderer());
+        renderers.Register(CreateActors.ItemInterfaceType, dispatcher => new InterfaceRenderer(PortableParts.Items));
+        renderers.Register(CreateActors.FluidInterfaceType, dispatcher => new InterfaceRenderer(PortableParts.Fluids));
         BlockEntityRenderData.Register(CreateMachines.CrafterType, crafter => crafter.Inputs.LeaderPos);
     }
 }

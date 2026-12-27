@@ -9,5 +9,7 @@ internal static class ActorPainters
         ActorPainter.Register(CreateMachines.Deployer, new DeployerPainter());
         ActorPainter.Register(CreateActors.Harvester, new HarvesterPainter());
         ActorPainter.Register(CreateActors.Roller, new RollerPainter());
+        ActorPainter.Register(CreateActors.ItemInterface, new InterfacePainter(PortableParts.Items));
+        ActorPainter.Register(CreateActors.FluidInterface, new InterfacePainter(PortableParts.Fluids));
     }
 }

@@ -49,6 +49,8 @@ internal static class SpinningParts
             part.Request(context);
         MachineParts.Request(context);
         RollingParts.Request(context);
+        PortableParts.Items.Request(context);
+        PortableParts.Fluids.Request(context);
         BeltSurfaces.Request(context);
         BurnerParts.Request(context);
         RotationParts.Request(context);

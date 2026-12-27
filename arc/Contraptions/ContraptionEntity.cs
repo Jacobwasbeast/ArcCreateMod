@@ -186,7 +186,8 @@ public abstract class ContraptionEntity : Entity
             return false;
         actor.Motion = position - before;
         actor.LocalMotion = ReverseRotation(actor.Motion, 1.0f);
-        return before.ToBlockPos() != cell || actor.IsFirstMovement && actor.LocalMotion != Vector3d.Zero;
+        return before.ToBlockPos() != cell ||
+               actor.IsFirstMovement && (actor.Behaviour.StartsStill || actor.LocalMotion != Vector3d.Zero);
     }
 
     protected virtual void OnStalled()

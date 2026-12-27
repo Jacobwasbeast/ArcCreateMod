@@ -21,6 +21,8 @@
     "create:redstone_contact",
     "create:mechanical_harvester",
     "create:mechanical_plough",
-    "create:mechanical_roller"
+    "create:mechanical_roller",
+    "create:portable_fluid_interface",
+    "create:portable_storage_interface"
   ]
 }
