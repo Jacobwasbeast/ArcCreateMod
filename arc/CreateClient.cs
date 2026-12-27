@@ -19,5 +19,8 @@ public sealed class CreateClient : IClientModInitializer
         BlockEntityRendererRegistry renderers = BlockEntityRendererRegistry.Instance;
         renderers.Register(CreateMod.RelayType, dispatcher => new RelayRenderer());
         renderers.Register(CreateMod.GearboxType, dispatcher => new GearboxRenderer());
+        renderers.Register(CreateMod.CreativeMotorType, dispatcher => new MotorRenderer());
+        renderers.Register(CreateMod.HandCrankType, dispatcher => new HandCrankRenderer());
+        renderers.Register(CreateMod.WaterWheelType, dispatcher => new WaterWheelRenderer());
     }
 }

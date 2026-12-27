@@ -6,6 +6,7 @@ using Arc.Api.ItemGroups;
 using Arc.Api.ObjectBuilder;
 using Arc.Api.Registries;
 using Arc.Api.Util;
+using ArcCreate.Generators;
 using ArcCreate.Kinetics;
 using ArcCreate.Relays;
 using ConsolesForever.Blocks;
@@ -18,10 +19,16 @@ public sealed class CreateMod : IModInitializer
     internal const string Id = "create";
     private const float Hardness = 1.5f;
     private const float Resistance = 6.0f;
+    private const float CrankCapacity = 8.0f;
+    private const float WaterWheelCapacity = 32.0f;
+    private const float MotorCapacity = 16384.0f;
 
     internal static List<Item> Items { get; } = new();
     internal static BlockEntityType<RelayBlockEntity> RelayType { get; private set; }
     internal static BlockEntityType<GearboxBlockEntity> GearboxType { get; private set; }
+    internal static BlockEntityType<HandCrankBlockEntity> HandCrankType { get; private set; }
+    internal static BlockEntityType<CreativeMotorBlockEntity> CreativeMotorType { get; private set; }
+    internal static BlockEntityType<WaterWheelBlockEntity> WaterWheelType { get; private set; }
     internal static Item VerticalGearbox { get; private set; }
 
     public void OnInitialize()
@@ -31,13 +38,25 @@ public sealed class CreateMod : IModInitializer
         CogwheelBlock cogwheel = AddBlock("cogwheel", SoundType.Wood, new CogwheelBlock(CogSize.Small));
         AddItem("cogwheel", new KineticItem(cogwheel));
         CogwheelBlock large = AddBlock("large_cogwheel", SoundType.Wood, new CogwheelBlock(CogSize.Large));
-        Item largeItem = AddItem("large_cogwheel", new KineticItem(large));
+        AddItem("large_cogwheel", new KineticItem(large));
         GearboxBlock gearbox = AddBlock("gearbox", SoundType.Wood, new GearboxBlock());
         AddItem("gearbox", new KineticItem(gearbox));
         VerticalGearbox = AddItem("vertical_gearbox", new VerticalGearboxItem(gearbox));
+        HandCrankBlock crank = AddBlock("hand_crank", SoundType.Wood,
+            new HandCrankBlock { StressCapacity = CrankCapacity });
+        AddItem("hand_crank", new KineticItem(crank));
+        WaterWheelBlock wheel = AddBlock("water_wheel", SoundType.Wood,
+            new WaterWheelBlock { StressCapacity = WaterWheelCapacity });
+        Item wheelItem = AddItem("water_wheel", new KineticItem(wheel));
+        CreativeMotorBlock motor = AddBlock("creative_motor", SoundType.Stone,
+            new CreativeMotorBlock { StressCapacity = MotorCapacity });
+        AddItem("creative_motor", new KineticItem(motor));
         RelayType = AddType("simple_kinetic", () => new RelayBlockEntity(), shaft, cogwheel, large);
         GearboxType = AddType("gearbox", () => new GearboxBlockEntity(), gearbox);
-        ArcItemGroupBuilder.Create(new Identifier(Id, "base")).Icon(() => new ItemInstance(largeItem))
+        HandCrankType = AddType("hand_crank", () => new HandCrankBlockEntity(), crank);
+        WaterWheelType = AddType("water_wheel", () => new WaterWheelBlockEntity(), wheel);
+        CreativeMotorType = AddType("motor", () => new CreativeMotorBlockEntity(), motor);
+        ArcItemGroupBuilder.Create(new Identifier(Id, "base")).Icon(() => new ItemInstance(wheelItem))
             .AppendItems(stacks =>
             {
                 foreach (Item item in Items)

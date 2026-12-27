@@ -20,12 +20,12 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Part Include="shaft;cogwheel;large_cogwheel;gearbox" />
+    <Part Include="shaft;cogwheel;large_cogwheel;gearbox;hand_crank;water_wheel;creative_motor" />
     <CreateArt Include="@(Part->'$(Generated)blockstates/%(Identity).json')" Base="$(Generated)" />
     <CreateArt Include="@(Part->'$(Generated)models/item/%(Identity).json')" Base="$(Generated)" />
     <CreateArt Include="$(Generated)models/item/vertical_gearbox.json;$(Generated)lang/en_us.json" Base="$(Generated)" />
-    <CreateArt Include="$(Art)models/block/block.json;$(Art)models/block/shaft*.json;$(Art)models/block/cogwheel*.json;$(Art)models/block/large_cogwheel*.json;$(Art)models/block/gearbox/*" Base="$(Art)" />
-    <CreateTexture Include="andesite_casing;axis;axis_top;cogwheel;cogwheel_axis;gearbox;large_cogwheel" />
+    <CreateArt Include="$(Art)models/block/block.json;$(Art)models/block/large_wheels.json;$(Art)models/block/shaft*.json;$(Art)models/block/cogwheel*.json;$(Art)models/block/large_cogwheel*.json;$(Art)models/block/gearbox/*;$(Art)models/block/hand_crank/*;$(Art)models/block/water_wheel/*;$(Art)models/block/creative_motor/*" Base="$(Art)" />
+    <CreateTexture Include="andesite_casing;andesite_casing_short;axis;axis_top;cogwheel;cogwheel_axis;creative_casing;creative_motor;flap_display_front;funnel/andesite_funnel_frame;gearbox;large_cogwheel;smooth_dark_log_top;waterwheel_metal" />
     <CreateArt Include="@(CreateTexture->'$(Art)textures/block/%(Identity).png')" Base="$(Art)" />
     <None Include="../LICENSE.md" Link="LICENSE.md" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
