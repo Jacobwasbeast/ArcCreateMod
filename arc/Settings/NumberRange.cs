@@ -16,6 +16,7 @@ internal sealed class NumberRange
     {
         NameKey = nameKey;
         Options = options;
+        CopyKey = options[0].NameKey;
         Lowest = 0;
         Highest = options.Length - 1;
     }
@@ -36,6 +37,7 @@ internal sealed class NumberRange
     internal int Lowest { get; init; } = 1;
     internal int Highest { get; }
     internal NumberSides Sides { get; init; }
+    internal string CopyKey { get; init; } = CopyKeys.Number;
     internal NumberWord Word { get; init; }
 
     internal int Clamp(int value)

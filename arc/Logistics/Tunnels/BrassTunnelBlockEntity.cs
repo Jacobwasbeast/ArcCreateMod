@@ -101,7 +101,10 @@ public sealed class BrassTunnelBlockEntity : TunnelBlockEntity, IFiltered
 
     FilterSlot? IFiltered.FindFilterSlot(Direction side) => BrassTunnelSlots.Find(State, side);
 
-    ItemFilter IFiltered.FindFilter(Direction side) => FindFilter(side);
+    ItemFilter IFiltered.FindFilter(Direction side)
+    {
+        return side.Axis == DirectionAxis.Y ? null : FindFilter(side);
+    }
 
     void IFiltered.OnFilterChanged()
     {
@@ -109,7 +112,11 @@ public sealed class BrassTunnelBlockEntity : TunnelBlockEntity, IFiltered
 
     internal void ChangeMode(int step)
     {
-        TunnelMode mode = TunnelMode.Get(Mode.Id + step);
+        ChangeMode(TunnelMode.Get(Mode.Id + step));
+    }
+
+    internal void ChangeMode(TunnelMode mode)
+    {
         FindGroup();
         foreach (BrassTunnelBlockEntity tunnel in _group)
             tunnel.SetMode(mode);

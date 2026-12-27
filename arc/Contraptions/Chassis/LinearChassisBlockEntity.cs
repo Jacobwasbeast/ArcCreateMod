@@ -9,7 +9,7 @@ namespace ArcCreate.Contraptions.Chassis;
 public sealed class LinearChassisBlockEntity : ChassisBlockEntity
 {
     private static readonly NumberRange s_range =
-        new("create.contraptions.chassis.range", CreateChassis.BlocksUnit, FurthestReach);
+        new("create.contraptions.chassis.range", CreateChassis.BlocksUnit, FurthestReach) { CopyKey = CopyKeys.Reach };
 
     public LinearChassisBlockEntity() : base(s_range)
     {

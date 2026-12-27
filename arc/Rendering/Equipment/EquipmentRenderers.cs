@@ -1,3 +1,6 @@
+using Arc.Api.Client.Models;
+using Arc.Api.Util;
+using ArcCreate.Equipment.Clipboards;
 using Arc.Api.Client.Rendering;
 using ArcCreate.Equipment.Backtanks;
 using ArcCreate.Equipment.Toolboxes;
@@ -33,5 +36,7 @@ internal static class EquipmentRenderers
         ShaperOutline.Register();
         ShaperBeam.Register();
         ToolbeltMarkers.Register();
+        ItemModelRegistry.RegisterPredicate(CreateClipboards.Clipboard, new Identifier(CreateMod.Id, "clipboard_type"),
+            (stack, level, holder) => (float)ClipboardContent.GetKind(stack));
     }
 }

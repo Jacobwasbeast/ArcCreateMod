@@ -25,6 +25,7 @@
     "create:pulse_extender",
     "create:pulse_timer",
     "create:cart_assembler",
-    "create:redstone_link"
+    "create:redstone_link",
+    "create:clipboard"
   ]
 }

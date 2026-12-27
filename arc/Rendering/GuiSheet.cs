@@ -19,6 +19,7 @@ internal sealed class GuiSheet
 
     internal static GuiSheet Widgets { get; } = new("widgets");
     internal static GuiSheet Icons { get; } = new("icons");
+    internal static GuiSheet Clipboard { get; } = new("clipboard");
 
     internal static GuiRegion GetIcon(int column, int row)
     {

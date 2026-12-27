@@ -210,5 +210,13 @@
   "arccreate.cannon.on": "On",
   "arccreate.cannon.off": "Off",
   "arccreate.checklist.needed": "Still needed:",
-  "arccreate.checklist.ready": "In storage:"
+  "arccreate.checklist.ready": "In storage:",
+  "tooltip.arccreate.write": "Write",
+  "tooltip.arccreate.check": "Check",
+  "tooltip.arccreate.uncheck": "Uncheck",
+  "tooltip.arccreate.erase_checked": "Erase Checked",
+  "tooltip.arccreate.copy_entries": "Copy Entries",
+  "tooltip.arccreate.copy_settings": "Copy Settings",
+  "tooltip.arccreate.paste_settings": "Paste Settings",
+  "arccreate.clipboard.new_entry": "New Entry"
 }

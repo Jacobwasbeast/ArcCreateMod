@@ -50,6 +50,7 @@ internal sealed class FilterAmount
                 "create.schedule.condition.threshold.items", most)
             {
                 Sides = s_sides,
+                CopyKey = CopyKeys.Filter,
                 Word = new NumberWord(most, "*", "create.logistics.filter.any_amount_short")
             };
         return ranges;

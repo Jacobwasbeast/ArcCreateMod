@@ -1,6 +1,7 @@
 using ArcCreate.Equipment.Backtanks;
 using ArcCreate.Equipment.Cannons;
 using ArcCreate.Equipment.Cardboard;
+using ArcCreate.Equipment.Clipboards;
 using ArcCreate.Equipment.Diving;
 using ArcCreate.Equipment.Grips;
 using ArcCreate.Equipment.Growing;
@@ -23,5 +24,6 @@ internal static class CreateEquipment
         SymmetryWandItem.Register();
         WorldshaperItem.Register();
         CreateToolboxes.Register();
+        CreateClipboards.Register();
     }
 }

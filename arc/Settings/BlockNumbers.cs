@@ -80,11 +80,16 @@ internal static class BlockNumbers
         if (!SettingRights.MayChange(player, pos) || level.GetBlockEntity(pos) is not INumbered numbered ||
             !SettingRights.Owns(player, numbered))
             return;
-        var changed = new List<INumbered>();
+        var members = new List<INumbered>();
         if (isForGroup && numbered is INumberedGroup group)
-            group.CollectGroup(changed);
+            group.CollectGroup(members);
         else
-            changed.Add(numbered);
+            members.Add(numbered);
+        Set(level, pos, members, value);
+    }
+
+    internal static void Set(Level level, BlockPos pos, List<INumbered> changed, int value)
+    {
         changed.RemoveAll(member => !member.Number.Set(value));
         if (changed.Count == 0)
             return;

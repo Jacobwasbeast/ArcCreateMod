@@ -17,7 +17,10 @@ public sealed class SpeedControllerBlockEntity : KineticBlockEntity, INumbered
     private const float SlotDepth = 15.5f;
 
     private static readonly NumberRange s_range = new("create.kinetics.speed_controller.rotation_speed",
-        "create.generic.unit.rpm", (int)RotationPropagator.MaxSpeed) { Sides = TurnDirections.Sides };
+        "create.generic.unit.rpm", (int)RotationPropagator.MaxSpeed)
+    {
+        Sides = TurnDirections.Sides, CopyKey = CopyKeys.Speed
+    };
 
     private readonly NumberSetting _target = new(s_range, StartSpeed);
 

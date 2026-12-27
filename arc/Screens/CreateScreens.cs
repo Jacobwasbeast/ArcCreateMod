@@ -3,6 +3,7 @@ using Arc.Api.Client.Screen;
 using Arc.Api.Util;
 using ArcCreate.Contraptions;
 using ArcCreate.Contraptions.Elevators;
+using ArcCreate.Equipment.Clipboards;
 using ArcCreate.Equipment.Symmetry;
 using ArcCreate.Equipment.Worldshaping;
 using ArcCreate.Logistics.Ejectors;
@@ -10,6 +11,7 @@ using ArcCreate.Logistics.Filters;
 using ArcCreate.Redstone.Detectors;
 using ArcCreate.Redstone.DisplayLinks;
 using ArcCreate.Rendering.Equipment;
+using ArcCreate.Screens.Clipboards;
 using ArcCreate.Screens.Filters;
 using ArcCreate.Sequencing;
 using ArcCreate.Settings;
@@ -39,6 +41,7 @@ internal static class CreateScreens
     private static ClientScreenType s_symmetry;
     private static ClientScreenType s_worldshaper;
     private static ClientScreenType s_toolbelt;
+    private static ClientScreenType s_clipboard;
 
     internal static int NumberId => s_number.SceneId;
     internal static int SequenceId => s_sequence.SceneId;
@@ -50,6 +53,7 @@ internal static class CreateScreens
     internal static int SymmetryId => s_symmetry.SceneId;
     internal static int WorldshaperId => s_worldshaper.SceneId;
     internal static int ToolbeltId => s_toolbelt.SceneId;
+    internal static int ClipboardId => s_clipboard.SceneId;
 
     internal static void Register()
     {
@@ -75,6 +79,8 @@ internal static class CreateScreens
             (pad, data, layer) => new WorldshaperScene(pad, layer, (WorldshaperRequest)data));
         s_toolbelt = ClientScreenType.Register(new Identifier(CreateMod.Id, "toolbelt"),
             (pad, data, layer) => new ToolbeltScene(pad, layer, (ToolbeltRequest)data));
+        s_clipboard = ClientScreenType.Register(new Identifier(CreateMod.Id, "clipboard"),
+            (pad, data, layer) => new ClipboardScene(pad, layer, (ClipboardRequest)data));
         ToolbeltKey.Register();
         ToolbeltButton.Register();
         BlockNumbers.Opening += OpenNumber;
@@ -84,7 +90,10 @@ internal static class CreateScreens
         DisplayLinkItem.Answered += ShowAnswer;
         SymmetryWandItem.Opening += OpenSymmetry;
         WorldshaperItem.Opening += OpenWorldshaper;
+        ClipboardItem.Opening += OpenClipboard;
+        ClipboardBlock.Opening += OpenClipboard;
         ButtonPromptCallback.Event.Register(ShowPrompt);
+        ClipboardPrompts.Register();
         ScreenRegistry.Register(CreateFilters.ListMenuType,
             (handler, inventory, title) => new ListFilterScreen(handler, inventory, title));
         ScreenRegistry.Register(CreateFilters.AttributeMenuType,
@@ -155,6 +164,21 @@ internal static class CreateScreens
         ItemInstance shaper = player.GetItemInHand(hand);
         s_worldshaper.Open(local.UserIndex, new WorldshaperRequest(hand, shaper.GetHoverName(),
             WorldshaperRenderer.GetIcon(shaper), ShaperSettings.Of(shaper) ?? ShaperSettings.Start));
+    }
+
+    private static void OpenClipboard(Player player, ItemInstance clipboard)
+    {
+        if (player is LocalPlayer local)
+            s_clipboard.Open(local.UserIndex,
+                new ClipboardRequest(ClipboardContent.Of(clipboard), player.Inventory.Selected, null));
+    }
+
+    private static void OpenClipboard(Player player, BlockPos pos)
+    {
+        if (player is LocalPlayer local && player.Level.GetBlockEntity(pos) is ClipboardBlockEntity clipboard)
+            s_clipboard.Open(local.UserIndex,
+                new ClipboardRequest(clipboard.Content == null ? null : ClipboardContent.Load(clipboard.Content.Save()),
+                    player.Inventory.Selected, pos));
     }
 
     private static void ShowAnswer(Player player, string key)

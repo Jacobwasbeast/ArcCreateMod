@@ -1,7 +1,6 @@
 using System;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
-using ConsolesForever.Blocks.Containers;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
 using ConsolesForever.Levels;
@@ -38,6 +37,14 @@ public sealed class PulseBlock : GateBlock, IEntityBlock
     {
         if (!level.IsClientSide && IsPowering(state) != isPowering)
             Change(level, pos, state.SetValue(Powering, isPowering));
+    }
+
+    internal static bool IsInverted(BlockState state) => state.GetValue(Inverted);
+
+    internal void SetInverted(Level level, BlockPos pos, BlockState state, bool isInverted)
+    {
+        if (IsInverted(state) != isInverted)
+            Change(level, pos, state.SetValue(Inverted, isInverted));
     }
 
     protected override bool IsOn(BlockState state) => IsPowering(state) ^ state.GetValue(Inverted);

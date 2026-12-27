@@ -39,14 +39,19 @@ internal static class BlockFilters
         ItemFilter filter = filtered.FindFilter(hit.Direction);
         if (filter.Item.GetItem() is FilterItem && !(player.IsCreative() && Carries(player, filter.Item)))
             player.Inventory.PlaceItemBackInInventory(level, filter.Item.Copy());
-        filter.Set(held);
-        filtered.OnFilterChanged();
+        Set((BlockEntity)filtered, filtered, hit.Direction, held);
         if (held.GetItem() is FilterItem && !player.IsCreative())
             held.Shrink(1);
-        level.BlockEntityChanged(pos, (BlockEntity)filtered);
-        filtered.Sync();
         level.PlaySound(null, pos, SoundEvents.ItemframeAddItem, SoundSource.Blocks, Volume, Pitch, SoundRange);
         return InteractionResult.Success;
+    }
+
+    internal static void Set(BlockEntity entity, IFiltered filtered, Direction side, ItemInstance item)
+    {
+        filtered.FindFilter(side).Set(item);
+        filtered.OnFilterChanged();
+        entity.Level.BlockEntityChanged(entity.GetBlockPos(), entity);
+        filtered.Sync();
     }
 
     internal static IFiltered FindOpened(Player player, LevelSource level, InteractionHand hand, HitResult hit)

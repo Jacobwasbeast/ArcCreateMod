@@ -19,7 +19,7 @@ public abstract class PulseBlockEntity : BlockEntity, ITickable, INumbered
     private static readonly NumberRange s_range = new("create.logistics.redstone_interval", StepsPerUnit,
         new NumberUnit("create.generic.unit.ticks", "t", 1),
         new NumberUnit("create.generic.unit.seconds", "s", 20),
-        new NumberUnit("create.generic.unit.minutes", "m", 1200)) { Lowest = ShortestDelay };
+        new NumberUnit("create.generic.unit.minutes", "m", 1200)) { Lowest = ShortestDelay, CopyKey = CopyKeys.Timing };
 
     private readonly NumberSetting _delay;
 

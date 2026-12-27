@@ -10,7 +10,7 @@ namespace ArcCreate.Contraptions.Chassis;
 public sealed class RadialChassisBlockEntity : ChassisBlockEntity
 {
     private static readonly NumberRange s_range =
-        new("create.contraptions.chassis.radius", CreateChassis.BlocksUnit, FurthestReach);
+        new("create.contraptions.chassis.radius", CreateChassis.BlocksUnit, FurthestReach) { CopyKey = CopyKeys.Reach };
 
     public RadialChassisBlockEntity() : base(s_range)
     {
