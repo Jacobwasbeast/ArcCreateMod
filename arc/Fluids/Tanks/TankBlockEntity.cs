@@ -19,10 +19,10 @@ public sealed class TankBlockEntity : MultiblockEntity, IBlockEntityClientSerial
     ITickable, IHeatUser
 {
     internal const long BlockCapacity = 8 * FluidConstants.Bucket;
+    internal const string ContentTag = "Content";
 
     private const int MaxHeight = 32;
     private const string WindowTag = "Window";
-    private const string ContentTag = "Content";
     private const string BoilerTag = "Boiler";
     private const int SyncInterval = 8;
 

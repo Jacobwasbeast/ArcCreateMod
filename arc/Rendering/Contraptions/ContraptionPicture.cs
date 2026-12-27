@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using ArcCreate.Contraptions;
 using ArcCreate.Contraptions.Actors;
@@ -14,7 +13,7 @@ using ConsolesForever.Nbt;
 
 namespace ArcCreate.Rendering.Contraptions;
 
-internal sealed class ContraptionPicture : IDisposable
+internal sealed class ContraptionPicture : IContraptionPicture
 {
     private const int CellBits = 2;
 
@@ -33,6 +32,17 @@ internal sealed class ContraptionPicture : IDisposable
     internal int Version { get; }
     internal Dictionary<BlockPos, BlockEntity> Entities { get; } = new();
     internal IReadOnlyList<RecordedCell> Cells => _cells;
+
+    public BlockEntity Find(BlockPos local)
+    {
+        return Entities.TryGetValue(local, out BlockEntity entity) ? entity : null;
+    }
+
+    public void Reload(MovedBlock block)
+    {
+        if (Find(block.Pos) is { } entity)
+            Load(entity, block);
+    }
 
     public void Dispose()
     {

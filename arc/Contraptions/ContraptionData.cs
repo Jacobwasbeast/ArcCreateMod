@@ -27,6 +27,7 @@ internal static class ContraptionData
 
     internal static CompoundTag Save(Contraption contraption, bool forClients)
     {
+        contraption.Storage.Write();
         var tag = new CompoundTag();
         tag.PutString(TypeTag, contraption.TypeId);
         tag.PutLong(AnchorTag, contraption.Anchor.CompressBlockPos());

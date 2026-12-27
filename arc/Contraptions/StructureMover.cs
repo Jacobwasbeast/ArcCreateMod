@@ -42,6 +42,7 @@ internal static class StructureMover
 
     internal static void Place(Level level, Contraption contraption, StructureTransform transform)
     {
+        contraption.Storage.Write();
         List<MovedBlock> blocks = SortForRemoval(contraption);
         blocks.Reverse();
         foreach (MovedBlock block in blocks)
@@ -67,6 +68,7 @@ internal static class StructureMover
         {
             level.LevelEvent(LevelEvent.ParticlesDestroyBlock, pos, Block.GetStateId(state));
             state.GetBlock().SpawnResources(level, pos, state, 0);
+            contraption.Storage.DropContents(level, block.Pos, pos);
             return;
         }
 
@@ -74,6 +76,7 @@ internal static class StructureMover
         level.SetBlock(pos, state, (int)UpdateFlag.All, false);
         if (level.GetBlockEntity(pos) is not { } entity)
             return;
+        entity.SetLevel(level);
         if (block.Data != null)
         {
             CompoundTag data = block.Data.Copy();

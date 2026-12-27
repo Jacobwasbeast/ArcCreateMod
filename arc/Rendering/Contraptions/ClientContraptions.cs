@@ -47,6 +47,7 @@ internal static class ClientContraptions
         ChassisReachDisplay.Register();
         GlueOutlines.Register();
         var world = new ContraptionWorld();
+        MovedBlockAim.Register(world);
         ClientEntityEvents.EntityLoad.Register((entity, level) => world.Add(entity));
         ClientEntityEvents.EntityUnload.Register((entity, level) =>
         {
@@ -85,6 +86,12 @@ internal static class ClientContraptions
             BlockPos pos = buf.ReadBlockPos();
             BlockState state = Block.StateById(buf.ReadVarInt());
             entity.Contraption.SetState(pos, state);
+        });
+        Receive(ContraptionPackets.BlockData, (entity, buf) =>
+        {
+            BlockPos pos = buf.ReadBlockPos();
+            if (buf.ReadNbt() is { } data)
+                entity.ShowBlockData(pos, data);
         });
         Receive(ContraptionPackets.Disassembly, (entity, buf) => entity.CarryTouching(StructureTransform.Read(buf)));
     }

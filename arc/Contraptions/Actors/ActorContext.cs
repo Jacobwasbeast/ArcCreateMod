@@ -1,4 +1,5 @@
 using ArcCreate.Contraptions.Geometry;
+using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Levels;
 using ConsolesForever.Nbt;
@@ -36,6 +37,8 @@ public sealed class ActorContext
     public bool Stalls { get; set; }
     public bool IsDisabled { get; internal set; }
     internal bool IsFirstMovement { get; set; } = true;
+
+    internal BlockEntity FindShown() => Contraption.Entity.Picture?.Find(Block.Pos);
 
     public Vector3d Turn(Vector3d local) => Contraption.Entity.ApplyRotation(local, 1.0f);
 

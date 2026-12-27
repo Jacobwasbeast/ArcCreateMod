@@ -2,13 +2,13 @@ using System;
 using System.Collections.Generic;
 using Arc.Api.Transfer;
 
-namespace ArcCreate.Logistics.Vaults;
+namespace ArcCreate.Logistics;
 
-internal sealed class VaultStorage : ICombinedStorage
+internal sealed class CountedStorage : ICombinedStorage
 {
-    private readonly List<VaultInventory> _inventories;
+    private readonly IReadOnlyList<CountedInventory> _inventories;
 
-    internal VaultStorage(List<VaultInventory> inventories)
+    internal CountedStorage(IReadOnlyList<CountedInventory> inventories)
     {
         _inventories = inventories;
     }

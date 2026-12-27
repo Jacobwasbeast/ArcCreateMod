@@ -6,20 +6,18 @@ using ConsolesForever.Menus.Containers;
 
 namespace ArcCreate.Logistics.Vaults;
 
-internal sealed class VaultContents : SimpleContainer, IWorldlyContainer
+internal sealed class VaultContents : JoinedInventory, IWorldlyContainer
 {
     private const int LowestSignal = 1;
     private const int SignalRange = 14;
 
-    private readonly List<VaultInventory> _inventories;
     private int[] _slots;
 
-    internal VaultContents(List<VaultInventory> inventories, bool isComplete)
-        : base("block.create.item_vault", "", false, 0)
+    internal VaultContents(List<CountedInventory> parts, bool isComplete)
+        : base(VaultBlock.ContainerName, parts, VaultBlock.Slots)
     {
-        _inventories = inventories;
         IsCurrent = isComplete;
-        Storage = new VaultStorage(inventories);
+        Storage = new CountedStorage(parts);
     }
 
     internal bool IsCurrent { get; private set; }
@@ -30,15 +28,13 @@ internal sealed class VaultContents : SimpleContainer, IWorldlyContainer
         get
         {
             float filled = 0.0f;
-            foreach (VaultInventory inventory in _inventories)
-                filled += inventory.FilledStacks;
+            foreach (CountedInventory part in Parts)
+                filled += part.FilledStacks;
             return filled == 0.0f ? 0 : (int)(filled / GetContainerSize() * SignalRange) + LowestSignal;
         }
     }
 
     internal void Retire() => IsCurrent = false;
-
-    public override uint GetContainerSize() => (uint)(_inventories.Count * VaultInventory.Capacity);
 
     public int[] GetSlotsForFace(Direction face)
     {
@@ -53,44 +49,4 @@ internal sealed class VaultContents : SimpleContainer, IWorldlyContainer
     public bool CanPlaceItemThroughFace(int slot, ItemInstance item, Direction face) => true;
 
     public bool CanTakeItemThroughFace(int slot, ItemInstance item, Direction face) => true;
-
-    public override bool IsEmpty()
-    {
-        foreach (VaultInventory inventory in _inventories)
-            if (!inventory.IsEmpty())
-                return false;
-        return true;
-    }
-
-    public override ItemInstance GetItem(uint slot) => Find(slot).GetItem(slot % VaultInventory.Capacity);
-
-    public override ItemInstance RemoveItem(uint slot, int count)
-    {
-        return Find(slot).RemoveItem(slot % VaultInventory.Capacity, count);
-    }
-
-    public override ItemInstance RemoveItemNoUpdate(int slot)
-    {
-        return Find((uint)slot).RemoveItemNoUpdate(slot % VaultInventory.Capacity);
-    }
-
-    public override void SetItem(uint slot, ItemInstance item)
-    {
-        Find(slot).SetItem(slot % VaultInventory.Capacity, item);
-    }
-
-    public override void SetChanged()
-    {
-        foreach (VaultInventory inventory in _inventories)
-            inventory.SetChanged();
-    }
-
-    public override void ClearContent()
-    {
-        foreach (VaultInventory inventory in _inventories)
-            inventory.ClearContent();
-        SetChanged();
-    }
-
-    private VaultInventory Find(uint slot) => _inventories[(int)(slot / VaultInventory.Capacity)];
 }

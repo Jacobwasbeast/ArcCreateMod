@@ -15,6 +15,9 @@ namespace ArcCreate.Logistics.Vaults;
 
 public sealed class VaultBlock : BaseEntityBlock, IWorldlyContainerHolder, IWrenchable
 {
+    internal const string ContainerName = "block.create.item_vault";
+    internal const int Slots = 20;
+
     public VaultBlock() : base(Material.Metal)
     {
         StoresAllStates = true;

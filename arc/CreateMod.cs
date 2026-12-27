@@ -250,6 +250,8 @@ public sealed class CreateMod : IModInitializer
             ItemVariant.Of(PotionUtils.SetPotion(new ItemInstance(GameItems.Potion), Potions.Water)),
             FluidVariant.Of(Blocks.Water), FluidConstants.Bucket / BottlesPerBucket);
         CreateContraptions.Register();
+        CreateMovedBlocks.Register();
+        CreateMovedBlocks.RegisterStorage(vault, depot, tank, creativeTank);
         SpoutTargets.RegisterDefaults();
         SpoutSound = AddSound("spout");
         SandingSound = AddSound("sanding_short");

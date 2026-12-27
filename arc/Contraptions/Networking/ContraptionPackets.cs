@@ -19,6 +19,7 @@ internal static class ContraptionPackets
     internal static Identifier Data { get; } = new(CreateMod.Id, "contraption_data");
     internal static Identifier Stall { get; } = new(CreateMod.Id, "contraption_stall");
     internal static Identifier Block { get; } = new(CreateMod.Id, "contraption_block");
+    internal static Identifier BlockData { get; } = new(CreateMod.Id, "contraption_block_data");
     internal static Identifier Disassembly { get; } = new(CreateMod.Id, "contraption_disassembly");
     internal static Identifier Gantry { get; } = new(CreateMod.Id, "gantry_contraption");
     internal static Identifier Motion { get; } = new(CreateMod.Id, "client_motion");
@@ -85,6 +86,15 @@ internal static class ContraptionPackets
         buf.WriteBlockPos(local);
         buf.WriteVarInt(ConsolesForever.Blocks.Block.GetStateId(state));
         SendToTracking(entity, Block, buf);
+    }
+
+    internal static void SendBlockData(ContraptionEntity entity, MovedBlock block)
+    {
+        PacketByteBuf buf = PacketByteBufs.Create();
+        buf.WriteVarInt(entity.Id);
+        buf.WriteBlockPos(block.Pos);
+        buf.WriteNbt(block.ClientData);
+        SendToTracking(entity, BlockData, buf);
     }
 
     internal static void SendDisassembly(ContraptionEntity entity, StructureTransform transform)

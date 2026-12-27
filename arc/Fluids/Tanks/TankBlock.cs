@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using Arc.Api.Transfer;
+using ArcCreate.Contraptions;
+using ArcCreate.Contraptions.Storage;
 using ArcCreate.Multiblocks;
 using ArcCreate.Wrenches;
 using ConsolesForever.Blocks;
@@ -11,7 +13,7 @@ using ConsolesForever.Levels;
 
 namespace ArcCreate.Fluids.Tanks;
 
-public sealed class TankBlock : BaseEntityBlock, IWrenchable
+public sealed class TankBlock : BaseEntityBlock, IWrenchable, IMovedFluidHolder
 {
     private const int LitLight = 12;
 
@@ -101,6 +103,13 @@ public sealed class TankBlock : BaseEntityBlock, IWrenchable
         if (_isCreative)
             tank.Fill(poured);
         return true;
+    }
+
+    MovedFluid IMovedFluidHolder.Mount(MovedBlock block)
+    {
+        return MultiblockEntity.ReadControllerSize(block.Data) is int size
+            ? new MovedFluid(block, TankBlockEntity.ContentTag, size * TankBlockEntity.BlockCapacity, _isCreative)
+            : null;
     }
 
     public override int ConvertBlockStateToLegacyData(BlockState state) => 0;

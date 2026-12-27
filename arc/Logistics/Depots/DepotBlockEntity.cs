@@ -14,6 +14,7 @@ using ConsolesForever.Items;
 using ConsolesForever.Levels;
 using ConsolesForever.Nbt;
 using ConsolesForever.Sounds;
+using Random = ConsolesForever.Util.Math.Random;
 
 namespace ArcCreate.Logistics.Depots;
 
@@ -44,6 +45,34 @@ public sealed class DepotBlockEntity : BlockEntity, IBlockEntityClientSerializab
     {
         Container = new DepotContainer(this, () => _changed = true);
         _drop = stack => Block.PopResource(Level, Pos, stack);
+    }
+
+    internal static ItemInstance LoadHeld(CompoundTag tag)
+    {
+        return tag.Contains(ItemTag) ? BeltItem.Load(tag.GetCompound(ItemTag)).Stack : ItemInstance.Empty;
+    }
+
+    internal static void SaveHeld(CompoundTag tag, ItemInstance stack, Random random)
+    {
+        if (stack.IsEmpty())
+        {
+            tag.Remove(ItemTag);
+            return;
+        }
+
+        BeltItem item;
+        if (tag.Contains(ItemTag))
+        {
+            item = BeltItem.Load(tag.GetCompound(ItemTag));
+            item.Stack = stack;
+        }
+        else
+        {
+            item = new BeltItem(stack, random);
+            item.PlaceAt(Middle);
+        }
+
+        tag.Put(ItemTag, item.Save());
     }
 
     internal DepotContainer Container { get; }

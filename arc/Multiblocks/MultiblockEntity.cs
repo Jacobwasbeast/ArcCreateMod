@@ -41,6 +41,14 @@ public abstract class MultiblockEntity : BlockEntity, IMovedBlockEntity
             : origin.Offset(first, second, along);
     }
 
+    internal static int? ReadControllerSize(CompoundTag tag)
+    {
+        if (tag.GetInt(OffsetXTag) != 0 || tag.GetInt(OffsetYTag) != 0 || tag.GetInt(OffsetZTag) != 0)
+            return null;
+        int width = Math.Clamp(tag.GetInt(WidthTag), 1, MaxWidth);
+        return width * width * Math.Max(1, tag.GetInt(LengthTag));
+    }
+
     internal abstract int GetMaxLength(int width);
 
     internal abstract void Arrange();

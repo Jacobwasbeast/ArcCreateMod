@@ -4,6 +4,7 @@ using ArcCreate.Contraptions.Actors;
 using ArcCreate.Contraptions.Collisions;
 using ArcCreate.Contraptions.Glue;
 using ArcCreate.Contraptions.Movement;
+using ArcCreate.Contraptions.Storage;
 using ArcCreate.Kinetics;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
@@ -17,10 +18,12 @@ public abstract class Contraption
 {
     private readonly Dictionary<BlockPos, MovedBlock> _blocks = new();
     private readonly List<ActorContext> _actors = new();
+    private MovedStorage _storage;
 
     internal IReadOnlyDictionary<BlockPos, MovedBlock> Blocks => _blocks;
     internal List<ActorContext> Actors => _actors;
     internal ContraptionGlue Glue { get; } = new();
+    internal MovedStorage Storage => _storage ??= new MovedStorage(this);
     internal ColliderList Colliders { get; } = new();
     internal ContraptionEntity Entity { get; set; }
     internal BlockPos Anchor { get; set; }
@@ -49,6 +52,7 @@ public abstract class Contraption
         BlockPos local = pos - Origin;
         BlockState state = level.GetBlockState(pos);
         BlockEntity entity = level.GetBlockEntity(pos);
+        MovedStorage.Prepare(entity);
         state = BlockMovement.Of(state).Capture(level, pos, state);
         if (!Add(new MovedBlock(local, state, SaveEntity(entity), SaveForClients(entity))))
             return;

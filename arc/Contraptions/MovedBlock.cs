@@ -17,5 +17,5 @@ public sealed class MovedBlock
     public BlockPos Pos { get; }
     public BlockState State { get; internal set; }
     public CompoundTag Data { get; internal set; }
-    internal CompoundTag ClientData { get; }
+    internal CompoundTag ClientData { get; set; }
 }

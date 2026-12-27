@@ -17,7 +17,7 @@ public sealed class VaultBlockEntity : MultiblockEntity, IBlockEntityClientSeria
     private const int LengthPerWidth = 3;
     private const int UnknownSignal = -1;
 
-    private readonly VaultInventory _inventory;
+    private readonly CountedInventory _inventory;
     private VaultContents _contents;
     private bool _changed;
     private bool _signalChanged = true;
@@ -25,7 +25,7 @@ public sealed class VaultBlockEntity : MultiblockEntity, IBlockEntityClientSeria
 
     public VaultBlockEntity()
     {
-        _inventory = new VaultInventory(MarkChanged);
+        _inventory = new CountedInventory(VaultBlock.ContainerName, VaultBlock.Slots, MarkChanged);
     }
 
     internal VaultBlockEntity Controller => (VaultBlockEntity)FindController();
@@ -106,7 +106,7 @@ public sealed class VaultBlockEntity : MultiblockEntity, IBlockEntityClientSeria
     {
         DirectionAxis axis = MainAxis;
         var parts = new List<VaultBlockEntity>(Size);
-        var inventories = new List<VaultInventory>(Size);
+        var inventories = new List<CountedInventory>(Size);
         for (int along = 0; along < Length; along++)
             for (int first = 0; first < Width; first++)
                 for (int second = 0; second < Width; second++)

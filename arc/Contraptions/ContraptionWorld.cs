@@ -7,6 +7,8 @@ namespace ArcCreate.Contraptions;
 
 internal sealed class ContraptionWorld
 {
+    private static readonly List<ContraptionEntity> s_none = new();
+
     private readonly Dictionary<Level, List<ContraptionEntity>> _loaded = new();
     private readonly ContraptionCollider _collider = new();
 
@@ -29,6 +31,11 @@ internal sealed class ContraptionWorld
         if (entity is ContraptionEntity contraption &&
             _loaded.TryGetValue(entity.Level, out List<ContraptionEntity> loaded))
             loaded.Remove(contraption);
+    }
+
+    internal IReadOnlyList<ContraptionEntity> GetLoaded(Level level)
+    {
+        return _loaded.TryGetValue(level, out List<ContraptionEntity> loaded) ? loaded : s_none;
     }
 
     internal void Tick(Level level)

@@ -3,18 +3,16 @@ using Arc.Api.Transfer;
 using ConsolesForever.Items;
 using ConsolesForever.Menus.Containers;
 
-namespace ArcCreate.Logistics.Vaults;
+namespace ArcCreate.Logistics;
 
-internal sealed class VaultInventory : SimpleContainer
+internal class CountedInventory : SimpleContainer
 {
-    internal const int Capacity = 20;
-
     private readonly Action _changed;
     private bool _isCounted;
     private int _occupied;
     private float _filled;
 
-    internal VaultInventory(Action changed) : base("block.create.item_vault", "", false, Capacity)
+    internal CountedInventory(string name, int slots, Action changed = null) : base(name, "", false, slots)
     {
         _changed = changed;
         Storage = InventoryStorage.Of(this);
@@ -27,7 +25,7 @@ internal sealed class VaultInventory : SimpleContainer
         get
         {
             Count();
-            return _occupied < Capacity;
+            return _occupied < Size;
         }
     }
 
@@ -49,7 +47,7 @@ internal sealed class VaultInventory : SimpleContainer
     public override void SetChanged()
     {
         _isCounted = false;
-        _changed();
+        _changed?.Invoke();
     }
 
     internal int CountRoomBeside(ItemVariant resource)
@@ -57,7 +55,7 @@ internal sealed class VaultInventory : SimpleContainer
         int room = 0;
         if (IsEmpty())
             return room;
-        for (uint slot = 0; slot < Capacity; slot++)
+        for (uint slot = 0; slot < Size; slot++)
         {
             ItemInstance stack = GetItem(slot);
             if (!stack.IsEmpty() && resource.Matches(stack))
@@ -74,7 +72,7 @@ internal sealed class VaultInventory : SimpleContainer
         _isCounted = true;
         _occupied = 0;
         _filled = 0.0f;
-        for (uint slot = 0; slot < Capacity; slot++)
+        for (uint slot = 0; slot < Size; slot++)
         {
             ItemInstance stack = GetItem(slot);
             if (stack.IsEmpty())

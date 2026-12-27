@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using ArcCreate.Contraptions.Actors;
 using ArcCreate.Contraptions.Geometry;
@@ -35,7 +34,7 @@ public abstract class ContraptionEntity : Entity
     }
 
     internal Contraption Contraption { get; private set; }
-    internal IDisposable Picture { get; set; }
+    internal IContraptionPicture Picture { get; set; }
     internal bool IsStalled => Contraption is { IsStalled: true };
     internal Vector3d Position => new(X, Y, Z);
     internal virtual Vector3d Anchor => Position;
@@ -106,6 +105,8 @@ public abstract class ContraptionEntity : Entity
         _previous = Position;
         if (!_isStarted)
             StartMoving();
+        if (!Level.IsClientSide)
+            Contraption.Storage.Tick();
         TickContraption();
         base.Tick();
     }
@@ -196,6 +197,14 @@ public abstract class ContraptionEntity : Entity
     {
         Contraption.SetState(local, state);
         ContraptionPackets.SendBlock(this, local, state);
+    }
+
+    internal void ShowBlockData(BlockPos local, CompoundTag data)
+    {
+        if (!Contraption.Blocks.TryGetValue(local, out MovedBlock block))
+            return;
+        block.ClientData = data;
+        Picture?.Reload(block);
     }
 
     internal void Disassemble()
