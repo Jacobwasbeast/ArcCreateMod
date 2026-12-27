@@ -32,8 +32,6 @@ internal sealed class ArmSelection
     {
         ClientPlayNetworking.RegisterGlobalReceiver(ArmPackets.Request,
             (client, handler, buffer, sender) => Send(client, handler, buffer.ReadBlockPos(), sender));
-        ClientPlayNetworking.RegisterGlobalReceiver(ArmPackets.Order,
-            (client, handler, buffer, sender) => ShowOrder(client, handler, ArmOrder.Get(buffer.ReadVarInt())));
     }
 
     internal bool Follow(Player player, HitResult hit)
@@ -95,13 +93,6 @@ internal sealed class ArmSelection
         for (int pad = 0; pad < Pads; pad++)
             if (client.LocalPlayers[pad]?.PacketListener == handler)
                 s_all[pad].Send(arm, pad, sender);
-    }
-
-    private static void ShowOrder(Minecraft client, ClientPacketListener handler, ArmOrder order)
-    {
-        for (int pad = 0; pad < Pads; pad++)
-            if (client.LocalPlayers[pad]?.PacketListener == handler)
-                client.LocalPlayers[pad].DisplayClientMessage(order.Key, true);
     }
 
     private static void Tell(int pad, string key, string first, string second = "")

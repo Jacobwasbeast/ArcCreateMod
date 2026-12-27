@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using ArcCreate.Kinetics;
+using ArcCreate.Notices;
 using ArcCreate.Wrenches;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
@@ -72,7 +73,7 @@ public sealed class ArmBlock : KineticBlock
             return false;
         arm.ChangeOrder();
         if (player is ServerPlayer user)
-            ArmPackets.ShowOrder(user, arm.Order);
+            PlayerNotice.Tell(user, arm.Order.Key);
         return true;
     }
 

@@ -12,7 +12,6 @@ internal static class ArmPackets
     private const double FarthestPlayer = 12.0;
 
     internal static Identifier Request { get; } = new(CreateMod.Id, "arm_request");
-    internal static Identifier Order { get; } = new(CreateMod.Id, "arm_order");
     internal static Identifier Points { get; } = new(CreateMod.Id, "arm_points");
 
     internal static void Register()
@@ -25,12 +24,6 @@ internal static class ArmPackets
     {
         if (player.Connection != null)
             ServerPlayNetworking.Send(player, Request, PacketByteBufs.Create().WriteBlockPos(arm));
-    }
-
-    internal static void ShowOrder(ServerPlayer player, ArmOrder order)
-    {
-        if (player.Connection != null)
-            ServerPlayNetworking.Send(player, Order, PacketByteBufs.Create().WriteVarInt(order.Id));
     }
 
     internal static PacketByteBuf Write(BlockPos arm, ListTag points)

@@ -11,6 +11,7 @@ using ArcCreate.Decoration.Bells;
 using ArcCreate.Fluids.Liquids;
 using ArcCreate.Fluids.Tanks;
 using ArcCreate.Kinetics;
+using ArcCreate.Notices;
 using ArcCreate.Rendering;
 using ArcCreate.Rendering.Contraptions;
 using ArcCreate.Rendering.Souls;
@@ -97,6 +98,7 @@ public sealed class CreateClient : IClientModInitializer
         }
 
         RailTints.Register();
+        ClientNotices.Register();
         ClientContraptions.Register();
         ParticleFactoryRegistry.Instance.Register(CreateMod.AirFlow, sprites => new AirFlowProvider(sprites));
         ParticleFactoryRegistry.Instance.Register(CreateMod.ChuteAir, sprites => new ChuteAirProvider(sprites));

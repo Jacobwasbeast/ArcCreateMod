@@ -1,3 +1,4 @@
+using ArcCreate.Notices;
 using ArcCreate.Wrenches;
 using ConsolesForever.Core;
 using ConsolesForever.Entities.Players;
@@ -26,7 +27,7 @@ internal static class FilterClick
             return true;
         if (filtered is ISelectiveFilter selective && !selective.AllowsFilter(held))
         {
-            player.DisplayClientMessage(InvalidKey, true);
+            PlayerNotice.Tell(player, InvalidKey);
             level.PlaySound(null, pos, SoundEvents.NoteBass, SoundSource.Blocks, 1.0f, DenyPitch, SoundRange);
             return true;
         }
