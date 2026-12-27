@@ -10,6 +10,7 @@ internal sealed class RailwayData : VersionedSavedData
 
     private const string GraphsTag = "Graphs";
     private const string GroupsTag = "Groups";
+    private const string TrainsTag = "Trains";
 
     internal RailwayData(string id) : base(id)
     {
@@ -32,6 +33,7 @@ internal sealed class RailwayData : VersionedSavedData
             foreach (EdgePoint point in graph.Points)
                 if (point is SignalBoundary signal)
                     signal.LinkGroups(Railway);
+        Railway.Trains.Load(tag.GetList(TrainsTag, Tag.TagCompound));
     }
 
     protected override void Write(CompoundTag tag)
@@ -45,5 +47,6 @@ internal sealed class RailwayData : VersionedSavedData
         foreach (TrackGraph graph in Railway.Graphs)
             graphs.Add(GraphData.Save(graph));
         tag.Put(GraphsTag, graphs);
+        tag.Put(TrainsTag, Railway.Trains.Save());
     }
 }

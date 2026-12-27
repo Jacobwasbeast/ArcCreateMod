@@ -1,11 +1,12 @@
 using System;
 using ArcCreate.Trains.Signals;
+using ArcCreate.Trains.Stations;
 
 namespace ArcCreate.Trains.Graph;
 
 internal sealed class EdgePointKind
 {
-    private static readonly EdgePointKind[] s_all = new EdgePointKind[1];
+    private static readonly EdgePointKind[] s_all = new EdgePointKind[2];
 
     private readonly Func<EdgePoint> _create;
 
@@ -17,6 +18,7 @@ internal sealed class EdgePointKind
     }
 
     internal static EdgePointKind Signal { get; } = new(0, () => new SignalBoundary());
+    internal static EdgePointKind Station { get; } = new(1, () => new StationPoint());
 
     internal int Id { get; }
 

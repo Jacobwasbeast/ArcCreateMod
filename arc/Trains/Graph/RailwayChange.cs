@@ -14,5 +14,8 @@ internal enum RailwayChange
     AddPoint,
     RemovePoint,
     ShowGroup,
-    HideGroup
+    HideGroup,
+    AddTrain,
+    RemoveTrain,
+    DescribeTrain
 }

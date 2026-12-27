@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using ArcCreate.Trains.Running;
 using ArcCreate.Trains.Signals;
 using ConsolesForever.Core;
 using ConsolesForever.Levels;
@@ -14,9 +15,15 @@ internal sealed class Railway
     private readonly Random _random = new();
     private int _lastNodeId;
 
+    internal Railway()
+    {
+        Trains = new RailwayTrains(this);
+    }
+
     internal static Railway Client { get; set; } = new();
     internal static Railway Server { get; set; }
 
+    internal RailwayTrains Trains { get; }
     internal RailwayFeed Feed { get; init; }
     internal Action Changed { get; init; }
     internal Dictionary<long, TrackGraph>.ValueCollection Graphs => _graphs.Values;
@@ -80,6 +87,13 @@ internal sealed class Railway
         return null;
     }
 
+    internal void Announce(EdgePoint point)
+    {
+        if (FindGraphOf(point) is { } graph)
+            Feed?.AddPoint(graph, point);
+        MarkChanged();
+    }
+
     internal TrackGraph CreateGraph()
     {
         var graph = new TrackGraph(this, TakeId());
@@ -119,6 +133,7 @@ internal sealed class Railway
     internal void Merge(TrackGraph kept, TrackGraph other)
     {
         kept.Absorb(other);
+        Trains.Follow(other, kept);
         Remove(other);
     }
 
@@ -130,15 +145,17 @@ internal sealed class Railway
             TrackGraph part = graph.Split(parts[i][0], TakeId());
             AddOwnGroup(part);
             Add(part);
+            Trains.FollowPart(graph, part);
         }
     }
 
     internal void Tick(MinecraftServer server)
     {
         foreach (SignalGroup group in _groups.Values)
-            group.Reserver = null;
+            group.Clear();
         foreach (TrackGraph graph in _graphs.Values)
             graph.Tick(true);
+        Trains.Tick();
         foreach (TrackGraph graph in _graphs.Values)
             graph.Tick(false);
         Feed.Send(server);

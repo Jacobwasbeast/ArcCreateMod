@@ -142,6 +142,8 @@ internal sealed class SignalBoundary : EdgePoint
 
     internal SignalMode GetMode(BlockPos pos) => _modes[_blocks[true].ContainsKey(pos)];
 
+    internal SignalMode GetMode(bool isFirst) => _modes[isFirst];
+
     internal SignalMode GetMode(TrackNode side) => _modes[IsPrimary(side)];
 
     internal void SwitchMode(BlockPos pos)
@@ -235,7 +237,7 @@ internal sealed class SignalBoundary : EdgePoint
         }
     }
 
-    private bool IsForcedRed(bool isFirst)
+    internal bool IsForcedRed(bool isFirst)
     {
         foreach (bool isForced in _blocks[isFirst].Values)
             if (isForced)

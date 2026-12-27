@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Arc.Api.Networking;
 using Arc.Api.Util;
 using ArcCreate.Trains.Curves;
+using ArcCreate.Trains.Running;
 using ArcCreate.Trains.Signals;
 using ConsolesForever.Server;
 using ConsolesForever.Server.Players;
@@ -78,6 +79,26 @@ internal sealed class RailwayFeed
 
     internal void HideGroup(long id) => Begin(RailwayChange.HideGroup).WriteLong(id);
 
+    internal void AddTrain(Train train)
+    {
+        PacketByteBuf buffer = Begin(RailwayChange.AddTrain).WriteLong(train.Id).WriteBoolean(train.IsDoubleEnded)
+            .WriteVarInt(train.Carriages.Count);
+        foreach (Carriage carriage in train.Carriages)
+            buffer.WriteBoolean(carriage.LeadingBogey.IsLarge).WriteVarInt(carriage.Spacing)
+                .WriteBoolean(carriage.TrailingBogey.IsLarge);
+        foreach (int spacing in train.Spacings)
+            buffer.WriteVarInt(spacing);
+        DescribeTrain(train);
+    }
+
+    internal void DescribeTrain(Train train)
+    {
+        Begin(RailwayChange.DescribeTrain).WriteLong(train.Id).WriteString(train.Name).WriteByte(train.Look)
+            .WriteByte(train.MapColor);
+    }
+
+    internal void RemoveTrain(Train train) => Begin(RailwayChange.RemoveTrain).WriteLong(train.Id);
+
     internal void Send(MinecraftServer server)
     {
         if (_full.Count == 0 && _current.WriterIndex() == 0)
@@ -96,6 +117,8 @@ internal sealed class RailwayFeed
             feed.ShowGroup(group);
         foreach (TrackGraph graph in railway.Graphs)
             feed.Describe(graph);
+        foreach (Train train in railway.Trains.All)
+            feed.AddTrain(train);
         foreach (PacketByteBuf packet in feed.TakePackets())
             ServerPlayNetworking.Send(player, Channel, packet);
     }

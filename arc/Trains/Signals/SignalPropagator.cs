@@ -73,8 +73,10 @@ internal static class SignalPropagator
 
         if (edge.Data.FindNext(EdgePointKind.Signal, signal.GetPositionOn(edge)) is SignalBoundary near)
         {
-            if (meet(edge.From, near))
-                edge.Data.RefreshCrossings(graph);
+            if (!meet(edge.From, near))
+                return;
+            edge.Data.RefreshCrossings(graph);
+            graph.Railway.Trains.NoticeSignals(graph, edge);
             return;
         }
 
@@ -125,5 +127,6 @@ internal static class SignalPropagator
     {
         graph.Railway.Feed.ChangeEdge(graph, edge);
         graph.Railway.Feed.ChangeEdge(graph, edge.Opposite);
+        graph.Railway.Trains.NoticeSignals(graph, edge);
     }
 }

@@ -32,6 +32,8 @@ internal readonly record struct TrackNodeLocation(int X, int Y, int Z, int Lift,
         return Round(first.X * 2.0) == Round(second.X * 2.0) && Round(first.Z * 2.0) == Round(second.Z * 2.0);
     }
 
+    internal bool IsSamePlace(TrackNodeLocation other) => this == other with { Dimension = Dimension };
+
     internal IEnumerable<BlockPos> FindAdjacent()
     {
         var found = new HashSet<BlockPos>();

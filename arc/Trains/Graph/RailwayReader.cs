@@ -1,7 +1,9 @@
 using System.Collections.Generic;
 using Arc.Api.Networking;
 using ArcCreate.Trains.Curves;
+using ArcCreate.Trains.Running;
 using ArcCreate.Trains.Signals;
+using ArcCreate.Trains.Travel;
 
 namespace ArcCreate.Trains.Graph;
 
@@ -29,6 +31,15 @@ internal static class RailwayReader
                 return;
             case RailwayChange.AddGraph:
                 railway.Add(new TrackGraph(railway, buffer.ReadLong()));
+                return;
+            case RailwayChange.AddTrain:
+                railway.Trains.Add(ReadTrain(railway, buffer));
+                return;
+            case RailwayChange.RemoveTrain:
+                railway.Trains.Remove(buffer.ReadLong());
+                return;
+            case RailwayChange.DescribeTrain:
+                DescribeTrain(railway, buffer);
                 return;
         }
 
@@ -71,6 +82,42 @@ internal static class RailwayReader
                 graph.ForgetPoint(buffer.ReadLong());
                 break;
         }
+    }
+
+    private static Train ReadTrain(Railway railway, PacketByteBuf buffer)
+    {
+        long id = buffer.ReadLong();
+        bool isDoubleEnded = buffer.ReadBoolean();
+        var carriages = new Carriage[buffer.ReadVarInt()];
+        for (int i = 0; i < carriages.Length; i++)
+            carriages[i] = ReadCarriage(buffer);
+        var spacings = new int[carriages.Length - 1];
+        for (int i = 0; i < spacings.Length; i++)
+            spacings[i] = buffer.ReadVarInt();
+        return new Train(railway, id, null, carriages, spacings, isDoubleEnded);
+    }
+
+    private static Carriage ReadCarriage(PacketByteBuf buffer)
+    {
+        TrainBogey first = MakeBogey(buffer.ReadBoolean());
+        int spacing = buffer.ReadVarInt();
+        TrainBogey second = MakeBogey(buffer.ReadBoolean());
+        return new Carriage(first, spacing == 0 ? null : second, spacing);
+    }
+
+    private static TrainBogey MakeBogey(bool isLarge) => new(isLarge, new TravellingPoint(), new TravellingPoint());
+
+    private static void DescribeTrain(Railway railway, PacketByteBuf buffer)
+    {
+        Train train = railway.Trains.Find(buffer.ReadLong());
+        string name = buffer.ReadString();
+        int look = buffer.ReadUnsignedByte();
+        int color = buffer.ReadUnsignedByte();
+        if (train == null)
+            return;
+        train.Name = name;
+        train.Look = look;
+        train.MapColor = color;
     }
 
     private static void SplitOff(TrackGraph graph, TrackNode seed, long id)

@@ -13,6 +13,11 @@ internal static class TrackParts
     internal static SpinningPart StationMarker { get; } = new("block/track_overlay/station", Direction.UP);
     internal static SpinningPart ObserverMarker { get; } = new("block/track_overlay/observer", Direction.UP);
 
+    internal static SpinningPart AssemblyMarker { get; } = new("block/track_overlay/assembling", Direction.UP);
+    internal static SpinningPart RaisedFlag { get; } = new("block/track_station/flag_on", Direction.UP);
+    internal static SpinningPart LoweredFlag { get; } = new("block/track_station/flag_off", Direction.UP);
+    internal static SpinningPart AssemblyFlag { get; } = new("block/track_station/flag_assemble", Direction.UP);
+
     internal static SpinningPart FindMarker(EdgePointKind kind)
     {
         return kind == EdgePointKind.Signal ? SignalMarker : StationMarker;
@@ -21,7 +26,10 @@ internal static class TrackParts
     internal static void Request(ModelLoadingContext context)
     {
         foreach (SpinningPart part in new[]
-                     { SignalOn, SignalOff, SignalMarker, DoubleMarker, StationMarker, ObserverMarker })
+                 {
+                     SignalOn, SignalOff, SignalMarker, DoubleMarker, StationMarker, ObserverMarker, AssemblyMarker,
+                     RaisedFlag, LoweredFlag, AssemblyFlag
+                 })
             part.Request(context);
     }
 }

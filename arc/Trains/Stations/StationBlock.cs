@@ -1,0 +1,66 @@
+using ArcCreate.Decoration;
+using ArcCreate.Wrenches;
+using ConsolesForever.Blocks;
+using ConsolesForever.Blocks.BlockEntities;
+using ConsolesForever.Blocks.States;
+using ConsolesForever.Core;
+using ConsolesForever.Entities.Ai.Pathfinding;
+using ConsolesForever.Entities.Players;
+using ConsolesForever.Levels;
+
+namespace ArcCreate.Trains.Stations;
+
+public sealed class StationBlock : BoxedBlock, IWrenchable, IEntityBlock
+{
+    private const int FullSignal = 15;
+
+    private static readonly BoxSet s_boxes = new((0.0, 0.0, 0.0, 16.0, 2.0, 16.0),
+        (1.0, 0.0, 1.0, 15.0, 13.0, 15.0));
+
+    public StationBlock() : base(Material.Metal, Assembling)
+    {
+        BlockEntity = true;
+        RegisterDefaultState(StateDefinition.Any().SetValue(Assembling, false));
+    }
+
+    private static AbstractProperty<bool> Assembling { get; } =
+        (AbstractProperty<bool>)BooleanProperty.Create("assembling");
+
+    internal static bool IsAssembling(BlockState state)
+    {
+        return state.GetBlock() is StationBlock && state.GetValue(Assembling);
+    }
+
+    internal static BlockState SetAssembling(BlockState state, bool isAssembling)
+    {
+        return state.SetValue(Assembling, isAssembling);
+    }
+
+    public BlockEntity NewBlockEntity(Level level, int data) => CreateStations.StationType.Instantiate();
+
+    public override BlockRenderShape GetRenderShape(BlockState state) => BlockRenderShape.Model;
+
+    public override bool CanContainLiquid(BlockState state) => true;
+
+    public override bool IsPathfindable(BlockState state, LevelSource levelSource, BlockPos pos,
+        PathComputationType type) => false;
+
+    public override void OnRemove(Level level, BlockPos pos, BlockState state)
+    {
+        if (level.GetBlockEntity(pos) is StationBlockEntity station)
+            station.Target.Release();
+        base.OnRemove(level, pos, state);
+        level.RemoveBlockEntity(pos);
+    }
+
+    public override bool HasAnalogOutputSignal(BlockState state) => true;
+
+    public override int GetAnalogOutputSignal(BlockState state, Level level, BlockPos pos)
+    {
+        return level.GetBlockEntity(pos) is StationBlockEntity { Status.IsPresent: true } ? FullSignal : 0;
+    }
+
+    public bool Turn(Level level, BlockPos pos, BlockState state, Direction face, Player player) => false;
+
+    protected override BoxSet GetBoxes(BlockState state) => s_boxes;
+}

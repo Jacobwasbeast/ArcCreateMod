@@ -4,6 +4,7 @@ using ArcCreate.Contraptions.Geometry;
 using ArcCreate.Decoration;
 using ArcCreate.Decoration.Metalwork;
 using ArcCreate.Trains.Graph;
+using ArcCreate.Trains.Stations;
 using ArcCreate.Wrenches;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.States;
@@ -122,6 +123,12 @@ public class TrackBlock : BoxedBlock, IWrenchable, IWideBlock
     {
         if (!ShapeOf(state).IsSlope)
             TrackBoxes.Floor.AddCollisions(this, pos, entityBox, collidingBoxes);
+    }
+
+    public override bool Use(Level level, BlockPos pos, BlockState state, Player player, InteractionHand hand,
+        Direction direction, float hitX, float hitY, float hitZ, bool clientSide)
+    {
+        return AssemblyBogeys.Use(level, pos, player, hand);
     }
 
     public override Item GetResource(BlockState state, Random random, int lootBonus) => CreateTracks.TrackItem;

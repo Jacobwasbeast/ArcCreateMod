@@ -52,11 +52,16 @@ public sealed class WrenchItem : Item
         else if (!(wrenchable is IWrenchedPart part && part.Adjust(level, pos, state, direction, hitX, hitY, hitZ)) &&
                  wrenchable.Turn(level, pos, state, direction, player))
         {
-            level.PlaySound(null, pos, SoundEvents.WoodenTrapdoorClose, SoundSource.Blocks, Volume,
-                TurnPitch * (level.Random.NextFloat() + 0.5f), SoundRange);
+            PlayTurn(level, pos);
         }
 
         return InteractionResult.Success;
+    }
+
+    internal static void PlayTurn(Level level, BlockPos pos)
+    {
+        level.PlaySound(null, pos, SoundEvents.WoodenTrapdoorClose, SoundSource.Blocks, Volume,
+            TurnPitch * (level.Random.NextFloat() + 0.5f), SoundRange);
     }
 
     internal static void PlayRemoval(Level level, BlockPos pos)

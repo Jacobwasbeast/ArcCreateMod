@@ -21,6 +21,7 @@ using ArcCreate.Rendering.Equipment;
 using ArcCreate.Rendering.Packages;
 using ArcCreate.Rendering.Souls;
 using ArcCreate.Rendering.Tracks;
+using ArcCreate.Rendering.Trains;
 using ArcCreate.Screens;
 using ArcCreate.Soundscapes;
 using ArcCreate.Steam;
@@ -97,6 +98,7 @@ public sealed class CreateClient : IClientModInitializer
         LogisticsRenderers.Register(renderers);
         MachineRenderers.Register(renderers);
         TrackRenderers.Register(renderers);
+        TrainRenderers.Register(renderers);
         PackageRenderers.Register(renderers);
         AssemblyTooltip.Register();
         CrafterEdgeOutline.Register();

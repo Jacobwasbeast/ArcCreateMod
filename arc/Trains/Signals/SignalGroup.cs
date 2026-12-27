@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using ArcCreate.Trains.Graph;
+using ArcCreate.Trains.Running;
 using ConsolesForever.Nbt;
 
 namespace ArcCreate.Trains.Signals;
@@ -30,7 +31,8 @@ internal sealed class SignalGroup
     internal long Id { get; }
     internal bool BelongsToGraph { get; }
     internal int Color { get; set; }
-    internal SignalBoundary Reserver { get; set; }
+    internal SignalBoundary Reserver { get; private set; }
+    internal HashSet<Train> Trains { get; } = new();
 
     private HashSet<SignalGroup> Joined
     {
@@ -45,9 +47,26 @@ internal sealed class SignalGroup
     internal bool IsOccupiedUnless(SignalBoundary signal)
     {
         foreach (SignalGroup group in Joined)
-            if (group.Reserver != null && group.Reserver != signal)
+            if (group.Trains.Count > 0 || group.Reserver != null && group.Reserver != signal)
                 return true;
         return false;
+    }
+
+    internal bool IsOccupiedUnless(Train train)
+    {
+        foreach (SignalGroup group in Joined)
+            if (group.Reserver != null || group.Trains.Count > 1 ||
+                group.Trains.Count == 1 && !group.Trains.Contains(train))
+                return true;
+        return false;
+    }
+
+    internal void Reserve(SignalBoundary signal) => Reserver = signal;
+
+    internal void Clear()
+    {
+        Reserver = null;
+        Trains.Clear();
     }
 
     internal void AddCrossing(long crossing, long group)

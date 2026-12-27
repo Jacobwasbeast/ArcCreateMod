@@ -61,6 +61,7 @@ internal sealed class TrackGraph
         if (!_nodes.Remove(node.Location))
             return;
         _nodesById.Remove(node.Id);
+        Railway.Trains.LoseNode(this, node);
         Railway.Feed?.RemoveNode(this, node);
         Railway.MarkChanged();
         foreach (TrackEdge edge in new List<TrackEdge>(node.Edges))
