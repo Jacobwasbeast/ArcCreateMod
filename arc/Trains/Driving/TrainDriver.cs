@@ -39,6 +39,7 @@ internal sealed class TrainDriver
 
     internal ServerPlayer Player { get; }
     internal CarriageEntity Body { get; }
+    internal bool IsBacking { get; private set; }
 
     internal void Hold(int buttons)
     {
@@ -48,6 +49,7 @@ internal sealed class TrainDriver
 
     internal bool Drive()
     {
+        IsBacking = false;
         if (_remaining-- <= 0 || !CanDrive() || IsDown(MoveButtons.Sneak))
             return false;
         Prompt(DrivePrompt.None, null);
@@ -140,7 +142,9 @@ internal sealed class TrainDriver
             top *= BackingShare;
         engine.TargetSpeed = Math.Min(top, driven * engine.Throttle) * speed;
         train.IsDriven = true;
-        train.Approach(Math.Abs(speed - Math.Sign(engine.Speed)) > Reversing ? 2.0 : 1.0);
+        bool isReversing = Math.Abs(speed - Math.Sign(engine.Speed)) > Reversing;
+        IsBacking = isBacking && !isReversing;
+        train.Approach(isReversing ? 2.0 : 1.0);
     }
 
     private bool IsTurning()

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Arc.Api.BlockEntities;
 using Arc.Api.Util;
+using ArcCreate.Advancements;
 using ArcCreate.Belts;
 using ArcCreate.Contraptions;
 using ArcCreate.Decoration.Doors;
@@ -187,6 +188,7 @@ public sealed class StationBlockEntity : BlockEntity, ITickable, IBlockEntityCli
         train.Sections.FindOccupied();
         train.Railway.Trains.Add(train);
         StopAssembling();
+        TrainAwards.GiveBuilt(train, this);
         return true;
     }
 
@@ -248,6 +250,7 @@ public sealed class StationBlockEntity : BlockEntity, ITickable, IBlockEntityCli
             return;
         ReturnSchedule(train, null);
         train.Runner.Follow(schedule, true);
+        TrainAdvancements.Conductor.AwardTo(this);
         Level.PlaySound(null, Pos, SoundEvents.NoteBell, SoundSource.Blocks, 1.0f, 1.0f, SoundRange);
         if (Level is not ServerLevel level)
             return;

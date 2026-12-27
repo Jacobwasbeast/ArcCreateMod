@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using ArcCreate.Trains.Driving;
 using ArcCreate.Trains.Graph;
 using ArcCreate.Trains.Observers;
 using ArcCreate.Trains.Schedules;
@@ -204,6 +205,8 @@ internal sealed class Train
         long id = signal.GetGroup(to);
         if (Railway.FindGroup(id) is not { } group)
             return false;
+        if (Runner.IsPaused && group.IsOccupiedUnless(this))
+            TrainDrivers.AwardRedSignal(this);
         group.Reserve(signal);
         Sections.Occupy(id, signal.Id);
         return false;
@@ -286,6 +289,7 @@ internal sealed class Train
         IsDerailed = true;
         Graph = null;
         Status.Crash();
+        TrainAwards.GiveCrash(this);
     }
 
     internal bool IsWithin(TrackGraph part)

@@ -1,8 +1,11 @@
 using System;
 using System.Collections.Generic;
+using ArcCreate.Advancements;
 using ArcCreate.Trains.Carriages;
+using ArcCreate.Trains.Running;
 using ArcCreate.Trains.Sounds;
 using ConsolesForever.Core;
+using ConsolesForever.Entities.Players;
 using ConsolesForever.Server.Players;
 
 namespace ArcCreate.Trains.Driving;
@@ -57,6 +60,25 @@ internal static class TrainDrivers
     }
 
     internal static void Clear() => s_drivers.Clear();
+
+    internal static bool IsDriving(Player player)
+    {
+        return player is ServerPlayer driver && Find(driver) != null;
+    }
+
+    internal static void AwardRedSignal(Train train)
+    {
+        foreach (TrainDriver driver in s_drivers)
+            if (driver.Body.Carriage?.Train == train)
+                TrainAdvancements.RedSignal.AwardTo(driver.Player);
+    }
+
+    internal static void AwardBackwardsCrash(Train train)
+    {
+        foreach (TrainDriver driver in s_drivers)
+            if (driver.IsBacking && driver.Body.Carriage?.Train == train)
+                TrainAdvancements.BackwardsCrash.AwardTo(driver.Player);
+    }
 
     private static void Stop(TrainDriver driver)
     {

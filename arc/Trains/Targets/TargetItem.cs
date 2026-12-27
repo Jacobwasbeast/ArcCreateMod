@@ -1,5 +1,6 @@
 using Arc.Api.ObjectBuilder;
 using Arc.Api.Tool;
+using ArcCreate.Advancements;
 using ArcCreate.Notices;
 using ArcCreate.Settings;
 using ArcCreate.Trains.Graph;
@@ -83,6 +84,8 @@ public sealed class TargetItem : BlockItem
             block.Target.Aim(pick);
         TrackPick.Clear(held);
         Tell(player, "success");
+        if (Kind == EdgePointKind.Signal)
+            TrainAdvancements.Signal.AwardTo(player);
         return result;
     }
 

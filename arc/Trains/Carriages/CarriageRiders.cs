@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using ArcCreate.Advancements;
 using ArcCreate.Trains.Graph;
 using ArcCreate.Trains.Running;
 using ConsolesForever.Core;
@@ -159,6 +160,7 @@ internal sealed class CarriageRiders
                 continue;
             player.Server.Players.TeleportToDimension(player, other.Dimension, place.X, place.Y, place.Z,
                 player.YRot, player.XRot);
+            TrainAdvancements.Portal.AwardTo(player);
             return;
         }
     }

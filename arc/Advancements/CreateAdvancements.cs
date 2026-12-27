@@ -13,6 +13,7 @@ using ArcCreate.Redstone.DisplayLinks;
 using ArcCreate.Relays;
 using ArcCreate.Steam;
 using ArcCreate.Stock.Gauges;
+using ArcCreate.Trains.Stations;
 using ConsolesForever.Server;
 using ConsolesForever.Server.Players;
 
@@ -53,7 +54,8 @@ internal static class CreateAdvancements
             CreateContraptions.ClockworkBearingType, CreateContraptions.PistonType,
             CreateContraptions.RopePulleyType, CreateContraptions.GantryCarriageType, CreateElevators.PulleyType,
             CreateMounted.AssemblerType, CreatePackages.PackagerType, CreatePackages.RepackagerType,
-            CreatePorts.FrogportType, CreateGauges.GaugeType, CreateDisplayLinks.LinkType, CreateClocks.ClockType);
+            CreatePorts.FrogportType, CreateGauges.GaugeType, CreateDisplayLinks.LinkType, CreateClocks.ClockType,
+            CreateStations.StationType);
     }
 
     private static void Tick(MinecraftServer server)

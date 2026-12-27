@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using Arc.Api.Networking;
+using ArcCreate.Advancements;
 using ArcCreate.Contraptions;
 using ArcCreate.Contraptions.Geometry;
+using ArcCreate.Trains.Driving;
 using ArcCreate.Trains.Graph;
 using ArcCreate.Trains.Running;
 using ConsolesForever.Blocks.States;
@@ -28,6 +30,9 @@ public sealed class CarriageEntity : OrientedContraptionEntity
     private const double RiderRange = 32.0;
     private const double LookAhead = 16.0;
     private const float FacingShare = 0.4f;
+    private const double LongTrip = 5000.0;
+
+    private readonly Dictionary<int, Vector3d> _boardedAt = new();
 
     private long _trainId;
     private int _index;
@@ -109,6 +114,29 @@ public sealed class CarriageEntity : OrientedContraptionEntity
             if (FindDriverSeat(contraption, riders[i].LockRef()) is { } seat)
                 sides |= contraption.GetDriverSides(seat);
         return sides;
+    }
+
+    public override void AddPassenger(Entity passenger)
+    {
+        base.AddPassenger(passenger);
+        if (!Level.IsClientSide && passenger is Player)
+            _boardedAt[passenger.Id] = new Vector3d(passenger.X, passenger.Y, passenger.Z);
+    }
+
+    public override void RemovePassenger(Entity passenger)
+    {
+        base.RemovePassenger(passenger);
+        if (passenger is Player player && _boardedAt.Remove(player.Id, out Vector3d start) &&
+            (new Vector3d(X, Y, Z) - start).LengthSquared >= LongTrip * LongTrip)
+            TrainAdvancements.LongTravel.AwardTo(player);
+    }
+
+    internal void AwardCrash()
+    {
+        List<System.WeakReference<Entity>> riders = GetPassengers();
+        for (int i = 0; i < riders.Count; i++)
+            if (riders[i].LockRef() is Player player && !TrainDrivers.IsDriving(player))
+                TrainAdvancements.Crash.AwardTo(player);
     }
 
     internal int CountPlayers()

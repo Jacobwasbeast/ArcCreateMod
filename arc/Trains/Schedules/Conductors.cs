@@ -1,3 +1,4 @@
+using ArcCreate.Advancements;
 using ArcCreate.Notices;
 using ArcCreate.Settings;
 using ArcCreate.Trains.Carriages;
@@ -92,6 +93,7 @@ internal static class Conductors
         else if (ScheduleItem.Read(held) is { Steps.Count: > 0 } schedule)
         {
             runner.Follow(schedule, false);
+            TrainAdvancements.Conductor.AwardTo(player);
             Confirm(player, "applied_to_train");
             if (!player.Abilities.Instabuild)
                 held.Shrink(1);
