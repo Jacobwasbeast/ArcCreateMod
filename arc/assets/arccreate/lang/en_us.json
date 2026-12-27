@@ -246,5 +246,7 @@
   "achievement_page.create.logistics": "Logistics",
   "achievement_page.create.copper": "Copper Age",
   "achievement_page.create.brass": "Brass Age",
-  "achievement_page.create.trains": "Trains"
+  "achievement_page.create.trains": "Trains",
+  "arccreate.portal_track.missing": "Cannot place portal track: this portal leads nowhere",
+  "arccreate.portal_track.blocked": "Cannot place portal track: the other side is blocked at %1$s, %2$s, %3$s"
 }

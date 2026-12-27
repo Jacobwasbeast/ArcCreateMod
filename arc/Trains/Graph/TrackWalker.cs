@@ -75,6 +75,26 @@ internal static class TrackWalker
         foreach (Curve curve in joint.Curves)
             AddReachable(from, exits, MakeCurved(curve.First, curve.Reverse(), dimension),
                 MakeCurved(curve.Second, curve, dimension));
+        if (joint.Bound is { } far)
+            AddFar(level, far, shape, centre, from, exits);
+    }
+
+    private static void AddFar(Level nearLevel, FarTrack far, TrackShape shape, Vector3d centre,
+        TrackNodeLocation? from, List<TrackExit> exits)
+    {
+        if (Railway.FindLevel(nearLevel, far.Dimension) is not { } level)
+            return;
+        Railway.Load(level, far.Pos);
+        BlockState state = level.GetBlockState(far.Pos);
+        if (!TrackBlock.Is(state) || !TrackBlock.ShapeOf(state).IsPortal)
+            return;
+        TrackShape farShape = TrackBlock.ShapeOf(state);
+        Vector3d axis = shape.Axes[0];
+        Vector3d end = centre + axis * HalfPiece;
+        Vector3d farEnd = GetCentre(far.Pos, farShape) + farShape.Axes[0] * HalfPiece;
+        AddReachable(from, exits,
+            new TrackExit(TrackNodeLocation.At(end, Railway.GetDimension(nearLevel)), shape.Normal, axis, null, true),
+            new TrackExit(TrackNodeLocation.At(farEnd, far.Dimension), farShape.Normal, axis, null, true));
     }
 
     private static TrackExit MakeCurved(CurveEnd end, Curve leading, int dimension)

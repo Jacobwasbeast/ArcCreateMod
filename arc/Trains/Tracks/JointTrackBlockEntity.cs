@@ -15,6 +15,8 @@ public sealed class JointTrackBlockEntity : BlockEntity, ITickable, IBlockEntity
     IMergedBlockEntity
 {
     private const string CurvesTag = "Connections";
+    private const string BoundPlaceTag = "BoundLocation";
+    private const string BoundDimensionTag = "BoundDimension";
     private const int RefreshInterval = 100;
     private const double ViewDistance = 192.0;
 
@@ -27,6 +29,7 @@ public sealed class JointTrackBlockEntity : BlockEntity, ITickable, IBlockEntity
     }
 
     internal TrackTilt Tilt { get; }
+    internal FarTrack? Bound { get; private set; }
     internal bool DropsCurves { get; set; } = true;
     internal IReadOnlyCollection<Curve> Curves => _curves.Values;
     internal BlockState State => Level.GetBlockState(Pos);
@@ -50,6 +53,17 @@ public sealed class JointTrackBlockEntity : BlockEntity, ITickable, IBlockEntity
             return null;
         Place(level, pos, CreateTracks.Joint, state);
         return At(level, pos);
+    }
+
+    internal static void Bind(Level level, BlockPos pos, Direction facing, FarTrack far)
+    {
+        BlockState state = CreateTracks.Joint.DefaultBlockState.SetValue(TrackBlock.Shape,
+            TrackShape.IntoPortal(facing));
+        level.SetBlock(pos, state, ConsolesForever.Blocks.Block.UpdateAll, false);
+        if (At(level, pos) is not { } joint)
+            return;
+        joint.Bound = far;
+        joint.Publish();
     }
 
     internal Curve FindCurve(BlockPos target) => _curves.GetValueOrDefault(target);
@@ -118,7 +132,7 @@ public sealed class JointTrackBlockEntity : BlockEntity, ITickable, IBlockEntity
 
     public override BlockEntity Clone()
     {
-        var copy = new JointTrackBlockEntity();
+        var copy = new JointTrackBlockEntity { Bound = Bound };
         Clone(copy);
         foreach ((BlockPos target, Curve curve) in _curves)
             copy._curves.Add(target, curve);
@@ -158,6 +172,10 @@ public sealed class JointTrackBlockEntity : BlockEntity, ITickable, IBlockEntity
             curves.Add(CurveData.Write(curve, Pos));
         tag.Put(CurvesTag, curves);
         Tilt.Save(tag);
+        if (Bound is not { } far)
+            return tag;
+        tag.PutLong(BoundPlaceTag, far.Pos.CompressBlockPos());
+        tag.PutInt(BoundDimensionTag, far.Dimension);
         return tag;
     }
 
@@ -172,5 +190,8 @@ public sealed class JointTrackBlockEntity : BlockEntity, ITickable, IBlockEntity
         }
 
         Tilt.Load(tag);
+        Bound = tag.Contains(BoundPlaceTag)
+            ? new FarTrack(BlockPos.DecompressBlockPos(tag.GetLong(BoundPlaceTag)), tag.GetInt(BoundDimensionTag))
+            : null;
     }
 }

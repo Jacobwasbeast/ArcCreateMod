@@ -4,6 +4,7 @@ using ArcCreate.Contraptions.Geometry;
 using ArcCreate.Decoration;
 using ArcCreate.Decoration.Metalwork;
 using ArcCreate.Trains.Graph;
+using ArcCreate.Trains.Portals;
 using ArcCreate.Trains.Stations;
 using ArcCreate.Wrenches;
 using ConsolesForever.Blocks;
@@ -99,8 +100,20 @@ public class TrackBlock : BoxedBlock, IWrenchable, IWideBlock
 
     public override void Tick(Level level, BlockPos pos, BlockState state, Random random)
     {
-        if (!level.IsClientSide)
-            TrackPropagator.Add(level, pos);
+        if (level.IsClientSide)
+            return;
+        TrackPropagator.Add(level, pos);
+        PortalTracks.Connect(level, pos, ShapeOf(state));
+    }
+
+    public override void NeighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos)
+    {
+        TrackShape shape = ShapeOf(state);
+        if (level.IsClientSide || !shape.IsPortal)
+            return;
+        BlockPos portal = pos.Relative(shape.Facing);
+        if (level.HasChunkAt(portal) && !PortalTracks.IsPortal(level.GetBlockState(portal)))
+            level.RemoveBlock(pos);
     }
 
     public override void OnRemove(Level level, BlockPos pos, BlockState state)

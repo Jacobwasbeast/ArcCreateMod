@@ -5,6 +5,7 @@ using Arc.Api.Tags;
 using Arc.Api.Tool;
 using Arc.Api.Util;
 using ArcCreate.Trains.Placement;
+using ArcCreate.Trains.Portals;
 using ConsolesForever.Blocks;
 using ConsolesForever.Items;
 
@@ -33,6 +34,7 @@ internal static class CreateTracks
         TrackItem = CreateRegistry.AddItem("track", new TrackItem(Track));
         JointType = CreateRegistry.AddType("track", () => new JointTrackBlockEntity(), Joint);
         UseBlockCallback.Event.Register(Placement.TrackItem.Use);
+        PortalTracks.Register(Blocks.NetherPortal, NetherPortalExits.Find);
         TrackPackets.Register();
     }
 

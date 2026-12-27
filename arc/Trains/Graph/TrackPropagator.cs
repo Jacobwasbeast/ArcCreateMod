@@ -16,19 +16,22 @@ internal static class TrackPropagator
     internal static void Remove(Level level, BlockPos pos, List<TrackExit> exits)
     {
         Railway railway = Railway.Server;
-        var beside = new HashSet<BlockPos>();
+        var beside = new HashSet<FarTrack>();
         foreach (TrackExit exit in exits)
         {
             RemoveNodes(railway, exit.Location, null);
-            beside.UnionWith(exit.Location.FindAdjacent());
+            foreach (BlockPos adjacent in exit.Location.FindAdjacent())
+                beside.Add(new FarTrack(adjacent, exit.Location.Dimension));
         }
 
         foreach (TrackGraph graph in new List<TrackGraph>(railway.Graphs))
             if (graph.IsEmpty)
                 railway.Remove(graph);
         var changed = new HashSet<TrackGraph>();
-        foreach (BlockPos other in beside)
-            if (!other.Equals(pos) && Add(level, other) is { } graph)
+        var removed = new FarTrack(pos, Railway.GetDimension(level));
+        foreach (FarTrack other in beside)
+            if (other != removed && Railway.FindLevel(level, other.Dimension) is { } itsLevel &&
+                Add(itsLevel, other.Pos) is { } graph)
                 changed.Add(graph);
         foreach (TrackGraph graph in changed)
             if (railway.FindGraph(graph.Id) == graph)
