@@ -30,6 +30,8 @@ internal static class ClientContraptions
             dispatcher => new BearingRenderer(SpinningParts.BearingTop));
         BlockEntityRendererRegistry.Instance.Register(CreateContraptions.WindmillBearingType,
             dispatcher => new BearingRenderer(SpinningParts.WoodenBearingTop));
+        BlockEntityRendererRegistry.Instance.Register(CreateContraptions.ClockworkBearingType,
+            dispatcher => new BearingRenderer(SpinningParts.BearingTop));
         BlockEntityRendererRegistry.Instance.Register(CreateContraptions.PistonType,
             dispatcher => new PistonRenderer());
         BlockEntityRendererRegistry.Instance.Register(CreateContraptions.RopePulleyType,

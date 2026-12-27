@@ -27,20 +27,20 @@ public abstract class BearingBlock : FacingKineticBlock
     {
         if (!TestUse(level, pos, state, player))
             return false;
-        if (!level.IsClientSide && level.GetBlockEntity(pos) is BearingBlockEntity bearing)
+        if (!level.IsClientSide && level.GetBlockEntity(pos) is IBearing bearing)
             bearing.Toggle();
         return true;
     }
 
     protected override void OnTurned(Level level, BlockPos pos, BlockState state)
     {
-        if (!level.IsClientSide && level.GetBlockEntity(pos) is BearingBlockEntity bearing)
+        if (!level.IsClientSide && level.GetBlockEntity(pos) is IBearing bearing)
             bearing.Disassemble();
     }
 
     public override void OnRemove(Level level, BlockPos pos, BlockState state)
     {
-        if (!level.IsClientSide && level.GetBlockEntity(pos) is BearingBlockEntity bearing)
+        if (!level.IsClientSide && level.GetBlockEntity(pos) is IBearing bearing)
             bearing.Disassemble();
         base.OnRemove(level, pos, state);
     }

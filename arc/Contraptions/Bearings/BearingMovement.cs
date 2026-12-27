@@ -10,7 +10,7 @@ internal sealed class BearingMovement : FrontedMovement
 {
     public override bool IsAllowed(Level level, BlockPos pos, BlockState state)
     {
-        return level.GetBlockEntity(pos) is not BearingBlockEntity { IsRunning: true } &&
+        return level.GetBlockEntity(pos) is not IBearing { IsRunning: true } &&
                base.IsAllowed(level, pos, state);
     }
 

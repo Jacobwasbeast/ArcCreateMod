@@ -8,8 +8,8 @@ using ConsolesForever.Nbt;
 
 namespace ArcCreate.Contraptions.Bearings;
 
-public abstract class BearingBlockEntity : GeneratorBlockEntity, IContraptionController, IMovedBlockEntity,
-    INumbered
+public abstract class BearingBlockEntity : GeneratorBlockEntity, IBearing, IContraptionController,
+    IMovedBlockEntity, INumbered
 {
     private const string RunningTag = "Running";
     private const string AngleTag = "Angle";
@@ -34,7 +34,7 @@ public abstract class BearingBlockEntity : GeneratorBlockEntity, IContraptionCon
     bool INumbered.NeedsWrench => false;
 
     internal AssemblyException Error { get; private set; }
-    internal bool IsRunning { get; private set; }
+    public bool IsRunning { get; private set; }
     internal ControlledContraptionEntity Moved { get; private set; }
     protected bool AssembleNextTick { get; set; }
     protected int Choice => _choice.Value;
@@ -47,7 +47,7 @@ public abstract class BearingBlockEntity : GeneratorBlockEntity, IContraptionCon
 
     protected abstract bool PlacesWhenStopped(bool isReturned);
 
-    internal void Toggle()
+    public void Toggle()
     {
         if (IsRunning)
             Disassemble();
@@ -55,7 +55,7 @@ public abstract class BearingBlockEntity : GeneratorBlockEntity, IContraptionCon
             AssembleNextTick = true;
     }
 
-    internal float GetAngle(float partialTicks)
+    public float GetAngle(float partialTicks)
     {
         return Moved == null || Moved.IsStalled || !IsRunning
             ? _angle
@@ -162,7 +162,7 @@ public abstract class BearingBlockEntity : GeneratorBlockEntity, IContraptionCon
         UpdateGeneratedSpeed();
     }
 
-    internal virtual void Disassemble()
+    public virtual void Disassemble()
     {
         if (!IsRunning && Moved == null)
             return;

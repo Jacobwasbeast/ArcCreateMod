@@ -41,6 +41,7 @@ internal static class CreateContraptions
     internal static EntityType<GantryContraptionEntity> GantryType { get; private set; }
     internal static BlockEntityType<MechanicalBearingBlockEntity> MechanicalBearingType { get; private set; }
     internal static BlockEntityType<WindmillBearingBlockEntity> WindmillBearingType { get; private set; }
+    internal static BlockEntityType<ClockworkBearingBlockEntity> ClockworkBearingType { get; private set; }
     internal static BlockEntityType<MechanicalPistonBlockEntity> PistonType { get; private set; }
     internal static BlockEntityType<RopePulleyBlockEntity> RopePulleyType { get; private set; }
     internal static BlockEntityType<GantryShaftBlockEntity> GantryShaftType { get; private set; }
@@ -67,6 +68,7 @@ internal static class CreateContraptions
             windmill);
         BlockMovement.Register(bearing, new BearingMovement());
         BlockMovement.Register(windmill, new WindmillMovement());
+        RegisterClockwork();
         RegisterPistons();
         RegisterPulley();
         RegisterGantry();
@@ -98,6 +100,17 @@ internal static class CreateContraptions
                 .Dimensions(EntityDimensions.Fixed(1.0f, 1.0f)).TrackRangeBlocks(TrackRange)
                 .TrackedUpdateRate(UpdateRate).ForceTrackedVelocityUpdates(false).FireImmune().DisableSummon()
                 .Build());
+    }
+
+    private static void RegisterClockwork()
+    {
+        ContraptionTypes.Register(ClockworkContraption.Id, () => new ClockworkContraption());
+        ClockworkBearingBlock bearing = CreateRegistry.AddBlock("clockwork_bearing", SoundType.Wood,
+            new ClockworkBearingBlock { StressImpact = BearingImpact }, BearingHardness, BearingResistance);
+        CreateRegistry.AddItem("clockwork_bearing", new KineticItem(bearing));
+        ClockworkBearingType = CreateRegistry.AddType("clockwork_bearing", () => new ClockworkBearingBlockEntity(),
+            bearing);
+        BlockMovement.Register(bearing, new BearingMovement());
     }
 
     private static void RegisterPistons()

@@ -18,6 +18,7 @@
     "create:linear_chassis",
     "create:secondary_linear_chassis",
     "create:radial_chassis",
-    "create:placard"
+    "create:placard",
+    "create:clockwork_bearing"
   ]
 }

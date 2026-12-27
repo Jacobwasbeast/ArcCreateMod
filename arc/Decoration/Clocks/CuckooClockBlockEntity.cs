@@ -1,5 +1,6 @@
 using System;
 using ArcCreate.Kinetics;
+using ArcCreate.Timekeeping;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Core;
 using ConsolesForever.Sounds;
@@ -10,15 +11,8 @@ namespace ArcCreate.Decoration.Clocks;
 public sealed class CuckooClockBlockEntity : KineticBlockEntity
 {
     private const int ShowEvent = 1;
-    private const int DayLength = 24000;
-    private const int HourLength = 1000;
-    private const int DayStart = 6;
-    private const int HoursPerDay = 24;
-    private const int HoursPerTurn = 12;
-    private const int MinutesPerHour = 60;
     private const float DegreesPerHour = 30.0f;
     private const float DegreesPerMinute = 6.0f;
-    private const int LostPace = 24;
     private const int PigHour = 12;
     private const int PigMinutes = 5;
     private const int CreeperHour = 18;
@@ -73,7 +67,7 @@ public sealed class CuckooClockBlockEntity : KineticBlockEntity
         base.TickServer();
         if (IsRemoved() || Speed == 0.0f || !Level.Dimension.IsNaturalDimension())
             return;
-        (int hours, int minutes) = GetTime(1);
+        (int hours, int minutes) = DayClock.Read(Level);
         if (Show != null)
             AdvanceShow();
         else if (hours == PigHour && minutes < PigMinutes)
@@ -88,19 +82,13 @@ public sealed class CuckooClockBlockEntity : KineticBlockEntity
         if (Speed == 0.0f)
             return;
         bool isNatural = Level.Dimension.IsNaturalDimension();
-        (int hours, int minutes) = GetTime(isNatural ? 1 : LostPace);
-        HourHand.Chase(hours % HoursPerTurn * DegreesPerHour);
+        (int hours, int minutes) = DayClock.Read(Level);
+        HourHand.Chase(hours % DayClock.HoursPerTurn * DegreesPerHour);
         MinuteHand.Chase(minutes * DegreesPerMinute);
         if (Show != null)
             PlayShow();
         else
             PlayTick(isNatural ? TickLength : LostTickLength);
-    }
-
-    private (int Hours, int Minutes) GetTime(int pace)
-    {
-        int time = (int)(Level.GetDayTime() * pace % DayLength);
-        return ((time / HourLength + DayStart) % HoursPerDay, time % HourLength * MinutesPerHour / HourLength);
     }
 
     private void StartShow(ClockShow show)
