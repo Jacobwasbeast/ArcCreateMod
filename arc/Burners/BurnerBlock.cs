@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using ArcCreate.Equipment.Goggles;
 using ArcCreate.Fans.Treatments;
 using ArcCreate.Machines;
 using ArcCreate.Steam;
@@ -103,9 +104,12 @@ public sealed class BurnerBlock : CageBlock, IEntityBlock, IAirCatalyst, IBoiler
 
     public override bool TestUse(Level level, BlockPos pos, BlockState state, Player player)
     {
+        ItemInstance held = player.GetMainHandItem();
+        if (HeatOf(state) != HeatLevel.None && level.GetBlockEntity(pos) is BurnerBlockEntity burner &&
+            (burner.HasGoggles ? held.IsEmpty() : held.GetItem() == GogglesItem.Goggles))
+            return true;
         if (StockKeepers.FindTicker(level, pos) != null)
             return true;
-        ItemInstance held = player.GetMainHandItem();
         if (held.IsEmpty())
             return false;
         if (HeatOf(state) == HeatLevel.None)
@@ -116,18 +120,22 @@ public sealed class BurnerBlock : CageBlock, IEntityBlock, IAirCatalyst, IBoiler
     public override bool Use(Level level, BlockPos pos, BlockState state, Player player, InteractionHand hand,
         Direction direction, float hitX, float hitY, float hitZ, bool clientSide)
     {
+        ItemInstance held = player.GetItemInHand(hand);
+        var burner = level.GetBlockEntity(pos) as BurnerBlockEntity;
+        bool isLit = HeatOf(state) != HeatLevel.None && burner != null;
+        if (isLit && held.GetItem() == GogglesItem.Goggles && burner.Wear(true))
+            return true;
         if (StockKeepers.FindTicker(level, pos) is { } ticker)
         {
             StockKeepers.Serve(player, level, ticker);
             return true;
         }
 
-        ItemInstance held = player.GetItemInHand(hand);
         if (held.IsEmpty())
-            return false;
+            return isLit && burner.Wear(false);
         if (HeatOf(state) == HeatLevel.None)
             return Light(level, pos, player, held);
-        if (level.GetBlockEntity(pos) is not BurnerBlockEntity burner)
+        if (burner == null)
             return false;
         if (held.GetItem() == CreateMod.CreativeCake)
         {

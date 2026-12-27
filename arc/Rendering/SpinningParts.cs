@@ -2,6 +2,7 @@ using Arc.Api.Client.Models;
 using ArcCreate.Rendering.Carts;
 using ArcCreate.Rendering.Contraptions;
 using ArcCreate.Rendering.Equipment;
+using ArcCreate.Rendering.Hats;
 using ArcCreate.Rendering.Tracks;
 using ArcCreate.Rendering.Trains;
 using ConsolesForever.Core;
@@ -68,6 +69,7 @@ internal static class SpinningParts
         BacktankParts.Request(context);
         ToolboxParts.Request(context);
         BlueprintRenderer.Request(context);
+        HatParts.Request(context);
         ObjModels.Load(context);
         WheelPart.Load(context);
         TankModels.Load(context);

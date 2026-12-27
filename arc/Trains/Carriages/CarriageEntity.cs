@@ -51,6 +51,7 @@ public sealed class CarriageEntity : OrientedContraptionEntity
     }
 
     internal Carriage Carriage { get; private set; }
+    internal bool IsScheduled => Carriage?.Train.IsScheduled == true;
     internal bool IsShown => !Level.IsClientSide || _hasMoved;
 
     internal bool IsStraight

@@ -48,7 +48,11 @@ internal sealed class BurnerHead
                 -LookLimit, LookLimit);
     }
 
-    internal void Watch(Vector3d towards)
+    internal void Watch(Vector3d towards) => Watch(towards, LookLimit);
+
+    internal void LookAhead(Vector3d motion) => Watch(motion, HalfTurn);
+
+    private void Watch(Vector3d towards, float limit)
     {
         float angle = AngleTo(towards.X, towards.Z);
         if (!_started)
@@ -58,7 +62,7 @@ internal sealed class BurnerHead
         }
 
         _lastAngle = _angle;
-        _angle += Mth.Clamp(Mth.WrapDegrees(angle - _angle) * WatchEase, -LookLimit, LookLimit);
+        _angle += Mth.Clamp(Mth.WrapDegrees(angle - _angle) * WatchEase, -limit, limit);
     }
 
     private static float AngleTo(double x, double z)

@@ -23,7 +23,8 @@ internal static class Conductors
     internal static InteractionResult Use(Player player, Level level, InteractionHand hand, Entity entity,
         HitResult hit)
     {
-        return FindSides(entity) is { } sides && Use(player, hand, (CarriageEntity)entity.GetVehicle(), sides)
+        return entity is not Player && FindSides(entity) is { } sides &&
+               Use(player, hand, (CarriageEntity)entity.GetVehicle(), sides)
             ? InteractionResult.Success
             : InteractionResult.Pass;
     }
@@ -40,21 +41,23 @@ internal static class Conductors
 
     internal static string GetPrompt(Player player, Entity entity)
     {
-        return FindSides(entity) is { } sides ? GetPrompt(player, (CarriageEntity)entity.GetVehicle(), sides) : null;
+        return entity is not Player && FindSides(entity) is { } sides
+            ? GetPrompt(player, (CarriageEntity)entity.GetVehicle(), sides)
+            : null;
     }
 
     internal static string GetPrompt(Player player, CarriageEntity body, DriverSides sides)
     {
         if (body.Carriage == null)
             return null;
-        if (sides.IsAny && body.Carriage.Train.IsScheduled)
+        if (sides.IsAny && body.IsScheduled)
             return TakePrompt;
         return player.GetMainHandItem().GetItem() is ScheduleItem ? GivePrompt : null;
     }
 
-    private static DriverSides? FindSides(Entity entity)
+    internal static DriverSides? FindSides(Entity entity)
     {
-        return entity is LivingEntity and not Player && entity.GetVehicle() is CarriageEntity
+        return entity is LivingEntity && entity.GetVehicle() is CarriageEntity
         {
             Contraption: CarriageContraption contraption
         } && contraption.Seats.FindSeat(entity) is { } seat

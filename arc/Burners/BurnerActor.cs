@@ -1,6 +1,7 @@
 using System;
 using ArcCreate.Contraptions.Actors;
 using ArcCreate.Contraptions.Geometry;
+using ArcCreate.Trains.Carriages;
 using ConsolesForever.Levels;
 using Random = ConsolesForever.Util.Math.Random;
 
@@ -34,9 +35,19 @@ internal sealed class BurnerActor : ActorBehaviour
         if (random.NextInt(SmokeChance) == 0 && context.Motion.Length < SlowestSmokeless)
             level.AddParticle(ConsolesForever.Core.ParticleType.ParticleLargeSmoke, position.X + Scatter(random),
                 position.Y, position.Z + Scatter(random), 0.0, 0.0, 0.0, Array.Empty<int>());
-        if (level.GetNearestPlayer(position.X, position.Y, position.Z, WatchRange, false, WatchRange) is { } player)
+        if (IsConductor(context) && context.LocalMotion.Length > 0.0)
+            HeadOf(context).LookAhead(context.LocalMotion);
+        else if (level.GetNearestPlayer(position.X, position.Y, position.Z, WatchRange, false,
+                     WatchRange) is { } player)
             HeadOf(context).Watch(context.Contraption.Entity.ReverseRotation(
                 new Vector3d(player.X, player.Y, player.Z) - position, 1.0f));
+    }
+
+    internal static bool IsConductor(ActorContext context)
+    {
+        return context.Contraption is CarriageContraption contraption &&
+               contraption.Entity is CarriageEntity { IsScheduled: true } &&
+               contraption.FindControls(context.Block.Pos).IsAny;
     }
 
     private static double Scatter(Random random) => (random.NextDouble() - 0.5) * 2.0 * SmokeSpread;

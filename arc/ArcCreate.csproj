@@ -22,6 +22,7 @@
   <ItemGroup>
     <CreateArt Include="$(Art)models/**/*;$(Art)textures/**/*;$(Art)particles/**/*;$(Art)sounds/**/*;$(Art)ponder/**/*" Base="$(Art)" />
     <CreateArt Include="$(Generated)blockstates/**/*;$(Generated)models/**/*;$(Generated)lang/en_us.json" Base="$(Generated)" />
+    <None Include="$(Generated)../minecraft/train_hat_info/*.json" LinkBase="assets/minecraft/train_hat_info" CopyToOutputDirectory="PreserveNewest" />
     <None Include="assets/create/textures/block/copper_block.png" Link="assets/minecraft/textures/block/copper_block.png" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../LICENSE.md" Link="LICENSE.md" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

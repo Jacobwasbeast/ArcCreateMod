@@ -1,10 +1,10 @@
+using Arc.Api.BlockEntities;
 using Arc.Api.Util;
 using System;
+using ArcCreate.Stock.Tickers;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
-using ConsolesForever.Core;
-using ConsolesForever.Entities.Players;
 using ConsolesForever.Items;
 using ConsolesForever.Nbt;
 using ConsolesForever.Sounds;
@@ -12,11 +12,13 @@ using ConsolesForever.Util.Math;
 
 namespace ArcCreate.Burners;
 
-public sealed class BurnerBlockEntity : BlockEntity, ITickable
+public sealed class BurnerBlockEntity : BlockEntity, ITickable, IBlockEntityClientSerializable
 {
     private const string FuelTag = "fuelLevel";
     private const string TimeTag = "burnTimeRemaining";
     private const string CreativeTag = "isCreative";
+    private const string GogglesTag = "Goggles";
+    private const int KeeperCheckTicks = 10;
     private const int MaxTicks = 10000;
     private const int InsertBelow = 500;
     private const int FadingBelow = MaxTicks / 80;
@@ -26,10 +28,14 @@ public sealed class BurnerBlockEntity : BlockEntity, ITickable
     private BurnerFuel _fuel;
     private int _ticksLeft;
     private bool _isCreative;
+    private int _keeperCheck;
 
     internal HeatLevel Heat => BurnerBlock.HeatOf(State);
     internal bool IsHeating => Heat.IsAtLeast(HeatLevel.Fading) && Level.GetBlockEntity(Pos.Above()) is IHeatUser;
+    internal HeatLevel ShownHeat => Heat == HeatLevel.Smouldering && IsKeeper ? HeatLevel.Fading : Heat;
     internal BurnerHead Head => _head;
+    internal bool HasGoggles { get; private set; }
+    internal bool IsKeeper { get; private set; }
 
     private BlockState State => Level.GetBlockState(Pos);
 
@@ -37,7 +43,8 @@ public sealed class BurnerBlockEntity : BlockEntity, ITickable
 
     public override BlockEntity Clone()
     {
-        var copy = new BurnerBlockEntity { _fuel = _fuel, _ticksLeft = _ticksLeft, _isCreative = _isCreative };
+        var copy = new BurnerBlockEntity { _fuel = _fuel, _ticksLeft = _ticksLeft, _isCreative = _isCreative,
+            HasGoggles = HasGoggles };
         Clone(copy);
         return copy;
     }
@@ -49,6 +56,12 @@ public sealed class BurnerBlockEntity : BlockEntity, ITickable
             return;
         if (Level.IsClientSide)
         {
+            if (--_keeperCheck < 0)
+            {
+                _keeperCheck = KeeperCheckTicks;
+                IsKeeper = StockKeepers.FindTicker(Level, Pos) != null;
+            }
+
             _head.Tick(Level, Pos, State.GetValue(BurnerBlock.Facing), IsHeating);
             BurnerFlames.Smoulder(Level, Pos, heat);
             return;
@@ -95,6 +108,20 @@ public sealed class BurnerBlockEntity : BlockEntity, ITickable
         if (before != Heat)
             PlaySound(SoundEvents.BlazeAmbient, 1.15f);
         Level.BlockEntityChanged(Pos, this);
+        return true;
+    }
+
+    internal bool Wear(bool hasGoggles)
+    {
+        if (HasGoggles == hasGoggles)
+            return false;
+        HasGoggles = hasGoggles;
+        if (!Level.IsClientSide)
+        {
+            Level.BlockEntityChanged(Pos, this);
+            this.Sync();
+        }
+
         return true;
     }
 
@@ -162,6 +189,7 @@ public sealed class BurnerBlockEntity : BlockEntity, ITickable
         _fuel = (BurnerFuel)Mth.Clamp(tag.GetInt(FuelTag), (int)BurnerFuel.None, (int)BurnerFuel.Special);
         _ticksLeft = tag.GetInt(TimeTag);
         _isCreative = tag.GetBoolean(CreativeTag);
+        HasGoggles = tag.GetBoolean(GogglesTag);
     }
 
     public override CompoundTag Save(CompoundTag tag)
@@ -170,6 +198,15 @@ public sealed class BurnerBlockEntity : BlockEntity, ITickable
         tag.PutInt(FuelTag, (int)_fuel);
         tag.PutInt(TimeTag, _ticksLeft);
         tag.PutBoolean(CreativeTag, _isCreative);
+        tag.PutBoolean(GogglesTag, HasGoggles);
         return tag;
     }
+
+    public CompoundTag ToClientTag(CompoundTag tag)
+    {
+        tag.PutBoolean(GogglesTag, HasGoggles);
+        return tag;
+    }
+
+    public void FromClientTag(CompoundTag tag) => HasGoggles = tag.GetBoolean(GogglesTag);
 }

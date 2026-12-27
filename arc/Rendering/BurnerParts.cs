@@ -18,6 +18,8 @@ internal static class BurnerParts
     private static readonly SpinningPart s_largeRods = Load("rods_large");
     private static readonly SpinningPart s_superSmallRods = Load("superheated_rods_small");
     private static readonly SpinningPart s_superLargeRods = Load("superheated_rods_large");
+    private static readonly SpinningPart s_goggles = Load("goggles");
+    private static readonly SpinningPart s_smallGoggles = Load("goggles_small");
     private static readonly StandaloneTexture s_flame = new("block/blaze_burner_flame_scroll");
     private static readonly StandaloneTexture s_superFlame = new("block/blaze_burner_flame_superheated_scroll");
 
@@ -28,7 +30,7 @@ internal static class BurnerParts
         foreach (SpinningPart part in new[]
                  {
                      s_inert, s_idle, s_active, s_super, s_superActive, s_smallRods, s_largeRods, s_superSmallRods,
-                     s_superLargeRods
+                     s_superLargeRods, s_goggles, s_smallGoggles
                  })
             part.Request(context);
         Flame.Request(context);
@@ -41,6 +43,11 @@ internal static class BurnerParts
         if (heat == HeatLevel.Kindled && isLifted)
             return s_active;
         return heat.IsAtLeast(HeatLevel.Fading) ? s_idle : s_inert;
+    }
+
+    internal static SpinningPart Goggles(HeatLevel heat)
+    {
+        return heat.IsAtLeast(HeatLevel.Fading) ? s_goggles : s_smallGoggles;
     }
 
     internal static SpinningPart SmallRods(HeatLevel heat)

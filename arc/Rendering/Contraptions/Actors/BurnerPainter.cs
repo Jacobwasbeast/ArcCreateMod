@@ -1,5 +1,6 @@
 using ArcCreate.Burners;
 using ArcCreate.Contraptions.Actors;
+using ArcCreate.Equipment.Hats;
 using ConsolesForever.Core;
 
 namespace ArcCreate.Rendering.Contraptions.Actors;
@@ -13,6 +14,7 @@ internal sealed class BurnerPainter : ActorPainter
             return;
         BlockPos pos = context.Block.Pos;
         BurnerRenderer.Draw(heat.IsAtLeast(HeatLevel.Fading) ? heat : HeatLevel.Fading, BurnerActor.HeadOf(context),
-            pos, pos.X, pos.Y, pos.Z, partialTicks);
+            BurnerActor.IsConductor(context) ? Hat.Conductor : Hat.None,
+            context.FindShown() is BurnerBlockEntity { HasGoggles: true }, pos, pos.X, pos.Y, pos.Z, partialTicks);
     }
 }

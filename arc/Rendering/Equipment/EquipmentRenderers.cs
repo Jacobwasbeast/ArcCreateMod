@@ -4,6 +4,7 @@ using ArcCreate.Equipment.Clipboards;
 using Arc.Api.Client.Rendering;
 using ArcCreate.Equipment.Backtanks;
 using ArcCreate.Equipment.Toolboxes;
+using ArcCreate.Rendering.Hats;
 using ConsolesForever.Client.Models;
 
 namespace ArcCreate.Rendering.Equipment;
@@ -20,6 +21,8 @@ internal static class EquipmentRenderers
         {
             if (renderer.GetModel() is HumanoidModel)
                 helper.Register(new WornBacktankLayer(renderer));
+            if (HeadSpot.Find(renderer.GetModel()) != null)
+                helper.Register(new HatLayer(renderer));
         });
         PlayerAims.Register();
         AirReadout.Register();
