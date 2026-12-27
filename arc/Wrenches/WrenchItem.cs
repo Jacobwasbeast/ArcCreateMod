@@ -44,6 +44,8 @@ public sealed class WrenchItem : Item
             pos = target.GetWrenched(level, pos, state);
         if (removes)
         {
+            if (wrenchable is IWrenchRemoved removed)
+                removed.OnWrenchRemoval(level, pos, player);
             Remove(level, pos, player);
             PlayRemoval(level, pos);
         }

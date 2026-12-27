@@ -3,6 +3,7 @@ using Arc.Api.BlockEntities;
 using Arc.Api.ObjectBuilder;
 using Arc.Api.Tool;
 using ArcCreate.Brackets;
+using ArcCreate.ChainConveyors;
 using ArcCreate.Contraptions.Movement;
 using ArcCreate.Flywheels;
 using ArcCreate.Gauges;
@@ -31,11 +32,13 @@ internal static class CreateRotation
     private const float ValveHandleCapacity = 8.0f;
     private const float LargeWheelCapacity = 128.0f;
     private const float TurntableImpact = 4.0f;
+    private const float ChainConveyorImpact = 1.0f;
 
     internal static BlockEntityType<SplitShaftBlockEntity> SplitShaftType { get; private set; }
     internal static BlockEntityType<SequencedGearshiftBlockEntity> SequencerType { get; private set; }
     internal static BlockEntityType<ChainDriveBlockEntity> ChainDriveType { get; private set; }
     internal static BlockEntityType<ChainGearshiftBlockEntity> ChainGearshiftType { get; private set; }
+    internal static BlockEntityType<ChainConveyorBlockEntity> ChainConveyorType { get; private set; }
 
     internal static BlockEntityType<SpeedControllerBlockEntity> SpeedControllerType { get; private set; }
     internal static BlockEntityType<SpeedometerBlockEntity> SpeedometerType { get; private set; }
@@ -70,6 +73,9 @@ internal static class CreateRotation
             AddKinetic("adjustable_chain_gearshift", new ChainGearshiftBlock(), Stone());
         ChainGearshiftType = AddType("adjustable_chain_gearshift", () => new ChainGearshiftBlockEntity(),
             chainGearshift);
+        ChainConveyorBlock chainConveyor =
+            AddKinetic("chain_conveyor", new ChainConveyorBlock { StressImpact = ChainConveyorImpact }, Stone());
+        ChainConveyorType = AddType("chain_conveyor", () => new ChainConveyorBlockEntity(), chainConveyor);
         RegisterBrackets();
         RegisterGenerators();
         RegisterRegulators();

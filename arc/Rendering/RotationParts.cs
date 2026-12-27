@@ -11,6 +11,10 @@ internal static class RotationParts
     internal static SpinningPart ControllerBracket { get; } =
         new("block/rotation_speed_controller/bracket", Direction.North);
 
+    internal static SpinningPart ConveyorGuard { get; } = new("block/chain_conveyor/guard", Direction.UP);
+    internal static SpinningPart ConveyorShaft { get; } = new("block/chain_conveyor/shaft", Direction.UP);
+    internal static SpinningPart ConveyorWheel { get; } = new("block/chain_conveyor/wheel", Direction.UP);
+
     internal static SpinningPart EngineConnector { get; } =
         new("block/steam_engine/shaft_connector", Direction.UP);
 
@@ -27,8 +31,9 @@ internal static class RotationParts
     {
         foreach (SpinningPart part in new[]
                  {
-                     BoilerGauge, BoilerNeedle, ControllerBracket, EngineConnector, EngineLinkage, EnginePiston,
-                     Flywheel, GaugeDial, PoweredShaft, SpeedometerHead, StressometerHead, Turntable
+                     BoilerGauge, BoilerNeedle, ControllerBracket, ConveyorGuard, ConveyorShaft, ConveyorWheel,
+                     EngineConnector, EngineLinkage, EnginePiston, Flywheel, GaugeDial, PoweredShaft,
+                     SpeedometerHead, StressometerHead, Turntable
                  })
             part.Request(context);
         ValveHandleRenderer.Request(context);

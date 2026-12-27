@@ -8,10 +8,16 @@ internal sealed class StandaloneTexture
 {
     private readonly string _name;
 
-    internal StandaloneTexture(string path)
+    internal StandaloneTexture(string path) : this(CreateMod.Id + ":", path)
     {
-        _name = CreateMod.Id + ":textures/" + path + ".png";
     }
+
+    private StandaloneTexture(string home, string path)
+    {
+        _name = home + "textures/" + path + ".png";
+    }
+
+    internal static StandaloneTexture OfGame(string path) => new("minecraft:", path);
 
     internal void Bind()
     {

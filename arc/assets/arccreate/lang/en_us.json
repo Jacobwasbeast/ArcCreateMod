@@ -11,5 +11,10 @@
   "tooltip.arccreate.glue_remove": "Remove Glue",
   "arccreate.unit.blocks": "Blocks",
   "arccreate.number.this_block": "Applies to: This Block",
-  "arccreate.number.connected_blocks": "Applies to: Connected Blocks"
+  "arccreate.number.connected_blocks": "Applies to: Connected Blocks",
+  "tooltip.arccreate.ride": "Ride",
+  "tooltip.arccreate.let_go": "Sneak to let go",
+  "tooltip.arccreate.take_chain": "Take Chain",
+  "tooltip.arccreate.select": "Select",
+  "tooltip.arccreate.connect": "Connect"
 }

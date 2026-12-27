@@ -1,4 +1,5 @@
 using Arc.Api.Client.Rendering;
+using ArcCreate.ChainConveyors;
 using ArcCreate.Relays;
 using ArcCreate.Steam;
 
@@ -12,6 +13,7 @@ internal static class RotationRenderers
         renderers.Register(CreateRotation.SequencerType, dispatcher => new ShaftHalvesRenderer());
         renderers.Register(CreateRotation.ChainDriveType, dispatcher => new RelayRenderer());
         renderers.Register(CreateRotation.ChainGearshiftType, dispatcher => new RelayRenderer());
+        renderers.Register(CreateRotation.ChainConveyorType, dispatcher => new ChainConveyorRenderer());
         renderers.Register(CreateRotation.LargeWaterWheelType, dispatcher => new WaterWheelRenderer());
         renderers.Register(CreateRotation.ValveHandleType, dispatcher => new ValveHandleRenderer());
         renderers.Register(CreateRotation.SpeedControllerType, dispatcher => new SpeedControllerRenderer());
@@ -24,5 +26,7 @@ internal static class RotationRenderers
         renderers.Register(CreateSteam.EngineType, dispatcher => new SteamEngineRenderer());
         renderers.Register(CreateSteam.PoweredShaftType, dispatcher => new PoweredShaftRenderer());
         renderers.Register(CreateSteam.WhistleType, dispatcher => new WhistleRenderer());
+        ChainOutlines.Register();
+        ChainControls.Register();
     }
 }
