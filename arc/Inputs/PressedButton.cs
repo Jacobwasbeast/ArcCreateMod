@@ -2,7 +2,7 @@ using ConsolesForever.Client.Gui.Scenes;
 using ConsolesForever.Core;
 using ConsolesForever.Platform;
 
-namespace ArcCreate.Rendering.Schematics;
+namespace ArcCreate.Inputs;
 
 internal sealed class PressedButton
 {

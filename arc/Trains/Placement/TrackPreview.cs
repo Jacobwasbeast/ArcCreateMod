@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Arc.Api.Client.Networking;
+using ArcCreate.Inputs;
 using ArcCreate.Trains.Aiming;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Client;
@@ -16,13 +17,22 @@ internal sealed class TrackPreview
     private const int HintReach = 2;
     private const float HintAngle = 8.0f;
 
-    private static readonly TrackPreview[] s_all = { new(), new(), new(), new() };
+    private static readonly TrackPreview[] s_all = { new(0), new(1), new(2), new(3) };
+
+    private readonly PressedButton _attack;
 
     private bool _isStretching;
     private BlockPos? _hintPos;
     private int _hintAngle;
 
+    private TrackPreview(int pad)
+    {
+        _attack = new PressedButton(pad, ControllerActionId.Action);
+    }
+
     internal TrackPlan Plan { get; private set; }
+    internal bool IsTurning => Plan is { IsValid: true, Curve: not null };
+    internal bool IsWide { get; private set; }
     internal float Fit { get; private set; }
     internal HashSet<BlockPos> Fitting { get; private set; }
     internal HashSet<BlockPos> Failing { get; private set; }
@@ -42,7 +52,12 @@ internal sealed class TrackPreview
     {
         ItemInstance held = player.GetMainHandItem();
         bool isPlacing = TrackItem.IsHeldBy(player) && TrackStart.Exists(held);
-        bool isStretching = isPlacing && player.Input.SprintHeld;
+        _attack.Tick();
+        if (!isPlacing)
+            IsWide = false;
+        else if (IsTurning && _attack.IsPressed)
+            IsWide = !IsWide;
+        bool isStretching = isPlacing && (IsWide || player.Input.SprintHeld);
         if (isStretching != _isStretching)
         {
             _isStretching = isStretching;

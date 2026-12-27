@@ -139,6 +139,8 @@
   "tooltip.arccreate.relocate_train": "Move Train",
   "tooltip.arccreate.relocate_here": "Move Here",
   "tooltip.arccreate.relocate_cancel": "Cancel",
+  "tooltip.arccreate.widest_turn": "Widest Turn",
+  "tooltip.arccreate.tight_turn": "Tight Turn",
   "tooltip.arccreate.train_stop": "Stop Driving",
   "tooltip.arccreate.train_whistle": "Whistle",
   "tooltip.arccreate.train_approach": "Approach Station",
