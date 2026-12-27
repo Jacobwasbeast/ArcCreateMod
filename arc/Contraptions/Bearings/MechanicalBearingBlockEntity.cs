@@ -1,13 +1,20 @@
+using ArcCreate.Settings;
 using ConsolesForever.Blocks.BlockEntities;
-using ConsolesForever.Nbt;
 
 namespace ArcCreate.Contraptions.Bearings;
 
 public sealed class MechanicalBearingBlockEntity : BearingBlockEntity
 {
-    private const string ModeTag = "ScrollValue";
+    private const int IconRow = 1;
 
-    internal RotationMode Mode { get; private set; }
+    private static readonly NumberRange s_modes = new("create.contraptions.movement_mode",
+        new NumberOption("create.contraptions.movement_mode.rotate_place", 6, IconRow),
+        new NumberOption("create.contraptions.movement_mode.rotate_place_returned", 7, IconRow),
+        new NumberOption("create.contraptions.movement_mode.rotate_never_place", 8, IconRow));
+
+    public MechanicalBearingBlockEntity() : base(s_modes)
+    {
+    }
 
     public override ulong GetType() => CreateContraptions.MechanicalBearingType.GetGameType();
 
@@ -15,25 +22,13 @@ public sealed class MechanicalBearingBlockEntity : BearingBlockEntity
     {
         var copy = new MechanicalBearingBlockEntity();
         Clone(copy);
-        copy.Mode = Mode;
+        CopyChoice(copy);
         return copy;
     }
 
     protected override bool PlacesWhenStopped(bool isReturned)
     {
-        return Mode == RotationMode.Place || Mode == RotationMode.PlaceReturned && isReturned;
-    }
-
-    public override void Load(CompoundTag tag)
-    {
-        base.Load(tag);
-        Mode = (RotationMode)tag.GetInt(ModeTag);
-    }
-
-    public override CompoundTag Save(CompoundTag tag)
-    {
-        base.Save(tag);
-        tag.PutInt(ModeTag, (int)Mode);
-        return tag;
+        var mode = (RotationMode)Choice;
+        return mode == RotationMode.Place || mode == RotationMode.PlaceReturned && isReturned;
     }
 }

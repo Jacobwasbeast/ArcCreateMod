@@ -18,7 +18,7 @@ internal sealed class BeltRenderer : KineticRenderer
     private const double SpeedPerTurn = 31.5 * 16.0;
     private const float FlatScroll = 0.5f;
     private const float DiagonalScroll = 3.0f / 8.0f;
-    private const string Folder = "belt";
+    private const string Folder = "block/belt";
 
     private static readonly StandaloneTexture[] s_plain = NameTextures("_");
     private static readonly Dictionary<DyeColor, StandaloneTexture[]> s_dyed = new();

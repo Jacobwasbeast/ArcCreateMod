@@ -10,7 +10,7 @@ internal sealed class StandaloneTexture
 
     internal StandaloneTexture(string path)
     {
-        _name = CreateMod.Id + ":textures/block/" + path + ".png";
+        _name = CreateMod.Id + ":textures/" + path + ".png";
     }
 
     internal void Bind()

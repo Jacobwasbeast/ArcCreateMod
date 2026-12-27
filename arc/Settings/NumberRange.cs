@@ -11,8 +11,17 @@ internal sealed class NumberRange
         Highest = highest;
     }
 
+    internal NumberRange(string nameKey, params NumberOption[] options)
+    {
+        NameKey = nameKey;
+        Options = options;
+        Lowest = 0;
+        Highest = options.Length - 1;
+    }
+
     internal string NameKey { get; }
     internal string UnitKey { get; }
+    internal NumberOption[] Options { get; }
     internal int Lowest { get; init; } = 1;
     internal int Highest { get; }
     internal bool HasDirection { get; init; }

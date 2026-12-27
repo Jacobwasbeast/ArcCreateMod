@@ -1,12 +1,15 @@
 using System;
 using ArcCreate.Contraptions.Geometry;
 using ArcCreate.Kinetics;
+using ArcCreate.Logistics.Filters;
+using ArcCreate.Settings;
 using ConsolesForever.Core;
 using ConsolesForever.Nbt;
 
 namespace ArcCreate.Contraptions.Bearings;
 
-public abstract class BearingBlockEntity : GeneratorBlockEntity, IContraptionController, IMovedBlockEntity
+public abstract class BearingBlockEntity : GeneratorBlockEntity, IContraptionController, IMovedBlockEntity,
+    INumbered
 {
     private const string RunningTag = "Running";
     private const string AngleTag = "Angle";
@@ -15,14 +18,25 @@ public abstract class BearingBlockEntity : GeneratorBlockEntity, IContraptionCon
     private const float ReturnedAngle = 22.5f;
     private const int SyncInterval = 3;
 
+    private readonly NumberSetting _choice;
     private float _angle;
     private float _angleError;
     private int _untilSync;
+
+    private protected BearingBlockEntity(NumberRange choices)
+    {
+        _choice = new NumberSetting(choices, 0);
+    }
+
+    NumberSetting INumbered.Number => _choice;
+
+    bool INumbered.NeedsWrench => false;
 
     internal AssemblyException Error { get; private set; }
     internal bool IsRunning { get; private set; }
     internal ControlledContraptionEntity Moved { get; private set; }
     protected bool AssembleNextTick { get; set; }
+    protected int Choice => _choice.Value;
     protected virtual float TurningSpeed => Speed;
     protected virtual int FewestSails => 0;
     protected virtual bool NeedsRotation => true;
@@ -46,6 +60,16 @@ public abstract class BearingBlockEntity : GeneratorBlockEntity, IContraptionCon
             ? _angle
             : _angle + (DegreesNow + _angleError / SyncInterval) * partialTicks;
     }
+
+    FilterSlot? INumbered.FindNumberSlot(Direction side) => MoverSlots.Find(side, Facing);
+
+    void INumbered.OnNumberChanged() => OnChoiceChanged();
+
+    protected virtual void OnChoiceChanged()
+    {
+    }
+
+    protected void CopyChoice(BearingBlockEntity copy) => copy._choice.Set(_choice.Value);
 
     protected override void TickServer()
     {
@@ -100,10 +124,8 @@ public abstract class BearingBlockEntity : GeneratorBlockEntity, IContraptionCon
 
     private void ApplyAngle()
     {
-        if (Moved == null)
-            return;
-        Moved.Angle = _angle;
-        Moved.Axis = Facing.Axis;
+        if (Moved != null)
+            Moved.Angle = _angle;
     }
 
     private void Assemble()
@@ -172,6 +194,7 @@ public abstract class BearingBlockEntity : GeneratorBlockEntity, IContraptionCon
         if (entity.Contraption is not BearingContraption || GetState().GetBlock() is not BearingBlock)
             return;
         Moved = entity;
+        Moved.Axis = Facing.Axis;
         BlockPos anchor = Pos.Relative(Facing);
         entity.SetPos(anchor.X, anchor.Y, anchor.Z);
         if (Level.IsClientSide)
@@ -227,6 +250,7 @@ public abstract class BearingBlockEntity : GeneratorBlockEntity, IContraptionCon
     {
         IsRunning = tag.GetBoolean(RunningTag);
         Error = AssemblyException.Load(tag);
+        _choice.Load(tag);
     }
 
     private void SaveState(CompoundTag tag)
@@ -234,5 +258,6 @@ public abstract class BearingBlockEntity : GeneratorBlockEntity, IContraptionCon
         tag.PutBoolean(RunningTag, IsRunning);
         tag.PutFloat(AngleTag, _angle);
         AssemblyException.Save(tag, Error);
+        _choice.Save(tag);
     }
 }

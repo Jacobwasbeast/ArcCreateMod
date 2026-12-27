@@ -21,5 +21,6 @@ internal sealed class BearingRenderer : KineticRenderer
         _top.Draw(x, y, z, facing, facing.Axis, ((BearingBlockEntity)entity).GetAngle(partialTicks));
         SpinningParts.ShaftHalf.Draw(x, y, z, facing.GetOpposite(), facing.Axis,
             Turned(entity.Speed, partialTicks) + GetOffset(facing.Axis, entity.Pos));
+        NumberPainter.Draw(Dispatcher, entity, x, y, z);
     }
 }

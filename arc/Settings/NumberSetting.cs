@@ -18,6 +18,7 @@ internal sealed class NumberSetting
     internal NumberRange Range { get; }
     internal int Value { get; private set; }
     internal string Text { get; private set; }
+    internal NumberOption Option => Range.Options?[Value];
 
     internal bool Set(int value)
     {

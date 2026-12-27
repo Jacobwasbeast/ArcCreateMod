@@ -31,7 +31,9 @@ internal sealed class NumberScene : UILegacyScene
             List.AddButton(DirectionRow, DirectionLabel);
     }
 
-    private string SizeLabel => _size + " " + L10N.GetString(_request.Range.UnitKey);
+    private string SizeLabel => _request.Range.Options is { } options
+        ? L10N.GetString(options[_size].NameKey)
+        : _size + " " + L10N.GetString(_request.Range.UnitKey);
 
     private string DirectionLabel =>
         L10N.GetString(_isNegative ? "create.generic.clockwise" : "create.generic.counter_clockwise");

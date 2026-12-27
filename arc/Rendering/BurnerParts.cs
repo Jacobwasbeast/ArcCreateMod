@@ -18,8 +18,8 @@ internal static class BurnerParts
     private static readonly SpinningPart s_largeRods = Load("rods_large");
     private static readonly SpinningPart s_superSmallRods = Load("superheated_rods_small");
     private static readonly SpinningPart s_superLargeRods = Load("superheated_rods_large");
-    private static readonly StandaloneTexture s_flame = new("blaze_burner_flame_scroll");
-    private static readonly StandaloneTexture s_superFlame = new("blaze_burner_flame_superheated_scroll");
+    private static readonly StandaloneTexture s_flame = new("block/blaze_burner_flame_scroll");
+    private static readonly StandaloneTexture s_superFlame = new("block/blaze_burner_flame_superheated_scroll");
 
     internal static ScrollingSurface Flame { get; } = new(Folder + "flame", FlameSize, FlameSize);
 
