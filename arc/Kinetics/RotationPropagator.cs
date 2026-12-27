@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using ConsolesForever.Blocks.BlockEntities;
+using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
 using ConsolesForever.Levels;
 
@@ -27,11 +28,11 @@ internal static class RotationPropagator
         }
     }
 
-    internal static void Disconnect(KineticBlockEntity removed)
+    internal static void Disconnect(KineticBlockEntity removed, BlockState state)
     {
         if (removed.TheoreticalSpeed == 0.0f)
             return;
-        foreach (KineticBlockEntity neighbour in FindAround(removed))
+        foreach (KineticBlockEntity neighbour in FindAround(removed, state))
         {
             if (neighbour.Source == removed.Pos)
                 LoseSource(neighbour);
@@ -40,7 +41,7 @@ internal static class RotationPropagator
 
     internal static List<KineticBlockEntity> FindConnected(KineticBlockEntity entity)
     {
-        List<KineticBlockEntity> found = FindAround(entity);
+        List<KineticBlockEntity> found = FindAround(entity, entity.GetState());
         found.RemoveAll(other =>
             GearRatios.Between(entity, other) == 0.0f && GearRatios.Between(other, entity) == 0.0f);
         return found;
@@ -127,7 +128,7 @@ internal static class RotationPropagator
         }
     }
 
-    private static List<KineticBlockEntity> FindAround(KineticBlockEntity entity)
+    private static List<KineticBlockEntity> FindAround(KineticBlockEntity entity, BlockState state)
     {
         var found = new List<KineticBlockEntity>();
         Level level = entity.Level;
@@ -135,9 +136,9 @@ internal static class RotationPropagator
             return found;
         foreach (Direction side in Direction.Values)
             AddAt(entity.Pos.Relative(side));
-        if (entity.GetState().GetBlock() is not KineticBlock block || block.Cog == CogSize.None)
+        if (state.GetBlock() is not KineticBlock block || block.Cog == CogSize.None)
             return found;
-        DirectionAxis axis = block.GetRotationAxis(entity.GetState());
+        DirectionAxis axis = block.GetRotationAxis(state);
         for (int x = -1; x <= 1; x++)
         for (int y = -1; y <= 1; y++)
         for (int z = -1; z <= 1; z++)

@@ -107,12 +107,12 @@ public abstract class KineticBlockEntity : BlockEntity, IBlockEntityClientSerial
 
     protected void Connect() => RotationPropagator.Connect(this);
 
-    protected void DetachNeighbours() => RotationPropagator.Disconnect(this);
+    protected void DetachNeighbours() => RotationPropagator.Disconnect(this, GetState());
 
-    internal void Disconnect()
+    internal void Disconnect(BlockState state)
     {
         Network?.Remove(this);
-        DetachNeighbours();
+        RotationPropagator.Disconnect(this, state);
         _network = null;
     }
 
