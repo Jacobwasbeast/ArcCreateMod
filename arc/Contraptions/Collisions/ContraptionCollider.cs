@@ -66,11 +66,14 @@ internal sealed class ContraptionCollider
         double height = box.MaxY - box.MinY;
         double shortened = isPlayer && height > 1.0 ? height - PlayerShortening : height;
         var middle = new Vector3d(0.0, height * 0.5, 0.0);
-        Vector3d local = rotation.TurnToLocal(start + middle - contraption.Anchor - Vector3d.Half) + Vector3d.Half -
+        bool isCarried = contraption.IsCarrying(entity);
+        Vector3d placed = isCarried ? start + contraption.GetMotionAt(start) with { Y = 0.0 } : start;
+        Vector3d approach = isCarried ? new Vector3d(0.0, contraption.Moved.Y, 0.0) : contraption.Moved;
+        Vector3d local = rotation.TurnToLocal(placed + middle - contraption.Anchor - Vector3d.Half) + Vector3d.Half -
                          new Vector3d(0.0, (height - shortened) * 0.5, 0.0);
         var extents = new Vector3d((box.MaxX - box.MinX) * 0.5 + Tolerance, shortened * 0.5 + Tolerance,
             (box.MaxZ - box.MinZ) * 0.5 + Tolerance);
-        Vector3d localMotion = rotation.ToLocal.Transform(motion - contraption.Moved);
+        Vector3d localMotion = rotation.ToLocal.Transform(motion - approach);
         CollisionResponse response = _collider.Collide(contraption.Contraption.Colliders, local, extents,
             rotation.ToLocal, localMotion, entity.MaxUpStep, !rotation.IsTilted);
         Resolve(contraption, entity, rotation, response, localMotion);

@@ -92,6 +92,8 @@ public abstract class ContraptionEntity : Entity
 
     internal bool IsTouching(Entity entity) => _touching.ContainsKey(entity);
 
+    internal bool IsCarrying(Entity entity) => _touching.TryGetValue(entity, out int ticks) && ticks <= 1;
+
     internal virtual bool CanCollideWith(Entity entity)
     {
         if (entity == this || entity.NoPhysics || entity.GetVehicle() != null || entity.Removed)
