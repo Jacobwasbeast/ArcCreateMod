@@ -1,4 +1,5 @@
 using Arc.Api.Client.Models;
+using ArcCreate.Rendering.Contraptions;
 using ConsolesForever.Core;
 
 namespace ArcCreate.Rendering;
@@ -50,6 +51,7 @@ internal static class SpinningParts
         BeltSurfaces.Request(context);
         BurnerParts.Request(context);
         RotationParts.Request(context);
+        HangingRope.Request(context);
         ObjModels.Load(context);
         TankModels.Load(context);
         PipeModels.Load(context);

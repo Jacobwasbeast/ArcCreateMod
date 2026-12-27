@@ -127,9 +127,9 @@ public abstract class Contraption
 
     protected void Search(Level level, Direction pushed)
     {
-        BlockState state = level.GetBlockState(Anchor);
+        BlockState state = level.GetBlockState(Origin);
         if (!BlockMovement.Of(state).IsBrittle(state))
-            Search(level, pushed, new[] { Anchor });
+            Search(level, pushed, new[] { Origin });
     }
 
     protected void Search(Level level, Direction pushed, IReadOnlyList<BlockPos> starts)

@@ -9,7 +9,7 @@ So far it has:
   motor.
 - Machines: the millstone, crushing wheels, the mechanical press, mixer, drill and saw, the basin, the depot, the encased
   fan and the blaze burner.
-- Contraptions: mechanical and windmill bearings, mechanical pistons.
+- Contraptions: mechanical and windmill bearings, mechanical pistons, the rope pulley.
 - Items: chutes, andesite and brass funnels and tunnels, the item vault, the wrench and sandpaper.
 - Fluids: tanks, pipes, the mechanical pump, the fluid valve, the spout, the item drain, honey, chocolate, builder's tea
   and the foods made with them.

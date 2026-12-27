@@ -271,6 +271,8 @@ public abstract class LinearMoverBlockEntity : KineticBlockEntity, IContraptionC
         RequestSync();
     }
 
+    protected void SnapToCell() => Offset = GetNearestCell(Offset);
+
     protected virtual void BeforePlacing()
     {
     }

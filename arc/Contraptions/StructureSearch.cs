@@ -31,6 +31,12 @@ public sealed class StructureSearch
             _frontier.Enqueue(pos);
     }
 
+    internal void Take(BlockPos pos)
+    {
+        if (Level.HasChunkAt(pos) && _seen.Add(pos))
+            _contraption.AddBlock(Level, pos);
+    }
+
     internal void Run()
     {
         while (_frontier.Count > 0)

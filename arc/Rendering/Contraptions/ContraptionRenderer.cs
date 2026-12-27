@@ -12,7 +12,6 @@ namespace ArcCreate.Rendering.Contraptions;
 
 internal sealed class ContraptionRenderer : EntityRenderer
 {
-    private const int LightWidth = 65536;
     private const int GreaterTest = 4;
     private const int SourceAlpha = 4;
     private const int OneMinusSourceAlpha = 5;
@@ -106,7 +105,6 @@ internal sealed class ContraptionRenderer : EntityRenderer
     private static void UseLight(ContraptionEntity entity, Vector3d local, int glow, float partialTick)
     {
         BlockPos pos = entity.ToWorld(local, partialTick).ToBlockPos();
-        int light = entity.Level.GetLightColor(pos, glow, -1);
-        GlStateManager.MultiTexCoord2f(light % LightWidth, light / LightWidth);
+        BlockLight.Use(entity.Level, pos, glow);
     }
 }

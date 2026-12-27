@@ -7,6 +7,7 @@ using ArcCreate.Contraptions.Bearings;
 using ArcCreate.Contraptions.Movement;
 using ArcCreate.Contraptions.Networking;
 using ArcCreate.Contraptions.Pistons;
+using ArcCreate.Contraptions.Pulleys;
 using ArcCreate.Kinetics;
 using ConsolesForever.Blocks;
 
@@ -19,6 +20,7 @@ internal static class CreateContraptions
     private const float BearingImpact = 4.0f;
     private const float WindmillCapacity = 512.0f;
     private const float PistonImpact = 4.0f;
+    private const float PulleyImpact = 4.0f;
     private const float PoleHardness = 1.5f;
     private const int TrackRange = 320;
     private const int UpdateRate = 40;
@@ -27,6 +29,9 @@ internal static class CreateContraptions
     internal static BlockEntityType<MechanicalBearingBlockEntity> MechanicalBearingType { get; private set; }
     internal static BlockEntityType<WindmillBearingBlockEntity> WindmillBearingType { get; private set; }
     internal static BlockEntityType<MechanicalPistonBlockEntity> PistonType { get; private set; }
+    internal static BlockEntityType<RopePulleyBlockEntity> RopePulleyType { get; private set; }
+    internal static RopeBlock Rope { get; private set; }
+    internal static RopeBlock PulleyMagnet { get; private set; }
     internal static PistonPoleBlock PistonPole { get; private set; }
     internal static PistonHeadBlock PistonHead { get; private set; }
 
@@ -50,6 +55,7 @@ internal static class CreateContraptions
         WindmillBearingType = CreateRegistry.AddType("windmill_bearing", () => new WindmillBearingBlockEntity(),
             windmill);
         RegisterPistons();
+        RegisterPulley();
         ContraptionPackets.Register();
         var world = new ContraptionWorld();
         ServerEntityEvents.EntityLoad.Register((entity, level) => world.Add(entity));
@@ -85,5 +91,19 @@ internal static class CreateContraptions
         var pistons = new PistonMovement();
         BlockMovement.Register(normal, pistons);
         BlockMovement.Register(sticky, pistons);
+    }
+
+    private static void RegisterPulley()
+    {
+        ContraptionTypes.Register(PulleyContraption.Id, () => new PulleyContraption());
+        RopePulleyBlock pulley = CreateRegistry.AddBlock("rope_pulley", SoundType.Stone,
+            new RopePulleyBlock { StressImpact = PulleyImpact });
+        CreateRegistry.AddItem("rope_pulley", new KineticItem(pulley));
+        Rope = CreateRegistry.AddBlock("rope", SoundType.Cloth,
+            new RopeBlock(pulley, new BoxShape((6, 0, 6, 10, 16, 10)), false), 0.0f, 0.0f);
+        PulleyMagnet = CreateRegistry.AddBlock("pulley_magnet", SoundType.Stone,
+            new RopeBlock(pulley, new BoxShape((3, -3, 3, 13, 2, 13), (6, 0, 6, 10, 16, 10)), true));
+        RopePulleyType = CreateRegistry.AddType("rope_pulley", () => new RopePulleyBlockEntity(), pulley);
+        BlockMovement.Register(pulley, new PulleyMovement());
     }
 }

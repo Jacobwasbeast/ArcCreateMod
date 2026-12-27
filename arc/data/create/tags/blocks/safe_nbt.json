@@ -12,6 +12,7 @@
     "create:mechanical_bearing",
     "create:rotation_speed_controller",
     "create:mechanical_piston",
-    "create:sticky_mechanical_piston"
+    "create:sticky_mechanical_piston",
+    "create:rope_pulley"
   ]
 }
