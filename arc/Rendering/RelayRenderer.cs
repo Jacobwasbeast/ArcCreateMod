@@ -15,14 +15,36 @@ internal sealed class RelayRenderer : KineticRenderer
         Direction towards = AxisMath.Positive(axis);
         float offset = GetOffset(axis, entity.Pos);
         float angle = Turned(entity.Speed, partialTicks) + offset;
-        if (block.Cog != CogSize.Large)
+        if (block.Cog == CogSize.None)
         {
-            SpinningPart part = block.Cog == CogSize.Small ? SpinningParts.Cogwheel : SpinningParts.Shaft;
-            part.Draw(x, y, z, towards, axis, angle);
+            SpinningParts.Shaft.Draw(x, y, z, towards, axis, angle);
             return;
         }
 
-        SpinningParts.CogwheelShaft.Draw(x, y, z, towards, axis, angle);
-        SpinningParts.LargeCogwheel.Draw(x, y, z, towards, axis, offset == 0.0f ? angle + LargeToothOffset : angle);
+        bool isLarge = block.Cog == CogSize.Large;
+        bool isWhole = block.HasShaftTowards(state, towards) && block.HasShaftTowards(state, towards.GetOpposite());
+        if (isWhole && !isLarge)
+        {
+            SpinningParts.Cogwheel.Draw(x, y, z, towards, axis, angle);
+            return;
+        }
+
+        SpinningPart rim = isLarge ? SpinningParts.LargeCogwheel : SpinningParts.CogwheelRim;
+        rim.Draw(x, y, z, towards, axis, isLarge && offset == 0.0f ? angle + LargeToothOffset : angle);
+        if (isWhole)
+        {
+            SpinningParts.CogwheelShaft.Draw(x, y, z, towards, axis, angle);
+            return;
+        }
+
+        DrawShaft(block, state, towards, (x, y, z), angle);
+        DrawShaft(block, state, towards.GetOpposite(), (x, y, z), angle);
+    }
+
+    private static void DrawShaft(KineticBlock block, BlockState state, Direction side,
+        (float X, float Y, float Z) place, float angle)
+    {
+        if (block.HasShaftTowards(state, side))
+            SpinningParts.ShaftHalf.Draw(place.X, place.Y, place.Z, side, side.Axis, angle);
     }
 }

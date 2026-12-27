@@ -1,7 +1,10 @@
+using System.Collections.Generic;
 using Arc.Api.BlockEntities;
 using Arc.Api.ObjectBuilder;
 using Arc.Api.Tool;
 using ArcCreate.Kinetics;
+using ArcCreate.Materials;
+using ArcCreate.Relays.Encased;
 using ConsolesForever.Blocks;
 using static ArcCreate.CreateRegistry;
 
@@ -16,8 +19,15 @@ internal static class CreateRotation
     internal static BlockEntityType<ChainDriveBlockEntity> ChainDriveType { get; private set; }
     internal static BlockEntityType<ChainGearshiftBlockEntity> ChainGearshiftType { get; private set; }
 
+    internal static List<Block> Relays { get; } = new();
+
     internal static void Register()
     {
+        Relays.Add(CreateMod.Shaft);
+        Relays.Add(CreateMod.Cogwheel);
+        Relays.Add(CreateMod.LargeCogwheel);
+        AddEncased("andesite", CreateMaterials.AndesiteCasing);
+        AddEncased("brass", CreateMaterials.BrassCasing);
         SplitShaftBlock clutch = AddKinetic("clutch", new SplitShaftBlock(SplitShaftBlock.Released), Stone());
         SplitShaftBlock gearshift = AddKinetic("gearshift", new SplitShaftBlock(SplitShaftBlock.Reversed), Stone());
         SplitShaftType = AddType("split_shaft", () => new SplitShaftBlockEntity(), clutch, gearshift);
@@ -27,6 +37,21 @@ internal static class CreateRotation
             AddKinetic("adjustable_chain_gearshift", new ChainGearshiftBlock(), Stone());
         ChainGearshiftType = AddType("adjustable_chain_gearshift", () => new ChainGearshiftBlockEntity(),
             chainGearshift);
+    }
+
+    private static void AddEncased(string metal, Block casing)
+    {
+        AddEncased(metal + "_encased_shaft", CreateMod.Shaft, casing, new EncasedShaftBlock(CreateMod.Shaft));
+        AddEncased(metal + "_encased_cogwheel", CreateMod.Cogwheel, casing,
+            new EncasedCogwheelBlock(CreateMod.Cogwheel));
+        AddEncased(metal + "_encased_large_cogwheel", CreateMod.LargeCogwheel, casing,
+            new EncasedCogwheelBlock(CreateMod.LargeCogwheel));
+    }
+
+    private static void AddEncased<T>(string name, Block bare, Block casing, T block) where T : KineticBlock, IEncased
+    {
+        Relays.Add(AddBlock(name, block, Stone()));
+        Encasings.Add(bare, casing, block);
     }
 
     private static T AddKinetic<T>(string name, T block, ArcBlockSettings settings) where T : KineticBlock

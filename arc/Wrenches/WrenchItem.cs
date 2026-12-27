@@ -37,6 +37,12 @@ public sealed class WrenchItem : Item
             return base.UseOn(player, level, pos, hand, direction, hitX, hitY, hitZ, simulate);
         if (simulate || level.IsClientSide)
             return InteractionResult.Success;
+        if (removes && wrenchable is IStrippable encased)
+        {
+            encased.Strip(level, pos, state);
+            return InteractionResult.Success;
+        }
+
         float pitch = level.Random.NextFloat();
         if (removes)
         {

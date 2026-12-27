@@ -31,6 +31,7 @@ using ArcCreate.Materials;
 using ArcCreate.Multiblocks;
 using ArcCreate.Processing;
 using ArcCreate.Relays;
+using ArcCreate.Relays.Encased;
 using ArcCreate.Sandpaper;
 using ArcCreate.Wrenches;
 using ConsolesForever.Blocks;
@@ -97,6 +98,8 @@ public sealed class CreateMod : IModInitializer
     internal static ParticleType ChuteAir { get; private set; }
     internal static ParticleType FluidDrop { get; private set; }
     internal static ShaftBlock Shaft { get; private set; }
+    internal static CogwheelBlock Cogwheel { get; private set; }
+    internal static CogwheelBlock LargeCogwheel { get; private set; }
     internal static BeltBlock Belt { get; private set; }
     internal static BurnerBlock BurnerBlock { get; private set; }
     internal static LitBurnerBlock LitBurner { get; private set; }
@@ -114,10 +117,10 @@ public sealed class CreateMod : IModInitializer
         CreateMaterials.Register();
         Shaft = AddBlock("shaft", SoundType.Stone, new ShaftBlock());
         AddItem("shaft", new KineticItem(Shaft));
-        CogwheelBlock cogwheel = AddBlock("cogwheel", SoundType.Wood, new CogwheelBlock(CogSize.Small));
-        AddItem("cogwheel", new KineticItem(cogwheel));
-        CogwheelBlock large = AddBlock("large_cogwheel", SoundType.Wood, new CogwheelBlock(CogSize.Large));
-        AddItem("large_cogwheel", new KineticItem(large));
+        Cogwheel = AddBlock("cogwheel", SoundType.Wood, new CogwheelBlock(CogSize.Small));
+        AddItem("cogwheel", new KineticItem(Cogwheel));
+        LargeCogwheel = AddBlock("large_cogwheel", SoundType.Wood, new CogwheelBlock(CogSize.Large));
+        AddItem("large_cogwheel", new KineticItem(LargeCogwheel));
         GearboxBlock gearbox = AddBlock("gearbox", SoundType.Wood, new GearboxBlock());
         AddItem("gearbox", new KineticItem(gearbox));
         VerticalGearbox = AddItem("vertical_gearbox", new VerticalGearboxItem(gearbox));
@@ -191,7 +194,7 @@ public sealed class CreateMod : IModInitializer
         CreateRotation.Register();
         CreateFluids.Register();
         CreateFoods.Register();
-        RelayType = AddType("simple_kinetic", () => new RelayBlockEntity(), Shaft, cogwheel, large);
+        RelayType = AddType("simple_kinetic", () => new RelayBlockEntity(), CreateRotation.Relays.ToArray());
         GearboxType = AddType("gearbox", () => new GearboxBlockEntity(), gearbox);
         HandCrankType = AddType("hand_crank", () => new HandCrankBlockEntity(), crank);
         WaterWheelType = AddType("water_wheel", () => new WaterWheelBlockEntity(), wheel);
@@ -247,6 +250,7 @@ public sealed class CreateMod : IModInitializer
                     stacks.Add(new ItemInstance(item));
             }).Build();
         UseBlockCallback.Event.Register(CasingApplication.Use);
+        UseBlockCallback.Event.Register(Encasings.Use);
         UseBlockCallback.Event.Register(FunnelItem.Use);
         ServerBlockEntityEvents.BlockEntityUnload.Register((entity, world) =>
         {

@@ -49,7 +49,11 @@ public sealed class CogwheelBlock : ShaftBlock
 
     public override bool CanStand(Level level, BlockPos pos, BlockState state)
     {
-        DirectionAxis axis = state.GetValue(Axis);
+        return Fits(level, pos, state.GetValue(Axis), Cog);
+    }
+
+    internal static bool Fits(Level level, BlockPos pos, DirectionAxis axis, CogSize size)
+    {
         foreach (Direction side in Direction.Values)
         {
             if (side.Axis == axis)
@@ -58,7 +62,7 @@ public sealed class CogwheelBlock : ShaftBlock
             CogSize other = CogOf(beside);
             if (other == CogSize.None || ((KineticBlock)beside.GetBlock()).GetRotationAxis(beside) == side.Axis)
                 continue;
-            if (other == CogSize.Large || Cog == CogSize.Large)
+            if (other == CogSize.Large || size == CogSize.Large)
                 return false;
         }
 
