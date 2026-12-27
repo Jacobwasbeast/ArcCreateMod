@@ -1,5 +1,6 @@
 using System;
 using ArcCreate.Ponder.Scenes;
+using ArcCreate.Ponder.Scenes.Fluids;
 using ConsolesForever.Items;
 
 namespace ArcCreate.Ponder;
@@ -14,8 +15,10 @@ internal static class PonderScenes
         RegisterContraptions();
         RegisterMovers();
         RegisterActors();
+        RegisterFluids();
         RegisterRedstone();
         RegisterDisplays();
+        RegisterSteam();
     }
 
     private static void RegisterKinetics()
@@ -192,6 +195,35 @@ internal static class PonderScenes
             .Add("mechanical_roller/fill", RollerScenes.Fill);
     }
 
+    private static void RegisterFluids()
+    {
+        PonderBook.For("fluid_pipe")
+            .Add("fluid_pipe/flow", PipeScenes.Flow)
+            .Add("fluid_pipe/interaction", PipeScenes.Interaction)
+            .Add("fluid_pipe/encasing", PipeScenes.Encasing);
+        PonderBook.For("copper_casing").Add("fluid_pipe/encasing", PipeScenes.Encasing);
+        PonderBook.For("mechanical_pump")
+            .Add("mechanical_pump/flow", PumpScenes.Flow)
+            .Add("mechanical_pump/speed", PumpScenes.Speed);
+        PonderBook.For("fluid_valve").Add("fluid_valve", PipeScenes.Valve);
+        PonderBook.For("smart_fluid_pipe").Add("smart_pipe", PipeScenes.Smart);
+        PonderBook.For("fluid_tank")
+            .Add("fluid_tank/storage", FluidTankScenes.Storage)
+            .Add("fluid_tank/sizes", FluidTankScenes.Sizes);
+        PonderBook.For("creative_fluid_tank")
+            .Add("fluid_tank/storage_creative", FluidTankScenes.Creative)
+            .Add("fluid_tank/sizes_creative", FluidTankScenes.Sizes);
+        PonderBook.For("hose_pulley")
+            .Add("hose_pulley/intro", HosePulleyScenes.Intro)
+            .Add("hose_pulley/level", HosePulleyScenes.Level)
+            .Add("hose_pulley/infinite", HosePulleyScenes.Infinite);
+        PonderBook.For("spout").Add("spout", SpoutScenes.Filling);
+        PonderBook.For("item_drain").Add("item_drain", DrainScenes.Emptying);
+        PonderBook.For("portable_fluid_interface")
+            .Add("portable_interface/transfer_fluid", FluidMovementActorScenes.Transfer)
+            .Add("portable_interface/redstone_fluid", MovementActorScenes.PsiRedstone);
+    }
+
     private static void RegisterRedstone()
     {
         PonderBook.For("pulse_extender").Add("pulse_extender", RedstoneScenes.PulseExtender);
@@ -213,6 +245,12 @@ internal static class PonderScenes
             .Add("display_link", DisplayScenes.Link)
             .Add("display_link_redstone", DisplayScenes.Redstone);
         PonderBook.For("display_board").Add("display_board", DisplayScenes.Board);
+    }
+
+    private static void RegisterSteam()
+    {
+        PonderBook.For("steam_whistle").Add("steam_whistle", SteamScenes.Whistle);
+        PonderBook.For("steam_engine").Add("steam_engine", SteamScenes.Engine);
     }
 
     private static string[] Dyed(string name)

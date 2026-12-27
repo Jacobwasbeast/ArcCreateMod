@@ -22,6 +22,7 @@ internal sealed class SceneBuilder
         World = new WorldSteps(this);
         Machines = new MachineSteps(this);
         Processing = new ProcessingSteps(this);
+        Fluids = new FluidSteps(this);
         Overlay = new OverlaySteps(this);
         Effects = new EffectSteps(this);
         Special = new SpecialSteps(this);
@@ -34,6 +35,7 @@ internal sealed class SceneBuilder
     internal WorldSteps World { get; }
     internal MachineSteps Machines { get; }
     internal ProcessingSteps Processing { get; }
+    internal FluidSteps Fluids { get; }
     internal OverlaySteps Overlay { get; }
     internal EffectSteps Effects { get; }
     internal SpecialSteps Special { get; }

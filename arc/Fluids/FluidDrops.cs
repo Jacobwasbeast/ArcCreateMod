@@ -19,6 +19,8 @@ internal sealed class FluidDrops
         };
     }
 
+    internal int[] Arguments => _fluid;
+
     internal void Add(Level level, Vec3 at, float xa, float ya, float za)
     {
         level.AddParticle(CreateMod.FluidDrop, at.X, at.Y, at.Z, xa, ya, za, _fluid);

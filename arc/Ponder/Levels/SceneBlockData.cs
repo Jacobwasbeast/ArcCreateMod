@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using ArcCreate.Schematics.Printing;
 using ArcCreate.Schematics.Templates;
 using ConsolesForever.Blocks;
@@ -10,6 +12,15 @@ internal static class SceneBlockData
 {
     private const string SpeedTag = "Speed";
 
+    private static readonly Dictionary<string, Action<CompoundTag, CompoundTag>> s_readers = new()
+    {
+        ["fluid_tank"] = SavedTankData.ReadTank,
+        ["creative_fluid_tank"] = SavedTankData.ReadTank,
+        ["item_vault"] = SavedTankData.ReadShape,
+        ["spout"] = SavedTankData.ReadSpout,
+        ["hose_pulley"] = SavedTankData.ReadPulley
+    };
+
     private static readonly SchematicPlacement s_unturned = new(BlockPos.Zero, Rotation.None, Mirror.None);
 
     internal static CompoundTag Convert(Block block, CompoundTag saved)
@@ -19,6 +30,8 @@ internal static class SceneBlockData
         CompoundTag data = BlockData.Take(block, saved, s_unturned) ?? new CompoundTag();
         if (saved.Contains(SpeedTag))
             data.PutFloat(SpeedTag, saved.GetFloat(SpeedTag));
+        if (s_readers.TryGetValue(Block.BlockRegistry.GetKey(block).Path, out Action<CompoundTag, CompoundTag> read))
+            read(saved, data);
         return data;
     }
 }

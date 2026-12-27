@@ -1,4 +1,5 @@
 using ConsolesForever.Blocks;
+using ConsolesForever.Blocks.Liquids;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
 using ConsolesForever.Items;
@@ -12,6 +13,10 @@ internal static class Named
     internal static BlockState Block(string name) => FindBlock(CreateMod.Id, name);
 
     internal static BlockState VanillaBlock(string name) => NamedStates.Read(Vanilla + ":" + name);
+
+    internal static LiquidBlock Fluid(string name) => (LiquidBlock)Block(name).GetBlock();
+
+    internal static LiquidBlock VanillaFluid(string name) => (LiquidBlock)VanillaBlock(name).GetBlock();
 
     internal static ItemInstance Item(string name, int count = 1) => FindItem(CreateMod.Id, name, count);
 

@@ -49,6 +49,15 @@ public abstract class MultiblockEntity : BlockEntity, IMovedBlockEntity
         return width * width * Math.Max(1, tag.GetInt(LengthTag));
     }
 
+    internal static void WriteShape(CompoundTag tag, BlockPos offset, int width, int length)
+    {
+        tag.PutInt(OffsetXTag, offset.X);
+        tag.PutInt(OffsetYTag, offset.Y);
+        tag.PutInt(OffsetZTag, offset.Z);
+        tag.PutInt(WidthTag, width);
+        tag.PutInt(LengthTag, length);
+    }
+
     internal abstract int GetMaxLength(int width);
 
     internal abstract void Arrange();
@@ -186,12 +195,5 @@ public abstract class MultiblockEntity : BlockEntity, IMovedBlockEntity
         Reshape(width, Math.Clamp(tag.GetInt(LengthTag), 1, GetMaxLength(width)));
     }
 
-    protected void WriteShape(CompoundTag tag)
-    {
-        tag.PutInt(OffsetXTag, _offset.X);
-        tag.PutInt(OffsetYTag, _offset.Y);
-        tag.PutInt(OffsetZTag, _offset.Z);
-        tag.PutInt(WidthTag, Width);
-        tag.PutInt(LengthTag, Length);
-    }
+    protected void WriteShape(CompoundTag tag) => WriteShape(tag, _offset, Width, Length);
 }
