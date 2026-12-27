@@ -23,6 +23,12 @@ internal static class CopycatMaterials
         return level.GetBlockEntity(pos) is CopycatBlockEntity copycat ? copycat.Material : Plain;
     }
 
+    internal static Block FindBlock(LevelSource level, BlockPos pos)
+    {
+        Block block = level.GetBlock(pos);
+        return block is CopycatBlock ? Get(level, pos).GetBlock() : block;
+    }
+
     internal static bool IsBars(BlockState material)
     {
         return material.GetBlock() is ThinFenceBlock && material.GetMaterial() == Material.Metal;

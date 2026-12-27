@@ -18,6 +18,7 @@ namespace ArcCreate.Decoration.Copycats;
 public abstract class CopycatBlock : BoxedBlock, IEntityBlock, IWrenchable
 {
     private const int FullLight = 15;
+    private const double LandingReach = 0.2;
     private const float TurnVolume = 0.75f;
     private const float TurnPitch = 0.95f;
     private const float FillPitch = 0.75f;
@@ -122,6 +123,12 @@ public abstract class CopycatBlock : BoxedBlock, IEntityBlock, IWrenchable
     public override void FallOn(Level level, BlockPos pos, Entity entity, float fallDistance)
     {
         CopycatMaterials.Get(level, pos).GetBlock().FallOn(level, pos, entity, fallDistance);
+    }
+
+    public override void UpdateEntityAfterFallOn(Level level, Entity entity)
+    {
+        var pos = new BlockPos(entity.X, entity.Y - LandingReach, entity.Z);
+        CopycatMaterials.Get(level, pos).GetBlock().UpdateEntityAfterFallOn(level, entity);
     }
 
     public override void SetPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer,
