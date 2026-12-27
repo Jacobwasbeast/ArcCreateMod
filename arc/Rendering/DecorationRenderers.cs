@@ -31,6 +31,7 @@ internal static class DecorationRenderers
         renderers.Register(CreateCloths.TableClothType, dispatcher => new TableClothRenderer());
         renderers.Register(CreateDisplays.PlacardType, dispatcher => new PlacardRenderer());
         renderers.Register(CreateDisplays.NixieTubeType, dispatcher => new NixieTubeRenderer());
+        renderers.Register(CreateDisplays.DisplayBoardType, dispatcher => new DisplayBoardRenderer());
         renderers.Register(CreateBells.PeculiarType, dispatcher => BellRenderer.MakePeculiar());
         renderers.Register(CreateBells.HauntedType, dispatcher => BellRenderer.MakeHaunted());
         renderers.Register(CreateBells.DeskType, dispatcher => new DeskBellRenderer());

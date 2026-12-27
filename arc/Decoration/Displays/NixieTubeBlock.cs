@@ -183,7 +183,7 @@ public sealed class NixieTubeBlock : HorizontalBlock, IEntityBlock, IGirderFixtu
         return s_wall.Get(FacingOf(state));
     }
 
-    private static bool IsLabel(ItemInstance stack)
+    internal static bool IsLabel(ItemInstance stack)
     {
         return stack?.GetItem() == GameItems.NameTag && stack.HasCustomHoverName();
     }

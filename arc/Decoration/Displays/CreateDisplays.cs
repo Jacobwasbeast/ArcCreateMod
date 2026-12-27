@@ -2,6 +2,7 @@ using System;
 using Arc.Api.BlockEntities;
 using Arc.Api.ObjectBuilder;
 using Arc.Api.Tool;
+using ArcCreate.Kinetics;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Items;
@@ -18,6 +19,7 @@ internal static class CreateDisplays
     internal static NixieTubeBlock[] NixieTubes { get; } = new NixieTubeBlock[DyeColor.ByBlockData.Length];
     internal static BlockEntityType<NixieTubeBlockEntity> NixieTubeType { get; private set; }
     internal static BlockEntityType<PlacardBlockEntity> PlacardType { get; private set; }
+    internal static BlockEntityType<DisplayBoardBlockEntity> DisplayBoardType { get; private set; }
 
     internal static void Register()
     {
@@ -35,6 +37,10 @@ internal static class CreateDisplays
         NixieTubeType = CreateRegistry.AddType(TubeName, () => new NixieTubeBlockEntity(),
             Array.ConvertAll(NixieTubes, tube => (Block)tube));
         PlacardType = CreateRegistry.AddType("placard", () => new PlacardBlockEntity(), placard);
+        var board = new DisplayBoardBlock();
+        CreateRegistry.AddBlock("display_board", board, MakeSettings(MaterialColor.GetDyeMaterial(DyeColor.Gray)));
+        CreateRegistry.AddItem("display_board", new KineticItem(board));
+        DisplayBoardType = CreateRegistry.AddType("flap_display", () => new DisplayBoardBlockEntity(), board);
     }
 
     private static ArcBlockSettings MakeSettings(MaterialColor color)

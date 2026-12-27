@@ -31,23 +31,22 @@ internal sealed class NixieGlow
         [DyeColor.White] = new NixieGlow(0xEDEAE5, 0xBBB6B0)
     };
 
-    private readonly int _bright;
-
     private NixieGlow(int bright, int dark)
     {
-        _bright = bright;
+        Bright = bright;
         Dark = dark | Opaque;
         Darkest = Mix(dark, 0, DarkestShare);
     }
 
+    internal int Bright { get; }
     internal int Dark { get; }
     internal int Darkest { get; }
 
     internal static NixieGlow Get(DyeColor color) => s_glows[color];
 
-    internal int Flicker(float share) => Mix(_bright, Dark, share);
+    internal int Flicker(float share) => Mix(Bright, Dark, share);
 
-    private static int Mix(int first, int second, float share)
+    internal static int Mix(int first, int second, float share)
     {
         int mixed = Opaque;
         for (int channel = 0; channel < Channels; channel++)
