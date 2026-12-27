@@ -8,6 +8,7 @@ public static class ProcessingRecipes
     public static RecipeBook Compacting { get; private set; }
     public static RecipeBook Splashing { get; private set; }
     public static RecipeBook Haunting { get; private set; }
+    public static RecipeBook ItemApplication { get; private set; }
 
     internal static void Register()
     {
@@ -17,5 +18,6 @@ public static class ProcessingRecipes
         Compacting = new RecipeBook("compacting", CraftingConversion.ToCompacting);
         Splashing = new RecipeBook("splashing");
         Haunting = new RecipeBook("haunting");
+        ItemApplication = new RecipeBook("item_application");
     }
 }

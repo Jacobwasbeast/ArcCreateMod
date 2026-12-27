@@ -1,0 +1,42 @@
+using System.Collections.Generic;
+using Arc.Api.BlockEntities;
+using Arc.Api.ObjectBuilder;
+using Arc.Api.Registries;
+using ConsolesForever.Blocks;
+using ConsolesForever.Blocks.BlockEntities;
+using ConsolesForever.Items;
+
+namespace ArcCreate;
+
+internal static class CreateRegistry
+{
+    private const float Hardness = 1.5f;
+    private const float Resistance = 6.0f;
+
+    internal static List<Item> Items { get; } = new();
+
+    internal static T AddBlock<T>(string name, SoundType sounds, T block, float hardness = Hardness,
+        float resistance = Resistance) where T : Block
+    {
+        return AddBlock(name, block,
+            ArcBlockSettings.Of(block.Material).Strength(hardness, resistance).Sounds(sounds).NonOpaque());
+    }
+
+    internal static T AddBlock<T>(string name, T block, ArcBlockSettings settings) where T : Block
+    {
+        return Registry.Register(Registry.Blocks, CreateMod.Id + ":" + name, settings.Apply(block));
+    }
+
+    internal static Item AddItem(string name, Item item)
+    {
+        Items.Add(item);
+        return Registry.Register(Registry.Items, CreateMod.Id + ":" + name, item);
+    }
+
+    internal static BlockEntityType<T> AddType<T>(string name, BlockEntityType<T>.Factory create,
+        params Block[] blocks) where T : BlockEntity
+    {
+        return Registry.Register(Registry.BlockEntityTypes, CreateMod.Id + ":" + name,
+            ArcBlockEntityTypeBuilder.Create(create, blocks).Build());
+    }
+}

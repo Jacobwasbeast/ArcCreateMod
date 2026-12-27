@@ -1,10 +1,8 @@
-using System.Collections.Generic;
 using Arc;
 using Arc.Api.BlockEntities;
 using Arc.Api.Event.Lifecycle;
 using Arc.Api.Event.Player;
 using Arc.Api.ItemGroups;
-using Arc.Api.ObjectBuilder;
 using Arc.Api.Particles;
 using Arc.Api.Registries;
 using Arc.Api.Util;
@@ -20,14 +18,13 @@ using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Core;
 using ConsolesForever.Items;
+using static ArcCreate.CreateRegistry;
 
 namespace ArcCreate;
 
 public sealed class CreateMod : IModInitializer
 {
     internal const string Id = "create";
-    private const float Hardness = 1.5f;
-    private const float Resistance = 6.0f;
     private const float BeltHardness = 0.8f;
     private const float CrankCapacity = 8.0f;
     private const float WaterWheelCapacity = 32.0f;
@@ -37,7 +34,6 @@ public sealed class CreateMod : IModInitializer
     private const float MixerImpact = 4.0f;
     private const float FanImpact = 2.0f;
 
-    internal static List<Item> Items { get; } = new();
     internal static BlockEntityType<RelayBlockEntity> RelayType { get; private set; }
     internal static BlockEntityType<GearboxBlockEntity> GearboxType { get; private set; }
     internal static BlockEntityType<HandCrankBlockEntity> HandCrankType { get; private set; }
@@ -50,18 +46,14 @@ public sealed class CreateMod : IModInitializer
     internal static BlockEntityType<FanBlockEntity> FanType { get; private set; }
     internal static BlockEntityType<BeltBlockEntity> BeltType { get; private set; }
     internal static ParticleType AirFlow { get; private set; }
-    internal static Block AndesiteCasing { get; private set; }
     internal static ShaftBlock Shaft { get; private set; }
     internal static BeltBlock Belt { get; private set; }
-    internal static Item AndesiteAlloy { get; private set; }
     internal static Item VerticalGearbox { get; private set; }
     internal static Item BeltConnector { get; private set; }
 
     public void OnInitialize()
     {
-        AndesiteAlloy = AddItem("andesite_alloy", new Item());
-        AndesiteCasing = AddBlock("andesite_casing", SoundType.Wood, new Block(Material.Wood));
-        AddItem("andesite_casing", new BlockItem(AndesiteCasing));
+        CreateMaterials.Register();
         Shaft = AddBlock("shaft", SoundType.Stone, new ShaftBlock());
         AddItem("shaft", new KineticItem(Shaft));
         CogwheelBlock cogwheel = AddBlock("cogwheel", SoundType.Wood, new CogwheelBlock(CogSize.Small));
@@ -89,16 +81,10 @@ public sealed class CreateMod : IModInitializer
         AddItem("mechanical_mixer", new ProcessorItem(mixer));
         BasinBlock basin = AddBlock("basin", SoundType.Metal, new BasinBlock());
         AddItem("basin", new BlockItem(basin));
-        AddItem("whisk", new Item());
         FanBlock fan = AddBlock("encased_fan", SoundType.Stone, new FanBlock { StressImpact = FanImpact });
         AddItem("encased_fan", new KineticItem(fan));
-        AddItem("propeller", new Item());
         Belt = AddBlock("belt", SoundType.Cloth, new BeltBlock(), BeltHardness, BeltHardness);
         BeltConnector = AddItem("belt_connector", new BeltConnectorItem());
-        AddItem("iron_sheet", new Item());
-        AddItem("golden_sheet", new Item());
-        AddItem("wheat_flour", new Item());
-        AddItem("dough", new Item());
         RelayType = AddType("simple_kinetic", () => new RelayBlockEntity(), Shaft, cogwheel, large);
         GearboxType = AddType("gearbox", () => new GearboxBlockEntity(), gearbox);
         HandCrankType = AddType("hand_crank", () => new HandCrankBlockEntity(), crank);
@@ -116,7 +102,7 @@ public sealed class CreateMod : IModInitializer
         ArcItemGroupBuilder.Create(new Identifier(Id, "base")).Icon(() => new ItemInstance(wheelItem))
             .AppendItems(stacks =>
             {
-                foreach (Item item in Items)
+                foreach (Item item in CreateRegistry.Items)
                     stacks.Add(new ItemInstance(item));
             }).Build();
         UseBlockCallback.Event.Register(CasingApplication.Use);
@@ -127,25 +113,5 @@ public sealed class CreateMod : IModInitializer
         });
         ServerWorldEvents.Unload.Register((server, world) => KineticNetworks.Forget(world));
         ServerLifecycleEvents.ServerStopped.Register(server => KineticNetworks.Clear());
-    }
-
-    private static T AddBlock<T>(string name, SoundType sounds, T block, float hardness = Hardness,
-        float resistance = Resistance) where T : Block
-    {
-        return Registry.Register(Registry.Blocks, Id + ":" + name,
-            ArcBlockSettings.Of(block.Material).Strength(hardness, resistance).Sounds(sounds).NonOpaque().Apply(block));
-    }
-
-    private static Item AddItem(string name, Item item)
-    {
-        Items.Add(item);
-        return Registry.Register(Registry.Items, Id + ":" + name, item);
-    }
-
-    private static BlockEntityType<T> AddType<T>(string name, BlockEntityType<T>.Factory create, params Block[] blocks)
-        where T : BlockEntity
-    {
-        return Registry.Register(Registry.BlockEntityTypes, Id + ":" + name,
-            ArcBlockEntityTypeBuilder.Create(create, blocks).Build());
     }
 }
