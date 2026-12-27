@@ -6,6 +6,7 @@ using Arc.Api.Tool;
 using ArcCreate.Contraptions.Actors;
 using ArcCreate.Contraptions.Movement;
 using ArcCreate.Redstone.Contacts;
+using ArcCreate.Redstone.Controllers;
 using ArcCreate.Redstone.Diodes;
 using ArcCreate.Redstone.Levers;
 using ArcCreate.Redstone.Links;
@@ -38,6 +39,7 @@ internal static class CreateRedstone
         PulseExtenderType = AddPulse("pulse_extender", () => new PulseExtenderBlockEntity());
         PulseTimerType = AddPulse("pulse_timer", () => new PulseTimerBlockEntity());
         CreateLinks.Register();
+        CreateControllers.Register();
     }
 
     private static void RegisterContact()

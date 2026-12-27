@@ -6,12 +6,14 @@ using Arc.Api.Client.Models;
 using Arc.Api.Client.Networking;
 using Arc.Api.Client.Particles;
 using Arc.Api.Client.Rendering;
+using Arc.Api.Client.Screen;
 using Arc.Api.Util;
 using ArcCreate.Decoration.Bells;
 using ArcCreate.Fluids.Liquids;
 using ArcCreate.Fluids.Tanks;
 using ArcCreate.Kinetics;
 using ArcCreate.Notices;
+using ArcCreate.Redstone.Controllers;
 using ArcCreate.Rendering;
 using ArcCreate.Rendering.Carts;
 using ArcCreate.Rendering.Contraptions;
@@ -35,6 +37,9 @@ public sealed class CreateClient : IClientModInitializer
         DecorationRenderers.Register();
         RedstoneRenderers.Register();
         RedstonePrompts.Register();
+        ControllerControls.Register();
+        ScreenRegistry.Register(CreateControllers.MenuType,
+            (handler, inventory, title) => new ControllerScreen(handler, inventory, title));
         LinkModels(CreateRegistry.Items);
         LinkModels(CreateRegistry.BuildingItems);
         LinkModels(CreateRegistry.UnlistedItems);

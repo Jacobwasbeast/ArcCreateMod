@@ -1,6 +1,7 @@
 using Arc.Api.Client.Models;
 using Arc.Api.Client.Rendering;
 using ArcCreate.Redstone;
+using ArcCreate.Redstone.Controllers;
 using ArcCreate.Redstone.Links;
 
 namespace ArcCreate.Rendering;
@@ -11,11 +12,15 @@ internal static class RedstoneRenderers
     {
         ModelLoadingRegistry.Register(AnalogLeverRenderer.Load);
         ModelLoadingRegistry.Register(PulseRenderer.Load);
+        ModelLoadingRegistry.Register(LecternControllerRenderer.Load);
+        ControllerItemRenderer.Register();
+        ControllerOutline.Register();
         BlockEntityRendererRegistry renderers = BlockEntityRendererRegistry.Instance;
         renderers.Register(CreateRedstone.AnalogLeverType, dispatcher => new AnalogLeverRenderer());
         renderers.Register(CreateRedstone.PulseRepeaterType, dispatcher => new PulseRenderer());
         renderers.Register(CreateRedstone.PulseExtenderType, dispatcher => new PulseRenderer());
         renderers.Register(CreateRedstone.PulseTimerType, dispatcher => new PulseRenderer());
         renderers.Register(CreateLinks.LinkType, dispatcher => new RedstoneLinkRenderer());
+        renderers.Register(CreateControllers.LecternType, dispatcher => new LecternControllerRenderer());
     }
 }
