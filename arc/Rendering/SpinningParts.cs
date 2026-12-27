@@ -27,6 +27,8 @@ internal static class SpinningParts
         new("block/spout/bottom", Direction.UP)
     };
 
+    internal static SpinningPart FunnelFlap { get; } = new("block/funnel/flap", Direction.North);
+    internal static SpinningPart BeltFunnelFlap { get; } = new("block/belt_funnel/flap", Direction.North);
     internal static SpinningPart ValvePointer { get; } = new("block/fluid_valve/pointer", Direction.UP);
 
     internal static void Load(ModelLoadingContext context)
@@ -36,7 +38,7 @@ internal static class SpinningParts
                  {
                      Shaft, ShaftHalf, Cogwheel, CogwheelShaft, LargeCogwheel, CrankBase, CrankHandle, MillstoneCog,
                      PressHead, CogwheelRim, MixerPole, MixerHead, Propeller, BeltPulley, WaterWheel,
-                     PumpCog, ValvePointer, SpoutNozzle[0], SpoutNozzle[1], SpoutNozzle[2]
+                     PumpCog, FunnelFlap, BeltFunnelFlap, ValvePointer, SpoutNozzle[0], SpoutNozzle[1], SpoutNozzle[2]
                  })
             part.Request(context);
         BeltSurfaces.Request(context);

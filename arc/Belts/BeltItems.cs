@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using ArcCreate.Fans.Treatments;
-using ArcCreate.Kinetics;
 using ConsolesForever.Core;
 using ConsolesForever.Entities;
 using ConsolesForever.Items;
@@ -252,7 +251,7 @@ internal sealed class BeltItems
                 return;
         }
 
-        if (waiting)
+        if (BeltFunnels.Meet(_belt, item, item.Position + moved, _forward) || waiting || item.Stack.IsEmpty())
             return;
         item.Move(moved);
         if (moved != distance && !client && end.HasValue)
@@ -345,7 +344,7 @@ internal sealed class BeltItems
              segment += step)
         {
             if (FindProcessor(segment) is not { } processor ||
-                Collision.Exists(Level, _belt.GetSegmentPos(segment).Above()) || !processor.Catch(item.Stack))
+                BeltFunnels.IsBlocked(Level, _belt.GetSegmentPos(segment).Above()) || !processor.Catch(item.Stack))
                 continue;
             item.StopAt(segment + 0.5f + step * Nudge);
             item.IsHeld = true;

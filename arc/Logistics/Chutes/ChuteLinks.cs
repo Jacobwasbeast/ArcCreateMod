@@ -1,3 +1,4 @@
+using ArcCreate.Logistics.Funnels;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
@@ -59,8 +60,9 @@ internal static class ChuteLinks
         if (straight)
             return inputs > 0 ? state.SetValue(ChuteBlock.Shape, ChuteShape.Intersection) :
                 shape == ChuteShape.Intersection ? state.SetValue(ChuteBlock.Shape, ChuteShape.Normal) : state;
-        bool isSlope = inputs == 1 && inLine &&
-                       BaseChuteBlock.FindFacing(level.GetBlockState(pos.Above())) != Direction.Down;
+        BlockState above = level.GetBlockState(pos.Above());
+        bool isSlope = inputs == 1 && inLine && BaseChuteBlock.FindFacing(above) != Direction.Down &&
+                       BaseFunnelBlock.FindFacing(above) != Direction.Down;
         return state.SetValue(ChuteBlock.Shape, isSlope ? ChuteShape.Normal : ChuteShape.Intersection);
     }
 

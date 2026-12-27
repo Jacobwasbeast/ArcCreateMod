@@ -20,6 +20,7 @@ using ArcCreate.Generators;
 using ArcCreate.Kinetics;
 using ArcCreate.Logistics.Chutes;
 using ArcCreate.Logistics.Depots;
+using ArcCreate.Logistics.Funnels;
 using ArcCreate.Machines;
 using ArcCreate.Materials;
 using ArcCreate.Processing;
@@ -73,6 +74,7 @@ public sealed class CreateMod : IModInitializer
     internal static BlockEntityType<ItemDrainBlockEntity> ItemDrainType { get; private set; }
     internal static BlockEntityType<DepotBlockEntity> DepotType { get; private set; }
     internal static BlockEntityType<ChuteBlockEntity> ChuteType { get; private set; }
+    internal static BlockEntityType<FunnelBlockEntity> FunnelType { get; private set; }
     internal static SoundEvent SpoutSound { get; private set; }
     internal static ParticleType AirFlow { get; private set; }
     internal static ParticleType ChuteAir { get; private set; }
@@ -146,6 +148,9 @@ public sealed class CreateMod : IModInitializer
         AddItem("depot", new BlockItem(depot));
         ChuteBlock chute = AddBlock("chute", SoundType.NetheriteBlock, new ChuteBlock());
         AddItem("chute", new ChuteItem(chute));
+        FunnelBlock andesiteFunnel = AddBlock("andesite_funnel", SoundType.Stone, new FunnelBlock());
+        AddBlock("andesite_belt_funnel", SoundType.Stone, andesiteFunnel.BeltForm);
+        AddItem("andesite_funnel", new FunnelItem(andesiteFunnel));
         Wrench = AddItem("wrench", new WrenchItem());
         CreateFluids.Register();
         CreateFoods.Register();
@@ -169,6 +174,7 @@ public sealed class CreateMod : IModInitializer
         SpoutType = AddType("spout", () => new SpoutBlockEntity(), spout);
         ItemDrainType = AddType("item_drain", () => new ItemDrainBlockEntity(), drain);
         DepotType = AddType("depot", () => new DepotBlockEntity(), depot);
+        FunnelType = AddType("funnel", () => new FunnelBlockEntity(), andesiteFunnel, andesiteFunnel.BeltForm);
         ChuteType = AddType("chute", () => new ChuteBlockEntity(), chute);
         FluidStorage.Sided.RegisterForBlockEntity(TankType, (entity, side) => entity.Controller?.Storage);
         FluidStorage.Sided.RegisterForBlockEntity(CreativeTankType, (entity, side) => entity.Controller?.Storage);
@@ -194,6 +200,7 @@ public sealed class CreateMod : IModInitializer
                     stacks.Add(new ItemInstance(item));
             }).Build();
         UseBlockCallback.Event.Register(CasingApplication.Use);
+        UseBlockCallback.Event.Register(FunnelItem.Use);
         ServerBlockEntityEvents.BlockEntityUnload.Register((entity, world) =>
         {
             if (entity is KineticBlockEntity kinetic)

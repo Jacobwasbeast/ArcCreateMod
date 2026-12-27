@@ -120,6 +120,8 @@ public sealed class BeltBlockEntity : KineticBlockEntity, IBeltTarget, IAirTarge
         MarkUnsaved();
     }
 
+    public bool CarriesFunnels => Path.Slope.Carries;
+
     public bool CanReceive(Direction movement)
     {
         return Path.Slope.Carries && Speed != 0.0f && MovementFacing != movement.GetOpposite() &&

@@ -6,6 +6,7 @@ using Arc.Api.Util;
 using ArcCreate.Belts;
 using ArcCreate.Burners;
 using ArcCreate.Kinetics;
+using ArcCreate.Logistics.Funnels;
 using ArcCreate.Processing;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
@@ -93,6 +94,8 @@ public sealed class BasinBlockEntity : BlockEntity, IBlockEntityClientSerializab
     }
 
     public void OnHeatChanged() => Operator?.ScheduleCheck();
+
+    public bool CarriesFunnels => false;
 
     public bool CanReceive(Direction movement) => true;
 
@@ -197,12 +200,18 @@ public sealed class BasinBlockEntity : BlockEntity, IBlockEntityClientSerializab
 
     private IBeltTarget FindTarget(Direction side) => Level.GetBlockEntity(Pos.Relative(side).Below()) as IBeltTarget;
 
+    private bool IsOpen(BlockPos pos, Direction side)
+    {
+        return BaseFunnelBlock.FindFacing(Level.GetBlockState(pos)) is { } facing
+            ? facing != side
+            : !Collision.Exists(Level, pos);
+    }
+
     private void AimSpout()
     {
         Direction aimed = Direction.Down;
         foreach (Direction side in Direction.Values)
-            if (side.Axis != DirectionAxis.Y && FindTarget(side) != null &&
-                !Collision.Exists(Level, Pos.Relative(side)))
+            if (side.Axis != DirectionAxis.Y && FindTarget(side) != null && IsOpen(Pos.Relative(side), side))
                 aimed = side;
         BlockState state = State;
         if (state.GetValue(BasinBlock.Facing) == aimed)

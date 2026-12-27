@@ -5,7 +5,6 @@ using Arc.Api.Util;
 using ArcCreate.Belts;
 using ArcCreate.Fans;
 using ArcCreate.Fans.Treatments;
-using ArcCreate.Kinetics;
 using ArcCreate.Machines;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
@@ -72,6 +71,8 @@ public sealed class DepotBlockEntity : BlockEntity, IBlockEntityClientSerializab
         Clone(copy);
         return copy;
     }
+
+    public bool CarriesFunnels => true;
 
     public bool CanReceive(Direction movement) => IsEmpty;
 
@@ -157,7 +158,7 @@ public sealed class DepotBlockEntity : BlockEntity, IBlockEntityClientSerializab
 
     public override void Tick()
     {
-        if (Item != null && Slide() && !Level.IsClientSide)
+        if (Item != null && Slide() && !Level.IsClientSide && !FeedFunnel())
             Process();
         if (!_changed || Level.IsClientSide)
             return;
@@ -181,6 +182,22 @@ public sealed class DepotBlockEntity : BlockEntity, IBlockEntityClientSerializab
         return left < Centred;
     }
 
+    private bool FeedFunnel()
+    {
+        if (BeltFunnels.FindTaker(Level, Pos.Above(), null) is not { } funnel)
+            return false;
+        bool fed = Container.GiveResult(funnel.Insert);
+        if (!fed && funnel.Insert(Item.Stack))
+        {
+            fed = true;
+            if (Item.Stack.IsEmpty())
+                Item = null;
+        }
+
+        _changed |= fed;
+        return fed;
+    }
+
     private void Process()
     {
         if (Level.GetBlockEntity(Pos.Above(2)) is not IBeltProcessor processor)
@@ -191,7 +208,7 @@ public sealed class DepotBlockEntity : BlockEntity, IBlockEntityClientSerializab
 
         if (!Item.IsHeld)
         {
-            if (Collision.Exists(Level, Pos.Above()) || !processor.Catch(Item.Stack))
+            if (BeltFunnels.IsBlocked(Level, Pos.Above()) || !processor.Catch(Item.Stack))
                 return;
             Item.IsHeld = true;
             _changed = true;

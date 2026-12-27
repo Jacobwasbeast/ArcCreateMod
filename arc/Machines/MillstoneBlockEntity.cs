@@ -45,6 +45,8 @@ public sealed class MillstoneBlockEntity : KineticBlockEntity, IMachine, IBeltTa
         return copy;
     }
 
+    public bool CarriesFunnels => false;
+
     public bool CanReceive(Direction movement) => true;
 
     public void Receive(BeltItem item, Direction movement) => Inventory.Insert(item.Stack);

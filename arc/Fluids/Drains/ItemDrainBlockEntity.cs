@@ -56,6 +56,8 @@ public sealed class ItemDrainBlockEntity : BlockEntity, IBlockEntityClientSerial
 
     internal float GetShown(float partialTicks) => _shown.Get(partialTicks);
 
+    public bool CarriesFunnels => true;
+
     public bool CanReceive(Direction movement) => Item == null && movement.Axis != DirectionAxis.Y;
 
     public void Receive(BeltItem item, Direction movement)
@@ -177,6 +179,16 @@ public sealed class ItemDrainBlockEntity : BlockEntity, IBlockEntityClientSerial
     private void PassOn()
     {
         Direction movement = Item.InsertedFrom;
+        if (BeltFunnels.FindTaker(Level, Pos.Above(), movement.GetOpposite()) is { } funnel)
+        {
+            if (!funnel.Insert(Item.Stack))
+                return;
+            if (Item.Stack.IsEmpty())
+                SetItem(null);
+            _changed = true;
+            return;
+        }
+
         BeltEnd end = BeltEnd.Find(Level, Pos.Relative(movement), movement);
         if (end.IsBlocked)
             return;

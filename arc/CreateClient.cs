@@ -41,6 +41,7 @@ public sealed class CreateClient : IClientModInitializer
         renderers.Register(CreateMod.SpoutType, dispatcher => new SpoutRenderer());
         renderers.Register(CreateMod.ItemDrainType, dispatcher => new ItemDrainRenderer());
         renderers.Register(CreateMod.ChuteType, dispatcher => new ChuteRenderer());
+        renderers.Register(CreateMod.FunnelType, dispatcher => new FunnelRenderer());
         renderers.Register(CreateMod.DepotType, dispatcher => new DepotRenderer());
         foreach (BlockEntityType<TankBlockEntity> type in new[] { CreateMod.TankType, CreateMod.CreativeTankType })
         {

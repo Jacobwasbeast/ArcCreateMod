@@ -28,6 +28,20 @@ internal sealed class DepotContainer : MachineInventory
         }
     }
 
+    internal bool GiveResult(Predicate<ItemInstance> give)
+    {
+        for (int i = InputCount; i < Size; i++)
+        {
+            ItemInstance stack = Items[i];
+            if (stack.IsEmpty() || !give(stack))
+                continue;
+            SetItem((uint)i, stack.IsEmpty() ? ItemInstance.Empty : stack);
+            return true;
+        }
+
+        return false;
+    }
+
     public override bool IsEmpty() => _depot.IsEmpty;
 
     public override ItemInstance GetItem(uint slot) => slot == 0 ? _depot.HeldStack : base.GetItem(slot);

@@ -1,4 +1,5 @@
 using Arc.Api.Transfer;
+using ArcCreate.Logistics.Funnels;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
 using ConsolesForever.Entities;
@@ -126,7 +127,8 @@ internal sealed class ChuteOutput
     private bool IsClosed(BlockPos pos, Direction side)
     {
         BlockState state = Level.GetBlockState(pos);
-        return state.GetBlock().GetBlockFaceShape(Level, state, pos, side) == BlockFaceShape.Solid;
+        return BaseFunnelBlock.FindFacing(state) == side.GetOpposite() ||
+               state.GetBlock().GetBlockFaceShape(Level, state, pos, side) == BlockFaceShape.Solid;
     }
 
     private void Drop(double height, double speed)
