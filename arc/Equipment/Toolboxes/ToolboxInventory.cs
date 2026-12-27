@@ -91,13 +91,7 @@ public sealed class ToolboxInventory : SimpleContainer, IWorldlyContainer
         return -1;
     }
 
-    internal bool HasItems(int compartment)
-    {
-        for (int i = 0; i < StacksPerCompartment; i++)
-            if (!Items[GetFirstSlot(compartment) + i].IsEmpty())
-                return true;
-        return false;
-    }
+    internal bool HasItems(int compartment) => FindItem(compartment) != null;
 
     internal ItemInstance GetSample(int compartment)
     {
@@ -195,7 +189,11 @@ public sealed class ToolboxInventory : SimpleContainer, IWorldlyContainer
         ClearContent();
         ContainerHelper.LoadAllItems(tag, Items);
         for (int i = 0; i < Compartments; i++)
+        {
             _filters[i] = ReadFilter(tag, i);
+            if (_filters[i].IsEmpty() && FindItem(i) is { } kept)
+                SetFilter(i, kept);
+        }
     }
 
     internal CompoundTag Save()
@@ -212,6 +210,14 @@ public sealed class ToolboxInventory : SimpleContainer, IWorldlyContainer
     {
         ListTag saved = tag.GetList(CompartmentsTag, Tag.TagCompound);
         return compartment < saved.Size() ? new ItemInstance(saved.GetCompound(compartment)) : ItemInstance.Empty;
+    }
+
+    private ItemInstance FindItem(int compartment)
+    {
+        for (int i = 0; i < StacksPerCompartment; i++)
+            if (!Items[GetFirstSlot(compartment) + i].IsEmpty())
+                return Items[GetFirstSlot(compartment) + i];
+        return null;
     }
 
     private void SetFilter(int compartment, ItemInstance item) => _filters[compartment] = CopyWithCount(item, 1);

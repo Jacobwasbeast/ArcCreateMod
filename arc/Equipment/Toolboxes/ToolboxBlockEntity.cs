@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Arc.Api.BlockEntities;
 using Arc.Api.Util;
+using ArcCreate.Worlds;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Entities.Players;
 using ConsolesForever.Items;
@@ -114,7 +115,7 @@ public sealed class ToolboxBlockEntity : BlockEntity, IBlockEntityClientSerializ
     {
         Write(tag);
         tag.PutInt(OpenTag, _openCount);
-        return tag;
+        return ClientTag.Fit(tag);
     }
 
     public override void Load(CompoundTag tag)
@@ -139,6 +140,8 @@ public sealed class ToolboxBlockEntity : BlockEntity, IBlockEntityClientSerializ
             return;
         }
 
+        if (user.Player.Level != Level || !user.Player.IsAlive())
+            return;
         ItemInstance wanted = Inventory.GetFilter(user.Compartment);
         ItemInstance held = user.Player.Inventory.GetItem((uint)user.HotbarSlot);
         if (!wanted.IsEmpty() && !Toolbelts.IsNear(user.Player, Pos))
