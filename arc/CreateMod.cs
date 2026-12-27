@@ -22,6 +22,7 @@ using ArcCreate.Fluids.Spouts;
 using ArcCreate.Fluids.Tanks;
 using ArcCreate.Foods;
 using ArcCreate.Generators;
+using ArcCreate.Generators.Valves;
 using ArcCreate.Generators.Wheels;
 using ArcCreate.Kinetics;
 using ArcCreate.Logistics.Chutes;
@@ -260,6 +261,7 @@ public sealed class CreateMod : IModInitializer
         BlockNumbers.Register();
         SequenceChannel.Register();
         UseBlockCallback.Event.Register(BlockNumbers.Use);
+        UseBlockCallback.Event.Register(ValveHandleBlock.Use);
         UseBlockCallback.Event.Register(CasingApplication.Use);
         UseBlockCallback.Event.Register(Encasings.Use);
         UseBlockCallback.Event.Register(CopperCare.Use);

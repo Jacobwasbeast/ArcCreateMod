@@ -4,6 +4,7 @@ using Arc.Api.ObjectBuilder;
 using Arc.Api.Tool;
 using ArcCreate.Flywheels;
 using ArcCreate.Gauges;
+using ArcCreate.Generators.Valves;
 using ArcCreate.Generators.Wheels;
 using ArcCreate.Kinetics;
 using ArcCreate.Materials;
@@ -12,6 +13,7 @@ using ArcCreate.Relays.Encased;
 using ArcCreate.Sequencing;
 using ArcCreate.Turntables;
 using ConsolesForever.Blocks;
+using ConsolesForever.Items;
 using static ArcCreate.CreateRegistry;
 
 namespace ArcCreate.Relays;
@@ -23,6 +25,7 @@ internal static class CreateRotation
     private const float WoodHardness = 2.0f;
     private const float MetalHardness = 3.0f;
     private const float MetalResistance = 6.0f;
+    private const float ValveHandleCapacity = 8.0f;
     private const float LargeWheelCapacity = 128.0f;
     private const float TurntableImpact = 4.0f;
 
@@ -40,6 +43,9 @@ internal static class CreateRotation
     internal static LargeWaterWheelBlock LargeWaterWheel { get; private set; }
     internal static WheelStructureBlock WheelStructure { get; private set; }
     internal static BlockEntityType<LargeWaterWheelBlockEntity> LargeWaterWheelType { get; private set; }
+
+    internal static ValveHandleBlock[] ValveHandles { get; private set; }
+    internal static BlockEntityType<ValveHandleBlockEntity> ValveHandleType { get; private set; }
 
     internal static List<Block> Relays { get; } = new();
 
@@ -78,6 +84,17 @@ internal static class CreateRotation
         WheelStructure = AddBlock("water_wheel_structure", new WheelStructureBlock(), Wood());
         LargeWaterWheelType =
             AddType("large_water_wheel", () => new LargeWaterWheelBlockEntity(), LargeWaterWheel);
+        ValveHandles = new ValveHandleBlock[DyeColor.ByBlockData.Length + 1];
+        for (int i = 0; i < ValveHandles.Length; i++)
+        {
+            var handle = new ValveHandleBlock(i == 0 ? null : DyeColor.ByBlockData[i - 1])
+            {
+                StressCapacity = ValveHandleCapacity
+            };
+            ValveHandles[i] = AddKinetic(handle.Name, handle, Copper());
+        }
+
+        ValveHandleType = AddType("valve_handle", () => new ValveHandleBlockEntity(), ValveHandles);
     }
 
     private static void RegisterRegulators()
@@ -130,6 +147,12 @@ internal static class CreateRotation
     {
         return ForPickaxeAndAxe(ArcBlockSettings.Of(Material.Metal).Strength(MetalHardness, MetalResistance)
             .Sounds(SoundType.Metal)).BreakByHand(false);
+    }
+
+    private static ArcBlockSettings Copper()
+    {
+        return ArcBlockSettings.Of(Material.Metal).Strength(MetalHardness, MetalResistance).Sounds(SoundType.Metal)
+            .NonOpaque().BreakByHand(false).BreakByTool(ArcToolTags.Pickaxes);
     }
 
     private static ArcBlockSettings ForPickaxeAndAxe(ArcBlockSettings settings)

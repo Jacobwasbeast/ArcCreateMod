@@ -21,5 +21,6 @@ internal static class RotationParts
                      ControllerBracket, Flywheel, GaugeDial, SpeedometerHead, StressometerHead, Turntable
                  })
             part.Request(context);
+        ValveHandleRenderer.Request(context);
     }
 }
