@@ -3,6 +3,7 @@ using ArcCreate.Belts;
 using ArcCreate.Breaking;
 using ArcCreate.Kinetics;
 using ArcCreate.Logistics.Filters;
+using ArcCreate.Worlds;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
@@ -126,7 +127,7 @@ public sealed class SawBlockEntity : BreakingBlockEntity, IBeltTarget, IFiltered
         Filter.Save(tag);
         Table.Save(tag);
         Table.SaveCut(tag);
-        return tag;
+        return ClientTag.Fit(tag);
     }
 
     public override void Load(CompoundTag tag)

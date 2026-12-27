@@ -10,6 +10,7 @@ using ArcCreate.Logistics.Depots;
 using ArcCreate.Logistics.Filters;
 using ArcCreate.Logistics.Funnels;
 using ArcCreate.Settings;
+using ArcCreate.Worlds;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
@@ -319,7 +320,7 @@ public sealed class EjectorBlockEntity : KineticBlockEntity, IDepot, INumbered
     {
         base.ToClientTag(tag);
         Write(tag);
-        return tag;
+        return ClientTag.Fit(tag);
     }
 
     public override void Load(CompoundTag tag)

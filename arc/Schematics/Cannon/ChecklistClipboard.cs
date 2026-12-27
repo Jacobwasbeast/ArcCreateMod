@@ -8,6 +8,7 @@ namespace ArcCreate.Schematics.Cannon;
 internal static class ChecklistClipboard
 {
     private const int EntriesPerPage = 7;
+    private const int MostPages = 28;
     private const string PageEnd = ">>>";
 
     internal static ItemInstance Write(MaterialList list)
@@ -20,8 +21,10 @@ internal static class ChecklistClipboard
         int written = 0;
         foreach (MaterialEntry entry in list.GetEntries())
         {
-            if (written == EntriesPerPage && content.Pages.Count < ClipboardContent.MostPages)
+            if (written == EntriesPerPage)
             {
+                if (content.Pages.Count == MostPages)
+                    break;
                 page.Add(new ClipboardEntry(PageEnd, entry.IsReady));
                 content.Pages.Add(page = new List<ClipboardEntry>());
                 written = 0;

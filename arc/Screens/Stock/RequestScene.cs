@@ -450,8 +450,9 @@ internal sealed class RequestScene : AddressBoardScene
     private void SendOrder()
     {
         Play(SoundEvents.UIPress);
-        Send(TickerPackets.WriteOrder(_pos, PackageOrder.OfItems(_stock.IsList ? _stock.Found : _order.Items),
-            _address, _isProgramming));
+        if (!Send(TickerPackets.WriteOrder(_pos, PackageOrder.OfItems(_stock.IsList ? _stock.Found : _order.Items),
+                _address, _isProgramming)))
+            return;
         if (_isProgramming || _stock.IsList)
         {
             NavigateBack();

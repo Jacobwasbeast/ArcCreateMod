@@ -7,6 +7,7 @@ using ArcCreate.Equipment.Goggles.Info;
 using ArcCreate.Logistics.Filters;
 using ArcCreate.Machines;
 using ArcCreate.Settings.Server;
+using ArcCreate.Worlds;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Core;
@@ -316,7 +317,7 @@ public sealed class BrassTunnelBlockEntity : TunnelBlockEntity, IFiltered, IGogg
     {
         base.ToClientTag(tag);
         Write(tag);
-        return tag;
+        return ClientTag.Fit(tag);
     }
 
     public override void Load(CompoundTag tag)

@@ -4,6 +4,7 @@ using Arc.Api.Util;
 using ArcCreate.Belts;
 using ArcCreate.Fans;
 using ArcCreate.Fans.Treatments;
+using ArcCreate.Worlds;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Core;
 using ConsolesForever.Items;
@@ -59,7 +60,7 @@ public sealed class DepotBlockEntity : BlockEntity, IBlockEntityClientSerializab
     public CompoundTag ToClientTag(CompoundTag tag)
     {
         _items.Save(tag);
-        return tag;
+        return ClientTag.Fit(tag);
     }
 
     public override void Load(CompoundTag tag)

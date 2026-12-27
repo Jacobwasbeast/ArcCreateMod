@@ -6,6 +6,7 @@ using ArcCreate.Advancements;
 using ArcCreate.Belts;
 using ArcCreate.Equipment.Goggles.Info;
 using ArcCreate.Processing;
+using ArcCreate.Worlds;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Core;
@@ -265,7 +266,7 @@ public sealed class ItemDrainBlockEntity : BlockEntity, IBlockEntityClientSerial
     public CompoundTag ToClientTag(CompoundTag tag)
     {
         Write(tag);
-        return tag;
+        return ClientTag.Fit(tag);
     }
 
     public override void Load(CompoundTag tag)

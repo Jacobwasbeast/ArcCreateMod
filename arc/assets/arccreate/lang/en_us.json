@@ -240,6 +240,7 @@
   "tooltip.arccreate.ponder_replay": "Replay",
   "tooltip.arccreate.ponder_scene": "Change Scene",
   "tooltip.arccreate.ponder_group": "Change Group",
+  "arccreate.too_much_data": "That's too much to send at once. Remove something first.",
   "arccreate.ponder.key": "What's This? (Held Item)",
   "arccreate.ponder.index": "Machine Guide",
   "arccreate.ponder.more": "Index",

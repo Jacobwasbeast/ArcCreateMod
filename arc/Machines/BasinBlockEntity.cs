@@ -12,6 +12,7 @@ using ArcCreate.Logistics.Funnels;
 using ArcCreate.Packages.Orders;
 using ArcCreate.Packages.Packagers;
 using ArcCreate.Processing;
+using ArcCreate.Worlds;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
@@ -315,7 +316,7 @@ public sealed class BasinBlockEntity : BlockEntity, IFiltered, ITickable, IGoggl
         tag.Put(InventoryTag, _inventory.Save());
         tag.Put(FluidsTag, Fluids.Save());
         Filter.Save(tag);
-        return tag;
+        return ClientTag.Fit(tag);
     }
 
     public override void Load(CompoundTag tag)

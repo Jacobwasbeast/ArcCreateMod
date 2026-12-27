@@ -8,6 +8,7 @@ using ArcCreate.Kinetics;
 using ArcCreate.Logistics.Filters;
 using ArcCreate.Machines;
 using ArcCreate.Processing;
+using ArcCreate.Worlds;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
@@ -441,10 +442,10 @@ public sealed class DeployerBlockEntity : KineticBlockEntity, IBeltProcessor, IF
         tag.PutBoolean(FistBumpTag, _bumpsFist);
         tag.PutFloat(ReachTag, _reach);
         if (_hand.Used.IsEmpty())
-            return tag;
+            return ClientTag.Fit(tag);
         tag.Put(UsedTag, _hand.Used.Save(new CompoundTag()));
         _hand.Used = ItemInstance.Empty;
-        return tag;
+        return ClientTag.Fit(tag);
     }
 
     public override void Load(CompoundTag tag)

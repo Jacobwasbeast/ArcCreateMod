@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using Arc.Api.Client.Networking;
+using Arc.Api.Networking;
 using ArcCreate.Equipment.Clipboards;
+using ArcCreate.Worlds;
 using ConsolesForever.Client;
 using ConsolesForever.Client.Gui.Components;
 using ConsolesForever.Client.Gui.Components.Keyboard;
@@ -418,6 +420,12 @@ internal sealed class ClipboardScene : UILegacyScene
         {
             if (!_rows.Fits(Entries, Entries.Count, " "))
                 return;
+            if (!_pages.HasRoom)
+            {
+                PadMessages.Show(PlayerId, "arccreate.too_much_data");
+                return;
+            }
+
             isNew = true;
             Entries.Insert(row, new ClipboardEntry(""));
         }
@@ -445,8 +453,10 @@ internal sealed class ClipboardScene : UILegacyScene
         if (Player?.PacketListener == null)
             return;
         ClipboardContent content = _pages.Collect();
-        ClientPlayNetworking.Send(Player.PacketListener, ClipboardChannel.Edit, _request.Pos is { } pos
+        PacketByteBuf edit = _request.Pos is { } pos
             ? ClipboardChannel.WriteEdit(content, pos)
-            : ClipboardChannel.WriteEdit(content, _request.Slot));
+            : ClipboardChannel.WriteEdit(content, _request.Slot);
+        if (edit.WriterIndex() <= PacketSize.Largest)
+            ClientPlayNetworking.Send(Player.PacketListener, ClipboardChannel.Edit, edit);
     }
 }

@@ -5,6 +5,7 @@ using ArcCreate.Logistics.Filters;
 using ArcCreate.Settings;
 using ArcCreate.Stock.Requesters;
 using ArcCreate.Stock.Shops;
+using ArcCreate.Worlds;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
@@ -123,7 +124,7 @@ public sealed class TableClothBlockEntity : BlockEntity, INumberedFilter, ISelec
     public CompoundTag ToClientTag(CompoundTag tag)
     {
         Write(tag);
-        return tag;
+        return ClientTag.Fit(tag);
     }
 
     public override void Load(CompoundTag tag)

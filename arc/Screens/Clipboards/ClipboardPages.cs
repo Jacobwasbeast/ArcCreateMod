@@ -1,11 +1,16 @@
 using System;
 using System.Collections.Generic;
+using System.Text;
 using ArcCreate.Equipment.Clipboards;
+using ArcCreate.Worlds;
 
 namespace ArcCreate.Screens.Clipboards;
 
 internal sealed class ClipboardPages
 {
+    private const int EntrySize = 64;
+    private const int Reserve = 4000;
+
     private readonly List<List<ClipboardEntry>> _pages;
 
     internal ClipboardPages(ClipboardContent content, int page)
@@ -24,6 +29,18 @@ internal sealed class ClipboardPages
     internal bool HasPrevious => Page > 0;
     internal bool HasNext => Page + 1 < Count || !IsReadOnly && Count < ClipboardContent.MostPages;
     internal bool IsLast => Page + 1 >= Count;
+
+    internal bool HasRoom
+    {
+        get
+        {
+            int size = Reserve;
+            foreach (List<ClipboardEntry> page in _pages)
+                foreach (ClipboardEntry entry in page)
+                    size += EntrySize + Encoding.UTF8.GetByteCount(entry.Text);
+            return size <= PacketSize.Largest;
+        }
+    }
 
     internal bool HasChecked
     {

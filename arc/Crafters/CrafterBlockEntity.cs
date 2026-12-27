@@ -9,6 +9,7 @@ using ArcCreate.Logistics;
 using ArcCreate.Machines;
 using ArcCreate.Packages.Orders;
 using ArcCreate.Packages.Packagers;
+using ArcCreate.Worlds;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
@@ -542,7 +543,7 @@ public sealed class CrafterBlockEntity : KineticBlockEntity, IUnpackTarget
     {
         base.ToClientTag(tag);
         WriteState(tag);
-        return tag;
+        return ClientTag.Fit(tag);
     }
 
     public override void Load(CompoundTag tag)

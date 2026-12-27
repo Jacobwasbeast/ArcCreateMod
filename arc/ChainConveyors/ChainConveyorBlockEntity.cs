@@ -4,6 +4,7 @@ using ArcCreate.ChainConveyors.Packages;
 using ArcCreate.Kinetics;
 using ArcCreate.Relays;
 using ArcCreate.Settings.Server;
+using ArcCreate.Worlds;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Core;
 using ConsolesForever.Entities;
@@ -181,7 +182,10 @@ public sealed class ChainConveyorBlockEntity : KineticBlockEntity
         Boxes.Load(tag);
     }
 
-    public override CompoundTag ToClientTag(CompoundTag tag) => SaveAll(base.ToClientTag(tag), true);
+    public override CompoundTag ToClientTag(CompoundTag tag)
+    {
+        return ClientTag.Fit(SaveAll(base.ToClientTag(tag), true));
+    }
 
     private void Add(BlockPos offset)
     {

@@ -8,6 +8,7 @@ using ArcCreate.Packages.Orders;
 using ArcCreate.Settings;
 using ArcCreate.Stock.Networks;
 using ArcCreate.Stock.Requesters;
+using ArcCreate.Worlds;
 using ConsolesForever.Core;
 using ConsolesForever.Entities.Players;
 using ConsolesForever.Server.Players;
@@ -18,6 +19,7 @@ internal static class TickerPackets
 {
     internal const int KindsPerPacket = 100;
     internal const int LongestName = 28;
+    private const int FullPacket = 14000;
     private const int MostCategories = TickerBlockEntity.MostCategories + 1;
 
     internal static Identifier Request { get; } = new(CreateMod.Id, "stock_keeper");
@@ -125,13 +127,22 @@ internal static class TickerPackets
         int sent = 0;
         do
         {
-            int count = Math.Min(KindsPerPacket, items.Count - sent);
-            PacketByteBuf buffer = PacketByteBufs.Create().WriteBlockPos(ticker.Pos).WriteVarInt(summary.Links)
-                .WriteBoolean(sent == 0).WriteBoolean(sent + count == items.Count).WriteVarInt(count);
-            for (int i = 0; i < count; i++)
-                items[sent + i].Write(buffer);
-            Send(player, Stock, buffer);
-            sent += count;
+            bool isFirst = sent == 0;
+            PacketByteBuf kinds = PacketByteBufs.Create();
+            int count = 0;
+            for (; sent < items.Count && count < KindsPerPacket && kinds.WriterIndex() < FullPacket; sent++)
+            {
+                PacketByteBuf kind = PacketByteBufs.Create();
+                items[sent].Write(kind);
+                if (kind.WriterIndex() > PacketSize.Largest - FullPacket)
+                    continue;
+                kinds.WriteBytes(kind.GetWrittenBytes());
+                count++;
+            }
+
+            Send(player, Stock, PacketByteBufs.Create().WriteBlockPos(ticker.Pos).WriteVarInt(summary.Links)
+                .WriteBoolean(isFirst).WriteBoolean(sent == items.Count).WriteVarInt(count)
+                .WriteBytes(kinds.GetWrittenBytes()));
         } while (sent < items.Count);
     }
 

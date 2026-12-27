@@ -2,6 +2,7 @@ using System;
 using Arc.Api.Client.Networking;
 using Arc.Api.Networking;
 using Arc.Api.Util;
+using ArcCreate.Worlds;
 using ConsolesForever.Client;
 using ConsolesForever.Client.Gui.Components;
 using ConsolesForever.Client.Gui.Components.Keyboard;
@@ -264,9 +265,16 @@ internal abstract class BoardScene : UILegacyScene
             left, right, null, null, null, null, null, null, null, null, false, false);
     }
 
-    protected void Send((Identifier Channel, PacketByteBuf Buffer) packet)
+    protected bool Send((Identifier Channel, PacketByteBuf Buffer) packet)
     {
+        if (packet.Buffer.WriterIndex() > PacketSize.Largest)
+        {
+            PadMessages.Show(PlayerId, "arccreate.too_much_data");
+            return false;
+        }
+
         Player?.PacketListener?.Send(ClientPlayNetworking.CreateC2SPacket(packet.Channel, packet.Buffer));
+        return true;
     }
 
     protected static void Play(SoundEvent sound) => ConsoleUIController.Instance.PlayUISFX(sound);

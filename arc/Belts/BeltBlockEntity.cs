@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using ArcCreate.Fans;
 using ArcCreate.Fans.Treatments;
 using ArcCreate.Kinetics;
+using ArcCreate.Worlds;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Core;
 using ConsolesForever.Items;
@@ -210,7 +211,7 @@ public sealed class BeltBlockEntity : KineticBlockEntity, IBeltTarget, IAirTarge
     {
         base.ToClientTag(tag);
         WriteBelt(tag);
-        return tag;
+        return ClientTag.Fit(tag);
     }
 
     public override void Load(CompoundTag tag)
