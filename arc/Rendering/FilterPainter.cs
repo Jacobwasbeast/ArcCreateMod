@@ -2,6 +2,7 @@ using ArcCreate.Logistics.Filters;
 using ConsolesForever.Client;
 using ConsolesForever.Client.Renderer.Items;
 using ConsolesForever.Client.Renderer.State;
+using ConsolesForever.Core;
 using ConsolesForever.Items;
 
 namespace ArcCreate.Rendering;
@@ -20,6 +21,20 @@ internal static class FilterPainter
         y += 0.5;
         z += 0.5;
         return x * x + y * y + z * z < SeenDistance * SeenDistance;
+    }
+
+    internal static void DrawSides(IFiltered filtered, float x, float y, float z)
+    {
+        if (!IsSeen(x, y, z))
+            return;
+        for (int i = 0; i < Direction.Values.Count; i++)
+            DrawSide(filtered, Direction.Values[i], x, y, z);
+    }
+
+    internal static void DrawSide(IFiltered filtered, Direction side, float x, float y, float z)
+    {
+        if (filtered.FindFilterSlot(side) is { } slot && filtered.FindFilter(side).Item is var item && !item.IsEmpty())
+            Draw(item, slot, x, y, z);
     }
 
     internal static void Draw(ItemInstance item, FilterSlot slot, float x, float y, float z)

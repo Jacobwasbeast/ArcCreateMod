@@ -40,6 +40,11 @@ public sealed class DeployerBlock : SidewaysKineticBlock, IWorldlyContainerHolde
         return s_casing.Get(FacingOf(state));
     }
 
+    internal FilterSlot? FindFilterSlot(BlockState state, Direction side)
+    {
+        return FacingSlots.Find(side, FacingOf(state), GetRotationAxis(state));
+    }
+
     public override HitResult Clip(BlockState state, Level level, BlockPos pos, Vec3 from, Vec3 to)
     {
         HitResult casing = Clip(pos, from, to, s_casing.Get(FacingOf(state)));
@@ -75,9 +80,6 @@ public sealed class DeployerBlock : SidewaysKineticBlock, IWorldlyContainerHolde
     public override bool Use(Level level, BlockPos pos, BlockState state, Player player, InteractionHand hand,
         Direction direction, float hitX, float hitY, float hitZ, bool clientSide)
     {
-        FilterSlot? slot = FacingSlots.Find(direction, FacingOf(state), GetRotationAxis(state));
-        if (FilterClick.Use(level, pos, player, hand, slot, hitX, hitY, hitZ))
-            return true;
         if (player.GetItemInHand(hand).GetItem() is WrenchItem || !IsOnHand(state, hitX, hitY, hitZ))
             return false;
         if (!level.IsClientSide && level.GetBlockEntity(pos) is DeployerBlockEntity deployer)

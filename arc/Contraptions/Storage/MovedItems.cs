@@ -20,6 +20,7 @@ internal sealed class MovedItems : CountedInventory, IMovedPart
 
     public override void SetChanged()
     {
+        _mount.OnChanged(Block.Data, Items);
         base.SetChanged();
         IsChanged = true;
     }

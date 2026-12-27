@@ -1,4 +1,3 @@
-using ArcCreate.Belts;
 using ArcCreate.Wrenches;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
@@ -8,7 +7,6 @@ using ConsolesForever.Core;
 using ConsolesForever.Entities;
 using ConsolesForever.Entities.Ai.Pathfinding;
 using ConsolesForever.Entities.Players;
-using ConsolesForever.Items;
 using ConsolesForever.Levels;
 using ConsolesForever.Menus.Containers;
 
@@ -45,45 +43,31 @@ public sealed class DepotBlock : BaseEntityBlock, IWorldlyContainerHolder, IWren
 
     public IWorldlyContainer GetContainer(BlockState state, Level level, BlockPos pos)
     {
-        return (level.GetBlockEntity(pos) as DepotBlockEntity)?.Container;
+        return DepotHands.FindContainer(level, pos);
     }
 
     public bool Turn(Level level, BlockPos pos, BlockState state, Direction face, Player player) => false;
 
     public override bool TestUse(Level level, BlockPos pos, BlockState state, Player player)
     {
-        return level.GetBlockEntity(pos) is DepotBlockEntity depot &&
-               (!depot.IsEmpty || !player.GetMainHandItem().IsEmpty());
+        return DepotHands.CanUse(level, pos, player);
     }
 
     public override bool Use(Level level, BlockPos pos, BlockState state, Player player, InteractionHand hand,
         Direction direction, float hitX, float hitY, float hitZ, bool clientSide)
     {
-        if (direction != Direction.UP || !player.Abilities.MayBuild)
-            return false;
-        if (level.IsClientSide || level.GetBlockEntity(pos) is not DepotBlockEntity depot)
-            return true;
-        ItemInstance held = player.GetItemInHand(hand);
-        depot.GiveItems(player);
-        if (held.IsEmpty())
-            return true;
-        player.SetItemInHand(hand, ItemInstance.Empty);
-        depot.Put(held, player.GetDirection());
-        return true;
+        return DepotHands.Use(level, pos, player, hand, direction);
     }
 
     public override void UpdateEntityAfterFallOn(Level level, Entity entity)
     {
         base.UpdateEntityAfterFallOn(level, entity);
-        if (!level.IsClientSide && entity is ItemEntity dropped &&
-            level.GetBlockEntity(new BlockPos(entity)) is DepotBlockEntity depot)
-            LandedItems.Catch(depot, dropped, Direction.Down);
+        DepotHands.Catch(level, entity);
     }
 
     public override void OnRemove(Level level, BlockPos pos, BlockState state)
     {
-        if (!level.IsClientSide && level.GetBlockEntity(pos) is DepotBlockEntity depot)
-            depot.DropItems();
+        DepotHands.DropItems(level, pos);
         base.OnRemove(level, pos, state);
     }
 
@@ -91,6 +75,6 @@ public sealed class DepotBlock : BaseEntityBlock, IWorldlyContainerHolder, IWren
 
     public override int GetAnalogOutputSignal(BlockState state, Level level, BlockPos pos)
     {
-        return level.GetBlockEntity(pos) is DepotBlockEntity depot ? depot.Signal : 0;
+        return DepotHands.GetSignal(level, pos);
     }
 }

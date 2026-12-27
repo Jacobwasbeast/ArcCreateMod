@@ -35,7 +35,7 @@ internal static class BeltFunnels
             if (blocks)
                 item.StopAt(entry);
             if (!level.IsClientSide && !item.Stack.IsEmpty() &&
-                level.GetBlockEntity(pos) is FunnelBlockEntity funnel && funnel.Insert(item.Stack))
+                level.GetBlockEntity(pos) is FunnelBlockEntity funnel && funnel.InsertFromBelt(item.Stack))
                 belt.MarkItemsChanged();
             if (blocks)
                 return true;

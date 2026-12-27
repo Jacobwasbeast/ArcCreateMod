@@ -60,8 +60,6 @@ public sealed class ControlsBlock : HorizontalBlock, IEntityBlock
     public override bool Use(Level level, BlockPos pos, BlockState state, Player player, InteractionHand hand,
         Direction direction, float hitX, float hitY, float hitZ, bool clientSide)
     {
-        if (FilterClick.Use(level, pos, player, hand, GetSlot(state), hitX, hitY, hitZ))
-            return true;
         if (level.GetBlockEntity(pos) is not ControlsBlockEntity controls)
             return false;
         if (level.IsClientSide)

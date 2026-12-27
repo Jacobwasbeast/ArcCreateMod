@@ -2,7 +2,8 @@ using Arc.Api.BlockEntities;
 using Arc.Api.Util;
 using ArcCreate.Logistics.Filters;
 using ConsolesForever.Blocks.BlockEntities;
-using ConsolesForever.Items;
+using ConsolesForever.Blocks.States;
+using ConsolesForever.Core;
 using ConsolesForever.Nbt;
 
 namespace ArcCreate.Redstone.Detectors;
@@ -11,9 +12,16 @@ public abstract class DetectorBlockEntity : BlockEntity, ITickable, IFiltered, I
 {
     internal ItemFilter Filter { get; } = new("Filter");
 
-    public void SetFilter(ItemInstance item)
+    FilterSlot? IFiltered.FindFilterSlot(Direction side)
     {
-        Filter.Set(item);
+        BlockState state = Level.GetBlockState(Pos);
+        return state.GetBlock() is DetectorBlock detector ? detector.FindSlot(state, side) : null;
+    }
+
+    ItemFilter IFiltered.FindFilter(Direction side) => Filter;
+
+    void IFiltered.OnFilterChanged()
+    {
         OnFilterChanged();
         Update();
     }

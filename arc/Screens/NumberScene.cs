@@ -25,8 +25,8 @@ internal sealed class NumberScene : PanelScene
     internal NumberScene(int pad, UILayer layer, NumberRequest request) : base(pad, layer)
     {
         _request = request;
-        _size = request.Range.HasDirection ? Math.Abs(request.Value) : request.Value;
-        _isNegative = request.Range.HasDirection && request.Value < 0;
+        _size = request.Range.Sides != null ? Math.Abs(request.Value) : request.Value;
+        _isNegative = request.Range.Sides != null && request.Value < 0;
         if (request.Range.Units is { } units)
         {
             _unit = request.Range.FindUnit(request.Value);
@@ -36,7 +36,7 @@ internal sealed class NumberScene : PanelScene
         }
         else
             List.AddSlider(ValueRow, SizeLabel, request.Range.Lowest, request.Range.Highest, _size, true);
-        if (request.Range.HasDirection)
+        if (request.Range.Sides != null)
             List.AddButton(DirectionRow, DirectionLabel);
         if (request.HasGroup)
             List.AddButton(GroupRow, GroupLabel);
@@ -55,12 +55,14 @@ internal sealed class NumberScene : PanelScene
 
     private string SizeLabel => _request.Range.Options is { } options
         ? L10N.GetString(options[_size].NameKey)
-        : Math.Abs(Value) / (Unit?.Size ?? 1) + " " + L10N.GetString(Unit?.NameKey ?? _request.Range.UnitKey);
+        : _request.Range.Word is { } word && word.Value == Value
+            ? L10N.GetString(word.NameKey)
+            : Math.Abs(Value) / (Unit?.Size ?? 1) + " " + L10N.GetString(Unit?.NameKey ?? _request.Range.UnitKey);
 
     private string UnitLabel => L10N.GetString("arccreate.number.unit") + " " + L10N.GetString(Unit.NameKey);
 
     private string DirectionLabel =>
-        L10N.GetString(_isNegative ? "create.generic.clockwise" : "create.generic.counter_clockwise");
+        L10N.GetString(_isNegative ? _request.Range.Sides.NegativeKey : _request.Range.Sides.PositiveKey);
 
     private string GroupLabel =>
         L10N.GetString(_isForGroup ? "arccreate.number.connected_blocks" : "arccreate.number.this_block");
@@ -79,6 +81,7 @@ internal sealed class NumberScene : PanelScene
         {
             _isNegative = !_isNegative;
             List.SetLabel(DirectionRow, DirectionLabel);
+            List.SetLabel(ValueRow, SizeLabel);
         }
 
         if (id == UnitRow)

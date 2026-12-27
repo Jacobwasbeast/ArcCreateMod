@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using ArcCreate.Decoration;
 using ArcCreate.Logistics;
-using ArcCreate.Logistics.Filters;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.Crafting;
@@ -100,12 +99,6 @@ public sealed class SmartPipeBlock : BasePipeBlock
         level.SetBlockAndUpdate(pos, state.SetValue(Facing, FacingOf(state).GetClockWise()));
         PipePropagator.Schedule(level, pos, this);
         return true;
-    }
-
-    public override bool Use(Level level, BlockPos pos, BlockState state, Player player, InteractionHand hand,
-        Direction direction, float hitX, float hitY, float hitZ, bool clientSide)
-    {
-        return FilterClick.Use(level, pos, player, hand, SmartPipeSlot.Find(state), hitX, hitY, hitZ);
     }
 
     public override BlockState Rotate(BlockState state, Rotation rotation)

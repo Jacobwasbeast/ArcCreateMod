@@ -7,6 +7,7 @@ using ArcCreate.Machines;
 using ArcCreate.Processing;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
+using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
 using ConsolesForever.Items;
 using ConsolesForever.Nbt;
@@ -84,10 +85,16 @@ public sealed class DeployerBlockEntity : KineticBlockEntity, IBeltProcessor, IF
         MarkUnsaved();
     }
 
-    public void SetFilter(ItemInstance item)
+    FilterSlot? IFiltered.FindFilterSlot(Direction side)
     {
-        Filter.Set(item);
-        MarkChanged();
+        BlockState state = GetState();
+        return (state.GetBlock() as DeployerBlock)?.FindFilterSlot(state, side);
+    }
+
+    ItemFilter IFiltered.FindFilter(Direction side) => Filter;
+
+    void IFiltered.OnFilterChanged()
+    {
     }
 
     internal void ChangeMode()

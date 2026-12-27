@@ -34,6 +34,10 @@ internal class ItemMount
         ContainerHelper.LoadAllItems(data, items);
     }
 
+    internal virtual void OnChanged(CompoundTag data, NonNullList<ItemInstance> items)
+    {
+    }
+
     internal virtual void Save(CompoundTag data, NonNullList<ItemInstance> items)
     {
         ContainerHelper.SaveAllItems(data, items);

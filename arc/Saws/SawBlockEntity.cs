@@ -55,10 +55,12 @@ public sealed class SawBlockEntity : BreakingBlockEntity, IBeltTarget, IFiltered
         MarkUnsaved();
     }
 
-    public void SetFilter(ItemInstance item)
+    FilterSlot? IFiltered.FindFilterSlot(Direction side) => SawFilterSlots.Find(GetState(), side);
+
+    ItemFilter IFiltered.FindFilter(Direction side) => Filter;
+
+    void IFiltered.OnFilterChanged()
     {
-        Filter.Set(item);
-        MarkChanged();
     }
 
     public bool CarriesFunnels => CanProcess;

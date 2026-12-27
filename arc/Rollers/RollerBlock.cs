@@ -1,12 +1,10 @@
 using ArcCreate.Contraptions.Actors;
 using ArcCreate.Decoration;
-using ArcCreate.Logistics.Filters;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
 using ConsolesForever.Entities;
-using ConsolesForever.Entities.Players;
 using ConsolesForever.Items;
 using ConsolesForever.Levels;
 
@@ -43,12 +41,6 @@ public sealed class RollerBlock : AttachedActorBlock, IEntityBlock
     {
         base.OnRemove(level, pos, state);
         level.RemoveBlockEntity(pos);
-    }
-
-    public override bool Use(Level level, BlockPos pos, BlockState state, Player player, InteractionHand hand,
-        Direction direction, float hitX, float hitY, float hitZ, bool clientSide)
-    {
-        return FilterClick.Use(level, pos, player, hand, RollerSlots.FindFilter(state, direction), hitX, hitY, hitZ);
     }
 
     public override bool CanSurvive(Level level, BlockPos pos, BlockState state) => true;

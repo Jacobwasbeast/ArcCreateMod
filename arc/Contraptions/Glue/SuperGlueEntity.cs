@@ -1,4 +1,5 @@
 using System;
+using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
 using ConsolesForever.Entities;
 using ConsolesForever.Entities.Damage;
@@ -51,6 +52,8 @@ public sealed class SuperGlueEntity : Entity
     }
 
     public override ulong GetType() => CreateGlue.EntityType.GetGameType();
+
+    public override int GetPistonPushReaction() => (int)PistonPushReaction.Ignore;
 
     public override void DefineSynchedData() => EntityData.Define(s_size, SmallestSize);
 

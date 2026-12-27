@@ -3,6 +3,7 @@ using Arc.Api.Tags;
 using Arc.Api.Util;
 using ArcCreate.Logistics.Filters;
 using ConsolesForever.Blocks.BlockEntities;
+using ConsolesForever.Core;
 using ConsolesForever.Entities.Players;
 using ConsolesForever.Items;
 using ConsolesForever.Nbt;
@@ -50,12 +51,15 @@ public sealed class ControlsBlockEntity : BlockEntity, ITickable, IBlockEntityCl
         return copy;
     }
 
-    public bool AllowsFilter(ItemInstance item) => item.IsEmpty() || s_controlled.Contains(item.GetItem());
+    FilterSlot? IFiltered.FindFilterSlot(Direction side) => ControlsBlock.GetSlot(Level.GetBlockState(Pos));
 
-    public void SetFilter(ItemInstance item)
+    ItemFilter IFiltered.FindFilter(Direction side) => Filter;
+
+    void IFiltered.OnFilterChanged() => Publish();
+
+    bool ISelectiveFilter.AllowsFilter(ItemInstance item)
     {
-        Filter.Set(item);
-        Publish();
+        return item.IsEmpty() || s_controlled.Contains(item.GetItem());
     }
 
     internal void Switch(Player player)

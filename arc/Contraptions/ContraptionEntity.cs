@@ -6,8 +6,8 @@ using ArcCreate.Contraptions.Networking;
 using ArcCreate.Contraptions.Stabilizing;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
-using ConsolesForever.Entities.Damage;
 using ConsolesForever.Entities;
+using ConsolesForever.Entities.Damage;
 using ConsolesForever.Entities.Decoration;
 using ConsolesForever.Entities.Players;
 using ConsolesForever.Entities.Projectiles;
@@ -342,6 +342,8 @@ public abstract class ContraptionEntity : Entity
         passenger.OnGround = false;
         return true;
     }
+
+    public override int GetPistonPushReaction() => (int)PistonPushReaction.Ignore;
 
     public override void DefineSynchedData()
     {

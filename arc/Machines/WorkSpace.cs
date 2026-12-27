@@ -13,7 +13,7 @@ internal static class WorkSpace
     internal static bool IsAt(Level level, BlockPos pos, Direction clicked)
     {
         BlockState state = level.GetBlockState(pos);
-        return clicked == Direction.UP && (state.GetBlock() is BasinBlock or DepotBlock ||
+        return clicked == Direction.UP && (state.GetBlock() is BasinBlock || level.GetBlockEntity(pos) is IDepot ||
                                            BeltBlock.IsBelt(state) &&
                                            BeltBlock.SlopeOf(state) == BeltSlope.Horizontal);
     }

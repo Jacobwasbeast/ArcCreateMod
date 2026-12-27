@@ -56,6 +56,11 @@ public sealed class BeltFunnelBlock : BaseFunnelBlock
         return belt.MovementFacing == FacingOf(state) ? FunnelMode.PushToBelt : FunnelMode.TakeFromBelt;
     }
 
+    internal override bool CountsItems(Level level, BlockPos pos, BlockState state)
+    {
+        return ShapeOf(state) == FunnelShape.Pushing || level.GetBlockState(pos.Below()).GetBlock() is BeltBlock;
+    }
+
     internal override bool Collects(BlockState state) => ShapeOf(state) != FunnelShape.Pushing;
 
     internal override float GetFlapOffset(BlockState state)

@@ -33,6 +33,7 @@ internal readonly struct FilterSlot
     internal float Yaw { get; }
     internal float Pitch { get; }
     internal float Reach { get; init; } = DefaultReach;
+    internal float AimDrop { get; init; }
 
     internal static FilterSlot Centred(Direction side, float depth, Direction bottom)
     {
@@ -54,7 +55,7 @@ internal readonly struct FilterSlot
     internal float DistanceSqrTo(float x, float y, float z)
     {
         float dx = x - X;
-        float dy = y - Y;
+        float dy = y - Y + AimDrop / Pixels;
         float dz = z - Z;
         return dx * dx + dy * dy + dz * dz;
     }

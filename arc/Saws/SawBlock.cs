@@ -1,7 +1,6 @@
 using ArcCreate.Breaking;
 using ArcCreate.Kinetics;
 using ArcCreate.Logistics;
-using ArcCreate.Logistics.Filters;
 using ArcCreate.Wrenches;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
@@ -107,8 +106,6 @@ public sealed class SawBlock : SidewaysKineticBlock, IWorldlyContainerHolder, IP
     public override bool Use(Level level, BlockPos pos, BlockState state, Player player, InteractionHand hand,
         Direction direction, float hitX, float hitY, float hitZ, bool clientSide)
     {
-        if (FilterClick.Use(level, pos, player, hand, SawFilterSlots.Find(state, direction), hitX, hitY, hitZ))
-            return true;
         if (FacingOf(state) != Direction.UP || !player.GetItemInHand(hand).IsEmpty())
             return false;
         if (!level.IsClientSide && level.GetBlockEntity(pos) is SawBlockEntity saw)

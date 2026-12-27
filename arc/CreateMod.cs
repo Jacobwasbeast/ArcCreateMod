@@ -11,8 +11,8 @@ using Arc.Api.Util;
 using ArcCreate.Belts;
 using ArcCreate.Burners;
 using ArcCreate.ChainConveyors;
-using ArcCreate.Contraptions.Actors;
 using ArcCreate.Contraptions;
+using ArcCreate.Contraptions.Actors;
 using ArcCreate.Contraptions.Movement;
 using ArcCreate.Crushing;
 using ArcCreate.Decoration;
@@ -31,9 +31,12 @@ using ArcCreate.Generators;
 using ArcCreate.Generators.Valves;
 using ArcCreate.Generators.Wheels;
 using ArcCreate.Kinetics;
+using ArcCreate.Logistics;
 using ArcCreate.Logistics.Chutes;
 using ArcCreate.Logistics.Depots;
+using ArcCreate.Logistics.Filters;
 using ArcCreate.Logistics.Funnels;
+using ArcCreate.Logistics.Hatches;
 using ArcCreate.Logistics.Tunnels;
 using ArcCreate.Logistics.Vaults;
 using ArcCreate.Machines;
@@ -220,6 +223,7 @@ public sealed class CreateMod : IModInitializer
         CreateSteam.Register();
         CreateFluids.Register();
         CreateFoods.Register();
+        CreateLogistics.Register();
         CreateMetalwork.RegisterGirderShaft();
         CreateRotation.Relays.Add(CreateMetalwork.GirderShaft);
         RelayType = AddType("simple_kinetic", () => new RelayBlockEntity(), CreateRotation.Relays.ToArray());
@@ -285,6 +289,8 @@ public sealed class CreateMod : IModInitializer
         ChainPackets.Register();
         ChainRiders.Register();
         UseBlockCallback.Event.Register(BlockNumbers.Use);
+        UseBlockCallback.Event.Register(BlockFilters.Use);
+        UseBlockCallback.Event.Register(ItemHatchBlock.Deposit);
         UseBlockCallback.Event.Register(ValveHandleBlock.Use);
         UseBlockCallback.Event.Register(CasingApplication.Use);
         UseBlockCallback.Event.Register(Encasings.Use);
@@ -313,9 +319,8 @@ public sealed class CreateMod : IModInitializer
 
     private static void RegisterActors(BasinBlock basin, FunnelBlock andesiteFunnel, FunnelBlock brassFunnel)
     {
-        var funnels = new FunnelActor();
-        ActorBehaviour.Register(andesiteFunnel, funnels);
-        ActorBehaviour.Register(brassFunnel, funnels);
+        ActorBehaviour.Register(andesiteFunnel, new FunnelActor(andesiteFunnel));
+        ActorBehaviour.Register(brassFunnel, new FunnelActor(brassFunnel));
         ActorBehaviour.Register(basin, new BasinActor());
         ActorBehaviour.Register(BurnerBlock, new BurnerActor());
     }

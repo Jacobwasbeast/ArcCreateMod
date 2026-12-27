@@ -36,7 +36,7 @@ internal sealed class ChuteOutput
             return false;
         }
 
-        return rises ? TryMoveUp(simulate) : TryMoveDown(simulate);
+        return _chute.IsActive && (rises ? TryMoveUp(simulate) : TryMoveDown(simulate));
     }
 
     private bool TryMoveDown(bool simulate)

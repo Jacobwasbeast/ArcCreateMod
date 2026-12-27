@@ -14,6 +14,9 @@ public sealed class ChuteShape : IStringRepresentable
     public static ChuteShape Normal { get; } = new("normal");
     public static ChuteShape Window { get; } = new("window");
     public static ChuteShape Intersection { get; } = new("intersection");
+    public static ChuteShape Encased { get; } = new("encased");
+
+    internal bool IsFull => this == Intersection || this == Encased;
 
     public string GetSerializedName() => _name;
 

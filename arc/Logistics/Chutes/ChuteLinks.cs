@@ -63,7 +63,8 @@ internal static class ChuteLinks
         BlockState above = level.GetBlockState(pos.Above());
         bool isSlope = inputs == 1 && inLine && BaseChuteBlock.FindFacing(above) != Direction.Down &&
                        BaseFunnelBlock.FindFacing(above) != Direction.Down;
-        return state.SetValue(ChuteBlock.Shape, isSlope ? ChuteShape.Normal : ChuteShape.Intersection);
+        return state.SetValue(ChuteBlock.Shape, !isSlope ? ChuteShape.Intersection :
+            shape == ChuteShape.Encased ? shape : ChuteShape.Normal);
     }
 
     internal static void Refresh(Level level, BlockPos pos)

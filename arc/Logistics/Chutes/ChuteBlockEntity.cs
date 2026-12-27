@@ -15,14 +15,14 @@ using ConsolesForever.Nbt;
 
 namespace ArcCreate.Logistics.Chutes;
 
-public sealed class ChuteBlockEntity : BlockEntity, IBlockEntityClientSerializable, ITickable, IBeltTarget
+public class ChuteBlockEntity : BlockEntity, IBlockEntityClientSerializable, ITickable, IBeltTarget
 {
     private const string ItemTag = "Item";
     private const string PositionTag = "ItemPosition";
     private const float Middle = 0.5f;
     private const float Top = 1.0f;
     private const float Bottom = 0.0f;
-    private const int MostTaken = 16;
+    private const int Handful = 16;
     private const int RetryInterval = 5;
     private const int CrumbChance = 3;
 
@@ -57,7 +57,11 @@ public sealed class ChuteBlockEntity : BlockEntity, IBlockEntityClientSerializab
         return copy;
     }
 
-    internal bool Accepts(ItemInstance stack) => Item.IsEmpty();
+    internal virtual bool IsActive => true;
+    protected virtual int MostTaken => Handful;
+    protected virtual bool TakesExactly => false;
+
+    internal virtual bool Accepts(ItemInstance stack) => Item.IsEmpty();
 
     internal void SetItem(ItemInstance stack) => SetItem(stack, Air.Motion < 0.0f ? Top : Bottom);
 
@@ -68,6 +72,8 @@ public sealed class ChuteBlockEntity : BlockEntity, IBlockEntityClientSerializab
         _untilTake = 0;
         MarkChanged();
     }
+
+    internal float GetPosition(float partialTicks) => LastPosition + (Position - LastPosition) * partialTicks;
 
     internal void MarkChanged()
     {
@@ -100,11 +106,14 @@ public sealed class ChuteBlockEntity : BlockEntity, IBlockEntityClientSerializab
 
     public bool CanReceive(Direction movement) => _canCatch && Item.IsEmpty();
 
-    public int CountRoom(ItemInstance stack, Direction movement) => CanReceive(movement) ? stack.GetCount() : 0;
+    public int CountRoom(ItemInstance stack, Direction movement)
+    {
+        return CanReceive(movement) && Accepts(stack) ? stack.GetCount() : 0;
+    }
 
     public void Receive(BeltItem item, Direction movement)
     {
-        if (!CanReceive(movement))
+        if (!CanReceive(movement) || !Accepts(item.Stack))
             return;
         SetItem(item.Stack);
         item.Stack = ItemInstance.Empty;
@@ -145,15 +154,17 @@ public sealed class ChuteBlockEntity : BlockEntity, IBlockEntityClientSerializab
 
     private void Take(float motion)
     {
-        if (motion == 0.0f || _untilTake-- > 0)
+        if (motion == 0.0f || !IsActive || _untilTake-- > 0)
             return;
         _untilTake = RetryInterval;
         if (FindStorage(motion < 0.0f ? Direction.UP : Direction.Down) is not { } storage)
             return;
-        ItemInstance taken = ItemStorages.Take(storage, MostTaken, false, _accepts);
+        ItemInstance taken = ItemStorages.Take(storage, MostTaken, TakesExactly, _accepts);
         if (!taken.IsEmpty())
             SetItem(taken);
     }
+
+    protected void Hurry() => _untilTake = 0;
 
     private void Move(float motion)
     {
@@ -203,14 +214,14 @@ public sealed class ChuteBlockEntity : BlockEntity, IBlockEntityClientSerializab
         return tag;
     }
 
-    private void Read(CompoundTag tag)
+    protected virtual void Read(CompoundTag tag)
     {
         Item = tag.Contains(ItemTag) ? new ItemInstance(tag.GetCompound(ItemTag)) : ItemInstance.Empty;
         Position = LastPosition = tag.GetFloat(PositionTag);
         Air.Load(tag);
     }
 
-    private void Write(CompoundTag tag)
+    protected virtual void Write(CompoundTag tag)
     {
         if (!Item.IsEmpty())
             tag.Put(ItemTag, Item.Save(new CompoundTag()));

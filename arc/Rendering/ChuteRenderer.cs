@@ -24,11 +24,16 @@ internal sealed class ChuteRenderer : BlockEntityRenderer
         BlockState state = chute.State;
         if (state.GetBlock() is not BaseChuteBlock block || block.FacingOf(state) != Direction.Down)
             return;
-        float position = chute.LastPosition + (chute.Position - chute.LastPosition) * a;
+        float position = chute.GetPosition(a);
         if (!block.HasWindow(state) && (chute.Air.Reach == 0.0f || position > Middle))
             return;
+        DrawItem(chute, position, (float)x, (float)y, (float)z);
+    }
+
+    internal static void DrawItem(ChuteBlockEntity chute, float position, float x, float y, float z)
+    {
         GlStateManager.PushMatrix();
-        GlStateManager.Translatef((float)x + Middle, (float)y + position, (float)z + Middle);
+        GlStateManager.Translatef(x + Middle, y + position, z + Middle);
         GlStateManager.Scalef(ItemScale, ItemScale, ItemScale);
         GlStateManager.Rotatef(position * Turn, 1.0f, 0.0f, 0.0f);
         GlStateManager.Rotatef(position * Turn, 0.0f, 1.0f, 0.0f);

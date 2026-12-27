@@ -1,8 +1,8 @@
-using Arc.Api.BlockEntities;
 using Arc.Api.Transfer;
 using ArcCreate.Logistics.Filters;
 using ConsolesForever.Blocks.BlockEntities;
-using ConsolesForever.Items;
+using ConsolesForever.Blocks.States;
+using ConsolesForever.Core;
 using ConsolesForever.Nbt;
 
 namespace ArcCreate.Fluids.Pipes;
@@ -24,13 +24,15 @@ public sealed class SmartPipeBlockEntity : BasePipeBlockEntity, IFiltered
 
     protected override bool LetsIn(FluidVariant fluid) => Filter.Accepts(fluid);
 
-    public void SetFilter(ItemInstance item)
+    FilterSlot? IFiltered.FindFilterSlot(Direction side)
     {
-        Filter.Set(item);
-        Level.BlockEntityChanged(Pos, this);
-        this.Sync();
-        PipePropagator.Rebuild(Level, Pos);
+        BlockState state = Level.GetBlockState(Pos);
+        return state.GetBlock() is SmartPipeBlock ? SmartPipeSlot.Find(state) : null;
     }
+
+    ItemFilter IFiltered.FindFilter(Direction side) => Filter;
+
+    void IFiltered.OnFilterChanged() => PipePropagator.Rebuild(Level, Pos);
 
     public override void FromClientTag(CompoundTag tag)
     {

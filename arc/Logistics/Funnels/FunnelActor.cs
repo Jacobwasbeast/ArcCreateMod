@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using ArcCreate.Contraptions.Actors;
 using ArcCreate.Contraptions.Geometry;
 using ArcCreate.Kinetics;
@@ -6,79 +7,56 @@ using ConsolesForever.Core;
 using ConsolesForever.Entities;
 using ConsolesForever.Items;
 using ConsolesForever.Levels;
+using ConsolesForever.Nbt;
 using ConsolesForever.Sounds;
 
 namespace ArcCreate.Logistics.Funnels;
 
 internal sealed class FunnelActor : ActorBehaviour
 {
-    private const double FarReach = 0.65;
-    private const double NearReach = 0.15;
-    private const double SideDrop = 0.5;
+    private const double Reach = 0.65;
+    private const double DropReach = 0.15;
+    private const double DropDepth = 0.5;
     private const int PickupDelay = 5;
-    private const int FullStack = 64;
-    private const float Volume = 1.0f / 16.0f;
-    private const float Pitch = 0.1f;
+    private const float DropVolume = 1.0f / 16.0f;
+    private const float DropPitch = 0.1f;
     private const float SoundRange = 16.0f;
+
+    private readonly FunnelBlock _funnel;
+
+    internal FunnelActor(FunnelBlock funnel)
+    {
+        _funnel = funnel;
+    }
 
     public override Vector3d GetReach(ActorContext context)
     {
-        Direction facing = BaseFunnelBlock.FindFacing(context.State);
-        return Vector3d.StepOf(facing) * (facing == Direction.UP || Collects(context) ? FarReach : NearReach);
+        Direction facing = _funnel.FacingOf(context.State);
+        bool drops = facing != Direction.UP && !_funnel.Collects(context.State);
+        return Vector3d.StepOf(facing) * (drops ? DropReach : Reach);
     }
 
     public override void Visit(ActorContext context, BlockPos pos)
     {
-        if (context.Level.IsClientSide)
+        if (context.Level.IsClientSide || context.Position is not Vector3d position)
             return;
-        if (Collects(context))
-            Collect(context, pos);
-        else
-            Drop(context, pos);
-    }
-
-    private static bool Collects(ActorContext context)
-    {
-        return ((BaseFunnelBlock)context.State.GetBlock()).Collects(context.State);
-    }
-
-    private static ItemFilter FindFilter(ActorContext context)
-    {
-        if (context.Scratch is ItemFilter known)
-            return known;
+        CompoundTag data = context.Block.Data;
         var filter = new ItemFilter(FunnelBlockEntity.FilterTag);
-        filter.Load(context.Block.Data);
-        context.Scratch = filter;
-        return filter;
+        filter.Load(data);
+        if (_funnel.Collects(context.State))
+            Collect(context, pos, filter);
+        else
+            Drop(context, pos, position, filter);
     }
 
-    private static void Drop(ActorContext context, BlockPos pos)
+    private static void Collect(ActorContext context, BlockPos pos, ItemFilter filter)
     {
-        Level level = context.Level;
-        Vector3d from = context.Position.GetValueOrDefault();
-        if (BaseFunnelBlock.FindFacing(context.State) != Direction.Down)
-            from -= new Vector3d(0.0, SideDrop, 0.0);
-        if (Collision.Exists(level, pos) ||
-            level.GetEntitiesOfClass(typeof(ItemEntity), CellOf(from.ToBlockPos())).Count > 0)
-            return;
-        int most = ((BaseFunnelBlock)context.State.GetBlock()).HasFilter ? FullStack : 1;
-        ItemInstance stack = ItemStorages.Take(context.Contraption.Storage.AllItems, most, false,
-            FindFilter(context).Accepts);
-        if (stack.IsEmpty())
-            return;
-        level.PlaySound(null, pos, SoundEvents.ItemPickup, SoundSource.Blocks, Volume, Pitch, SoundRange);
-        level.AddEntity(new ItemEntity(level, from.X, from.Y, from.Z, stack)
+        List<Entity> found = context.Level.GetEntitiesOfClass(typeof(ItemEntity),
+            AABB.NewTemp(pos.X, pos.Y, pos.Z, pos.X + 1.0, pos.Y + 1.0, pos.Z + 1.0));
+        foreach (Entity entity in found)
         {
-            Xd = 0.0, Yd = 0.0, Zd = 0.0, PickupDelay = PickupDelay
-        });
-    }
-
-    private static void Collect(ActorContext context, BlockPos pos)
-    {
-        ItemFilter filter = FindFilter(context);
-        foreach (Entity entity in context.Level.GetEntitiesOfClass(typeof(ItemEntity), CellOf(pos)))
-        {
-            if (entity is not ItemEntity { Removed: false } dropped || !filter.Accepts(dropped.GetItem()))
+            var dropped = (ItemEntity)entity;
+            if (dropped.Removed || !filter.Accepts(dropped.GetItem()))
                 continue;
             ItemInstance stack = dropped.GetItem().Copy();
             if (ActorItems.Store(context, stack))
@@ -88,8 +66,25 @@ internal sealed class FunnelActor : ActorBehaviour
         }
     }
 
-    private static AABB CellOf(BlockPos pos)
+    private void Drop(ActorContext context, BlockPos pos, Vector3d position, ItemFilter filter)
     {
-        return AABB.NewTemp(pos.X, pos.Y, pos.Z, pos.X + 1.0, pos.Y + 1.0, pos.Z + 1.0);
+        Level level = context.Level;
+        double y = _funnel.FacingOf(context.State) == Direction.Down ? position.Y : position.Y - DropDepth;
+        var place = new BlockPos(position.X, y, position.Z);
+        if (Collision.Exists(level, pos) || level.GetEntitiesOfClass(typeof(ItemEntity), AABB.NewTemp(place.X,
+                place.Y, place.Z, place.X + 1.0, place.Y + 1.0, place.Z + 1.0)).Count > 0)
+            return;
+        var amount = new FilterAmount();
+        if (_funnel.HasFilter)
+            amount.Load(context.Block.Data, filter.Item);
+        ItemInstance stack = ItemStorages.Take(context.Contraption.Storage.AllItems,
+            _funnel.HasFilter ? amount.Most : 1, amount.IsExact, filter.Accepts);
+        if (stack.IsEmpty())
+            return;
+        level.PlaySound(null, pos, SoundEvents.ItemPickup, SoundSource.Blocks, DropVolume, DropPitch, SoundRange);
+        level.AddEntity(new ItemEntity(level, position.X, y, position.Z, stack)
+        {
+            Xd = 0.0, Yd = 0.0, Zd = 0.0, PickupDelay = PickupDelay
+        });
     }
 }

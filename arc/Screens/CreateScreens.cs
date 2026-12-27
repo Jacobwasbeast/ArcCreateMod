@@ -3,6 +3,8 @@ using Arc.Api.Client.Screen;
 using Arc.Api.Util;
 using ArcCreate.Contraptions;
 using ArcCreate.Contraptions.Elevators;
+using ArcCreate.Logistics.Ejectors;
+using ArcCreate.Logistics.Filters;
 using ArcCreate.Redstone.Detectors;
 using ArcCreate.Redstone.DisplayLinks;
 using ArcCreate.Sequencing;
@@ -18,6 +20,9 @@ namespace ArcCreate.Screens;
 internal static class CreateScreens
 {
     private const string ChangePrompt = "tooltip.arccreate.change";
+    private const string AmountPrompt = "tooltip.arccreate.set_amount";
+    private const string TargetPrompt = "tooltip.arccreate.set_target";
+    private const string FilterPrompt = "tooltip.arccreate.set_filter";
 
     private static ClientScreenType s_number;
     private static ClientScreenType s_sequence;
@@ -116,9 +121,14 @@ internal static class CreateScreens
     {
         Player player = prompts.GetPlayer();
         HitResult hit = Minecraft.GetInstance().HitResult;
-        if (!player.IsSneaking() && (BlockNumbers.Find(player, player.Level, hit) != null ||
-                                     prompts.GetTargetBlock()?.GetBlock() is SequencedGearshiftBlock block &&
-                                     block.OpensFor(player, prompts.GetTargetBlock(), hit.Direction)))
+        if (player.IsSneaking() && EjectorItem.IsHeldBy(player) && prompts.GetTargetBlock() != null)
+            prompts.SetUse(TargetPrompt);
+        else if (BlockNumbers.FindOpened(player, player.Level, InteractionHand.MainHand, hit) is { } numbered)
+            prompts.SetUse(numbered is INumberedFilter ? AmountPrompt : ChangePrompt);
+        else if (BlockFilters.FindOpened(player, player.Level, InteractionHand.MainHand, hit) != null)
+            prompts.SetUse(FilterPrompt);
+        else if (!player.IsSneaking() && prompts.GetTargetBlock()?.GetBlock() is SequencedGearshiftBlock block &&
+                 block.OpensFor(player, prompts.GetTargetBlock(), hit.Direction))
             prompts.SetUse(ChangePrompt);
     }
 }

@@ -28,7 +28,7 @@ public sealed class ValveHandleBlockEntity : GeneratorBlockEntity, INumbered
     private const float SlotDepth = 4.5f;
 
     private static readonly NumberRange s_range = new("create.kinetics.valve_handle.rotated_angle",
-        "create.generic.unit.degrees", HighestAngle) { HasDirection = true };
+        "create.generic.unit.degrees", HighestAngle) { Sides = TurnDirections.Sides };
 
     private readonly NumberSetting _angle = new(s_range, StartAngle);
     private int _turning;

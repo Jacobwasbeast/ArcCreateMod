@@ -1,23 +1,33 @@
 using System.Collections.Generic;
+using ArcCreate.Decoration.Metalwork;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
 using ConsolesForever.Entities;
 using ConsolesForever.Entities.Players;
+using ConsolesForever.Items;
 using ConsolesForever.Levels;
+using ConsolesForever.Sounds;
 
 namespace ArcCreate.Logistics.Chutes;
 
 public sealed class ChuteBlock : BaseChuteBlock
 {
+    private const float CasingVolume = 0.5f;
+    private const float CasingPitch = 1.05f;
+    private const float SoundRange = 16.0f;
+
     internal static DirectionProperty Facing { get; } = new("facing", new HashSet<Direction>
     {
         Direction.Down, Direction.North, Direction.South, Direction.West, Direction.East
     });
 
     internal static EnumProperty<ChuteShape> Shape { get; } = new("shape", typeof(ChuteShape),
-        new HashSet<ChuteShape> { ChuteShape.Normal, ChuteShape.Window, ChuteShape.Intersection });
+        new HashSet<ChuteShape>
+        {
+            ChuteShape.Normal, ChuteShape.Window, ChuteShape.Intersection, ChuteShape.Encased
+        });
 
     public ChuteBlock()
     {
@@ -78,8 +88,33 @@ public sealed class ChuteBlock : BaseChuteBlock
             ChuteLinks.Refresh(level, pos);
     }
 
+    public override bool TestUse(Level level, BlockPos pos, BlockState state, Player player)
+    {
+        return CanEncase(state, player.GetMainHandItem()) || base.TestUse(level, pos, state, player);
+    }
+
+    public override bool Use(Level level, BlockPos pos, BlockState state, Player player, InteractionHand hand,
+        Direction direction, float hitX, float hitY, float hitZ, bool clientSide)
+    {
+        if (!player.Abilities.MayBuild || !CanEncase(state, player.GetItemInHand(hand)))
+            return base.Use(level, pos, state, player, hand, direction, hitX, hitY, hitZ, clientSide);
+        if (level.IsClientSide)
+            return true;
+        level.SetBlock(pos, state.SetValue(Shape, ChuteShape.Encased), UpdateAll, false);
+        level.PlaySound(null, pos, SoundType.NetheriteBlock.HitSound, SoundSource.Blocks, CasingVolume, CasingPitch,
+            SoundRange);
+        return true;
+    }
+
     public override bool Turn(Level level, BlockPos pos, BlockState state, Direction face, Player player)
     {
+        if (ShapeOf(state) == ChuteShape.Encased)
+        {
+            level.LevelEvent(LevelEvent.ParticlesDestroyBlock, pos,
+                GetStateId(CreateMetalwork.IndustrialIron.DefaultBlockState));
+            return level.SetBlock(pos, state.SetValue(Shape, ChuteShape.Normal), UpdateAll, false);
+        }
+
         if (FacingOf(state) != Direction.Down || ShapeOf(state) == ChuteShape.Intersection)
             return false;
         return level.SetBlock(pos, state.SetValue(Shape, HasWindow(state) ? ChuteShape.Normal : ChuteShape.Window),
@@ -106,6 +141,11 @@ public sealed class ChuteBlock : BaseChuteBlock
     {
         base.GetIdentity(state, identity);
         identity.Set("waterlogged", "false");
+    }
+
+    private static bool CanEncase(BlockState state, ItemInstance held)
+    {
+        return !ShapeOf(state).IsFull && held.GetItem() == Item.ByBlock(CreateMetalwork.IndustrialIron);
     }
 
     public override BlockStateDefinition CreateBlockStateDefinition()

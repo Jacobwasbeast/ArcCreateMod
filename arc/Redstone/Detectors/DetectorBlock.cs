@@ -87,14 +87,6 @@ public abstract class DetectorBlock : PropertyBlock, IWrenchable, IEntityBlock, 
         level.RemoveBlockEntity(pos);
     }
 
-    public override bool TestUse() => true;
-
-    public override bool Use(Level level, BlockPos pos, BlockState state, Player player, InteractionHand hand,
-        Direction direction, float hitX, float hitY, float hitZ, bool clientSide)
-    {
-        return FilterClick.Use(level, pos, player, hand, FindSlot(state, direction), hitX, hitY, hitZ);
-    }
-
     public bool Turn(Level level, BlockPos pos, BlockState state, Direction face, Player player)
     {
         BlockState turned;

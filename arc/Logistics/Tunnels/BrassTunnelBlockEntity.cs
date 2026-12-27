@@ -14,7 +14,7 @@ using ConsolesForever.Nbt;
 
 namespace ArcCreate.Logistics.Tunnels;
 
-public sealed class BrassTunnelBlockEntity : TunnelBlockEntity
+public sealed class BrassTunnelBlockEntity : TunnelBlockEntity, IFiltered
 {
     private const string FilterTag = "Filter";
     private const string ModeTag = "ScrollValue";
@@ -99,10 +99,12 @@ public sealed class BrassTunnelBlockEntity : TunnelBlockEntity
 
     internal bool IsOpen(Direction side) => TunnelBlock.IsOpen(State, side);
 
-    internal void SetFilter(Direction side, ItemInstance item)
+    FilterSlot? IFiltered.FindFilterSlot(Direction side) => BrassTunnelSlots.Find(State, side);
+
+    ItemFilter IFiltered.FindFilter(Direction side) => FindFilter(side);
+
+    void IFiltered.OnFilterChanged()
     {
-        FindFilter(side).Set(item);
-        MarkChanged();
     }
 
     internal void ChangeMode(int step)

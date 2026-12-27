@@ -85,10 +85,14 @@ public sealed class BeltItem
         };
     }
 
-    internal BeltItem TakeOver()
+    internal BeltItem TakeOver() => TakeOver(Stack.GetCount());
+
+    internal BeltItem TakeOver(int count)
     {
         var taken = (BeltItem)MemberwiseClone();
-        Stack = ItemInstance.Empty;
+        taken.Stack = Stack.Split(count);
+        if (Stack.IsEmpty())
+            Stack = ItemInstance.Empty;
         return taken;
     }
 

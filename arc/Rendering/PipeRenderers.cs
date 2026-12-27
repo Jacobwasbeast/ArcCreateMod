@@ -11,7 +11,7 @@ internal static class PipeRenderers
     internal static void Register(BlockEntityRendererRegistry renderers)
     {
         renderers.Register(CreatePipes.GlassType, dispatcher => new GlassPipeRenderer());
-        renderers.Register(CreatePipes.SmartType, dispatcher => new SmartPipeRenderer());
+        renderers.Register(CreatePipes.SmartType, dispatcher => new FilterRenderer());
         renderers.Register(CreateHoses.PulleyType, dispatcher => new HosePulleyRenderer());
         FluidVariantRendering.Register(PotionFluid.Block, new PotionFluidRenderHandler());
         BlockEntityRenderData.Register(CreatePipes.GlassType, pipe => pipe.Bracket.State);

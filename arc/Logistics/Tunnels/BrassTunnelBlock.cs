@@ -44,15 +44,6 @@ public sealed class BrassTunnelBlock : TunnelBlock
         if (!player.Abilities.MayBuild || held.GetItem() is WrenchItem ||
             level.GetBlockEntity(pos) is not BrassTunnelBlockEntity tunnel)
             return false;
-        if (BrassTunnelSlots.Find(state, direction) is { } slot && slot.Contains(hitX, hitY, hitZ))
-        {
-            if (level.IsClientSide)
-                return true;
-            tunnel.SetFilter(direction, held);
-            PlaySetting(level, pos);
-            return true;
-        }
-
         if (tunnel.Distributes && BrassTunnelSlots.IsMode(direction, hitX, hitZ))
         {
             tunnel.ChangeMode(player.IsSneaking() ? -1 : 1);

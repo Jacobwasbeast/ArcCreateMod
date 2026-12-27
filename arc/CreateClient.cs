@@ -87,6 +87,7 @@ public sealed class CreateClient : IClientModInitializer
         renderers.Register(CreateMod.DepotType, dispatcher => new DepotRenderer());
         RotationRenderers.Register(renderers);
         PipeRenderers.Register(renderers);
+        LogisticsRenderers.Register(renderers);
         MachineRenderers.Register(renderers);
         AssemblyTooltip.Register();
         CrafterEdgeOutline.Register();

@@ -35,12 +35,13 @@ internal sealed class NumberRange
     internal int StepsPerUnit { get; }
     internal int Lowest { get; init; } = 1;
     internal int Highest { get; }
-    internal bool HasDirection { get; init; }
+    internal NumberSides Sides { get; init; }
+    internal NumberWord Word { get; init; }
 
     internal int Clamp(int value)
     {
-        int size = Math.Clamp(HasDirection ? Math.Abs(value) : value, Lowest, Highest);
-        return HasDirection && value < 0 ? -size : size;
+        int size = Math.Clamp(Sides != null ? Math.Abs(value) : value, Lowest, Highest);
+        return Sides != null && value < 0 ? -size : size;
     }
 
     internal int FindUnit(int value)
@@ -53,6 +54,8 @@ internal sealed class NumberRange
 
     internal string Write(int value)
     {
+        if (value == Word?.Value)
+            return Word.Text;
         if (Units == null)
             return Math.Abs(value).ToString(CultureInfo.InvariantCulture);
         NumberUnit unit = Units[FindUnit(value + 1)];

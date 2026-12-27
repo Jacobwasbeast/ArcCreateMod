@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using ArcCreate.Logistics.Filters;
 using ArcCreate.Wrenches;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
@@ -8,7 +7,6 @@ using ConsolesForever.Core;
 using ConsolesForever.Entities;
 using ConsolesForever.Entities.Ai.Pathfinding;
 using ConsolesForever.Entities.Players;
-using ConsolesForever.Items;
 using ConsolesForever.Levels;
 
 namespace ArcCreate.Logistics.Funnels;
@@ -30,6 +28,8 @@ public abstract class BaseFunnelBlock : BaseEntityBlock, IWrenchable
     internal abstract Direction FacingOf(BlockState state);
 
     internal abstract FunnelMode GetMode(Level level, BlockPos pos, BlockState state);
+
+    internal abstract bool CountsItems(Level level, BlockPos pos, BlockState state);
 
     internal abstract bool Collects(BlockState state);
 
@@ -71,24 +71,12 @@ public abstract class BaseFunnelBlock : BaseEntityBlock, IWrenchable
         BlockState settled = Settle(level, pos, state).SetValue(Powered, isPowered);
         if (settled == state)
             return;
-        ItemInstance filter = (level.GetBlockEntity(pos) as FunnelBlockEntity)?.Filter.Item;
+        var before = level.GetBlockEntity(pos) as FunnelBlockEntity;
         level.SetBlock(pos, settled, UpdateAll, false);
-        if (settled.GetBlock() != this && filter is { } kept && !kept.IsEmpty())
-            (level.GetBlockEntity(pos) as FunnelBlockEntity)?.SetFilter(kept);
+        if (settled.GetBlock() != this && before != null)
+            (level.GetBlockEntity(pos) as FunnelBlockEntity)?.TakeSettings(before);
         if (isPowered != state.GetValue(Powered))
             (level.GetBlockEntity(pos) as FunnelBlockEntity)?.Hurry();
-    }
-
-    public override bool TestUse(Level level, BlockPos pos, BlockState state, Player player)
-    {
-        return HasFilter && player.GetMainHandItem().GetItem() is not WrenchItem;
-    }
-
-    public override bool Use(Level level, BlockPos pos, BlockState state, Player player, InteractionHand hand,
-        Direction direction, float hitX, float hitY, float hitZ, bool clientSide)
-    {
-        return HasFilter && FilterClick.Use(level, pos, player, hand, FunnelFilterSlots.Find(state, direction), hitX,
-            hitY, hitZ);
     }
 
     public override void GetIdentity(BlockState state, BlockIdentity identity)

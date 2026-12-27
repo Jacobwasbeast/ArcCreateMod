@@ -17,11 +17,11 @@ internal sealed class DepotMount : ItemMount
 
     internal override void Load(CompoundTag data, NonNullList<ItemInstance> items)
     {
-        items.Set(0, DepotBlockEntity.LoadHeld(data));
+        items.Set(0, DepotItems.LoadHeld(data));
     }
 
     internal override void Save(CompoundTag data, NonNullList<ItemInstance> items)
     {
-        DepotBlockEntity.SaveHeld(data, items[0], s_random);
+        DepotItems.SaveHeld(data, items[0], s_random);
     }
 }

@@ -38,11 +38,20 @@ internal static class BlockNumbers
 
     internal static InteractionResult Use(Player player, Level level, InteractionHand hand, HitResult hit)
     {
-        if (player.IsSneaking() || !SettingRights.MayChange(player) || Find(player, level, hit) == null)
+        if (FindOpened(player, level, hand, hit) == null)
             return InteractionResult.Pass;
         if (level.IsClientSide)
             Opening?.Invoke(player, hit.AsBlockPos);
         return InteractionResult.Success;
+    }
+
+    internal static INumbered FindOpened(Player player, LevelSource level, InteractionHand hand, HitResult hit)
+    {
+        if (!SettingRights.MayChange(player) || Find(player, level, hit) is not { } numbered)
+            return null;
+        if (numbered is INumberedFilter)
+            return player.IsSneaking() && player.GetItemInHand(hand).GetItem() is not WrenchItem ? numbered : null;
+        return player.IsSneaking() ? null : numbered;
     }
 
     internal static bool CanSee(Entity viewer, INumbered numbered)
@@ -51,7 +60,7 @@ internal static class BlockNumbers
                viewer is Player player && player.GetMainHandItem().GetItem() is WrenchItem;
     }
 
-    internal static INumbered Find(Player player, LevelSource level, HitResult hit)
+    private static INumbered Find(Player player, LevelSource level, HitResult hit)
     {
         if (hit is not { Type: HitResultType.Block } ||
             level.GetBlockEntity(hit.AsBlockPos) is not INumbered numbered ||

@@ -52,11 +52,17 @@ public sealed class RollerBlockEntity : BlockEntity, ISelectiveFilter, INumbered
 
     void INumbered.OnNumberChanged() => ShareAlongRow();
 
-    public bool AllowsFilter(ItemInstance item) => item.IsEmpty() || PaveMaterial.IsPavable(Level, Pos, item);
+    FilterSlot? IFiltered.FindFilterSlot(Direction side) => RollerSlots.FindFilter(State, side);
 
-    public void SetFilter(ItemInstance item)
+    ItemFilter IFiltered.FindFilter(Direction side) => Filter;
+
+    bool ISelectiveFilter.AllowsFilter(ItemInstance item)
     {
-        Filter.Set(item);
+        return item.IsEmpty() || PaveMaterial.IsPavable(Level, Pos, item);
+    }
+
+    void IFiltered.OnFilterChanged()
+    {
         Publish();
         ShareAlongRow();
     }

@@ -18,10 +18,8 @@ internal sealed class FunnelRenderer : BlockEntityRenderer
         if (breakProgress >= 0 || state.GetBlock() is not BaseFunnelBlock block)
             return;
         var funnel = (FunnelBlockEntity)blockEntity;
-        if (!funnel.Filter.Item.IsEmpty() && FilterPainter.IsSeen(x, y, z))
-            foreach (Direction side in Direction.Values)
-                if (FunnelFilterSlots.Find(state, side) is { } slot)
-                    FilterPainter.Draw(funnel.Filter.Item, slot, (float)x, (float)y, (float)z);
+        FilterPainter.DrawSides(funnel, (float)x, (float)y, (float)z);
+        NumberPainter.Draw(Dispatcher, funnel, (float)x, (float)y, (float)z);
         Direction facing = block.FacingOf(state);
         if (facing.Axis == DirectionAxis.Y)
             return;

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Arc.Api.Client.Networking;
 using Arc.Api.Networking;
+using ArcCreate.Screens;
 using ConsolesForever.Client;
 using ConsolesForever.Client.Network;
 using ConsolesForever.Core;
@@ -13,8 +14,6 @@ namespace ArcCreate.Arms;
 internal sealed class ArmSelection
 {
     private const string Prefix = "create.mechanical_arm.";
-    private const string FirstPlace = "%1$s";
-    private const string SecondPlace = "%2$s";
     private const int Pads = 4;
     private const int NoSlot = -1;
 
@@ -79,7 +78,7 @@ internal sealed class ArmSelection
 
         point.Switch();
         string name = L10N.GetString(player.Level.GetBlockState(pos).GetBlock().GetDescriptionId(-1));
-        Tell(pad, point.IsInput ? "extract_from" : "deposit_to", name);
+        PadMessages.Show(pad, Prefix + (point.IsInput ? "extract_from" : "deposit_to"), name);
     }
 
     internal void Remove(BlockPos pos)
@@ -93,12 +92,6 @@ internal sealed class ArmSelection
         for (int pad = 0; pad < Pads; pad++)
             if (client.LocalPlayers[pad]?.PacketListener == handler)
                 s_all[pad].Send(arm, pad, sender);
-    }
-
-    private static void Tell(int pad, string key, string first, string second = "")
-    {
-        string text = L10N.GetString(Prefix + key).Replace(FirstPlace, first).Replace(SecondPlace, second);
-        Minecraft.GetInstance().Gui.AddMessage(text, pad, false, false, false, true);
     }
 
     private static ArmSelection[] MakeAll()
@@ -117,9 +110,9 @@ internal sealed class ArmSelection
             if (point.IsInput)
                 inputs++;
         if (removed > 0)
-            Tell(pad, "points_outside_range", removed.ToString());
+            PadMessages.Show(pad, Prefix + "points_outside_range", removed.ToString());
         else if (Points.Count > 0)
-            Tell(pad, "summary", inputs.ToString(), (Points.Count - inputs).ToString());
+            PadMessages.Show(pad, Prefix + "summary", inputs.ToString(), (Points.Count - inputs).ToString());
         sender.SendPacket(ArmPackets.Points, ArmPackets.Write(arm, ArmPoints.Save(Points, arm)));
         Clear();
     }

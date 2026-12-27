@@ -117,6 +117,8 @@ internal sealed class ChuteAir
 
         if (motion <= 0.0f || !opensDown || !_chute.Item.IsEmpty())
             return;
+        if (!_chute.IsActive)
+            return;
         if (_untilSearch-- <= 0)
         {
             _untilSearch = SearchInterval;
@@ -144,7 +146,7 @@ internal sealed class ChuteAir
             Show(rises ? 0.0f : 1.0f, rises ? 1.0f : 0.0f, speed, TunnelDrag);
         if (!rises && !Collision.Exists(Level, Pos.Below()))
             Show(0.0f, -1.0f, speed, OutletDrag);
-        if (!rises || Reach <= 0.0f)
+        if (!rises || Reach <= 0.0f || !_chute.IsActive)
             return;
         Show(-Reach, 0.0f, speed, InletDrag);
         Show(-Reach, 0.0f, speed, InletDrag);

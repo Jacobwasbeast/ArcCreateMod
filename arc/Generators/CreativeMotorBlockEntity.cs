@@ -13,7 +13,7 @@ public sealed class CreativeMotorBlockEntity : GeneratorBlockEntity, INumbered
     private const float SlotDepth = 12.5f;
 
     private static readonly NumberRange s_range = new("create.kinetics.creative_motor.rotation_speed",
-        "create.generic.unit.rpm", (int)RotationPropagator.MaxSpeed) { HasDirection = true };
+        "create.generic.unit.rpm", (int)RotationPropagator.MaxSpeed) { Sides = TurnDirections.Sides };
 
     private readonly NumberSetting _speed = new(s_range, StartSpeed);
 

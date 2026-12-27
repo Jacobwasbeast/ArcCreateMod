@@ -1,8 +1,13 @@
-using ConsolesForever.Items;
+using Arc.Api.BlockEntities;
+using ConsolesForever.Core;
 
 namespace ArcCreate.Logistics.Filters;
 
-public interface IFiltered
+internal interface IFiltered : IBlockEntityClientSerializable
 {
-    void SetFilter(ItemInstance item);
+    FilterSlot? FindFilterSlot(Direction side);
+
+    ItemFilter FindFilter(Direction side);
+
+    void OnFilterChanged();
 }

@@ -43,6 +43,8 @@
   "tooltip.arccreate.select_target": "Select Target",
   "tooltip.arccreate.clear_target": "Clear Selection",
   "tooltip.arccreate.place_link": "Attach to Source",
+  "tooltip.arccreate.set_amount": "Set Amount",
+  "tooltip.arccreate.set_target": "Set Target",
   "tooltip.arccreate.glue_select": "Select",
   "tooltip.arccreate.glue_confirm": "Glue",
   "tooltip.arccreate.glue_discard": "Discard",

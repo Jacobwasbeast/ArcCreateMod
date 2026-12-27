@@ -5,6 +5,7 @@ using Arc.Api.Transfer;
 using Arc.Api.Util;
 using ArcCreate.Belts;
 using ArcCreate.Logistics.Filters;
+using ArcCreate.Settings;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
@@ -16,12 +17,10 @@ using ConsolesForever.Sounds;
 
 namespace ArcCreate.Logistics.Funnels;
 
-public sealed class FunnelBlockEntity : BlockEntity, ITickable, IBeltTarget, IFiltered,
-    IBlockEntityClientSerializable
+public sealed class FunnelBlockEntity : BlockEntity, ITickable, IBeltTarget, INumberedFilter
 {
     private const string WaitTag = "TransferCooldown";
     internal const string FilterTag = "Filter";
-    private const int FullStack = 64;
     private const int FlapEvent = 1;
     private const int MoveInterval = 8;
     private const int RetryInterval = 5;
@@ -37,6 +36,8 @@ public sealed class FunnelBlockEntity : BlockEntity, ITickable, IBeltTarget, IFi
     private const float SoundRange = 16.0f;
 
     private readonly Predicate<ItemInstance> _accepts;
+    private readonly Predicate<ItemInstance> _fitsBelow;
+    private readonly FilterAmount _amount = new();
     private readonly FlapSwing _flap = new();
     private ItemEntity _blocking;
     private int _wait;
@@ -45,6 +46,7 @@ public sealed class FunnelBlockEntity : BlockEntity, ITickable, IBeltTarget, IFi
     public FunnelBlockEntity()
     {
         _accepts = Filter.Accepts;
+        _fitsBelow = FitsBelow;
     }
 
     internal static event Action<Level, BlockPos, ItemInstance> Moved;
@@ -52,6 +54,13 @@ public sealed class FunnelBlockEntity : BlockEntity, ITickable, IBeltTarget, IFi
     public bool CarriesFunnels => false;
 
     internal ItemFilter Filter { get; } = new(FilterTag);
+
+    NumberSetting INumbered.Number => _amount.Setting;
+
+    bool INumbered.NeedsWrench => false;
+
+    private bool HasAmount => State.GetBlock() is BaseFunnelBlock { HasFilter: true } block &&
+                              block.CountsItems(Level, Pos, State);
 
     private BlockState State => Level.GetBlockState(Pos);
 
@@ -68,13 +77,46 @@ public sealed class FunnelBlockEntity : BlockEntity, ITickable, IBeltTarget, IFi
 
     internal void Hurry() => _wait = 0;
 
-    public void SetFilter(ItemInstance item)
+    internal void TakeSettings(FunnelBlockEntity other)
     {
-        Filter.Set(item);
-        _insertAfter = 0;
-        Hurry();
+        Filter.Set(other.Filter.Item);
+        _amount.Fit(Filter.Item);
+        _amount.Setting.Set(other._amount.Setting.Value);
         SetChanged();
         this.Sync();
+    }
+
+    FilterSlot? IFiltered.FindFilterSlot(Direction side)
+    {
+        BlockState state = State;
+        return state.GetBlock() is BaseFunnelBlock { HasFilter: true } ? FunnelFilterSlots.Find(state, side) : null;
+    }
+
+    ItemFilter IFiltered.FindFilter(Direction side) => Filter;
+
+    void IFiltered.OnFilterChanged()
+    {
+        _amount.Fit(Filter.Item);
+        _insertAfter = 0;
+        Hurry();
+    }
+
+    FilterSlot? INumbered.FindNumberSlot(Direction side) => HasAmount ? ((IFiltered)this).FindFilterSlot(side) : null;
+
+    void INumbered.OnNumberChanged() => Hurry();
+
+    internal bool InsertFromBelt(ItemInstance stack)
+    {
+        if (!_amount.IsExact || !HasAmount)
+            return Insert(stack);
+        if (stack.GetCount() < _amount.Most)
+            return false;
+        ItemInstance part = stack.Copy();
+        part.SetCount(_amount.Most);
+        if (CountRoom(part) < _amount.Most || !Insert(part))
+            return false;
+        stack.Shrink(_amount.Most);
+        return true;
     }
 
     internal bool Insert(ItemInstance stack)
@@ -174,12 +216,19 @@ public sealed class FunnelBlockEntity : BlockEntity, ITickable, IBeltTarget, IFi
         return ItemStorage.Sided.Find(Level, Pos.Relative(facing.GetOpposite()), facing);
     }
 
-    private ItemInstance Take(IStorage<ItemVariant> storage)
+    private ItemInstance Take(IStorage<ItemVariant> storage, Predicate<ItemInstance> accepts)
     {
-        int most = State.GetBlock() is BaseFunnelBlock { HasFilter: true } ? FullStack : 1;
-        ItemInstance taken = ItemStorages.Take(storage, most, false, _accepts);
+        bool hasAmount = HasAmount;
+        ItemInstance taken = ItemStorages.Take(storage, hasAmount ? _amount.Most : 1, hasAmount && _amount.IsExact,
+            accepts);
         _wait = taken.IsEmpty() ? RetryInterval : MoveInterval;
         return taken;
+    }
+
+    private bool FitsBelow(ItemInstance stack)
+    {
+        return Filter.Accepts(stack) && Level.GetBlockEntity(Pos.Below()) is IBeltTarget target &&
+               target.CountRoom(stack, BaseFunnelBlock.FindFacing(State)) == stack.GetCount();
     }
 
     private void Drop(Direction facing)
@@ -202,7 +251,7 @@ public sealed class FunnelBlockEntity : BlockEntity, ITickable, IBeltTarget, IFi
             return;
         }
 
-        ItemInstance stack = Take(storage);
+        ItemInstance stack = Take(storage, _accepts);
         if (stack.IsEmpty())
             return;
         bool upright = facing.Axis == DirectionAxis.Y;
@@ -231,14 +280,11 @@ public sealed class FunnelBlockEntity : BlockEntity, ITickable, IBeltTarget, IFi
             return;
         }
 
-        ItemInstance stack = Take(storage);
+        ItemInstance stack = Take(storage, _fitsBelow);
         if (stack.IsEmpty())
             return;
         Moved?.Invoke(Level, Pos, stack);
-        var item = new BeltItem(stack, Level.Random);
-        target.Receive(item, facing);
-        if (!item.Stack.IsEmpty())
-            ItemStorages.Insert(storage, item.Stack, false, out _);
+        target.Receive(new BeltItem(stack, Level.Random), facing);
         Flap(facing, false);
     }
 
@@ -251,11 +297,16 @@ public sealed class FunnelBlockEntity : BlockEntity, ITickable, IBeltTarget, IFi
             Level.BlockEvent(Pos, State.GetBlock(), FlapEvent, inward ? 1 : 0);
     }
 
-    public void FromClientTag(CompoundTag tag) => Filter.Load(tag);
+    public void FromClientTag(CompoundTag tag)
+    {
+        Filter.Load(tag);
+        _amount.Load(tag, Filter.Item);
+    }
 
     public CompoundTag ToClientTag(CompoundTag tag)
     {
         Filter.Save(tag);
+        _amount.Save(tag);
         return tag;
     }
 
@@ -263,6 +314,7 @@ public sealed class FunnelBlockEntity : BlockEntity, ITickable, IBeltTarget, IFi
     {
         base.Load(tag);
         Filter.Load(tag);
+        _amount.Load(tag, Filter.Item);
         _wait = tag.GetInt(WaitTag);
     }
 
@@ -270,6 +322,7 @@ public sealed class FunnelBlockEntity : BlockEntity, ITickable, IBeltTarget, IFi
     {
         base.Save(tag);
         Filter.Save(tag);
+        _amount.Save(tag);
         tag.PutInt(WaitTag, _wait);
         return tag;
     }

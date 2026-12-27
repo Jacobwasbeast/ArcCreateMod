@@ -20,6 +20,7 @@ internal static class CreateMetalwork
     };
 
     internal static Dictionary<string, MetalScaffoldBlock> Scaffolds { get; } = new();
+    internal static Block IndustrialIron { get; private set; }
     internal static GirderBlock Girder { get; private set; }
     internal static GirderShaftBlock GirderShaft { get; private set; }
 
@@ -45,7 +46,7 @@ internal static class CreateMetalwork
 
     internal static void RegisterIron()
     {
-        AddIron("industrial_iron_block");
+        IndustrialIron = AddIron("industrial_iron_block");
         AddIron("weathered_iron_block");
     }
 
@@ -69,9 +70,9 @@ internal static class CreateMetalwork
         Scaffolds.Add(metal, scaffold);
     }
 
-    private static void AddIron(string name)
+    private static Block AddIron(string name)
     {
-        BuildingBlocks.Add(name, new Block(Material.Metal),
+        return BuildingBlocks.Add(name, new Block(Material.Metal),
             MakeSettings(MaterialColor.ColorGrey, SoundType.NetheriteBlock));
     }
 }

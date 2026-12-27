@@ -13,7 +13,11 @@ internal static class NumberPainter
     private const float Scale = 1.0f / 32.0f;
     private const float Raise = 3.0f / 64.0f;
     private const float HalfTurn = 180.0f;
+    private const float ItemRaise = 1.0f / 8.0f;
     private const int HalfLine = 4;
+    private const float ItemTextScale = 0.75f;
+    private const float CornerX = 5.25f;
+    private const float CornerY = 2.5f;
     private const int Colour = unchecked((int)0xfffbdc7d);
     private const int SourceAlpha = 4;
     private const int OneMinusSourceAlpha = 5;
@@ -41,15 +45,24 @@ internal static class NumberPainter
         if (numbered.Number.Option is { } option)
             DrawIcon(option);
         else
-            DrawText(dispatcher.Font, numbered.Number.Text);
+            DrawText(dispatcher.Font, numbered.Number.Text,
+                numbered is INumberedFilter filtered && !filtered.FindFilter(hit.Direction).Item.IsEmpty());
         GlStateManager.EnableLighting();
         GlStateManager.Color4f(1.0f, 1.0f, 1.0f, 1.0f);
         GlStateManager.PopMatrix();
         BlockLight.Use(dispatcher.Level, entity.GetBlockPos());
     }
 
-    private static void DrawText(Font font, string text)
+    private static void DrawText(Font font, string text, bool isOnItem)
     {
+        if (isOnItem)
+        {
+            GlStateManager.Translatef(CornerX - font.Width(text) / 2.0f, CornerY, ItemRaise / Scale);
+            GlStateManager.Scalef(ItemTextScale, ItemTextScale, ItemTextScale);
+            font.DrawShadow(text, 0, 0, Colour);
+            return;
+        }
+
         font.DrawShadow(text, -font.Width(text) / 2, -HalfLine, Colour);
     }
 

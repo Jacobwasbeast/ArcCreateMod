@@ -13,7 +13,7 @@ internal sealed class NumberSetting
         Text = range.Write(start);
     }
 
-    internal NumberRange Range { get; }
+    internal NumberRange Range { get; private set; }
     internal int Value { get; private set; }
     internal string Text { get; private set; }
     internal NumberOption Option => Range.Options?[Value];
@@ -26,6 +26,14 @@ internal sealed class NumberSetting
         Value = allowed;
         Text = Range.Write(allowed);
         return true;
+    }
+
+    internal void Resize(NumberRange range)
+    {
+        int value = Value == Range.Word?.Value ? range.Word.Value : range.Clamp(Value);
+        Range = range;
+        Value = value;
+        Text = range.Write(value);
     }
 
     internal void Load(CompoundTag tag)

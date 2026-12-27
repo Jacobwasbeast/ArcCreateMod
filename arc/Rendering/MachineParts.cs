@@ -34,9 +34,12 @@ internal static class MachineParts
     internal static SpinningPart ArmLowerGrip { get; } = MakeArmPart("lower_claw_grip");
     internal static SpinningPart ArmUpperGrip { get; } = MakeArmPart("upper_claw_grip");
 
+    internal static SpinningPart EjectorTop { get; } = new("block/weighted_ejector/top", Direction.South);
+
     internal static void Request(ModelLoadingContext context)
     {
         DrillHead.Request(context);
+        EjectorTop.Request(context);
         foreach (SpinningPart blade in SawBlades)
             blade.Request(context);
         DeployerPole.Request(context);

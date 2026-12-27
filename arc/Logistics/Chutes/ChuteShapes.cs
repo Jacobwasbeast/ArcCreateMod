@@ -26,12 +26,12 @@ internal static class ChuteShapes
 
     internal static AABB GetOutline(Direction facing, ChuteShape shape)
     {
-        return facing == Direction.Down && shape != ChuteShape.Intersection ? s_outline : s_cube;
+        return facing == Direction.Down && !shape.IsFull ? s_outline : s_cube;
     }
 
     internal static AABB[] GetBoxes(Direction facing, ChuteShape shape)
     {
-        if (shape == ChuteShape.Intersection)
+        if (shape.IsFull)
             return s_cubeBoxes;
         if (facing == Direction.Down)
             return s_straightBoxes;

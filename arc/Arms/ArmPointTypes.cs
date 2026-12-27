@@ -40,7 +40,7 @@ internal static class ArmPointTypes
         new("crushing_wheels", (level, pos, state) => state.GetBlock() is CrusherBlock, Top, false),
         new("deployer", (level, pos, state) => state.GetBlock() is DeployerBlock, Middle,
             make: (type, level, pos) => new DeployerPoint(type, level, pos)),
-        new("depot", (level, pos, state) => state.GetBlock() is DepotBlock, Table),
+        new("depot", (level, pos, state) => level.GetBlockEntity(pos) is IDepot, Table),
         new("funnel", (level, pos, state) => state.GetBlock() is BaseFunnelBlock { } funnel && funnel.Collects(state),
             Middle, false, (type, level, pos) => new FunnelPoint(type, level, pos)),
         new("millstone", (level, pos, state) => state.GetBlock() is MillstoneBlock, Middle),
