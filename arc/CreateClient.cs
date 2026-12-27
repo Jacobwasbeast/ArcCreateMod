@@ -1,0 +1,23 @@
+using Arc;
+using Arc.Api.Client.Event.Lifecycle;
+using Arc.Api.Client.Models;
+using Arc.Api.Client.Rendering;
+using Arc.Api.Util;
+using ArcCreate.Rendering;
+using ConsolesForever.Items;
+
+namespace ArcCreate;
+
+public sealed class CreateClient : IClientModInitializer
+{
+    public void OnInitializeClient()
+    {
+        ModelLoadingRegistry.Register(SpinningParts.Load);
+        foreach (Item item in CreateMod.Items)
+            ItemModelRegistry.RegisterModel(item, new Identifier(Item.ItemRegistry.GetKey(item).Prefixed("item")));
+        ClientTickEvents.EndWorldTick.Register(world => KineticRenderer.Tick());
+        BlockEntityRendererRegistry renderers = BlockEntityRendererRegistry.Instance;
+        renderers.Register(CreateMod.RelayType, dispatcher => new RelayRenderer());
+        renderers.Register(CreateMod.GearboxType, dispatcher => new GearboxRenderer());
+    }
+}

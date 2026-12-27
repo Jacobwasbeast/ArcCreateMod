@@ -5,6 +5,8 @@
     <ArcLoaderDir Condition="'$(ArcLoaderDir)' == ''">$(MSBuildThisFileDirectory)../../../ArcLoader</ArcLoaderDir>
     <ArcApiDir Condition="'$(ArcApiDir)' == ''">$(MSBuildThisFileDirectory)../../../ArcLoaderAPI</ArcApiDir>
     <ArcGameDir Condition="'$(ArcGameDir)' == ''">$(MSBuildThisFileDirectory)../../../ConsolesForever/src/ConsolesForever.Client/bin/Release/net10.0</ArcGameDir>
+    <Art>$(MSBuildThisFileDirectory)../src/main/resources/assets/create/</Art>
+    <Generated>$(MSBuildThisFileDirectory)../src/generated/resources/assets/create/</Generated>
   </PropertyGroup>
 
   <ItemGroup>
@@ -18,6 +20,19 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Part Include="shaft;cogwheel;large_cogwheel;gearbox" />
+    <CreateArt Include="@(Part->'$(Generated)blockstates/%(Identity).json')" Base="$(Generated)" />
+    <CreateArt Include="@(Part->'$(Generated)models/item/%(Identity).json')" Base="$(Generated)" />
+    <CreateArt Include="$(Generated)models/item/vertical_gearbox.json;$(Generated)lang/en_us.json" Base="$(Generated)" />
+    <CreateArt Include="$(Art)models/block/block.json;$(Art)models/block/shaft*.json;$(Art)models/block/cogwheel*.json;$(Art)models/block/large_cogwheel*.json;$(Art)models/block/gearbox/*" Base="$(Art)" />
+    <CreateTexture Include="andesite_casing;axis;axis_top;cogwheel;cogwheel_axis;gearbox;large_cogwheel" />
+    <CreateArt Include="@(CreateTexture->'$(Art)textures/block/%(Identity).png')" Base="$(Art)" />
     <None Include="../LICENSE.md" Link="LICENSE.md" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+
+  <Target Name="LinkCreateArt" BeforeTargets="AssignTargetPaths">
+    <ItemGroup>
+      <None Include="@(CreateArt)" CopyToOutputDirectory="PreserveNewest" Link="assets/create/$([MSBuild]::MakeRelative('%(CreateArt.Base)', '%(CreateArt.FullPath)'))" />
+    </ItemGroup>
+  </Target>
 </Project>

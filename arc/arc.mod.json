@@ -6,6 +6,14 @@
   "description": "An unofficial port of Create. Built from the fork, never downloaded.",
   "license": "MIT code, all rights reserved art. See LICENSE.md",
   "assembly": "ArcCreate.dll",
+  "entrypoints": {
+    "main": [
+      "ArcCreate.CreateMod"
+    ],
+    "client": [
+      "ArcCreate.CreateClient"
+    ]
+  },
   "depends": {
     "arcloader": ">=0.14.0",
     "arc-api": ">=0.66.0"
