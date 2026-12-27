@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Arc.Api.Transfer;
+using ArcCreate.Multiblocks;
 using ArcCreate.Wrenches;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
@@ -73,7 +74,7 @@ public sealed class TankBlock : BaseEntityBlock, IWrenchable
         var tank = level.IsClientSide ? null : level.GetBlockEntity(pos) as TankBlockEntity;
         base.OnRemove(level, pos, state);
         if (tank != null)
-            TankAssembly.Split(tank);
+            MultiblockAssembly.Split(tank, tank.MainAxis);
     }
 
     public override bool TestUse(Level level, BlockPos pos, BlockState state, Player player)

@@ -1,7 +1,9 @@
 using System;
+using System.Collections.Generic;
 using Arc.Api.BlockEntities;
 using Arc.Api.Transfer;
 using Arc.Api.Util;
+using ArcCreate.Multiblocks;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
@@ -11,26 +13,16 @@ using ConsolesForever.Nbt;
 
 namespace ArcCreate.Fluids.Tanks;
 
-public sealed class TankBlockEntity : BlockEntity, IBlockEntityClientSerializable, ITickable
+public sealed class TankBlockEntity : MultiblockEntity, IBlockEntityClientSerializable, ITickable
 {
-    internal const int MaxWidth = 3;
-    internal const int MaxHeight = 32;
     internal const long BlockCapacity = 8 * FluidConstants.Bucket;
 
-    private const string LooseTag = "Loose";
-    private const string OffsetXTag = "OffsetX";
-    private const string OffsetYTag = "OffsetY";
-    private const string OffsetZTag = "OffsetZ";
-    private const string WidthTag = "Width";
-    private const string HeightTag = "Height";
+    private const int MaxHeight = 32;
     private const string WindowTag = "Window";
     private const string ContentTag = "Content";
     private const int SyncInterval = 8;
 
     private readonly bool _isCreative;
-    private BlockPos _offset = BlockPos.Zero;
-    private bool _isLoose = true;
-    private bool _isChecked;
     private bool _changed = true;
     private bool _needsSync = true;
     private int _untilSync;
@@ -48,22 +40,11 @@ public sealed class TankBlockEntity : BlockEntity, IBlockEntityClientSerializabl
     internal FluidCell Cell { get; }
     internal IStorage<FluidVariant> Storage { get; }
     internal EasedLevel Shown { get; } = new();
-    internal int Width { get; private set; } = 1;
-    internal int Height { get; private set; } = 1;
-    internal int Size => Width * Width * Height;
-    internal bool IsController => _offset.Equals(BlockPos.Zero);
-    internal BlockPos ControllerPos => Pos.Offset(_offset);
+    internal int Height => Length;
+    internal TankBlockEntity Controller => (TankBlockEntity)FindController();
+    internal override DirectionAxis MainAxis => DirectionAxis.Y;
+    internal override bool HasContent => !Cell.IsEmpty;
     internal int Signal => Cell.Signal;
-
-    internal TankBlockEntity Controller
-    {
-        get
-        {
-            if (IsController)
-                return this;
-            return PartAt(ControllerPos) is { IsController: true } tank ? tank : null;
-        }
-    }
 
     public override ulong GetType() => (_isCreative ? CreateMod.CreativeTankType : CreateMod.TankType).GetGameType();
 
@@ -74,12 +55,11 @@ public sealed class TankBlockEntity : BlockEntity, IBlockEntityClientSerializabl
         return copy;
     }
 
-    internal TankBlockEntity PartAt(BlockPos pos)
+    internal override int GetMaxLength(int width) => MaxHeight;
+
+    internal override bool CanJoin(MultiblockEntity other)
     {
-        return Level.HasChunkAt(pos) && Level.GetBlockEntity(pos) is TankBlockEntity tank && !tank.IsRemoved() &&
-               tank._isCreative == _isCreative
-            ? tank
-            : null;
+        return !HasContent || !other.HasContent || Cell.Resource.Equals(((TankBlockEntity)other).Cell.Resource);
     }
 
     public override void Tick()
@@ -90,19 +70,7 @@ public sealed class TankBlockEntity : BlockEntity, IBlockEntityClientSerializabl
             return;
         }
 
-        if (!_isChecked)
-        {
-            _isChecked = true;
-            if (Level.HasChunkAt(ControllerPos) && Controller == null)
-                Detach(FluidVariant.Blank, 0);
-        }
-
-        if (_isLoose)
-        {
-            _isLoose = false;
-            new TankAssembly(this).Join();
-        }
-
+        Assemble();
         if (_changed)
             Publish();
         if (_untilSync > 0)
@@ -121,35 +89,18 @@ public sealed class TankBlockEntity : BlockEntity, IBlockEntityClientSerializabl
         _changed = true;
     }
 
-    internal void Detach(FluidVariant fluid, long amount)
+    internal override void Disband(List<MultiblockEntity> parts)
     {
-        _offset = BlockPos.Zero;
-        Reshape(1, 1);
-        Cell.Set(fluid, _isCreative ? Cell.Capacity : amount);
-        _isLoose = true;
-        _changed = true;
-    }
-
-    internal void Attach(TankBlockEntity controller)
-    {
-        BlockPos to = controller.Pos;
-        _offset = new BlockPos(to.X - Pos.X, to.Y - Pos.Y, to.Z - Pos.Z);
-        Reshape(1, 1);
-        Take(controller);
-        _isLoose = false;
-        _changed = true;
-    }
-
-    internal void Settle() => _isLoose = false;
-
-    internal void Reshape(int width, int height)
-    {
-        Width = width;
-        Height = height;
-        Cell.Resize(Size * BlockCapacity);
-        if (_isCreative)
-            Cell.Set(Cell.Resource, Cell.Capacity);
-        _changed = true;
+        FluidVariant fluid = Cell.Resource;
+        long left = Cell.Amount;
+        base.Disband(parts);
+        foreach (MultiblockEntity part in parts)
+        {
+            FluidCell cell = ((TankBlockEntity)part).Cell;
+            long share = Math.Min(BlockCapacity, left);
+            left -= share;
+            cell.Set(fluid, _isCreative ? cell.Capacity : share);
+        }
     }
 
     internal void ToggleWindows()
@@ -159,7 +110,7 @@ public sealed class TankBlockEntity : BlockEntity, IBlockEntityClientSerializabl
         Arrange();
     }
 
-    internal void Arrange()
+    internal override void Arrange()
     {
         for (int y = 0; y < Height; y++)
             for (int x = 0; x < Width; x++)
@@ -185,11 +136,20 @@ public sealed class TankBlockEntity : BlockEntity, IBlockEntityClientSerializabl
         return Math.Min((int)(Cell.Fill * Height) + 1, Height);
     }
 
-    private void Take(TankBlockEntity controller)
+    protected override void MoveContentTo(MultiblockEntity controller)
     {
+        FluidCell cell = ((TankBlockEntity)controller).Cell;
         if (!Cell.IsEmpty)
-            controller.Cell.Set(Cell.Resource, controller.Cell.Amount + Cell.Amount);
+            cell.Set(Cell.Resource, cell.Amount + Cell.Amount);
         Cell.Set(FluidVariant.Blank, 0);
+    }
+
+    protected override void OnReshaped()
+    {
+        Cell.Resize(Size * BlockCapacity);
+        if (_isCreative)
+            Cell.Set(Cell.Resource, Cell.Capacity);
+        _changed = true;
     }
 
     private void Publish()
@@ -209,23 +169,19 @@ public sealed class TankBlockEntity : BlockEntity, IBlockEntityClientSerializabl
         if (Signal == _signal)
             return;
         _signal = Signal;
-        for (int y = 0; y < Height; y++)
-            for (int x = 0; x < Width; x++)
-                for (int z = 0; z < Width; z++)
-                {
-                    BlockPos pos = Pos.Offset(x, y, z);
-                    Level.UpdateNeighbourForOutputSignal(pos, Level.GetBlockState(pos).GetBlock());
-                }
+        UpdateSignals();
     }
 
     public void FromClientTag(CompoundTag tag)
     {
+        ReadShape(tag);
         Read(tag);
         Shown.Aim(Cell.Fill);
     }
 
     public CompoundTag ToClientTag(CompoundTag tag)
     {
+        WriteShape(tag);
         Write(tag);
         return tag;
     }
@@ -234,7 +190,6 @@ public sealed class TankBlockEntity : BlockEntity, IBlockEntityClientSerializabl
     {
         base.Load(tag);
         Read(tag);
-        _isLoose = tag.GetBoolean(LooseTag);
         _litLayers = CountLitLayers();
         _signal = Signal;
         _changed = false;
@@ -245,25 +200,17 @@ public sealed class TankBlockEntity : BlockEntity, IBlockEntityClientSerializabl
     {
         base.Save(tag);
         Write(tag);
-        tag.PutBoolean(LooseTag, _isLoose);
         return tag;
     }
 
     private void Read(CompoundTag tag)
     {
-        _offset = new BlockPos(tag.GetInt(OffsetXTag), tag.GetInt(OffsetYTag), tag.GetInt(OffsetZTag));
-        Reshape(Math.Clamp(tag.GetInt(WidthTag), 1, MaxWidth), Math.Clamp(tag.GetInt(HeightTag), 1, MaxHeight));
         _hasWindows = !tag.Contains(WindowTag) || tag.GetBoolean(WindowTag);
         Cell.Load(tag.GetCompound(ContentTag));
     }
 
     private void Write(CompoundTag tag)
     {
-        tag.PutInt(OffsetXTag, _offset.X);
-        tag.PutInt(OffsetYTag, _offset.Y);
-        tag.PutInt(OffsetZTag, _offset.Z);
-        tag.PutInt(WidthTag, Width);
-        tag.PutInt(HeightTag, Height);
         tag.PutBoolean(WindowTag, _hasWindows);
         tag.Put(ContentTag, Cell.Save());
     }
