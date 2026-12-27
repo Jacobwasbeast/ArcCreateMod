@@ -4,7 +4,6 @@ using Arc.Api.Client.Screen;
 using ArcCreate.Redstone.Controllers;
 using ConsolesForever.Client;
 using ConsolesForever.Client.Gui.Components;
-using ConsolesForever.Client.Gui.Scenes;
 using ConsolesForever.Client.Gui.Scenes.Containers;
 using ConsolesForever.Entities.Players;
 using ConsolesForever.Items;

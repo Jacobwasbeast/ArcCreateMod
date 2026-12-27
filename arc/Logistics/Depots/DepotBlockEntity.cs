@@ -161,6 +161,11 @@ public sealed class DepotBlockEntity : BlockEntity, IBlockEntityClientSerializab
         Container.TakeResults(_drop);
     }
 
+    bool IItemCarrier.HasCentred(float reach, Predicate<ItemInstance> accepts)
+    {
+        return Item != null && Middle - Item.Position <= reach && accepts(Item.Stack);
+    }
+
     ItemInstance IItemCarrier.TakeCentred(Predicate<ItemInstance> accepts)
     {
         if (Item == null || !accepts(Item.Stack))

@@ -21,6 +21,7 @@ internal class CountedInventory : SimpleContainer
     internal IStorage<ItemVariant> Storage { get; }
 
     protected virtual bool ChangesElsewhere => false;
+    internal int Version { get; private set; }
 
     internal bool HasEmptySlot
     {
@@ -49,6 +50,7 @@ internal class CountedInventory : SimpleContainer
     public override void SetChanged()
     {
         _isCounted = false;
+        Version++;
         _changed?.Invoke();
     }
 

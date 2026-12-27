@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using ArcCreate.Logistics;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.Containers;
@@ -14,7 +15,7 @@ using Random = ConsolesForever.Util.Math.Random;
 
 namespace ArcCreate.Crushing;
 
-public sealed class CrusherBlock : BaseEntityBlock, IWorldlyContainerHolder
+public sealed class CrusherBlock : BaseEntityBlock, IWorldlyContainerHolder, IPassingItems
 {
     private const double Open = 3.0 / 16.0;
     private const double SlowAlong = 0.05;

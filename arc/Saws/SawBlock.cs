@@ -1,5 +1,6 @@
 using ArcCreate.Breaking;
 using ArcCreate.Kinetics;
+using ArcCreate.Logistics;
 using ArcCreate.Logistics.Filters;
 using ArcCreate.Wrenches;
 using ConsolesForever.Blocks;
@@ -14,7 +15,7 @@ using ConsolesForever.Menus.Containers;
 
 namespace ArcCreate.Saws;
 
-public sealed class SawBlock : SidewaysKineticBlock, IWorldlyContainerHolder
+public sealed class SawBlock : SidewaysKineticBlock, IWorldlyContainerHolder, IPassingItems
 {
     private const double Depth = 12.0;
     private static readonly FacingBoxes s_boxes = new(Depth);

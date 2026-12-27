@@ -2,6 +2,7 @@ using Arc.Api.Client.Models;
 using Arc.Api.Client.Rendering;
 using ArcCreate.Redstone;
 using ArcCreate.Redstone.Controllers;
+using ArcCreate.Redstone.Detectors;
 using ArcCreate.Redstone.Links;
 
 namespace ArcCreate.Rendering;
@@ -21,6 +22,8 @@ internal static class RedstoneRenderers
         renderers.Register(CreateRedstone.PulseExtenderType, dispatcher => new PulseRenderer());
         renderers.Register(CreateRedstone.PulseTimerType, dispatcher => new PulseRenderer());
         renderers.Register(CreateLinks.LinkType, dispatcher => new RedstoneLinkRenderer());
+        renderers.Register(CreateDetectors.ObserverType, dispatcher => new DetectorRenderer());
+        renderers.Register(CreateDetectors.ThresholdType, dispatcher => new DetectorRenderer());
         renderers.Register(CreateControllers.LecternType, dispatcher => new LecternControllerRenderer());
     }
 }

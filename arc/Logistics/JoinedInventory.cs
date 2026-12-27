@@ -4,7 +4,7 @@ using ConsolesForever.Menus.Containers;
 
 namespace ArcCreate.Logistics;
 
-internal class JoinedInventory : SimpleContainer
+internal class JoinedInventory : SimpleContainer, IVersioned
 {
     private readonly int _partSize;
 
@@ -13,6 +13,17 @@ internal class JoinedInventory : SimpleContainer
     {
         Parts = parts;
         _partSize = partSize;
+    }
+
+    public int Version
+    {
+        get
+        {
+            int version = 0;
+            foreach (CountedInventory part in Parts)
+                version += part.Version;
+            return version;
+        }
     }
 
     protected IReadOnlyList<CountedInventory> Parts { get; }

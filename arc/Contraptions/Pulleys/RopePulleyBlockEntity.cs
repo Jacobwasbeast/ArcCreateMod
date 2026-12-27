@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using ArcCreate.Contraptions.Linear;
 using ArcCreate.Contraptions.Movement;
 using ArcCreate.Logistics.Filters;
+using ArcCreate.Redstone.Detectors;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
@@ -10,12 +11,13 @@ using ConsolesForever.Nbt;
 
 namespace ArcCreate.Contraptions.Pulleys;
 
-public sealed class RopePulleyBlockEntity : LinearMoverBlockEntity, IMovedBlockEntity
+public sealed class RopePulleyBlockEntity : LinearMoverBlockEntity, IMovedBlockEntity, IMeasured
 {
     private const string LeaderTag = "MirrorParent";
     private const string FollowersTag = "MirrorChildren";
     private const string NeedsContraptionTag = "NeedsContraption";
     private const int LowestRope = 1;
+    private const float HalfTick = 0.5f;
     private const int PartsPerPos = 3;
     private const double ViewDistance = RopeLine.MostRope * (double)RopeLine.MostRope;
 
@@ -28,6 +30,14 @@ public sealed class RopePulleyBlockEntity : LinearMoverBlockEntity, IMovedBlockE
     protected override Direction Outward => Direction.Down;
     protected override bool NeedsContraption => _needsContraption;
     protected override bool IsPassive => _leader != null;
+
+    int IMeasured.LowestAmount => 0;
+
+    int IMeasured.HighestAmount => Pos.Y;
+
+    int IMeasured.Amount => Pos.Y - (int)GetOffset(HalfTick);
+
+    string IMeasured.AmountKey => "create.gui.threshold_switch.pulley_y_level";
 
     private ControlledContraptionEntity Carried => _leader is BlockPos leader
         ? (Level.GetBlockEntity(leader) as RopePulleyBlockEntity)?.Moved

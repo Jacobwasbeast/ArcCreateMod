@@ -18,15 +18,25 @@ internal abstract class PanelScene : UILegacyScene
 
     protected virtual float ListHeight => List.ContentHeight();
 
+    protected virtual float HeaderHeight => 0.0f;
+
+    protected virtual float SideRoom => 0.0f;
+
     public override void Draw(MenuPainter painter)
     {
-        float width = List.Width + Inset * 2.0f;
-        float height = ListHeight;
+        float width = List.Width + SideRoom + Inset * 2.0f;
+        float header = HeaderHeight;
+        float height = ListHeight + header;
         float x = MathF.Floor((Frame.Width - width) / 2.0f);
         float y = MathF.Floor(CompactTop(height + PanelRoom));
         MenuLegacyArt.Panel(painter, x, y, x + width, y + height + PanelRoom, 1.0f);
         painter.Text(Title, (int)(x + Inset), (int)(y + Inset), MenuLegacyArt.DefaultLabel, false);
-        List.Place(x + Inset, y + TitleRoom, height);
+        DrawHeader(painter, x + Inset, y + TitleRoom, width - Inset * 2.0f);
+        List.Place(x + Inset, y + TitleRoom + header, height - header);
         List.Draw(painter, 1.0f);
+    }
+
+    protected virtual void DrawHeader(MenuPainter painter, float x, float y, float width)
+    {
     }
 }

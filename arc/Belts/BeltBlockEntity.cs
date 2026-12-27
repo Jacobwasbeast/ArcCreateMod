@@ -107,6 +107,11 @@ public sealed class BeltBlockEntity : KineticBlockEntity, IBeltTarget, IAirTarge
 
     void IAirTarget.Treat(AirTreatment treatment) => Controller?.Items.Treat(Index, treatment);
 
+    bool IItemCarrier.HasCentred(float reach, Predicate<ItemInstance> accepts)
+    {
+        return Controller?.Items.HasNear(Index + 0.5f, reach, accepts) ?? false;
+    }
+
     ItemInstance IItemCarrier.TakeCentred(Predicate<ItemInstance> accepts)
     {
         return Controller?.Items.TakeOne(Index + 0.5f, accepts) ?? ItemInstance.Empty;

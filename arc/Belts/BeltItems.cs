@@ -120,6 +120,14 @@ internal sealed class BeltItems
         }
     }
 
+    internal bool HasNear(float position, float reach, Predicate<ItemInstance> accepts)
+    {
+        foreach (BeltItem item in _items)
+            if (Math.Abs(position - item.Position) < reach && accepts(item.Stack))
+                return true;
+        return false;
+    }
+
     internal bool TakeNear(float position, float reach, Action<ItemInstance> receive)
     {
         bool taken = false;

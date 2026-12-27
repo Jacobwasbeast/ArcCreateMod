@@ -47,6 +47,8 @@ public sealed class FunnelBlockEntity : BlockEntity, ITickable, IBeltTarget, IFi
         _accepts = Filter.Accepts;
     }
 
+    internal static event Action<Level, BlockPos, ItemInstance> Moved;
+
     public bool CarriesFunnels => false;
 
     internal ItemFilter Filter { get; } = new(FilterTag);
@@ -88,6 +90,7 @@ public sealed class FunnelBlockEntity : BlockEntity, ITickable, IBeltTarget, IFi
             return false;
         }
 
+        Moved?.Invoke(Level, Pos, stack);
         stack.Shrink(moved);
         Flap(facing, true);
         return true;
@@ -213,6 +216,7 @@ public sealed class FunnelBlockEntity : BlockEntity, ITickable, IBeltTarget, IFi
         };
         _blocking.SetDefaultPickUpDelay();
         Level.AddEntity(_blocking);
+        Moved?.Invoke(Level, Pos, stack);
         Flap(facing, false);
     }
 
@@ -230,6 +234,7 @@ public sealed class FunnelBlockEntity : BlockEntity, ITickable, IBeltTarget, IFi
         ItemInstance stack = Take(storage);
         if (stack.IsEmpty())
             return;
+        Moved?.Invoke(Level, Pos, stack);
         var item = new BeltItem(stack, Level.Random);
         target.Receive(item, facing);
         if (!item.Stack.IsEmpty())
