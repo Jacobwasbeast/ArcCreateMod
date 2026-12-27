@@ -69,5 +69,10 @@
     "sounds": [
       "create:haunted_bell_use"
     ]
+  },
+  "fwoomp": {
+    "sounds": [
+      "create:fwoomp"
+    ]
   }
 }

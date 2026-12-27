@@ -17,5 +17,8 @@ internal static class EquipmentRenderers
         });
         AirReadout.Register();
         GripRenderer.Register();
+        GadgetHands.Register();
+        CannonRenderer.Register();
+        PotatoProjectileRenderer.Register();
     }
 }

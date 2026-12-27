@@ -1,4 +1,5 @@
 using ArcCreate.Equipment.Backtanks;
+using ArcCreate.Equipment.Cannons;
 using ArcCreate.Equipment.Diving;
 using ArcCreate.Equipment.Grips;
 
@@ -11,5 +12,6 @@ internal static class CreateEquipment
         CreateBacktanks.Register();
         CreateDiving.Register();
         ExtendoGripItem.Register();
+        CreateCannons.Register();
     }
 }

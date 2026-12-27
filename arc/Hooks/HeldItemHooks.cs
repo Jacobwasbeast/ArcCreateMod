@@ -11,10 +11,11 @@ namespace ArcCreate.Hooks;
 public static class HeldItemHooks
 {
     [Inject("RenderArmWithItem", At.Head)]
-    public static void DrawGrip(ItemInHandRenderer self, LocalPlayer player, float partialTick, float pitch,
+    public static void DrawTool(ItemInHandRenderer self, LocalPlayer player, float partialTick, float pitch,
         InteractionHand hand, float swingProgress, ItemInstance item, float equipProgress, ref CallbackInfo ci)
     {
-        if (GripHands.Draw(self, player, partialTick, hand, swingProgress, item, equipProgress))
+        if (GripHands.Draw(self, player, partialTick, hand, swingProgress, item, equipProgress) ||
+            GadgetHands.Draw(self, player, partialTick, hand, swingProgress, item, equipProgress))
             ci.Cancel();
     }
 }
