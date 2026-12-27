@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Arc.Api.Transfer;
 using ArcCreate.Fluids.Potions;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Items;
 using ConsolesForever.Items.Brewing;
 using ConsolesForever.Util;
@@ -11,6 +12,8 @@ internal static class PotionMixing
 {
     internal static void AddRecipes(List<ProcessingRecipe> recipes)
     {
+        if (!RecipeSettings.BrewsInMixer.IsOn)
+            return;
         foreach (Item bottle in new[] { Items.Potion, Items.SplashPotion, Items.LingeringPotion })
             foreach (PotionBrewingMix<Potion> mix in PotionBrewing.PotionMixes)
                 Add(recipes, mix.Ingredient, PotionFluid.Of(mix.From, bottle), PotionFluid.Of(mix.Result, bottle));

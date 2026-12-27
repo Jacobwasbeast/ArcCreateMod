@@ -1,4 +1,5 @@
 using ArcCreate.Kinetics;
+using ArcCreate.Settings.Server;
 using ArcCreate.Steam;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
@@ -8,8 +9,6 @@ namespace ArcCreate.Relays.Placing;
 
 internal static class ShaftPlacement
 {
-    private const int Range = 12;
-
     internal static PlacementSpot? Find(Level level, BlockPos pos, HitPoint hit, ShaftBlock placed)
     {
         BlockState state = level.GetBlockState(pos);
@@ -22,7 +21,7 @@ internal static class ShaftPlacement
 
     private static PlacementSpot? FindEnd(Level level, BlockPos pos, Direction along, ShaftBlock placed)
     {
-        for (int i = 1; i <= Range; i++)
+        for (int i = 1; i <= EquipmentSettings.AssistRange.Value; i++)
         {
             BlockPos next = pos.Relative(along, i);
             BlockState state = level.GetBlockState(next);

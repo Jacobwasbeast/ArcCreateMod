@@ -2,6 +2,7 @@ using Arc.Api.ScreenHandler;
 using Arc.Api.Networking;
 using Arc.Api.Util;
 using ArcCreate.Settings;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Core;
 using ConsolesForever.Nbt;
 using ConsolesForever.Server.Players;
@@ -56,7 +57,7 @@ internal static class PortPackets
     private static void Aim(ServerPlayer player, PortBlockEntity port, PortTarget target)
     {
         if (!target.Fits(port) || target.FindPoint(port) is not { } point ||
-            (point - PortRules.GetFoot(port.Pos)).Length > PortRules.Range + Leeway)
+            (point - PortRules.GetFoot(port.Pos)).Length > LogisticsSettings.PortRange.Value + Leeway)
             return;
         port.Aim(target);
         player.OpenHandledScreen(new PortMenuOpening(port));

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Arc.Api.Transfer;
 using ArcCreate.Advancements;
 using ArcCreate.Fluids.Liquids;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Blocks;
 using ConsolesForever.Core;
 using ConsolesForever.Levels;
@@ -103,7 +104,8 @@ internal sealed class SpilledFluid : SnapshotParticipant<(FluidVariant Fluid, lo
         SpillEffects.Apply(level, _reach, _fluid);
         if (_amount < FluidConstants.Bucket)
             return;
-        WorldFluid.Spill(level, _pos, _fluid);
+        if (WorldRules.IsOn(level, WorldRules.PipesPlaceFluid))
+            WorldFluid.Spill(level, _pos, _fluid);
         _amount = 0;
     }
 

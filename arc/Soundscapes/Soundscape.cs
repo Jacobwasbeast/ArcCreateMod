@@ -1,5 +1,6 @@
 using System;
 using Arc.Api.Client.Sound;
+using ArcCreate.Settings.Client;
 using ConsolesForever.Core;
 using ConsolesForever.Levels;
 using ConsolesForever.Sounds;
@@ -10,7 +11,6 @@ internal sealed class Soundscape
 {
     private const float FullAt = 150.0f;
     private const float QuietestVolume = 0.025f;
-    private const float LoudestVolume = 0.1f;
     private const double NearVolume = 2.0;
 
     private readonly MachineNoise _noise;
@@ -49,8 +49,9 @@ internal sealed class Soundscape
 
         _middle = (_sum.X / _count, _sum.Y / _count, _sum.Z / _count);
         _sum = default;
+        float loudest = ClientOptions.LoudestSound;
         double distance = SoundscapeMixer.FindDistance(_level, _middle.X, _middle.Y, _middle.Z);
-        _volume = Math.Clamp(_count / FullAt, QuietestVolume, LoudestVolume) *
+        _volume = Math.Clamp(_count / FullAt, Math.Min(QuietestVolume, loudest), loudest) *
                   (float)Math.Max(0.0, NearVolume * (1.0 - distance / SoundscapeMixer.Range));
         if (_noise.Loop != null && (_loop == null || _loop.IsStopped()))
             _loop = SoundLoop.Play(new SoundLoop(_noise.Loop.Sound, SoundSource.Ambient, Follow));

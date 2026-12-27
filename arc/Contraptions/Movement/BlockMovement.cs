@@ -2,8 +2,8 @@ using System.Collections.Generic;
 using ArcCreate.Kinetics;
 using Arc.Api.Tags;
 using Arc.Api.Util;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Blocks;
-using ConsolesForever.Blocks.Decoration;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
 using ConsolesForever.Levels;
@@ -46,12 +46,16 @@ public class BlockMovement
     public virtual bool IsAllowed(Level level, BlockPos pos, BlockState state)
     {
         Block block = state.GetBlock();
-        if (block.IsIndestructible() || s_notRelocatable.Contains(block) || s_nonMovable.Contains(block))
+        if (block.IsIndestructible() || s_notRelocatable.Contains(block) || s_nonMovable.Contains(block) ||
+            WorldRules.FindMovement(level, block) == WorldRules.Unmovable)
             return false;
         return block is BaseEntityBlock || block.GetPistonPushReaction(state) != PistonPushReaction.Block;
     }
 
-    public virtual bool AllowsPickup(BlockState state) => state.GetBlock() is not MobSpawnerBlock;
+    public virtual bool AllowsPickup(Level level, BlockState state)
+    {
+        return WorldRules.FindMovement(level, state.GetBlock()) == WorldRules.Movable;
+    }
 
     public virtual bool IsBrittle(BlockState state) => s_brittle.Contains(state.GetBlock());
 

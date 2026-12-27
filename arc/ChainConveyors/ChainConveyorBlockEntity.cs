@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using ArcCreate.ChainConveyors.Packages;
 using ArcCreate.Kinetics;
 using ArcCreate.Relays;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Core;
 using ConsolesForever.Entities;
@@ -14,7 +15,6 @@ namespace ArcCreate.ChainConveyors;
 public sealed class ChainConveyorBlockEntity : KineticBlockEntity
 {
     private const string LinksTag = "Connections";
-    private const int MostLinks = 4;
     private const float SpeedPerBlock = 360.0f;
     private const float FullTurn = 360.0f;
     private const float WheelRadius = 1.5f;
@@ -32,7 +32,7 @@ public sealed class ChainConveyorBlockEntity : KineticBlockEntity
 
     internal ChainBoxes Boxes { get; }
     internal bool KeepsChains { get; set; }
-    internal bool IsFull => _offsets.Count >= MostLinks;
+    internal bool IsFull => _offsets.Count >= KineticSettings.MostChains.Value;
     internal float BlocksPerTick => Math.Abs(Speed) / SpeedPerBlock;
     internal float DegreesPerTick => Speed / SpeedPerBlock / (MathF.PI * WheelRadius) * FullTurn;
 

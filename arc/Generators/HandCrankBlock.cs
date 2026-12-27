@@ -1,4 +1,5 @@
 using ArcCreate.Advancements;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
@@ -11,7 +12,6 @@ namespace ArcCreate.Generators;
 public sealed class HandCrankBlock : HandleBlock
 {
     internal const float TurnSpeed = 32.0f;
-    private const float HungerPerTurn = 0.01f;
     private const double Low = 1.0 / 16.0;
     private const double High = 15.0 / 16.0;
     private const double Top = 0.5;
@@ -50,7 +50,7 @@ public sealed class HandCrankBlock : HandleBlock
         if (!level.IsClientSide && level.GetBlockEntity(pos) is HandCrankBlockEntity crank)
         {
             crank.Turn(player.IsSneaking());
-            player.CauseFoodExhaustion(TurnSpeed * HungerPerTurn);
+            player.CauseFoodExhaustion(TurnSpeed * KineticSettings.CrankHunger.Value);
             if (player.FoodData.GetFoodLevel() == 0)
                 AndesiteAdvancements.HandCrank.AwardTo(player);
         }

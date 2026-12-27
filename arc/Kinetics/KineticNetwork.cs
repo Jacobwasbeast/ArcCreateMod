@@ -88,8 +88,13 @@ public sealed class KineticNetwork
             return;
         _capacity = capacity;
         _stress = stress;
+        Refresh();
+    }
+
+    internal void Refresh()
+    {
         foreach (KineticBlockEntity member in new List<KineticBlockEntity>(_members))
-            member.Follow(capacity, stress, Size);
+            member.Follow(_capacity, _stress, Size);
     }
 
     private int Size => _members.Count + _unloadedMembers;

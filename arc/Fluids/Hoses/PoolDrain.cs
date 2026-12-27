@@ -142,7 +142,7 @@ internal sealed class PoolDrain : PoolWorker
             Visited.Clear();
         }
 
-        if (Visited.Count >= EndlessSize && IsBottomless(_fluid) && Queue.Count > 0)
+        if (IsVast(Visited) && IsBottomless(_fluid) && Queue.Count > 0)
         {
             IsEndless = true;
             BlockPos first = Queue.Peek().Pos;
@@ -169,7 +169,7 @@ internal sealed class PoolDrain : PoolWorker
 
         foreach (PoolStep step in _found)
             _checkedKnown.Add(step.Pos);
-        if (_checked.Count >= EndlessSize && IsBottomless(_fluid))
+        if (IsVast(_checked) && IsBottomless(_fluid))
         {
             if (!IsEndless)
                 Reset();

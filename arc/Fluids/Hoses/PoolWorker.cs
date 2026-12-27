@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Arc.Api.Tags;
 using Arc.Api.Util;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.Liquids;
 using ConsolesForever.Blocks.States;
@@ -15,8 +16,6 @@ namespace ArcCreate.Fluids.Hoses;
 internal abstract class PoolWorker
 {
     protected const int LookedPerTick = 1024;
-    protected const int EndlessSize = 10000;
-    protected const double MostRange = 128.0 * 128.0;
     private const int CheckInterval = 160;
     private const string EndlessTag = "Infinite";
     private const string RootTag = "LastPos";
@@ -27,8 +26,11 @@ internal abstract class PoolWorker
     private const int Drops = 20;
     private const double DropSpread = 0.125;
 
-    private static readonly Tag<Block> s_bottomless =
+    private static readonly Tag<Block> s_allowed =
         TagRegistry.Block(new Identifier(CreateMod.Id, "bottomless/allow"));
+
+    private static readonly Tag<Block> s_denied =
+        TagRegistry.Block(new Identifier(CreateMod.Id, "bottomless/deny"));
 
     private bool _otherActed;
     private BlockPos? _lowest;
@@ -106,13 +108,34 @@ internal abstract class PoolWorker
             Wait--;
     }
 
-    protected static bool IsBottomless(LiquidBlock fluid) => fluid != null && s_bottomless.Contains(fluid);
+    protected static bool IsVast(HashSet<BlockPos> found, int more = 0)
+    {
+        int endless = FluidSettings.EndlessBlocks.Value;
+        return endless >= 0 && found.Count + more >= endless;
+    }
+
+    protected bool IsWithinReach(BlockPos pos)
+    {
+        double range = FluidSettings.HoseRange.Value;
+        return pos.DistSqr(Order.Root) <= range * range;
+    }
+
+    protected bool IsBottomless(LiquidBlock fluid)
+    {
+        return fluid != null && WorldRules.Get(Level, WorldRules.EndlessFluids) switch
+        {
+            WorldRules.Everything => true,
+            WorldRules.AllowTagged => s_allowed.Contains(fluid),
+            WorldRules.DenyTagged => !s_denied.Contains(fluid),
+            _ => false
+        };
+    }
 
     protected bool Search(ref LiquidBlock fluid, Queue<PoolStep> frontier, HashSet<BlockPos> visited,
         List<PoolStep> found, bool searchesDown)
     {
         for (int i = 0; i < LookedPerTick && frontier.Count > 0 &&
-                        (visited.Count <= EndlessSize || !IsBottomless(fluid)); i++)
+                        (!IsVast(visited) || !IsBottomless(fluid)); i++)
         {
             PoolStep step = frontier.Dequeue();
             if (!visited.Add(step.Pos))
@@ -133,7 +156,7 @@ internal abstract class PoolWorker
                 BlockPos next = step.Pos.Relative(side);
                 if (!Level.HasChunkAt(next))
                     return false;
-                if (visited.Contains(next) || next.DistSqr(Order.Root) > MostRange)
+                if (visited.Contains(next) || !IsWithinReach(next))
                     continue;
                 PoolCell cell = PoolCell.At(Level, next);
                 if (cell.Fluid == null || side == Direction.UP && !cell.IsSource && !IsAboveRoot(next))

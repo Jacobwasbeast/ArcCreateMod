@@ -2,6 +2,7 @@ using System;
 using ArcCreate.Contraptions;
 using ArcCreate.Contraptions.Geometry;
 using ArcCreate.Inputs;
+using ArcCreate.Settings.Server;
 using ArcCreate.Trains.Carriages;
 using ArcCreate.Trains.Running;
 using ArcCreate.Trains.Stations;
@@ -16,7 +17,6 @@ internal sealed class TrainDriver
     private const int Timeout = 30;
     private const double Reach = 8.0;
     private const double ShownDelay = 10.0;
-    private const double DrivenShare = 0.75;
     private const double BackingShare = 0.25;
     private const double Reversing = 1.5;
 
@@ -136,7 +136,7 @@ internal sealed class TrainDriver
     private void SetSpeed(Train train, int speed, bool isBacking)
     {
         TrainEngine engine = train.Engine;
-        double driven = engine.TopSpeed * DrivenShare;
+        double driven = engine.TopSpeed * TrainSettings.DrivenShare.Value;
         double top = IsTurning() ? engine.TopTurnSpeed : driven;
         if (isBacking)
             top *= BackingShare;
@@ -167,7 +167,7 @@ internal sealed class TrainDriver
         _untilStatus = DrivePackets.Interval;
         _shownPrompt = _prompt;
         double speed = train.Engine.SpeedBeforeStall ?? train.Engine.Speed;
-        double top = train.Engine.TopSpeed * DrivenShare;
+        double top = train.Engine.TopSpeed * TrainSettings.DrivenShare.Value;
         DrivePackets.SendStatus(Player, new DriveStatus((float)(Math.Abs(speed) / top),
             (float)train.Engine.Throttle, _prompt, _station, _progress));
     }

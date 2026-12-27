@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using ArcCreate.Contraptions.Movement;
 using ArcCreate.Kinetics;
 using ArcCreate.Settings;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
 
@@ -10,7 +11,10 @@ namespace ArcCreate.Contraptions.Chassis;
 public sealed class RadialChassisBlockEntity : ChassisBlockEntity
 {
     private static readonly NumberRange s_range =
-        new("create.contraptions.chassis.radius", CreateChassis.BlocksUnit, FurthestReach) { CopyKey = CopyKeys.Reach };
+        new("create.contraptions.chassis.radius", CreateChassis.BlocksUnit, ContraptionSettings.ChassisReach)
+        {
+            CopyKey = CopyKeys.Reach
+        };
 
     public RadialChassisBlockEntity() : base(s_range)
     {

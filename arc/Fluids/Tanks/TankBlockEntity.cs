@@ -6,6 +6,7 @@ using Arc.Api.Util;
 using ArcCreate.Burners;
 using ArcCreate.Equipment.Goggles.Info;
 using ArcCreate.Multiblocks;
+using ArcCreate.Settings.Server;
 using ArcCreate.Steam;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
@@ -19,10 +20,8 @@ namespace ArcCreate.Fluids.Tanks;
 public sealed class TankBlockEntity : MultiblockEntity, IBlockEntityClientSerializable,
     ITickable, IHeatUser, IGoggleInfo
 {
-    internal const long BlockCapacity = 8 * FluidConstants.Bucket;
     internal const string ContentTag = "Content";
 
-    private const int MaxHeight = 32;
     private const string WindowTag = "Window";
     private const string BoilerTag = "Boiler";
     private const int SyncInterval = 8;
@@ -42,6 +41,8 @@ public sealed class TankBlockEntity : MultiblockEntity, IBlockEntityClientSerial
         _contents = isCreative ? new EndlessFluid(Cell) : Cell;
         Boiler = new Boiler(this);
     }
+
+    internal static long BlockCapacity => FluidSettings.TankBuckets.Value * FluidConstants.Bucket;
 
     internal FluidCell Cell { get; }
     internal Boiler Boiler { get; }
@@ -63,7 +64,7 @@ public sealed class TankBlockEntity : MultiblockEntity, IBlockEntityClientSerial
         return copy;
     }
 
-    internal override int GetMaxLength(int width) => MaxHeight;
+    internal override int GetMaxLength(int width) => FluidSettings.TallestTank.Value;
 
     internal override bool CanJoin(MultiblockEntity other)
     {

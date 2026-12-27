@@ -18,7 +18,7 @@ internal sealed class SchematicDownload
     {
         if (_load != null || IsRefused)
             return;
-        if (size is <= 0 or > SchematicLimits.LargestFile || start != _received || start + piece.Length > size)
+        if (size <= 0 || size > SchematicLimits.LargestFile || start != _received || start + piece.Length > size)
         {
             IsRefused = true;
             return;

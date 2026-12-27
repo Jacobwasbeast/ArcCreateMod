@@ -9,15 +9,15 @@ public sealed class ProcessingInventory : MachineInventory
     private const int Outputs = 31;
     private const int StackSize = 64;
 
-    private readonly int _limit;
+    private readonly Func<int> _limit;
 
-    internal ProcessingInventory(string id, Predicate<ItemInstance> accepts, Action changed, int limit = StackSize)
+    internal ProcessingInventory(string id, Predicate<ItemInstance> accepts, Action changed, Func<int> limit = null)
         : base(id, 1, Outputs, accepts, changed)
     {
         _limit = limit;
     }
 
-    public override int GetMaxStackSize() => _limit;
+    public override int GetMaxStackSize() => _limit?.Invoke() ?? StackSize;
 
     public override bool CanTakeItemThroughFace(int slot, ItemInstance item, Direction face) => false;
 

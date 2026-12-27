@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using ArcCreate.Kinetics;
 using ArcCreate.Logistics.Chutes;
+using ArcCreate.Settings.Server;
 using ArcCreate.Trains.Tracks;
 using ArcCreate.Wrenches;
 using ConsolesForever.Blocks;
@@ -255,19 +256,20 @@ public sealed class GirderBlock : BoxedBlock, IWrenchable
     private static bool Extend(Level level, BlockPos pos, BlockState state, Player player, InteractionHand hand,
         float hitX, float hitY, float hitZ)
     {
+        int longest = EquipmentSettings.AssistRange.Value;
         foreach (Direction side in PlacementAssist.SortByDistance(hitX, hitY, hitZ))
         {
             if (!CanExtend(state, side))
                 continue;
             BlockPos last = pos;
             int count = 0;
-            while (count < PlacementAssist.Range && CanExtend(level.GetBlockState(last.Relative(side)), side))
+            while (count < longest && CanExtend(level.GetBlockState(last.Relative(side)), side))
             {
                 last = last.Relative(side);
                 count++;
             }
 
-            if (count < PlacementAssist.Range && level.GetBlockState(last.Relative(side)).GetMaterial().IsReplaceable())
+            if (count < longest && level.GetBlockState(last.Relative(side)).GetMaterial().IsReplaceable())
                 return PlacementAssist.Place(player, level, hand, last, side);
         }
 

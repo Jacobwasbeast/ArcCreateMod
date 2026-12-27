@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using ArcCreate.Advancements;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.Liquids;
 using ConsolesForever.Blocks.States;
@@ -16,6 +17,8 @@ internal sealed class PoolFill : PoolWorker
     internal PoolFill(HosePulleyBlockEntity pulley) : base(pulley, false)
     {
     }
+
+    private bool FillsEndlessly => WorldRules.IsOn(Level, WorldRules.FillsEndlessly);
 
     internal bool Deposit(LiquidBlock fluid, BlockPos root, bool simulates)
     {
@@ -41,9 +44,10 @@ internal sealed class PoolFill : PoolWorker
         }
 
         bool evaporates = fluid.Material == Material.Water && Level.Dimension.IsUltraWarm();
-        if (!IsEndless && !evaporates)
+        bool places = WorldRules.IsOn(Level, WorldRules.HosesPlaceFluid);
+        if (places && !evaporates && (!IsEndless || FillsEndlessly))
             return PlaceNext(fluid, simulates);
-        if (!evaporates && PoolCell.At(Level, root).Fluid != fluid)
+        if (places && !evaporates && PoolCell.At(Level, root).Fluid != fluid)
             return false;
         if (simulates)
             return true;
@@ -66,7 +70,7 @@ internal sealed class PoolFill : PoolWorker
                 continue;
             }
 
-            if (!simulates && Visited.Count + 1 >= EndlessSize)
+            if (!simulates && !FillsEndlessly && IsVast(Visited, 1))
             {
                 IsEndless = true;
                 Visited.Clear();
@@ -107,7 +111,7 @@ internal sealed class PoolFill : PoolWorker
             if (side == Direction.UP)
                 continue;
             BlockPos next = step.Pos.Relative(side);
-            if (!Visited.Contains(next) && next.DistSqr(Root.Value) <= MostRange &&
+            if (!Visited.Contains(next) && IsWithinReach(next) &&
                 Judge(next, fluid) != PoolSpace.Blocked)
                 Enqueue(new PoolStep(next, step.Distance + 1));
         }
@@ -145,7 +149,7 @@ internal sealed class PoolFill : PoolWorker
             return;
         }
 
-        if (_checked.Count >= EndlessSize)
+        if (!FillsEndlessly && IsVast(_checked))
         {
             if (!IsEndless)
             {

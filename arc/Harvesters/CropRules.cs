@@ -2,6 +2,7 @@ using System;
 using Arc.Api.Tags;
 using Arc.Api.Util;
 using ArcCreate.Kinetics;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.Plants;
 using ConsolesForever.Blocks.Plants.Crops;
@@ -27,10 +28,14 @@ internal static class CropRules
     internal static bool IsRipeCrop(Level level, BlockPos pos, BlockState state)
     {
         Block block = state.GetBlock();
-        if (block is CropBlock crop)
-            return crop.IsMaxAge(state);
-        return FindAge(state) is { } age && state.GetValue(age) == age.GetPossibleValues().Count - 1 &&
-               (block is CocoaBlock || !Collision.Exists(level, pos));
+        if (block is not (CropBlock or CocoaBlock) && Collision.Exists(level, pos) ||
+            FindAge(state) is not { } property)
+            return false;
+        int age = state.GetValue(property);
+        if (WorldRules.IsOn(level, WorldRules.Replants) && age <= (block is SweetBerryBushBlock ? PickedBerryAge : 0))
+            return false;
+        return WorldRules.IsOn(level, WorldRules.HarvestsYoungCrops) ||
+               (block is CropBlock crop ? crop.IsMaxAge(state) : age == property.GetPossibleValues().Count - 1);
     }
 
     internal static bool IsCuttable(Level level, BlockPos pos, BlockState state)
@@ -46,7 +51,8 @@ internal static class CropRules
     internal static BlockState Cut(Level level, BlockPos pos, BlockState state)
     {
         Block block = state.GetBlock();
-        if (block is ReedsBlock || IsClimbing(block) || FindAge(state) is not { } age ||
+        if (!WorldRules.IsOn(level, WorldRules.Replants) || block is ReedsBlock || IsClimbing(block) ||
+            FindAge(state) is not { } age ||
             block is not CocoaBlock && Collision.Exists(level, pos))
             return Blocks.Air.DefaultBlockState;
         return state.SetValue(age, block is SweetBerryBushBlock ? PickedBerryAge : 0);

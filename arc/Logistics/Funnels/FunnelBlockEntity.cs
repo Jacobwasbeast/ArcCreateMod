@@ -7,6 +7,7 @@ using ArcCreate.Advancements;
 using ArcCreate.Belts;
 using ArcCreate.Logistics.Filters;
 using ArcCreate.Settings;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
@@ -23,7 +24,6 @@ public sealed class FunnelBlockEntity : BlockEntity, ITickable, IBeltTarget, INu
     private const string WaitTag = "TransferCooldown";
     internal const string FilterTag = "Filter";
     private const int FlapEvent = 1;
-    private const int MoveInterval = 8;
     private const int RetryInterval = 5;
     private const double MouthDepth = 0.25;
     private const double PackageDepth = 0.125;
@@ -228,7 +228,7 @@ public sealed class FunnelBlockEntity : BlockEntity, ITickable, IBeltTarget, INu
         bool hasAmount = HasAmount;
         ItemInstance taken = ItemStorages.Take(storage, hasAmount ? _amount.Most : 1, hasAmount && _amount.IsExact,
             accepts);
-        _wait = taken.IsEmpty() ? RetryInterval : MoveInterval;
+        _wait = taken.IsEmpty() ? RetryInterval : LogisticsSettings.ExtractionInterval.Value;
         return taken;
     }
 

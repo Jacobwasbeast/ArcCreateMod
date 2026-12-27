@@ -1,5 +1,6 @@
 using System;
 using ArcCreate.Contraptions.Geometry;
+using ArcCreate.Settings.Server;
 using ArcCreate.Trains.Curves;
 using ConsolesForever.Core;
 
@@ -7,8 +8,6 @@ namespace ArcCreate.Trains.Placement;
 
 internal sealed class TrackPlanner
 {
-    internal const int LongestReach = 32;
-
     private const double DegreesPerRadian = 180.0 / Math.PI;
     private const double SlopeTurn = 2.0;
     private const double ShortestShift = 3.0;
@@ -58,7 +57,7 @@ internal sealed class TrackPlanner
         _isUnclear = true;
         if (_first.Pos == _second.Pos)
             return "second_point";
-        if (GetSpan() > LongestReach)
+        if (GetSpan() > TrainSettings.LongestTurn.Value)
             return "too_far";
         if (_first.Shape == null)
             return "original_missing";

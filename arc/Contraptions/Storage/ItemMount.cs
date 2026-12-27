@@ -17,7 +17,7 @@ internal class ItemMount
         Slots = slots;
     }
 
-    internal int Slots { get; }
+    internal virtual int Slots { get; }
     internal bool IsShared { get; init; } = true;
     internal bool IsShown { get; init; }
     internal bool HoldsFuel { get; init; } = true;

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using ArcCreate.Schematics.Cannon;
 using ArcCreate.Screens.Filters;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Client.Gui.Components;
 using ConsolesForever.Client.Gui.Scenes.Containers;
 using ConsolesForever.Entities.Players;
@@ -156,7 +157,7 @@ public sealed class SchematicannonScreen : StationScreen<SchematicannonMenu>
     {
         float top = BodyY + SlotDrop;
         DrawBar(painter, FuelX + StageSlot + SlotGap, top, ListRight, top + StageSlot,
-            Cannon.HasCrate ? 1.0f : (float)Cannon.Shots / SchematicannonBlockEntity.ShotsPerGunpowder,
+            Cannon.HasCrate ? 1.0f : (float)Cannon.Shots / SchematicSettings.ShotsPerGunpowder.Value,
             Cannon.HasCrate ? L10N.GetString(OwnPrefix + "creative") : Cannon.Shots.ToString());
     }
 }

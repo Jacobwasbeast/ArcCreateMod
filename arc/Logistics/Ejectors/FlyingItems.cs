@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using ArcCreate.Belts;
 using ArcCreate.Logistics.Funnels;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
 using ConsolesForever.Entities;
@@ -15,7 +16,6 @@ internal sealed class FlyingItems
 {
     private const string ItemsTag = "LaunchedItems";
     private const string ObstacleTag = "EarlyTarget";
-    private const int ScanInterval = 120;
     private const int FirstScan = 3;
     private const double ShortestFlight = 3.0;
     private const double Rebound = 0.25;
@@ -58,7 +58,7 @@ internal sealed class FlyingItems
         All.Add(item);
         if (_tracked != null || Level.GetGameTime() < _nextScan)
             return;
-        _nextScan = Level.GetGameTime() + ScanInterval;
+        _nextScan = Level.GetGameTime() + KineticSettings.LaunchScanInterval.Value;
         _tracked = item;
     }
 

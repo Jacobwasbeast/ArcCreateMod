@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using ArcCreate.Advancements;
 using ArcCreate.Packages.Orders;
+using ArcCreate.Settings.Server;
 using ArcCreate.Stock.Networks;
 using ConsolesForever.Items;
 
@@ -9,10 +10,9 @@ namespace ArcCreate.Stock.Gauges;
 
 internal static class GaugeRequests
 {
-    private const int Interval = 100;
     private const int MostStacks = 9;
 
-    internal static void Hasten(GaugePanel panel) => panel.Timer = Interval / 2;
+    internal static void Hasten(GaugePanel panel) => panel.Timer = LogisticsSettings.GaugeInterval.Value / 2;
 
     internal static void Tick(GaugePanel panel)
     {
@@ -25,11 +25,11 @@ internal static class GaugeRequests
             return;
         if (panel.Timer > 0)
         {
-            panel.Timer = Math.Min(panel.Timer, Interval) - 1;
+            panel.Timer = Math.Min(panel.Timer, LogisticsSettings.GaugeInterval.Value) - 1;
             return;
         }
 
-        panel.Timer = Interval;
+        panel.Timer = LogisticsSettings.GaugeInterval.Value;
         if (string.IsNullOrWhiteSpace(panel.Settings.Address))
             return;
         if (isRestocker)

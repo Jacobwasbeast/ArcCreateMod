@@ -1,4 +1,5 @@
 using ArcCreate.Logistics.Filters;
+using ArcCreate.Settings.Client;
 using ConsolesForever.Client;
 using ConsolesForever.Client.Renderer.Items;
 using ConsolesForever.Client.Renderer.State;
@@ -13,14 +14,14 @@ internal static class FilterPainter
     private const float Raise = 1.0f / 64.0f;
     private const float FlatScale = 0.5f;
     private const float FlatDepth = -0.15f;
-    private const float SeenDistance = 10.0f;
 
     internal static bool IsSeen(double x, double y, double z)
     {
         x += 0.5;
         y += 0.5;
         z += 0.5;
-        return x * x + y * y + z * z < SeenDistance * SeenDistance;
+        int range = ClientOptions.FilterDistance;
+        return x * x + y * y + z * z < range * range;
     }
 
     internal static void DrawSides(IFiltered filtered, float x, float y, float z)

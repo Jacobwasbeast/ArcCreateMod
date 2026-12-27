@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using ArcCreate.Logistics;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Items;
 using ConsolesForever.Nbt;
@@ -17,8 +18,6 @@ internal sealed class TrainEngine
     private const double TicksPerSecond = 20.0;
     private const double Tolerance = 1.0E-5;
     private const double DerailedDrag = 3.0;
-    private static readonly TrainPace s_unpowered = new(28.0, 14.0, 3.0);
-    private static readonly TrainPace s_powered = new(40.0, 20.0, 3.0);
 
     internal double Speed { get; set; }
     internal double TargetSpeed { get; set; }
@@ -29,7 +28,7 @@ internal sealed class TrainEngine
     internal double TopTurnSpeed => Pace.Turning / TicksPerSecond;
     internal double Acceleration => Pace.Acceleration / (TicksPerSecond * TicksPerSecond);
     internal double BrakingDistance => Speed * Speed / (2.0 * Acceleration);
-    private TrainPace Pace => FuelTicks > 0 ? s_powered : s_unpowered;
+    private TrainPace Pace => FuelTicks > 0 ? TrainSettings.Powered : TrainSettings.Unpowered;
 
     internal void Approach(double strength)
     {

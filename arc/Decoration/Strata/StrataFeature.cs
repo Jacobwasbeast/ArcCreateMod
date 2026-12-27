@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Blocks;
 using ConsolesForever.Core;
 using ConsolesForever.Levels;
@@ -34,6 +35,8 @@ public sealed class StrataFeature : Feature
 
     public override bool Place(Level level, Random random, BlockPos origin)
     {
+        if (TerrainSettings.IsDisabled.IsOn)
+            return false;
         BlockPos centre = origin.Offset(ChunkCentre, 0, ChunkCentre);
         List<StrataBand> bands = Stack(_patterns[random.NextInt(_patterns.Length)], random);
         if (centre.Y >= level.GetTopSolidBlockPos(centre).Y)

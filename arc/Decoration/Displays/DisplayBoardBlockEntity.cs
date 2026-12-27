@@ -1,5 +1,6 @@
 using System;
 using ArcCreate.Kinetics;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
@@ -50,7 +51,7 @@ public sealed class DisplayBoardBlockEntity : KineticBlockEntity
     internal int Height { get; private set; } = 1;
     internal DisplayLine[] Lines { get; private set; }
 
-    protected override float MinimumSpeed => SpeedLevel.MediumSpeed;
+    protected override float MinimumSpeed => KineticSettings.MediumSpeed.Value;
 
     public override ulong GetType() => CreateDisplays.DisplayBoardType.GetGameType();
 

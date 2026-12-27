@@ -4,6 +4,7 @@ using Arc.Api.Util;
 using ArcCreate.ChainConveyors.Packages;
 using ArcCreate.Packages;
 using ArcCreate.Settings;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Blocks;
 using ConsolesForever.Core;
 using ConsolesForever.Items;
@@ -33,7 +34,7 @@ internal static class ChainPackets
         {
             BlockPos pos = buffer.ReadBlockPos();
             bool holds = buffer.ReadBoolean();
-            if (FindNear(player, pos, 2 * ChainRules.LongestLink) != null)
+            if (FindNear(player, pos, 2 * KineticSettings.LongestChain.Value) != null)
                 ChainRiders.Hold(player, holds);
         });
         ListenForBoxes(Hang, HangBox);
@@ -66,7 +67,7 @@ internal static class ChainPackets
     private static void Change(ServerPlayer player, BlockPos first, BlockPos second, bool connect)
     {
         if (!SettingRights.MayChange(player) ||
-            FindNear(player, first, ChainRules.LongestLink + Leeway) is not { } conveyor)
+            FindNear(player, first, KineticSettings.LongestChain.Value + Leeway) is not { } conveyor)
             return;
         BlockPos offset = second - first;
         if (connect)
@@ -93,7 +94,7 @@ internal static class ChainPackets
             BlockPos link = buffer.ReadBlockPos();
             float position = buffer.ReadFloat();
             if (float.IsFinite(position) && SettingRights.MayChange(player) &&
-                FindNear(player, pos, ChainRules.LongestLink + Leeway) is { } conveyor)
+                FindNear(player, pos, KineticSettings.LongestChain.Value + Leeway) is { } conveyor)
                 handle(player, conveyor.Boxes, link == BlockPos.Zero ? null : link, position);
         });
     }

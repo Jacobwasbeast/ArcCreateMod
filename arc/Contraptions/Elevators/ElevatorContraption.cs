@@ -4,6 +4,7 @@ using ArcCreate.Contraptions.Controls;
 using ArcCreate.Contraptions.Pulleys;
 using ArcCreate.Decoration.Doors;
 using ArcCreate.Redstone.Contacts;
+using ArcCreate.Settings.Server;
 using ArcCreate.Wrenches;
 using ConsolesForever.Core;
 using ConsolesForever.Levels;
@@ -46,7 +47,7 @@ internal sealed class ElevatorContraption : PulleyContraption
         if (ElevatorColumns.Find(level, contraption.Column) is { IsActive: true })
             throw new AssemblyException("column_conflict");
         contraption._highest = pulley.Y - 1 + contraption.ContactHeight;
-        contraption._lowest = contraption._highest - RopeLine.MostRope;
+        contraption._lowest = contraption._highest - ContraptionSettings.LongestRope.Value;
         return contraption;
     }
 

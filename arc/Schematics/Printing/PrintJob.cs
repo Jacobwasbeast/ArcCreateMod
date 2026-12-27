@@ -1,6 +1,7 @@
 using ArcCreate.Schematics.Blueprints;
 using ArcCreate.Schematics.Files;
 using ArcCreate.Schematics.Templates;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
@@ -50,6 +51,7 @@ internal sealed class PrintJob : IPrintRule
     bool IPrintRule.Allows(BlockPos pos, BlockState state, BlockState replaced, BlockState replacedPartner)
     {
         Block block = state.GetBlock();
-        return block != Blocks.Air && block != Blocks.StructureVoid;
+        return block != Blocks.StructureVoid &&
+               (block != Blocks.Air || WorldRules.IsOn(_level, WorldRules.PrintsAir));
     }
 }

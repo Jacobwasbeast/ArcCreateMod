@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Arc.Api.Registries;
 using Arc.Api.Util;
 using ArcCreate.Processing;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Items;
 using ConsolesForever.Items.Recipes;
 using ConsolesForever.Levels;
@@ -35,7 +36,7 @@ internal static class CrafterRecipes
 
     private static ItemInstance MakeOnTable(Level level, CraftedPattern pattern)
     {
-        if (pattern.Width > TableSize || pattern.Height > TableSize)
+        if (!RecipeSettings.CraftsRegular.IsOn || pattern.Width > TableSize || pattern.Height > TableSize)
             return ItemInstance.Empty;
         var table = new CraftingContainer(null, TableSize, TableSize);
         for (int row = 0; row < pattern.Height; row++)

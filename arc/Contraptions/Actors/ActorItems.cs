@@ -1,6 +1,7 @@
 using ArcCreate.Breaking;
 using ArcCreate.Contraptions.Geometry;
 using ArcCreate.Logistics;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Core;
 using ConsolesForever.Items;
 
@@ -13,7 +14,8 @@ internal static class ActorItems
 
     internal static void Collect(ActorContext context, ItemInstance stack)
     {
-        if (Store(context, stack) || context.Position is not Vector3d position)
+        if (WorldRules.IsOn(context.Level, WorldRules.StoresMinedItems) && Store(context, stack) ||
+            context.Position is not Vector3d position)
             return;
         double speed = context.Level.Random.NextFloat() * Spread;
         Vector3d motion = context.Motion;

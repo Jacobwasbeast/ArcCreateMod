@@ -1,15 +1,24 @@
 using System;
 using System.Globalization;
+using ArcCreate.Settings.Server;
 
 namespace ArcCreate.Settings;
 
 internal sealed class NumberRange
 {
+    private readonly int _highest;
+    private readonly ServerNumber _highestAllowed;
+
     internal NumberRange(string nameKey, string unitKey, int highest)
     {
         NameKey = nameKey;
         UnitKey = unitKey;
-        Highest = highest;
+        _highest = highest;
+    }
+
+    internal NumberRange(string nameKey, string unitKey, ServerNumber highest) : this(nameKey, unitKey, highest.Value)
+    {
+        _highestAllowed = highest;
     }
 
     internal NumberRange(string nameKey, params NumberOption[] options)
@@ -18,7 +27,7 @@ internal sealed class NumberRange
         Options = options;
         CopyKey = options[0].NameKey;
         Lowest = 0;
-        Highest = options.Length - 1;
+        _highest = options.Length - 1;
     }
 
     internal NumberRange(string nameKey, int stepsPerUnit, params NumberUnit[] units)
@@ -26,7 +35,7 @@ internal sealed class NumberRange
         NameKey = nameKey;
         StepsPerUnit = stepsPerUnit;
         Units = units;
-        Highest = stepsPerUnit * units[^1].Size;
+        _highest = stepsPerUnit * units[^1].Size;
     }
 
     internal string NameKey { get; }
@@ -35,7 +44,7 @@ internal sealed class NumberRange
     internal NumberUnit[] Units { get; }
     internal int StepsPerUnit { get; }
     internal int Lowest { get; init; } = 1;
-    internal int Highest { get; }
+    internal int Highest => _highestAllowed?.Value ?? _highest;
     internal NumberSides Sides { get; init; }
     internal string CopyKey { get; init; } = CopyKeys.Number;
     internal NumberWord Word { get; init; }

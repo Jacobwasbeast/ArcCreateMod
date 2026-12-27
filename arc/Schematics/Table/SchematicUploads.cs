@@ -46,7 +46,7 @@ internal static class SchematicUploads
         foreach (SchematicUpload upload in s_uploads)
             if (upload.Player == player)
                 return;
-        if (size is <= 0 or > SchematicLimits.LargestFile)
+        if (size <= 0 || size > SchematicLimits.LargestFile)
         {
             table.Refuse(size > 0 ? TooLargeKey : BrokenKey);
             return;

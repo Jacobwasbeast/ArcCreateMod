@@ -6,6 +6,7 @@ using ArcCreate.Belts;
 using ArcCreate.Breaking;
 using ArcCreate.Machines;
 using ArcCreate.Processing;
+using ArcCreate.Settings.Server;
 using ArcCreate.Soundscapes;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Core;
@@ -30,7 +31,6 @@ public sealed class CrusherBlockEntity : BlockEntity, IBlockEntityClientSerializ
     private const float FinishedAt = 20.0f;
     private const int UnknownDuration = 100;
     private const int PickupDelay = 20;
-    private const int Damage = 4;
     private const int CrumbsPerTick = 4;
     private const double Reach = 0.5;
     private const double IntakeDepth = 0.25;
@@ -257,9 +257,10 @@ public sealed class CrusherBlockEntity : BlockEntity, IBlockEntityClientSerializ
     private void Hurt(Direction output)
     {
         Vec3 exit = GetExit(output, ExitDistance + Reach);
-        if (_entity is LivingEntity living && living.GetHealth() <= Damage && living.HurtTime <= 0)
+        int damage = KineticSettings.CrushingDamage.Value;
+        if (_entity is LivingEntity living && living.GetHealth() <= damage && living.HurtTime <= 0)
             living.SetPos(exit.X, exit.Y, exit.Z);
-        _entity.Hurt(MachineDamage.CrushingWheels, Damage);
+        _entity.Hurt(MachineDamage.CrushingWheels, damage);
     }
 
     private void SpawnCrumbs()

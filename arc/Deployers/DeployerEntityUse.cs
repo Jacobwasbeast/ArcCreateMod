@@ -2,8 +2,10 @@ using System.Collections.Generic;
 using Arc.Api.Tags;
 using Arc.Api.Util;
 using ArcCreate.Breaking;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Core;
 using ConsolesForever.Entities;
+using ConsolesForever.Entities.Mobs;
 using ConsolesForever.Entities.Mobs.Monsters;
 using ConsolesForever.Entities.Mobs.Villagers;
 using ConsolesForever.Entities.Players;
@@ -72,9 +74,11 @@ internal static class DeployerEntityUse
             living.LastHurtByPlayerTime = 0;
         }
 
-        if (entity is not Creeper creeper)
+        string forgiving = WorldRules.Get(player.Level, WorldRules.ForgivesDeployers);
+        if (entity is not Mob mob || forgiving != WorldRules.Everything &&
+            (forgiving != WorldRules.OnlyCreepers || mob is not Creeper))
             return;
-        creeper.SetLastHurtByMob(null);
-        creeper.SetTarget(null);
+        mob.SetLastHurtByMob(null);
+        mob.SetTarget(null);
     }
 }

@@ -1,7 +1,7 @@
 using System;
 using ArcCreate.Advancements;
-using ArcCreate.Kinetics;
 using ArcCreate.Processing;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Core;
@@ -50,7 +50,7 @@ public sealed class MixerBlockEntity : BasinMachineBlockEntity
 
     protected override RecipeBook Recipes => ProcessingRecipes.Mixing;
     protected override bool IsRunning => _running;
-    protected override float MinimumSpeed => SpeedLevel.MediumSpeed;
+    protected override float MinimumSpeed => KineticSettings.MediumSpeed.Value;
 
     public override ulong GetType() => CreateMod.MixerType.GetGameType();
 

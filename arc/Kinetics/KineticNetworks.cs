@@ -30,6 +30,13 @@ internal static class KineticNetworks
             networks.Remove(network.Id);
     }
 
+    internal static void Refresh()
+    {
+        foreach (Dictionary<long, KineticNetwork> networks in s_levels.Values)
+            foreach (KineticNetwork network in new List<KineticNetwork>(networks.Values))
+                network.Refresh();
+    }
+
     internal static void Forget(Level level) => s_levels.Remove(level);
 
     internal static void Clear() => s_levels.Clear();

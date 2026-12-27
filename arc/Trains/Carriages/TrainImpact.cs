@@ -3,6 +3,7 @@ using Arc.Api.Networking;
 using Arc.Api.Util;
 using ArcCreate.Breaking;
 using ArcCreate.Contraptions.Geometry;
+using ArcCreate.Settings.Server;
 using ArcCreate.Trains.Driving;
 using ConsolesForever.Core;
 using ConsolesForever.Entities;
@@ -41,9 +42,9 @@ internal static class TrainImpact
         Vector3d carried = body.Moved;
         Vector3d difference = carried - new Vector3d(entity.Xd, entity.Yd, entity.Zd);
         double speed = difference.Length;
-        if (!entity.OnGround || entity is ItemEntity || body.IsTouching(entity) || body.IsSparing ||
-            speed <= LeastSpeed || carried.Length <= LeastSpeed ||
-            entity is Player { Abilities.Invulnerable: true })
+        if (!TrainSettings.HurtsMobs.IsOn || !entity.OnGround || entity is ItemEntity ||
+            body.IsTouching(entity) || body.IsSparing || speed <= LeastSpeed ||
+            carried.Length <= LeastSpeed || entity is Player { Abilities.Invulnerable: true })
             return motion;
         double damage = entity is IEnemy ? speed * MonsterFactor : speed;
         if (entity is Player { Level.IsClientSide: true } player)

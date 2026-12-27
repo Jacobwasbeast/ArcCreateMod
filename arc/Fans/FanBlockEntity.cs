@@ -1,6 +1,7 @@
 using System;
 using ArcCreate.Advancements;
 using ArcCreate.Kinetics;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Core;
 using ConsolesForever.Nbt;
@@ -9,10 +10,7 @@ namespace ArcCreate.Fans;
 
 public sealed class FanBlockEntity : KineticBlockEntity
 {
-    private const int RebuildInterval = 30;
-    private const float FullSpeed = 256.0f;
     private const float ShortestReach = 3.0f;
-    private const float LongestReach = 20.0f;
 
     private int _untilRebuild;
 
@@ -25,8 +23,15 @@ public sealed class FanBlockEntity : KineticBlockEntity
     internal Direction Facing => FacingKineticBlock.FacingOf(GetState());
     internal bool IsPushing => Speed > 0.0f == (Facing.AxisDirection == AxisDirection.Positive);
 
-    internal float FreeReach => ShortestReach +
-                                Math.Min(Math.Abs(Speed) / FullSpeed, 1.0f) * (LongestReach - ShortestReach);
+    internal float FreeReach
+    {
+        get
+        {
+            float share = Math.Min(Math.Abs(Speed) / KineticSettings.FanFullSpeed.Value, 1.0f);
+            int longest = IsPushing ? KineticSettings.FanPush.Value : KineticSettings.FanPull.Value;
+            return ShortestReach + share * (longest - ShortestReach);
+        }
+    }
 
     public override ulong GetType() => CreateMod.FanType.GetGameType();
 
@@ -81,7 +86,7 @@ public sealed class FanBlockEntity : KineticBlockEntity
     {
         if (_untilRebuild-- <= 0)
         {
-            _untilRebuild = RebuildInterval;
+            _untilRebuild = KineticSettings.FanCheckInterval.Value;
             Current.Rebuild();
             if (Current.Reach > 0.0f)
                 AndesiteAdvancements.EncasedFan.AwardTo(this);

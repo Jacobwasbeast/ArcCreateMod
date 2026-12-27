@@ -1,5 +1,5 @@
 using System;
-using ConsolesForever.Blocks;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Core;
 using ConsolesForever.Entities.Players;
 using ConsolesForever.Items;
@@ -12,7 +12,6 @@ public sealed class DisplayLinkItem : BlockItem
 {
     private const string TargetTag = "SelectedPos";
     private const string DimensionTag = "SelectedDim";
-    private const double Range = 64.0;
 
     public DisplayLinkItem(DisplayLinkBlock block) : base(block)
     {
@@ -65,7 +64,8 @@ public sealed class DisplayLinkItem : BlockItem
         BlockPos placed = level.GetBlockState(pos).GetBlock().MayReplaceWithPlace(level, pos)
             ? pos
             : pos.Relative(direction);
-        if (target.DistSqr(placed) >= Range * Range || held.Tag.GetInt(DimensionTag) != GetDimension(level))
+        int range = LogisticsSettings.DisplayLinkRange.Value;
+        if (target.DistSqr(placed) >= range * range || held.Tag.GetInt(DimensionTag) != GetDimension(level))
         {
             Answer(player, level, "too_far");
             return InteractionResult.Fail;

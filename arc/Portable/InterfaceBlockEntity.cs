@@ -3,6 +3,7 @@ using Arc.Api.BlockEntities;
 using Arc.Api.Util;
 using ArcCreate.Advancements;
 using ArcCreate.Contraptions;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Core;
 using ConsolesForever.Entities;
@@ -17,7 +18,6 @@ public abstract class InterfaceBlockEntity : BlockEntity, IBlockEntityClientSeri
 
     private const int AnimationTicks = 4;
     private const int ConnectTicks = 6 + AnimationTicks * 2;
-    private const int IdleTicks = 60;
     private const int HeldTicks = 2;
     private const float FurthestDistance = 2.0f;
     private const string TimerTag = "Timer";
@@ -34,7 +34,10 @@ public abstract class InterfaceBlockEntity : BlockEntity, IBlockEntityClientSeri
     internal bool IsPowered { get; private set; }
     internal float Distance { get; private set; }
     internal bool IsLinked => _linked != null;
-    internal bool IsConnected => _timer >= AnimationTicks && _timer <= IdleTicks + AnimationTicks;
+
+    internal bool IsConnected => _timer >= AnimationTicks &&
+                                 _timer <= LogisticsSettings.InterfaceTimeout.Value + AnimationTicks;
+
     internal bool IsDone => _timer <= AnimationTicks;
 
     internal abstract void SetSource(Contraption contraption);
@@ -71,7 +74,7 @@ public abstract class InterfaceBlockEntity : BlockEntity, IBlockEntityClientSeri
 
     internal void OnTransferred()
     {
-        _timer = IdleTicks + AnimationTicks;
+        _timer = LogisticsSettings.InterfaceTimeout.Value + AnimationTicks;
         AndesiteAdvancements.PortableInterface.AwardTo(this);
         Publish();
     }
@@ -103,7 +106,7 @@ public abstract class InterfaceBlockEntity : BlockEntity, IBlockEntityClientSeri
             return;
         }
 
-        _timer = Math.Min(_timer, IdleTicks + AnimationTicks * 2);
+        _timer = Math.Min(_timer, LogisticsSettings.InterfaceTimeout.Value + AnimationTicks * 2);
         if (CanCountDown())
             CountDown();
         if (wasConnected != IsConnected && !Level.IsClientSide)
@@ -149,7 +152,7 @@ public abstract class InterfaceBlockEntity : BlockEntity, IBlockEntityClientSeri
             return 1.0f;
         return _timer < AnimationTicks
             ? _timer / (float)AnimationTicks
-            : 1.0f - (_timer - IdleTicks - AnimationTicks) / (float)AnimationTicks;
+            : 1.0f - (_timer - LogisticsSettings.InterfaceTimeout.Value - AnimationTicks) / (float)AnimationTicks;
     }
 
     private void CallContraptions()

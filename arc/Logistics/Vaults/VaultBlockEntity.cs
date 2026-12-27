@@ -2,10 +2,12 @@ using System.Collections.Generic;
 using Arc.Api.BlockEntities;
 using Arc.Api.Util;
 using ArcCreate.Multiblocks;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
+using ConsolesForever.Items;
 using ConsolesForever.Menus.Containers;
 using ConsolesForever.Nbt;
 
@@ -19,13 +21,14 @@ public sealed class VaultBlockEntity : MultiblockEntity, IBlockEntityClientSeria
 
     private readonly CountedInventory _inventory;
     private VaultContents _contents;
+    private List<ItemInstance> _overflow = new();
     private bool _changed;
     private bool _signalChanged = true;
     private bool _needsSync = true;
 
     public VaultBlockEntity()
     {
-        _inventory = new CountedInventory(VaultBlock.ContainerName, VaultBlock.Slots, MarkChanged);
+        _inventory = new CountedInventory(VaultBlock.ContainerName, LogisticsSettings.VaultSlots.Value, MarkChanged);
     }
 
     internal VaultBlockEntity Controller => (VaultBlockEntity)FindController();
@@ -57,7 +60,13 @@ public sealed class VaultBlockEntity : MultiblockEntity, IBlockEntityClientSeria
                     Arrange(Locate(Pos, axis, along, first, second));
     }
 
-    internal void DropContents() => Containers.DropContents(Level, Pos, _inventory);
+    internal void DropContents()
+    {
+        Containers.DropContents(Level, Pos, _inventory);
+        foreach (ItemInstance stack in _overflow)
+            Containers.DropItemStack(Level, Pos.X, Pos.Y, Pos.Z, stack);
+        _overflow.Clear();
+    }
 
     internal void Unload() => _contents?.Retire();
 
@@ -69,6 +78,8 @@ public sealed class VaultBlockEntity : MultiblockEntity, IBlockEntityClientSeria
         if (_changed)
         {
             _changed = false;
+            if (_overflow.Count > 0 && VaultOverflow.Refill(_inventory.Items, _overflow))
+                _inventory.SetChanged();
             Level.BlockEntityChanged(Pos, this);
         }
 
@@ -156,9 +167,9 @@ public sealed class VaultBlockEntity : MultiblockEntity, IBlockEntityClientSeria
     public override void Load(CompoundTag tag)
     {
         base.Load(tag);
-        ContainerHelper.LoadAllItems(tag, _inventory.Items);
+        _overflow = VaultOverflow.Load(tag, _inventory.Items);
         Signal = tag.GetInt(SignalTag);
-        _changed = false;
+        _changed = _overflow.Count > 0;
         _signalChanged = Signal == UnknownSignal;
         _needsSync = false;
     }
@@ -167,6 +178,7 @@ public sealed class VaultBlockEntity : MultiblockEntity, IBlockEntityClientSeria
     {
         base.Save(tag);
         ContainerHelper.SaveAllItems(tag, _inventory.Items);
+        VaultOverflow.Save(tag, _overflow);
         tag.PutInt(SignalTag, Signal);
         return tag;
     }

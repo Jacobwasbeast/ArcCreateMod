@@ -1,5 +1,6 @@
 using ArcCreate.Advancements;
 using ArcCreate.Settings;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Nbt;
 
@@ -9,7 +10,6 @@ public sealed class WindmillBearingBlockEntity : BearingBlockEntity
 {
     private const string ResumesTag = "QueueAssembly";
     private const string LastGeneratedTag = "LastGenerated";
-    private const int SailsPerSpeed = 8;
     private const int FastestSpeed = 16;
 
     private float _lastGenerated;
@@ -20,7 +20,7 @@ public sealed class WindmillBearingBlockEntity : BearingBlockEntity
     }
 
     protected override float TurningSpeed => GeneratedSpeed;
-    protected override int FewestSails => SailsPerSpeed;
+    protected override int FewestSails => KineticSettings.FewestSails.Value;
     protected override bool NeedsRotation => false;
 
     protected override float GeneratedSpeed
@@ -31,7 +31,7 @@ public sealed class WindmillBearingBlockEntity : BearingBlockEntity
                 return 0.0f;
             if (Moved?.Contraption is not BearingContraption contraption)
                 return _lastGenerated;
-            int speed = System.Math.Clamp(contraption.Sails / SailsPerSpeed, 1, FastestSpeed);
+            int speed = System.Math.Clamp(contraption.Sails / KineticSettings.SailsPerSpeed.Value, 1, FastestSpeed);
             return Choice == TurnDirections.Clockwise ? speed : -speed;
         }
     }
@@ -68,7 +68,7 @@ public sealed class WindmillBearingBlockEntity : BearingBlockEntity
     {
         base.OnAssembled(contraption);
         AndesiteAdvancements.Windmill.AwardTo(this);
-        if (contraption.Sails >= SailsPerSpeed * FastestSpeed)
+        if (contraption.Sails >= KineticSettings.SailsPerSpeed.Value * FastestSpeed)
             AndesiteAdvancements.StrongestWindmill.AwardTo(this);
     }
 

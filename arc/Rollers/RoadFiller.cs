@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using ArcCreate.Contraptions.Actors;
 using ArcCreate.Kinetics;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.Building;
 using ConsolesForever.Blocks.Plants;
@@ -13,7 +14,6 @@ namespace ArcCreate.Rollers;
 
 internal readonly struct RoadFiller
 {
-    private const int Deepest = 12;
     private const int AboveSlab = 2;
 
     private readonly ActorContext _context;
@@ -55,7 +55,7 @@ internal readonly struct RoadFiller
         if (_material.IsMissing || road.Count == 0)
             return false;
         FillSlabs(road);
-        int deepest = IsTunnelling ? 0 : Deepest;
+        int deepest = IsTunnelling ? 0 : ContraptionSettings.RollerDepth.Value;
         for (int depth = 0; depth <= deepest; depth++)
         {
             int radius = _mode == RollerMode.WideFill ? (depth + 1) / 2 : 0;

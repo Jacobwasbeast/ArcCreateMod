@@ -1,4 +1,5 @@
 using ArcCreate.Kinetics;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
@@ -8,7 +9,6 @@ namespace ArcCreate.Contraptions.Pulleys;
 
 internal static class RopeLine
 {
-    internal const int MostRope = 384;
     private const int QuietUpdate = (int)(UpdateFlag.Clients | UpdateFlag.NoObservers);
 
     internal static bool IsRope(BlockState state) => state.GetBlock() is RopeBlock;
@@ -23,7 +23,7 @@ internal static class RopeLine
     internal static int Measure(Level level, BlockPos pulley)
     {
         int length = 0;
-        while (length < MostRope && IsRope(level.GetBlockState(pulley.Below(length + 1))))
+        while (length < ContraptionSettings.LongestRope.Value && IsRope(level.GetBlockState(pulley.Below(length + 1))))
             length++;
         return length;
     }

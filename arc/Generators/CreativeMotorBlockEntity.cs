@@ -1,6 +1,7 @@
 using ArcCreate.Kinetics;
 using ArcCreate.Logistics.Filters;
 using ArcCreate.Settings;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Core;
 using ConsolesForever.Nbt;
@@ -13,7 +14,7 @@ public sealed class CreativeMotorBlockEntity : GeneratorBlockEntity, INumbered
     private const float SlotDepth = 12.5f;
 
     private static readonly NumberRange s_range = new("create.kinetics.creative_motor.rotation_speed",
-        "create.generic.unit.rpm", (int)RotationPropagator.MaxSpeed)
+        "create.generic.unit.rpm", KineticSettings.FastestSpeed)
     {
         Sides = TurnDirections.Sides, CopyKey = CopyKeys.Speed
     };

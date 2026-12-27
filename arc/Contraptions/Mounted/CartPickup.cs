@@ -4,6 +4,7 @@ using ArcCreate.Contraptions.Interactions;
 using ArcCreate.Contraptions.Movement;
 using ArcCreate.Deployers;
 using ArcCreate.Notices;
+using ArcCreate.Settings.Server;
 using ArcCreate.Wrenches;
 using ConsolesForever.Core;
 using ConsolesForever.Entities;
@@ -67,10 +68,12 @@ internal sealed class CartPickup : MovedInteraction
 
     private static void Take(CartContraptionEntity entity, Player player)
     {
+        if (!player.IsCreative() && !WorldRules.IsOn(entity.Level, WorldRules.CartPickup))
+            return;
         var cart = (Minecart)entity.GetVehicle();
         foreach (MovedBlock block in entity.Contraption.Blocks.Values)
         {
-            if (BlockMovement.Of(block.State).AllowsPickup(block.State))
+            if (BlockMovement.Of(block.State).AllowsPickup(entity.Level, block.State))
                 continue;
             PlayerNotice.Tell(player, BoundKey);
             return;

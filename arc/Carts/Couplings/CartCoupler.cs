@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using ArcCreate.Contraptions.Geometry;
 using ArcCreate.Contraptions.Mounted;
 using ArcCreate.Notices;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Entities;
 using ConsolesForever.Entities.Players;
 using ConsolesForever.Entities.Vehicles;
@@ -12,7 +13,6 @@ namespace ArcCreate.Carts.Couplings;
 internal static class CartCoupler
 {
     internal const int Shortest = 2;
-    internal const int Longest = 32;
     private const string Messages = "create.minecart_coupling.";
     private const int LongestTrain = 1000;
 
@@ -22,7 +22,7 @@ internal static class CartCoupler
         if (length < Shortest && player == null)
             return false;
         length = System.Math.Max(length, Shortest);
-        string problem = length > Longest ? "too_far" : FindProblem(first, second);
+        string problem = length > ContraptionSettings.LongestCoupling.Value ? "too_far" : FindProblem(first, second);
         if (problem != null)
         {
             Tell(player, problem);

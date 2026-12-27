@@ -1,6 +1,7 @@
 using Arc.Api.Entity.Event;
 using Arc.Api.Event.Player;
 using ArcCreate.Equipment.Backtanks;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Entities.Damage;
 using ConsolesForever.Entities.Players;
 using ConsolesForever.Items;
@@ -10,7 +11,6 @@ namespace ArcCreate.Equipment.Grips;
 public sealed class ExtendoGripItem : Item, IAirTool
 {
     private const int Durability = 200;
-    private const int Actions = 1000;
     private const double SingleReach = 3.0;
     private const double DoubleReach = 5.0;
     private const double CreativeReach = 5.0;
@@ -26,7 +26,7 @@ public sealed class ExtendoGripItem : Item, IAirTool
 
     internal static Item Grip { get; private set; }
 
-    public int UsesPerTank => Actions;
+    public int UsesPerTank => EquipmentSettings.GripActions.Value;
 
     internal static void Register()
     {

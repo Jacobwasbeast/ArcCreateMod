@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using ArcCreate.Advancements;
 using ArcCreate.Belts;
 using ArcCreate.Processing;
+using ArcCreate.Settings.Server;
 using ArcCreate.Trains.Tracks;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Core;
@@ -97,8 +98,9 @@ public sealed class PressBlockEntity : BasinMachineBlockEntity, IBeltProcessor
         if (recipe == null)
             return false;
         _pressed.Add(stack.Copy());
-        recipe.Apply(1, Level.Random, results);
-        stack.Shrink(1);
+        int count = GetPressedCount(stack);
+        recipe.Apply(count, Level.Random, results);
+        stack.Shrink(count);
         Award(results);
         RequestSync();
         return true;
@@ -225,6 +227,11 @@ public sealed class PressBlockEntity : BasinMachineBlockEntity, IBeltProcessor
             _pressed.Clear();
     }
 
+    private int GetPressedCount(ItemInstance stack)
+    {
+        return WorldRules.IsOn(Level, WorldRules.PressesStacks) ? stack.GetCount() : 1;
+    }
+
     private void Award(List<ItemInstance> results)
     {
         AndesiteAdvancements.Press.AwardTo(this);
@@ -245,12 +252,13 @@ public sealed class PressBlockEntity : BasinMachineBlockEntity, IBeltProcessor
         _untilScan = 0;
         ItemInstance stack = target.GetItem().Copy();
         _pressed.Add(stack.Copy());
+        int count = GetPressedCount(stack);
         var results = new List<ItemInstance>();
-        ProcessingRecipes.Pressing.Find(stack).Apply(1, Level.Random, results);
+        ProcessingRecipes.Pressing.Find(stack).Apply(count, Level.Random, results);
         foreach (ItemInstance result in results)
             Drop(target, result);
         Award(results);
-        stack.Shrink(1);
+        stack.Shrink(count);
         if (stack.IsEmpty())
             target.Remove();
         else

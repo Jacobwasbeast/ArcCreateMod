@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using ArcCreate.Contraptions.Movement;
 using ArcCreate.Kinetics;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.Building;
 using ConsolesForever.Blocks.States;
@@ -64,16 +65,18 @@ internal static class StructureMover
         if (level.IsOutsideBuildHeight(pos) || contraption.MergesIntoWorld(level, pos, state))
             return;
         BlockState replaced = level.GetBlockState(pos);
+        bool drops = WorldRules.IsOn(level, WorldRules.DropsReplacedBlocks);
         if (replaced.GetBlock().IsIndestructible() || transform.IsTilted && state.GetBlock() is DoorBlock ||
             Collision.Exists(level, pos) && !HasCollision(level, pos, state))
         {
             level.LevelEvent(LevelEvent.ParticlesDestroyBlock, pos, Block.GetStateId(state));
-            state.GetBlock().SpawnResources(level, pos, state, 0);
+            if (drops)
+                state.GetBlock().SpawnResources(level, pos, state, 0);
             contraption.Storage.DropContents(level, block.Pos, pos);
             return;
         }
 
-        level.DestroyBlock(pos, true);
+        level.DestroyBlock(pos, drops);
         level.SetBlock(pos, state, (int)UpdateFlag.All, false);
         if (level.GetBlockEntity(pos) is not { } entity)
             return;

@@ -39,7 +39,7 @@ internal sealed class SchematicSender
         int size = file?.Length ?? 0;
         ClientPlayNetworking.Send(Minecraft.GetInstance().LocalPlayers[pad].PacketListener, SchematicUploads.Begin,
             PacketByteBufs.Create().WriteString(name).WriteVarInt(size));
-        _file = size is > 0 and <= SchematicLimits.LargestFile ? file : null;
+        _file = size > 0 && size <= SchematicLimits.LargestFile ? file : null;
         _sent = 0;
     }
 

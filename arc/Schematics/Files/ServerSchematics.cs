@@ -5,6 +5,7 @@ using Arc.Api.Networking;
 using ArcCreate.Schematics.Printing;
 using ArcCreate.Schematics.Table;
 using ArcCreate.Schematics.Templates;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Server.Players;
 
 namespace ArcCreate.Schematics.Files;
@@ -46,7 +47,7 @@ internal static class ServerSchematics
 
     internal static SchematicKey Keep(string owner, string file, byte[] content)
     {
-        SchematicFolder.UploadedBy(owner).Keep(file, content, SchematicLimits.MostKept);
+        SchematicFolder.UploadedBy(owner).Keep(file, content, SchematicSettings.MostKept.Value);
         return SchematicKey.Of(owner, file, content);
     }
 
@@ -55,7 +56,8 @@ internal static class ServerSchematics
         foreach (SchematicSending sending in s_sendings)
             if (sending.IsFor(player, key))
                 return;
-        if (SchematicFolder.UploadedBy(key.Owner).Read(key.File) is { Length: <= SchematicLimits.LargestFile } file)
+        if (SchematicFolder.UploadedBy(key.Owner).Read(key.File) is { } file &&
+            file.Length <= SchematicLimits.LargestFile)
             s_sendings.Add(new SchematicSending(player, key, file));
         else
             ServerPlayNetworking.Send(player, SchematicPackets.Piece,

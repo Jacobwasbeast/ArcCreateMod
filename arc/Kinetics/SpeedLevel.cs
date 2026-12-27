@@ -1,12 +1,11 @@
 using System;
 using ArcCreate.Equipment.Goggles.Info;
+using ArcCreate.Settings.Server;
 
 namespace ArcCreate.Kinetics;
 
 internal sealed class SpeedLevel
 {
-    internal const float MediumSpeed = 30.0f;
-    internal const float FastSpeed = 100.0f;
     private const int ParticleSpeedPerBar = 10;
 
     private static readonly SpeedLevel s_none = new("none", 0, 0x000000, InfoColour.DarkGrey);
@@ -32,9 +31,9 @@ internal sealed class SpeedLevel
     internal static SpeedLevel Of(float speed)
     {
         speed = Math.Abs(speed);
-        if (speed >= FastSpeed)
+        if (speed >= KineticSettings.FastSpeed.Value)
             return s_fast;
-        if (speed >= MediumSpeed)
+        if (speed >= KineticSettings.MediumSpeed.Value)
             return s_medium;
         return speed >= 1.0f ? s_slow : s_none;
     }

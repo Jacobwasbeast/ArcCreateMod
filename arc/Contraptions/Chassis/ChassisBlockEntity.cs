@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using ArcCreate.Contraptions.Movement;
 using ArcCreate.Logistics.Filters;
 using ArcCreate.Settings;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
@@ -11,15 +12,13 @@ namespace ArcCreate.Contraptions.Chassis;
 
 public abstract class ChassisBlockEntity : BlockEntity, INumberedGroup
 {
-    protected const int FurthestReach = 16;
-
     private const float SlotDepth = 15.5f;
 
     private readonly NumberSetting _reach;
 
     private protected ChassisBlockEntity(NumberRange range)
     {
-        _reach = new NumberSetting(range, FurthestReach / 2);
+        _reach = new NumberSetting(range, ContraptionSettings.ChassisReach.Value / 2);
     }
 
     NumberSetting INumbered.Number => _reach;

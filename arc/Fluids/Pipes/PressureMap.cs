@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
 using ConsolesForever.Levels;
@@ -29,7 +30,7 @@ internal sealed class PressureMap
 
     internal void Apply(float pressure)
     {
-        var used = new int[PipePropagator.Range + 1];
+        var used = new int[FluidSettings.PumpRange.Value + 1];
         foreach (PressureNode node in _nodes.Values)
             used[node.Distance] += node.UsedSides;
         foreach (PressureNode node in _nodes.Values)
@@ -73,7 +74,7 @@ internal sealed class PressureMap
                     !PipeSearch.IsOpenAt(_level.GetBlockState(next), back) ||
                     _level.GetBlockEntity(next) is PumpBlockEntity)
                     continue;
-                if (node.Distance + 1 >= PipePropagator.Range)
+                if (node.Distance + 1 >= FluidSettings.PumpRange.Value)
                 {
                     node.AddTarget(side, _pulls);
                     continue;

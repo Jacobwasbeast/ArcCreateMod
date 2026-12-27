@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Arc.Api.Attachments;
 using Arc.Api.Event.Lifecycle;
 using Arc.Api.Util;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Core;
 using ConsolesForever.Entities.Players;
 using ConsolesForever.Levels;
@@ -12,7 +13,6 @@ namespace ArcCreate.Equipment.Toolboxes;
 
 internal static class Toolbelts
 {
-    private const double Range = 10.0;
     private const int CheckInterval = 20;
     private const int ChunkBits = 4;
 
@@ -30,7 +30,11 @@ internal static class Toolbelts
 
     internal static ToolbeltLink FindLink(Player player, int hotbarSlot) => Of(player)?[hotbarSlot];
 
-    internal static bool IsNear(Player player, BlockPos pos) => GetDistance(player, pos) < Range * Range;
+    internal static bool IsNear(Player player, BlockPos pos)
+    {
+        int range = EquipmentSettings.ToolboxRange.Value;
+        return GetDistance(player, pos) < range * range;
+    }
 
     internal static void Publish(Player player, Toolbelt belt)
     {
@@ -61,7 +65,7 @@ internal static class Toolbelts
     internal static void FindNearby(Player player, List<ToolboxBlockEntity> found, int most)
     {
         found.Clear();
-        int range = (int)Range;
+        int range = EquipmentSettings.ToolboxRange.Value;
         BlockPos middle = new(player.X, player.Y, player.Z);
         for (int x = middle.X - range >> ChunkBits; x <= middle.X + range >> ChunkBits; x++)
             for (int z = middle.Z - range >> ChunkBits; z <= middle.Z + range >> ChunkBits; z++)

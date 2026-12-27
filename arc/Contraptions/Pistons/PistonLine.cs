@@ -1,3 +1,4 @@
+using ArcCreate.Settings.Server;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
 using ConsolesForever.Levels;
@@ -6,7 +7,6 @@ namespace ArcCreate.Contraptions.Pistons;
 
 internal static class PistonLine
 {
-    internal const int MostPoles = 64;
 
     internal static bool IsPole(BlockState state, DirectionAxis axis)
     {
@@ -70,7 +70,7 @@ internal static class PistonLine
     private static BlockPos FindEnd(Level level, BlockPos from, Direction towards)
     {
         BlockPos pos = from.Relative(towards);
-        for (int i = 1; i < MostPoles && IsPole(level.GetBlockState(pos), towards.Axis); i++)
+        for (int i = 1; i < ContraptionSettings.MostPoles.Value && IsPole(level.GetBlockState(pos), towards.Axis); i++)
             pos = pos.Relative(towards);
         return pos;
     }

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.Liquids;
 using ConsolesForever.Blocks.States;
@@ -9,7 +10,6 @@ namespace ArcCreate.Fluids.Pipes;
 
 internal static class PipePropagator
 {
-    internal const int Range = 16;
     private const int UpdateDelay = 1;
 
     internal static void Schedule(Level level, BlockPos pos, Block block)
@@ -52,7 +52,7 @@ internal static class PipePropagator
                     continue;
                 if (level.GetBlockEntity(next) is PumpBlockEntity pump)
                     pumps.Add((pump, back));
-                else if (distance < Range || beyond.HasPressure)
+                else if (distance < FluidSettings.PumpRange.Value || beyond.HasPressure)
                     frontier.Enqueue((next, distance + 1));
             }
         }

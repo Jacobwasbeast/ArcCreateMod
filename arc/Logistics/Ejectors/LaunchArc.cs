@@ -1,4 +1,5 @@
 using System;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Core;
 using ConsolesForever.Entities;
 
@@ -6,7 +7,6 @@ namespace ArcCreate.Logistics.Ejectors;
 
 internal sealed class LaunchArc
 {
-    internal const int Farthest = 32;
     private const double AcrossDrag = 0.91;
     private const double UprightDrag = 0.98;
     private const double FallPerTick = 0.0784;
@@ -45,7 +45,8 @@ internal sealed class LaunchArc
 
     internal static LaunchArc Limited(int distance, int rise)
     {
-        return new LaunchArc(Math.Clamp(distance, 1, Farthest), Math.Clamp(rise, -Farthest, Farthest));
+        int farthest = KineticSettings.FarthestLaunch.Value;
+        return new LaunchArc(Math.Clamp(distance, 1, Math.Max(farthest, 1)), Math.Clamp(rise, -farthest, farthest));
     }
 
     internal void Launch(Entity entity, Direction facing)

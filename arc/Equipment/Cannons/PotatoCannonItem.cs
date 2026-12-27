@@ -2,6 +2,7 @@ using System;
 using ArcCreate.Contraptions.Geometry;
 using ArcCreate.Equipment.Backtanks;
 using ArcCreate.Equipment.Gadgets;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
 using ConsolesForever.Entities.Players;
@@ -15,7 +16,6 @@ namespace ArcCreate.Equipment.Cannons;
 public sealed class PotatoCannonItem : Item, IAirTool, ISteadyTool
 {
     private const int Durability = 100;
-    private const int Shots = 200;
     private const int EnchantmentValue = 1;
     private const double Speed = 2.0;
     private const double SpraySpread = 0.1;
@@ -37,7 +37,7 @@ public sealed class PotatoCannonItem : Item, IAirTool, ISteadyTool
         SetMaxDamage(Durability);
     }
 
-    public int UsesPerTank => Shots;
+    public int UsesPerTank => EquipmentSettings.CannonShots.Value;
 
     internal static ItemInstance FindAmmo(Player player)
     {

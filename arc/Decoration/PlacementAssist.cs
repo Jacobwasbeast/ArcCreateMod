@@ -9,7 +9,6 @@ namespace ArcCreate.Decoration;
 
 internal static class PlacementAssist
 {
-    internal const int Range = 12;
 
     internal static bool Place(Player player, Level level, InteractionHand hand, BlockPos last, Direction direction)
     {

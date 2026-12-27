@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Items;
 using ConsolesForever.Items.Recipes;
 
@@ -12,8 +13,8 @@ internal static class CraftingConversion
 
     internal static ProcessingRecipe ToMixing(Recipe recipe)
     {
-        if (recipe is not ShapelessRecipe shapeless || shapeless.Ingredients.Count < 2 || IsManual(recipe) ||
-            IsSquare(shapeless.Ingredients))
+        if (!RecipeSettings.MixesShapeless.IsOn || recipe is not ShapelessRecipe shapeless ||
+            shapeless.Ingredients.Count < 2 || IsManual(recipe) || IsSquare(shapeless.Ingredients))
             return null;
         return ProcessingRecipe.FromCrafting(shapeless.Ingredients, shapeless.ResultItem);
     }
@@ -26,7 +27,7 @@ internal static class CraftingConversion
             ShapelessRecipe shapeless => shapeless.Ingredients,
             _ => null
         };
-        if (ingredients == null || IsManual(recipe) || !IsSquare(ingredients))
+        if (!RecipeSettings.PressesSquares.IsOn || ingredients == null || IsManual(recipe) || !IsSquare(ingredients))
             return null;
         return ProcessingRecipe.FromCrafting(ingredients, recipe.GetResultItem());
     }

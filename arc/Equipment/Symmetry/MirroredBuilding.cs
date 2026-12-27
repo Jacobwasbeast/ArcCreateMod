@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Arc.Api.Event.Player;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
@@ -12,7 +13,6 @@ namespace ArcCreate.Equipment.Symmetry;
 
 internal static class MirroredBuilding
 {
-    private const double Range = 50.0;
 
     [ThreadStatic] private static bool t_isWorking;
 
@@ -40,12 +40,13 @@ internal static class MirroredBuilding
         t_isWorking = true;
         try
         {
+            int range = EquipmentSettings.SymmetryRange.Value;
             for (uint slot = 0; slot < Inventory.GetSelectionSize(); slot++)
             {
                 ItemInstance stack = player.Inventory.GetItem(slot);
                 if (!stack.IsEmpty() && stack.GetItem() == SymmetryWandItem.Wand &&
                     PlacedMirror.Of(stack) is { IsEnabled: true } mirror &&
-                    mirror.Pos.DistSqr(pos) <= Range * Range)
+                    mirror.Pos.DistSqr(pos) <= range * range)
                     work(mirror);
             }
         }

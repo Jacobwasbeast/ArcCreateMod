@@ -3,6 +3,7 @@ using Arc.Api.BlockEntities;
 using Arc.Api.Util;
 using ArcCreate.Equipment.Goggles.Info;
 using ArcCreate.Ponder.Levels;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
@@ -24,7 +25,6 @@ public abstract class KineticBlockEntity : BlockEntity, IBlockEntityClientSerial
     private const string AddedStressTag = "AddedStress";
     private const string AddedCapacityTag = "AddedCapacity";
     private const string OverstressedTag = "Overstressed";
-    private const int CheckInterval = 60;
     private const int FlickerPerChange = 5;
 
     private readonly StressFlash _stressFlash = new();
@@ -60,17 +60,14 @@ public abstract class KineticBlockEntity : BlockEntity, IBlockEntityClientSerial
     protected float NetworkCapacity => _networkCapacity;
     protected float NetworkStress => _networkStress;
 
+    private bool IsOverloaded =>
+        _networkCapacity < _networkStress && WorldRules.IsOn(Level, WorldRules.Stress);
+
     internal KineticNetwork Network
     {
         get
         {
-            if (_savedNetwork is long id)
-            {
-                _savedNetwork = null;
-                _network = KineticNetworks.GetOrCreate(Level, id);
-                _network.Restore(this, _networkCapacity, _networkStress, _networkSize);
-            }
-
+            RestoreNetwork();
             return _network;
         }
     }
@@ -146,6 +143,7 @@ public abstract class KineticBlockEntity : BlockEntity, IBlockEntityClientSerial
 
     private bool TickRotation()
     {
+        RestoreNetwork();
         if (_connectNeeded)
         {
             _connectNeeded = false;
@@ -156,7 +154,7 @@ public abstract class KineticBlockEntity : BlockEntity, IBlockEntityClientSerial
 
         if (_untilCheck-- <= 0)
         {
-            _untilCheck = CheckInterval;
+            _untilCheck = KineticSettings.CheckInterval.Value;
             CheckSource();
         }
 
@@ -273,6 +271,24 @@ public abstract class KineticBlockEntity : BlockEntity, IBlockEntityClientSerial
             _capacity = GetCapacity(block);
     }
 
+    private void RestoreNetwork()
+    {
+        if (_savedNetwork is not long id)
+            return;
+        _savedNetwork = null;
+        _network = KineticNetworks.GetOrCreate(Level, id);
+        _network.Restore(this, _networkCapacity, _networkStress, _networkSize);
+        SetOverstressed(IsOverloaded);
+        if (GetState().GetBlock() is not KineticBlock block)
+            return;
+        float capacity = GetCapacity(block);
+        if (_impact == block.StressImpact && _capacity == capacity)
+            return;
+        _impact = block.StressImpact;
+        _capacity = capacity;
+        MarkNetworkChanged();
+    }
+
     internal void MarkNetworkChanged() => _networkChanged = true;
 
     internal void Follow(float capacity, float stress, int size)
@@ -281,7 +297,7 @@ public abstract class KineticBlockEntity : BlockEntity, IBlockEntityClientSerial
         _networkStress = stress;
         _networkSize = size;
         MarkUnsaved();
-        SetOverstressed(capacity < stress);
+        SetOverstressed(IsOverloaded);
         OnNetworkChanged();
     }
 

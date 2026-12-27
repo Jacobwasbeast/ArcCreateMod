@@ -1,11 +1,10 @@
+using ArcCreate.Settings.Server;
+
 namespace ArcCreate.Schematics.Files;
 
 internal static class SchematicLimits
 {
-    internal const int MostKept = 10;
     internal const int BytesPerKilobyte = 1000;
-    internal const int LargestKilobytes = 256;
-    internal const int LargestFile = LargestKilobytes * BytesPerKilobyte;
     internal const int LargestPiece = 4096;
     internal const int LargestUnpacked = 64 * 1024 * 1024;
     internal const int MostData = 8 * 1024 * 1024;
@@ -13,4 +12,6 @@ internal static class SchematicLimits
     internal const int LongestSide = 1024;
     internal const int MostEntities = 1024;
     internal const int LongestName = 64;
+
+    internal static int LargestFile => SchematicSettings.LargestKilobytes.Value * BytesPerKilobyte;
 }

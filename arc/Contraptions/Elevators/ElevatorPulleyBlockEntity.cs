@@ -4,6 +4,7 @@ using ArcCreate.Advancements;
 using ArcCreate.Contraptions.Geometry;
 using ArcCreate.Contraptions.Pulleys;
 using ArcCreate.Kinetics;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
@@ -32,7 +33,7 @@ public sealed class ElevatorPulleyBlockEntity : KineticBlockEntity, IAssembler, 
     private const int SyncInterval = 3;
     private const int ReportInterval = 10;
     private const int LowestCell = 1;
-    private const double ViewDistance = RopeLine.MostRope * (double)RopeLine.MostRope;
+    private const double ViewDistance = 384.0 * 384.0;
 
     private readonly PulleyGroup _group = new();
     private bool _startsNextTick;
@@ -57,7 +58,7 @@ public sealed class ElevatorPulleyBlockEntity : KineticBlockEntity, IAssembler, 
     internal bool IsRunning { get; private set; }
     internal ControlledContraptionEntity Moved { get; private set; }
 
-    private int Range => Math.Clamp(Pos.Y - LowestCell, 0, RopeLine.MostRope);
+    private int Range => Math.Clamp(Pos.Y - LowestCell, 0, ContraptionSettings.LongestRope.Value);
 
     private ElevatorContraption Cabin => Moved?.Contraption as ElevatorContraption;
 

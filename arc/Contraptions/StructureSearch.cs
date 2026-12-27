@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using ArcCreate.Contraptions.Glue;
 using ArcCreate.Contraptions.Movement;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
@@ -10,7 +11,6 @@ namespace ArcCreate.Contraptions;
 
 public sealed class StructureSearch
 {
-    internal const int MaxBlocks = 2048;
 
     private readonly Contraption _contraption;
     private readonly GlueLookup _glue;
@@ -78,8 +78,8 @@ public sealed class StructureSearch
         foreach (Direction side in Direction.Values)
             VisitNeighbour(pos, state, movement, side);
         _contraption.AddBlock(Level, pos);
-        if (_contraption.Blocks.Count > MaxBlocks)
-            throw new AssemblyException("structureTooLarge", MaxBlocks.ToString());
+        if (_contraption.Blocks.Count > ContraptionSettings.MostBlocks.Value)
+            throw new AssemblyException("structureTooLarge", ContraptionSettings.MostBlocks.Value.ToString());
     }
 
     private void VisitNeighbour(BlockPos pos, BlockState state, BlockMovement movement, Direction side)

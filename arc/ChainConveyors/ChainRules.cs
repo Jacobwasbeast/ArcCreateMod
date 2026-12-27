@@ -1,4 +1,5 @@
 using System;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Core;
 using ConsolesForever.Entities.Players;
 using ConsolesForever.Levels;
@@ -7,7 +8,6 @@ namespace ArcCreate.ChainConveyors;
 
 internal static class ChainRules
 {
-    internal const int LongestLink = 32;
     internal const string FullKey = KeyStart + "cannot_add_more_connections";
     internal const string NotEnoughKey = KeyStart + "not_enough_chains";
     internal const string ClearedKey = KeyStart + "selection_cleared";
@@ -20,7 +20,8 @@ internal static class ChainRules
     internal static string FindProblem(Level level, Player player, BlockPos first, BlockPos second)
     {
         double distance = first.DistSqr(second);
-        if (distance >= LongestLink * LongestLink)
+        int longest = KineticSettings.LongestChain.Value;
+        if (distance >= longest * longest)
             return KeyStart + "too_far";
         if (distance < ShortestLink * ShortestLink)
             return KeyStart + "too_close";

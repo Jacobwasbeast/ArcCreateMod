@@ -1,6 +1,7 @@
 using System;
 using ArcCreate.Advancements;
 using ArcCreate.Kinetics;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
@@ -101,7 +102,7 @@ public sealed class CrushingWheelBlock : AxisKineticBlock
             level.SetBlockAndUpdate(between, wanted);
         if (isRunning)
             BrassAdvancements.CrushingWheel.AwardTo(wheel);
-        if (isRunning && Math.Abs(wheel.Speed) >= RotationPropagator.MaxSpeed)
+        if (isRunning && Math.Abs(wheel.Speed) >= KineticSettings.FastestSpeed.Value)
             BrassAdvancements.FastestCrusher.AwardTo(wheel);
         if (level.GetBlockEntity(between) is CrusherBlockEntity crusher)
             crusher.SetWheelSpeed(isRunning ? wheel.Speed : 0.0f);

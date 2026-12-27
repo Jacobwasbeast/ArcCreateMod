@@ -7,8 +7,6 @@ namespace ArcCreate.Belts;
 
 internal sealed class BeltPath
 {
-    internal const int MaxLength = 20;
-
     internal BeltPath(BlockState state)
     {
         Facing = HorizontalKineticBlock.FacingOf(state);

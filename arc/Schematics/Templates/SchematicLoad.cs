@@ -31,7 +31,7 @@ internal sealed class SchematicLoad
     {
         try
         {
-            if (_read() is { Length: <= SchematicLimits.LargestFile } file)
+            if (_read() is { } file && file.Length <= SchematicLimits.LargestFile)
                 _template = SchematicReader.Read(file);
         }
         catch (Exception error) when (error is IOException or InvalidDataException or InvalidCastException

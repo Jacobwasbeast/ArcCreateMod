@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Arc.Api.Transfer;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Core;
 using ConsolesForever.Items;
 using ConsolesForever.Menus.Containers;
@@ -14,7 +15,7 @@ internal sealed class VaultContents : JoinedInventory, IWorldlyContainer
     private int[] _slots;
 
     internal VaultContents(List<CountedInventory> parts, bool isComplete)
-        : base(VaultBlock.ContainerName, parts, VaultBlock.Slots)
+        : base(VaultBlock.ContainerName, parts, LogisticsSettings.VaultSlots.Value)
     {
         IsCurrent = isComplete;
         Storage = new CountedStorage(parts);

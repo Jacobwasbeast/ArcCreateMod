@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using ArcCreate.Contraptions.Linear;
 using ArcCreate.Contraptions.Movement;
 using ArcCreate.Kinetics;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.Decoration;
 using ConsolesForever.Blocks.States;
@@ -122,8 +123,8 @@ internal sealed class PistonContraption : TranslatingContraption
 
     private static void CheckLength(int poles)
     {
-        if (poles > PistonLine.MostPoles)
-            throw new AssemblyException("tooManyPistonPoles", PistonLine.MostPoles.ToString());
+        if (poles > ContraptionSettings.MostPoles.Value)
+            throw new AssemblyException("tooManyPistonPoles", ContraptionSettings.MostPoles.Value.ToString());
     }
 
     private static AABB CellOf(BlockPos pos) => new(pos.X, pos.Y, pos.Z, pos.X + 1.0, pos.Y + 1.0, pos.Z + 1.0);

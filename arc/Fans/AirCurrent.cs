@@ -14,7 +14,6 @@ namespace ArcCreate.Fans;
 internal sealed class AirCurrent
 {
     private const float ShortestReach = 0.25f;
-    private const float ParticleChance = 0.5f;
     private const int SearchInterval = 5;
     private const float Push = 512.0f;
     private const float SneakingPush = 4096.0f;
@@ -35,6 +34,8 @@ internal sealed class AirCurrent
 
     internal float Reach { get; private set; }
     internal Direction Direction { get; private set; }
+    internal static Func<float> FindParticleChance { get; set; }
+
     internal bool IsPushing { get; private set; }
     internal Direction Flow => IsPushing ? Direction : Direction.GetOpposite();
 
@@ -62,7 +63,7 @@ internal sealed class AirCurrent
         if (_bounds == null)
             return;
         Level level = _fan.Level;
-        if (level.IsClientSide && level.Random.NextFloat() < ParticleChance)
+        if (level.IsClientSide && level.Random.NextFloat() < FindParticleChance())
             Show(level);
         foreach ((BlockEntity entity, IAirTarget target, AirTreatment treatment) in _targets)
             if (!entity.IsRemoved() && target.Treat(treatment))

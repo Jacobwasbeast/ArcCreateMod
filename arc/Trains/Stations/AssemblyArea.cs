@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using ArcCreate.Contraptions.Geometry;
+using ArcCreate.Settings.Server;
 using ArcCreate.Trains.Bogeys;
 using ArcCreate.Trains.Targets;
 using ArcCreate.Trains.Tracks;
@@ -11,8 +12,6 @@ namespace ArcCreate.Trains.Stations;
 
 internal sealed class AssemblyArea
 {
-    private const int LongestTrain = 128;
-    private const int MostBogeys = 20;
     private const int LeastGap = 3;
 
     private readonly List<int> _bogeys = new();
@@ -69,9 +68,10 @@ internal sealed class AssemblyArea
 
     private void Measure(Level level, BlockState state)
     {
-        while (Length < LongestTrain && level.GetBlockState(GetTrack(Length)) == state)
+        while (Length < TrainSettings.LongestTrain.Value && level.GetBlockState(GetTrack(Length)) == state)
         {
-            if (_bogeys.Count < MostBogeys && level.GetBlockState(GetBogey(Length)).GetBlock() is BogeyBlock)
+            if (_bogeys.Count < TrainSettings.MostBogeys.Value &&
+                level.GetBlockState(GetBogey(Length)).GetBlock() is BogeyBlock)
                 _bogeys.Add(Length);
             Length++;
         }

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
@@ -48,7 +49,8 @@ public sealed class SeatBlock : BoxedBlock
 
     internal static bool CanSeat(Entity entity)
     {
-        return entity is LivingEntity and not Shulker and not Player;
+        return entity is LivingEntity and not Shulker and not Player &&
+               (entity is not IEnemy || WorldRules.IsOn(entity.Level, WorldRules.SeatsMonsters));
     }
 
     internal static void Seat(Level level, BlockPos pos, Entity entity)

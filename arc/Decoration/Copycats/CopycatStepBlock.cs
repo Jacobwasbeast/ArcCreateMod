@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using ArcCreate.Logistics;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.Building;
 using ConsolesForever.Blocks.States;
@@ -109,19 +110,20 @@ public sealed class CopycatStepBlock : CopycatBlock
         float hitX, float hitY, float hitZ)
     {
         DirectionAxis along = FacingOf(state).GetClockWise().Axis;
+        int longest = EquipmentSettings.AssistRange.Value;
         foreach (Direction side in PlacementAssist.SortByDistance(hitX, hitY, hitZ))
         {
             if (side.Axis != along)
                 continue;
             BlockPos last = pos;
             int count = 0;
-            while (count < PlacementAssist.Range && IsAlike(state, level.GetBlockState(last.Relative(side))))
+            while (count < longest && IsAlike(state, level.GetBlockState(last.Relative(side))))
             {
                 last = last.Relative(side);
                 count++;
             }
 
-            if (count < PlacementAssist.Range && level.GetBlockState(last.Relative(side)).GetMaterial().IsReplaceable())
+            if (count < longest && level.GetBlockState(last.Relative(side)).GetMaterial().IsReplaceable())
                 return PlaceAlike(level, state, player, hand, last, side);
         }
 

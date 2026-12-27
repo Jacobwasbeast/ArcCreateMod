@@ -2,8 +2,8 @@ using System;
 using System.Collections.Generic;
 using ArcCreate.Kinetics;
 using ArcCreate.Relays;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Blocks;
-using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
 using ConsolesForever.Levels;
@@ -21,11 +21,11 @@ internal static class BeltChain
     {
         var path = new BeltPath(level.GetBlockState(pos));
         BlockPos start = pos;
-        for (int i = 0; i < BeltPath.MaxLength && !IsPart(level, start, path, BeltPart.Start); i++)
+        for (int i = 0; i < KineticSettings.LongestBelt.Value && !IsPart(level, start, path, BeltPart.Start); i++)
             start -= path.Step;
         var segments = new List<BeltBlockEntity>();
         BlockPos at = start;
-        for (int i = 0; i < BeltPath.MaxLength; i++, at += path.Step)
+        for (int i = 0; i < KineticSettings.LongestBelt.Value; i++, at += path.Step)
         {
             if (!level.HasChunkAt(at))
                 return false;
@@ -62,7 +62,8 @@ internal static class BeltChain
 
     internal static bool CanBuild(Level level, BlockPos first, BlockPos second)
     {
-        if (first == second || first.DistSqr(second) >= BeltPath.MaxLength * BeltPath.MaxLength ||
+        int longest = KineticSettings.LongestBelt.Value;
+        if (first == second || first.DistSqr(second) >= longest * longest ||
             !IsShaft(level, first) || !IsShaft(level, second))
             return false;
         DirectionAxis axis = AxisOf(level.GetBlockState(first));

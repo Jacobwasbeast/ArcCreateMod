@@ -1,4 +1,5 @@
 using ArcCreate.Fans.Treatments;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Items;
 using ConsolesForever.Nbt;
 
@@ -8,7 +9,6 @@ internal sealed class AirProgress
 {
     private const string TypeTag = "Type";
     private const string TimeTag = "Time";
-    private const int TicksPerStage = 150;
     private const int ItemsPerStage = 16;
     private const int Done = -1;
 
@@ -24,7 +24,9 @@ internal sealed class AirProgress
     internal static AirProgress Start(AirTreatment treatment, ItemInstance stack)
     {
         return new AirProgress(treatment,
-            treatment.Accepts(stack) ? TicksPerStage * ((stack.GetCount() - 1) / ItemsPerStage + 1) : Done);
+            treatment.Accepts(stack)
+                ? KineticSettings.FanTreatmentTicks.Value * ((stack.GetCount() - 1) / ItemsPerStage + 1)
+                : Done);
     }
 
     internal static AirProgress Finished(AirTreatment treatment) => new(treatment, Done);

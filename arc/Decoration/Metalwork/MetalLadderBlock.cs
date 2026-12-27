@@ -1,3 +1,4 @@
+using ArcCreate.Settings.Server;
 using ArcCreate.Wrenches;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.Decoration;
@@ -50,7 +51,7 @@ public sealed class MetalLadderBlock : LadderBlock, IWrenchable
             return false;
         Direction along = player.XRot < 0.0f ? Direction.UP : Direction.Down;
         BlockPos last = pos;
-        for (int count = 0; count < PlacementAssist.Range; count++)
+        for (int count = 0; count < EquipmentSettings.AssistRange.Value; count++)
         {
             BlockPos next = last.Relative(along);
             BlockState beside = level.GetBlockState(next);

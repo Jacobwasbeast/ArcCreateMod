@@ -6,6 +6,7 @@ using ArcCreate.Breaking;
 using ArcCreate.Machines;
 using ArcCreate.Packages;
 using ArcCreate.Processing;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Blocks;
 using ConsolesForever.Core;
 using ConsolesForever.Entities.Players;
@@ -30,6 +31,7 @@ internal sealed class SawTable
     private const float ExitDuration = 20.0f;
     private const int UsualDuration = 50;
     private const int StackPerDuration = 5;
+    private const int LargestStack = 64;
     private const float SpeedDivisor = 24.0f;
     private const float FastestStep = 128.0f;
     private const double Reach = 0.5;
@@ -56,7 +58,7 @@ internal sealed class SawTable
     {
         _saw = saw;
         Inventory = new ProcessingInventory("block.create.mechanical_saw", _ => saw.CanProcess && Inventory.IsEmpty(),
-            saw.MarkChanged, 1);
+            saw.MarkChanged, () => WorldRules.IsOn(saw.Level, WorldRules.CutsStacks) ? LargestStack : 1);
     }
 
     internal ProcessingInventory Inventory { get; }

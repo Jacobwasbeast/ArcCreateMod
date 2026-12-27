@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using ArcCreate.Contraptions.Movement;
 using ArcCreate.Settings;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
 
@@ -9,7 +10,10 @@ namespace ArcCreate.Contraptions.Chassis;
 public sealed class LinearChassisBlockEntity : ChassisBlockEntity
 {
     private static readonly NumberRange s_range =
-        new("create.contraptions.chassis.range", CreateChassis.BlocksUnit, FurthestReach) { CopyKey = CopyKeys.Reach };
+        new("create.contraptions.chassis.range", CreateChassis.BlocksUnit, ContraptionSettings.ChassisReach)
+        {
+            CopyKey = CopyKeys.Reach
+        };
 
     public LinearChassisBlockEntity() : base(s_range)
     {

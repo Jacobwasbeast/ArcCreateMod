@@ -2,6 +2,7 @@ using System;
 using ArcCreate.Equipment.Goggles.Info;
 using ArcCreate.Kinetics;
 using ArcCreate.Relays;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Blocks.BlockEntities;
 
 namespace ArcCreate.Gauges;
@@ -33,12 +34,12 @@ public sealed class SpeedometerBlockEntity : GaugeBlockEntity
 
     private static float GetTarget(float speed)
     {
-        if (speed < SpeedLevel.MediumSpeed)
-            return speed / SpeedLevel.MediumSpeed * MediumTarget;
-        if (speed < SpeedLevel.FastSpeed)
-            return MediumTarget + (speed - SpeedLevel.MediumSpeed) /
-                (SpeedLevel.FastSpeed - SpeedLevel.MediumSpeed) * (FastTarget - MediumTarget);
-        return FastTarget + (speed - SpeedLevel.FastSpeed) /
-            (RotationPropagator.MaxSpeed - SpeedLevel.FastSpeed) * (FullTarget - FastTarget);
+        if (speed < KineticSettings.MediumSpeed.Value)
+            return speed / KineticSettings.MediumSpeed.Value * MediumTarget;
+        if (speed < KineticSettings.FastSpeed.Value)
+            return MediumTarget + (speed - KineticSettings.MediumSpeed.Value) /
+                (KineticSettings.FastSpeed.Value - KineticSettings.MediumSpeed.Value) * (FastTarget - MediumTarget);
+        return FastTarget + (speed - KineticSettings.FastSpeed.Value) /
+            (KineticSettings.FastestSpeed.Value - KineticSettings.FastSpeed.Value) * (FullTarget - FastTarget);
     }
 }

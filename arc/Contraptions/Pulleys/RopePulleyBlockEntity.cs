@@ -4,6 +4,7 @@ using ArcCreate.Contraptions.Linear;
 using ArcCreate.Contraptions.Movement;
 using ArcCreate.Logistics.Filters;
 using ArcCreate.Redstone.Detectors;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
@@ -17,12 +18,12 @@ public sealed class RopePulleyBlockEntity : LinearMoverBlockEntity, IMovedBlockE
     private const int LowestRope = 1;
     private const float DeepLength = 200.0f;
     private const float HalfTick = 0.5f;
-    private const double ViewDistance = RopeLine.MostRope * (double)RopeLine.MostRope;
+    private const double ViewDistance = 384.0 * 384.0;
 
     private readonly PulleyGroup _group = new();
     private bool _needsContraption;
 
-    protected override int Range => Math.Clamp(Pos.Y - LowestRope, 0, RopeLine.MostRope);
+    protected override int Range => Math.Clamp(Pos.Y - LowestRope, 0, ContraptionSettings.LongestRope.Value);
     protected override int StartOffset => (Moved?.Contraption as PulleyContraption)?.StartLength ?? 0;
     protected override Direction Outward => Direction.Down;
     protected override bool NeedsContraption => _needsContraption;

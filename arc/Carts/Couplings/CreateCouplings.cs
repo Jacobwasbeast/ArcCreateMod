@@ -2,6 +2,7 @@ using Arc.Api.Event.Player;
 using Arc.Api.Networking;
 using Arc.Api.Util;
 using ArcCreate.Settings;
+using ArcCreate.Settings.Server;
 using ArcCreate.Wrenches;
 using ConsolesForever.Core;
 using ConsolesForever.Entities;
@@ -15,8 +16,6 @@ namespace ArcCreate.Carts.Couplings;
 
 internal static class CreateCouplings
 {
-    private const double Reach = 2.0 * CartCoupler.Longest;
-
     internal static Identifier Channel { get; } = new(CreateMod.Id, "couple_carts");
 
     internal static Item Coupling { get; private set; }
@@ -77,8 +76,9 @@ internal static class CreateCouplings
 
     private static Minecart FindNear(Player player, int id)
     {
+        double reach = 2.0 * ContraptionSettings.LongestCoupling.Value;
         return player.Level.GetEntity(id) is Minecart { Removed: false } cart &&
-               cart.DistanceToSqr(player) <= Reach * Reach
+               cart.DistanceToSqr(player) <= reach * reach
             ? cart
             : null;
     }

@@ -1,5 +1,6 @@
 using System;
 using ArcCreate.Notices;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Core;
 using ConsolesForever.Entities;
 using ConsolesForever.Entities.Players;
@@ -12,8 +13,6 @@ namespace ArcCreate.Equipment.Backtanks;
 internal static class AirTank
 {
     internal const string AirTag = "Air";
-    private const int PlainCapacity = 900;
-    private const int CapacityPerLevel = 300;
     private const float LowShare = 0.1f;
     private const float DepletedLevel = 1.0f;
     private const float WarningPitch = 1.25f;
@@ -27,7 +26,7 @@ internal static class AirTank
 
     internal static int GetCapacity(ItemInstance tank)
     {
-        return PlainCapacity + CapacityPerLevel *
+        return EquipmentSettings.BacktankAir.Value + EquipmentSettings.AirPerLevel.Value *
             EnchantmentHelper.GetItemEnchantmentLevel(CreateBacktanks.Capacity, tank);
     }
 
@@ -67,7 +66,8 @@ internal static class AirTank
         ItemInstance tank = FindWorn(player);
         if (tank.IsEmpty())
             return false;
-        Consume(player, tank, Math.Max(PlainCapacity / tool.UsesPerTank, 1));
+        if (tool.UsesPerTank > 0)
+            Consume(player, tank, Math.Max(EquipmentSettings.BacktankAir.Value / tool.UsesPerTank, 1));
         return true;
     }
 

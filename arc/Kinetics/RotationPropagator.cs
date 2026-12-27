@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
@@ -8,7 +9,6 @@ namespace ArcCreate.Kinetics;
 
 internal static class RotationPropagator
 {
-    internal const float MaxSpeed = 256.0f;
     private const int MaxFlicker = 128;
     private const float CycleTolerance = 1.0f / 65536.0f;
     private const float SameSpeed = 1.0e-4f;
@@ -65,7 +65,8 @@ internal static class RotationPropagator
         if (given == 0.0f && received == 0.0f)
             return;
         bool opposed = given * neighbourSpeed < 0.0f;
-        bool tooFast = System.Math.Abs(given) > MaxSpeed || System.Math.Abs(received) > MaxSpeed;
+        bool tooFast = System.Math.Abs(given) > KineticSettings.FastestSpeed.Value ||
+                       System.Math.Abs(received) > KineticSettings.FastestSpeed.Value;
         if (opposed || tooFast || current.Flicker > MaxFlicker)
         {
             current.Level.DestroyBlock(current.Pos, true);

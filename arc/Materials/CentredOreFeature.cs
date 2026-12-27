@@ -1,3 +1,4 @@
+using ArcCreate.Settings.Server;
 using ConsolesForever.Blocks;
 using ConsolesForever.Core;
 using ConsolesForever.Levels;
@@ -16,6 +17,6 @@ public sealed class CentredOreFeature : OreFeature
 
     public override bool Place(Level level, Random random, BlockPos origin)
     {
-        return base.Place(level, random, origin.Offset(-Offset, 0, -Offset));
+        return !TerrainSettings.IsDisabled.IsOn && base.Place(level, random, origin.Offset(-Offset, 0, -Offset));
     }
 }

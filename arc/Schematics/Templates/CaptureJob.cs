@@ -31,7 +31,7 @@ internal sealed class CaptureJob
 
     private void Give(byte[] file)
     {
-        if (file.Length is 0 or > SchematicLimits.LargestFile || !QuillItem.IsHeldBy(_player))
+        if (file.Length == 0 || file.Length > SchematicLimits.LargestFile || !QuillItem.IsHeldBy(_player))
         {
             PlayerNotice.Tell(_player, CaptureJobs.FailedKey);
             return;

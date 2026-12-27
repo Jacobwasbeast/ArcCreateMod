@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Arc.Api.Registries;
 using Arc.Api.Util;
 using ArcCreate.Assemblies;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Items;
 using ConsolesForever.Items.Recipes;
 
@@ -59,8 +60,9 @@ public sealed class RecipeBook
         AssemblyIndex assemblies = AssemblyRecipes.Index;
         RecipeIndex index = _index;
         if (index == null || index.Source != entries || index.CraftingSource != crafting ||
-            index.AssemblySource != assemblies)
-            _index = index = new RecipeIndex(Collect(entries, crafting, assemblies), entries, crafting, assemblies);
+            index.AssemblySource != assemblies || index.Settings != ServerSettings.Revision)
+            _index = index = new RecipeIndex(Collect(entries, crafting, assemblies), entries, crafting, assemblies,
+                ServerSettings.Revision);
         return index;
     }
 

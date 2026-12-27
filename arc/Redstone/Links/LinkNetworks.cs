@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Blocks;
 using ConsolesForever.Levels;
 
@@ -7,7 +8,6 @@ namespace ArcCreate.Redstone.Links;
 
 internal static class LinkNetworks
 {
-    private const double Range = 256.0;
 
     private static readonly Dictionary<Level, Dictionary<FrequencyPair, List<ILinked>>> s_levels = new();
 
@@ -97,6 +97,7 @@ internal static class LinkNetworks
 
     private static bool IsInRange(ILinked from, ILinked to)
     {
-        return from == to || from.Location.DistSqr(to.Location) < Range * Range;
+        double range = LogisticsSettings.LinkRange.Value;
+        return from == to || from.Location.DistSqr(to.Location) < range * range;
     }
 }

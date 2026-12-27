@@ -34,6 +34,7 @@ using ArcCreate.Screens.Packages;
 using ArcCreate.Screens.Schedules;
 using ArcCreate.Screens.Stock;
 using ArcCreate.Screens.Trains;
+using ArcCreate.Settings.Client;
 using ArcCreate.Soundscapes;
 using ArcCreate.Steam;
 using ArcCreate.Steam.Whistles;
@@ -76,6 +77,7 @@ public sealed class CreateClient : IClientModInitializer
         });
         ClientTickEvents.EndClientTick.Register(SoundscapeMixer.Tick);
         SoundscapeMixer.Start();
+        ClientOptions.Register();
         ClientTickEvents.EndClientTick.Register(TurntableView.Tick);
         CreateScreens.Register();
         StockScreens.Register();

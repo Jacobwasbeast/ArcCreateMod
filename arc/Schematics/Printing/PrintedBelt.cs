@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using ArcCreate.Belts;
 using ArcCreate.Kinetics;
 using ArcCreate.Schematics.Templates;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
 using ConsolesForever.Levels;
@@ -53,10 +54,10 @@ internal sealed class PrintedBelt : PrintedPart
             return new PrintedBlock(pos, GetShaft(GetAxis(state)), null);
         var path = new BeltPath(state);
         BlockPos start = pos;
-        for (int i = 0; i < BeltPath.MaxLength && !IsPart(level, start, BeltPart.Start); i++)
+        for (int i = 0; i < KineticSettings.LongestBelt.Value && !IsPart(level, start, BeltPart.Start); i++)
             start -= path.Step;
         var segments = new List<BlockState>();
-        for (BlockPos at = start; segments.Count < BeltPath.MaxLength; at += path.Step)
+        for (BlockPos at = start; segments.Count < KineticSettings.LongestBelt.Value; at += path.Step)
         {
             BlockState segment = level.GetBlockState(at);
             if (!BeltBlock.IsBelt(segment))

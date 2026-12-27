@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using ArcCreate.Contraptions.Geometry;
 using ArcCreate.Packages;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Core;
 using ConsolesForever.Items;
 using ConsolesForever.Levels;
@@ -12,7 +13,6 @@ namespace ArcCreate.ChainConveyors.Packages;
 
 internal sealed class ChainBoxes
 {
-    private const int Capacity = 20;
     private const int LookAhead = 4;
     private const double LoopRadius = 0.875;
     private const double LoopHeight = 6.0 / 16.0;
@@ -39,7 +39,7 @@ internal sealed class ChainBoxes
     internal List<ChainLane> Lanes => _lanes;
 
     private Level Level => _conveyor.Level;
-    private bool HasRoom => _loop.Boxes.Count + _lanes.Count < Capacity;
+    private bool HasRoom => _loop.Boxes.Count + _lanes.Count < LogisticsSettings.ConveyorPackages.Value;
 
     internal bool HasRoomFor(BlockPos? link) => link is { } offset ? FindOther(offset)?.HasRoom == true : HasRoom;
 
@@ -281,7 +281,8 @@ internal sealed class ChainBoxes
         foreach (ChainLink link in _conveyor.Links)
         {
             if (!IsCrossed(link.Angle, before, box.Position) ||
-                FindOther(link.Offset)?._loop.Boxes.Count >= Capacity || Routes.FindExit(box.Item) != link.Offset)
+                FindOther(link.Offset)?._loop.Boxes.Count >=
+                LogisticsSettings.ConveyorPackages.Value || Routes.FindExit(box.Item) != link.Offset)
                 continue;
             box.Position = 0.0f;
             Add(box, link.Offset);

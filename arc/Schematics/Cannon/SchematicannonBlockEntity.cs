@@ -8,6 +8,7 @@ using ArcCreate.Schematics.Files;
 using ArcCreate.Schematics.Printing;
 using ArcCreate.Schematics.Stations;
 using ArcCreate.Schematics.Templates;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
@@ -27,9 +28,7 @@ public sealed class SchematicannonBlockEntity : StationBlockEntity, ITickable, I
     internal const int PaperSlot = 2;
     internal const int ListSlot = 3;
     internal const int FuelSlot = 4;
-    internal const int ShotsPerGunpowder = 400;
     private const int Slots = 5;
-    private const int ShotDelay = 10;
     private const int RetryTicks = 10;
     private const int PaperTicks = 20;
     private const double LongestRange = 256.0;
@@ -341,7 +340,7 @@ public sealed class SchematicannonBlockEntity : StationBlockEntity, ITickable, I
         bool isClearing = part.Shown?.GetBlock() == Blocks.Air;
         _flights.Add(new Flight(_nextFlight++, Pos, part, icon));
         _target = part.Target;
-        _cooldown = ShotDelay;
+        _cooldown = SchematicSettings.ShotDelay.Value;
         if (!isClearing)
             Placed++;
         if (!HasCrate)
@@ -404,7 +403,7 @@ public sealed class SchematicannonBlockEntity : StationBlockEntity, ITickable, I
 
     private void Refuel()
     {
-        Shots = ShotsPerGunpowder;
+        Shots = SchematicSettings.ShotsPerGunpowder.Value;
         _needsSync = true;
     }
 

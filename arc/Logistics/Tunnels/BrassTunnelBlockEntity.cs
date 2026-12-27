@@ -6,6 +6,7 @@ using ArcCreate.Belts;
 using ArcCreate.Equipment.Goggles.Info;
 using ArcCreate.Logistics.Filters;
 using ArcCreate.Machines;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Core;
@@ -28,7 +29,6 @@ public sealed class BrassTunnelBlockEntity : TunnelBlockEntity, IFiltered, IGogg
     private const string InfoPrefix = "create.tooltip.brass_tunnel.";
     private const int Idle = -1;
     private const int FirstWait = 2;
-    private const int Interval = 10;
 
     private readonly ItemFilter[] _filters = Array.ConvertAll(new[] { 0, 1, 2, 3 },
         side => new ItemFilter(FilterTag + side));
@@ -207,7 +207,7 @@ public sealed class BrassTunnelBlockEntity : TunnelBlockEntity, IFiltered, IGogg
         if (Held.IsEmpty() || Mode.IsSynchronized && !_isReleasing ||
             !_distributor.FindOutputs(_group, Held, _enteredFrom))
             return;
-        _wait = _hasArrived ? FirstWait : Interval;
+        _wait = _hasArrived ? FirstWait : LogisticsSettings.TunnelInterval.Value;
         _hasArrived = false;
     }
 

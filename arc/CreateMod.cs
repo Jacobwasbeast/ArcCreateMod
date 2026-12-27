@@ -56,6 +56,7 @@ using ArcCreate.Sandpaper;
 using ArcCreate.Schematics;
 using ArcCreate.Sequencing;
 using ArcCreate.Settings;
+using ArcCreate.Settings.Server;
 using ArcCreate.Soundscapes;
 using ArcCreate.Steam;
 using ArcCreate.Stock;
@@ -350,6 +351,8 @@ public sealed class CreateMod : IModInitializer
             KineticNetworks.Clear();
             DeployerPlayer.Clear();
         });
+        WorldRules.Register();
+        ServerSettings.Register();
     }
 
     private static void RegisterActors(BasinBlock basin, FunnelBlock andesiteFunnel, FunnelBlock brassFunnel)

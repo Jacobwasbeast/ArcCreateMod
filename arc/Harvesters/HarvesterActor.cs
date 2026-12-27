@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using ArcCreate.Breaking;
 using ArcCreate.Contraptions.Actors;
 using ArcCreate.Contraptions.Geometry;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.Plants;
 using ConsolesForever.Blocks.States;
@@ -50,7 +51,9 @@ internal sealed class HarvesterActor : ActorBehaviour
         bool isCrop = CropRules.IsRipeCrop(level, pos, state);
         if (!isCrop && !CropRules.IsCuttable(level, pos, state))
             return;
-        ItemInstance seed = isCrop ? state.GetBlock().GetCloneItemInstance(level, pos, state) : ItemInstance.Empty;
+        ItemInstance seed = isCrop && WorldRules.IsOn(level, WorldRules.Replants)
+            ? state.GetBlock().GetCloneItemInstance(level, pos, state)
+            : ItemInstance.Empty;
         BlockState cut = CropRules.Cut(level, pos, state);
         foreach (ItemInstance drop in Harvest(level, pos, state))
         {

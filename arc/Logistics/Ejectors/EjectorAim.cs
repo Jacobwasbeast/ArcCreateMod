@@ -2,6 +2,7 @@ using System;
 using Arc.Api.Client.Networking;
 using Arc.Api.Networking;
 using ArcCreate.Screens;
+using ArcCreate.Settings.Server;
 using ArcCreate.Wrenches;
 using ConsolesForever.Client;
 using ConsolesForever.Client.Network;
@@ -89,7 +90,8 @@ internal sealed class EjectorAim
     {
         int x = target.X - from.X;
         int z = target.Z - from.Z;
-        if (x != 0 == (z != 0) || Math.Abs(x) > LaunchArc.Farthest || Math.Abs(z) > LaunchArc.Farthest)
+        int farthest = KineticSettings.FarthestLaunch.Value;
+        if (x != 0 == (z != 0) || Math.Abs(x) > farthest || Math.Abs(z) > farthest)
             return null;
         if (x == 0)
             return z < 0 ? Direction.North : Direction.South;

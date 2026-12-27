@@ -1,5 +1,5 @@
 using System;
-using ArcCreate.Kinetics;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Core;
 using ConsolesForever.Entities.Players;
 using ConsolesForever.Levels;
@@ -31,7 +31,8 @@ internal static class BeltPreview
         BlockPos aimed = hit.AsBlockPos;
         if (!BeltChain.IsShaft(level, aimed))
             aimed = aimed.Relative(hit.Direction);
-        if (first.DistSqr(aimed) >= BeltPath.MaxLength * BeltPath.MaxLength)
+        int longest = KineticSettings.LongestBelt.Value;
+        if (first.DistSqr(aimed) >= longest * longest)
             return;
         DirectionAxis axis = BeltChain.AxisOf(level.GetBlockState(first));
         BlockPos offset = Flatten(axis, aimed - first);
