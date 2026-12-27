@@ -30,6 +30,7 @@ internal static class CreateActors
     internal static BlockEntityType<RollerBlockEntity> RollerType { get; private set; }
     internal static BlockEntityType<ItemInterfaceBlockEntity> ItemInterfaceType { get; private set; }
     internal static BlockEntityType<FluidInterfaceBlockEntity> FluidInterfaceType { get; private set; }
+    internal static ControlsBlock Controls { get; private set; }
     internal static BlockEntityType<ControlsBlockEntity> ControlsType { get; private set; }
 
     internal static void Register()
@@ -48,11 +49,11 @@ internal static class CreateActors
         BlockMovement.Register(plough, new AttachedMovement());
         BlockMovement.Register(Roller, new AttachedMovement { SupportsFront = true });
         RegisterInterfaces();
-        ControlsBlock controls = AddActor("contraption_controls", new ControlsBlock(), MaterialColor.Podzol,
+        Controls = AddActor("contraption_controls", new ControlsBlock(), MaterialColor.Podzol,
             new ControlsActor());
-        AddItem("contraption_controls", new BlockItem(controls));
-        ControlsType = AddType("contraption_controls", () => new ControlsBlockEntity(), controls);
-        MovedInteraction.Register(controls, new ControlsInteraction());
+        AddItem("contraption_controls", new BlockItem(Controls));
+        ControlsType = AddType("contraption_controls", () => new ControlsBlockEntity(), Controls);
+        MovedInteraction.Register(Controls, new ControlsInteraction());
     }
 
     private static void RegisterInterfaces()

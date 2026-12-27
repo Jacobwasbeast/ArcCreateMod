@@ -9,6 +9,8 @@ internal abstract class ControlsTask
     {
     }
 
+    internal virtual bool IsOffAtStart(ActorContext context) => false;
+
     internal abstract string GetPrompt(ActorContext context);
 
     internal abstract void Use(ActorContext context, Player player);

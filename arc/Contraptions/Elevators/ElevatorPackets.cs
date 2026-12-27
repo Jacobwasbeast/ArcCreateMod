@@ -7,12 +7,16 @@ using ArcCreate.Settings;
 using ConsolesForever.Core;
 using ConsolesForever.Entities.Players;
 using ConsolesForever.Server.Players;
+using ConsolesForever.Sounds;
 
 namespace ArcCreate.Contraptions.Elevators;
 
 internal static class ElevatorPackets
 {
     private const double CallReach = 50.0;
+    private const float ClickVolume = 0.35f;
+    private const float ClickPitch = 1.5f;
+    private const float SoundRange = 16.0f;
 
     internal static event Action<Player, BlockPos> Opening;
 
@@ -72,6 +76,10 @@ internal static class ElevatorPackets
             ElevatorColumns.Find(player.Level, cabin.Column) is not { } column || column.FindContact(y) == null)
             return;
         CreateElevators.Contact.Call(column, player.Level, column.Coords.At(y));
+        BlockPos pos = player.GetCommandSenderBlockPosition();
+        player.Level.PlaySound(null, pos, SoundEvents.ItemframeAddItem, SoundSource.Blocks, ClickVolume, ClickPitch,
+            SoundRange);
+        ContraptionSounds.PlayAssembled(player.Level, pos);
     }
 
     private static void Change(Player player, BlockPos pos, string shortName, string longName, int doors)

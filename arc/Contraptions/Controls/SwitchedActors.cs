@@ -28,7 +28,7 @@ internal sealed class SwitchedActors
     {
         if (!_isKnown)
             foreach (ActorContext actor in _contraption.Actors)
-                if (actor.Behaviour is ControlsActor && ControlsActor.IsOffAtStart(actor))
+                if (actor.Behaviour is ControlsActor && _contraption.Controls.IsOffAtStart(actor))
                     Add(ControlsActor.GetFilter(actor));
         _isKnown = true;
         Apply();

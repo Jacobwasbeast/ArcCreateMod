@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using ArcCreate.Contraptions.Controls;
 using ArcCreate.Contraptions.Pulleys;
 using ArcCreate.Decoration.Doors;
 using ArcCreate.Redstone.Contacts;
@@ -30,6 +32,8 @@ internal sealed class ElevatorContraption : PulleyContraption
     internal int ShownTarget { get; set; }
     internal IReadOnlyList<Floor> Floors { get; private set; } = new List<Floor>();
     internal ColumnCoords Column => _column.From(Anchor);
+    internal int CurrentHeight => (int)Math.Round(Entity.Y) + ContactHeight;
+    internal override ControlsTask Controls => FloorTask.Instance;
     internal override string TypeId => Id;
 
     internal static new ElevatorContraption Assemble(Level level, BlockPos pulley, int length)
@@ -80,6 +84,14 @@ internal sealed class ElevatorContraption : PulleyContraption
         _floorsVersion = column.Version;
         Floors = column.ListFloors();
         return true;
+    }
+
+    internal Floor? FindShownFloor()
+    {
+        foreach (Floor floor in Floors)
+            if (floor.Y == ShownTarget)
+                return floor;
+        return null;
     }
 
     internal void ShowFloors(IReadOnlyList<Floor> floors) => Floors = floors;

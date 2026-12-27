@@ -1,6 +1,7 @@
 using Arc.Api.Client.Hints;
 using Arc.Api.Client.Screen;
 using Arc.Api.Util;
+using ArcCreate.Contraptions;
 using ArcCreate.Contraptions.Elevators;
 using ArcCreate.Redstone.Detectors;
 using ArcCreate.Redstone.DisplayLinks;
@@ -23,6 +24,7 @@ internal static class CreateScreens
     private static ClientScreenType s_step;
     private static ClientScreenType s_threshold;
     private static ClientScreenType s_floor;
+    private static ClientScreenType s_floorChoice;
     private static ClientScreenType s_displayLink;
 
     internal static int NumberId => s_number.SceneId;
@@ -30,6 +32,7 @@ internal static class CreateScreens
     internal static int StepId => s_step.SceneId;
     internal static int ThresholdId => s_threshold.SceneId;
     internal static int FloorId => s_floor.SceneId;
+    internal static int FloorChoiceId => s_floorChoice.SceneId;
     internal static int DisplayLinkId => s_displayLink.SceneId;
 
     internal static void Register()
@@ -44,7 +47,10 @@ internal static class CreateScreens
             (pad, data, layer) => new ThresholdScene(pad, layer, (ThresholdRequest)data));
         s_floor = ClientScreenType.Register(new Identifier(CreateMod.Id, "elevator_floor"),
             (pad, data, layer) => new FloorScene(pad, layer, (FloorRequest)data));
+        s_floorChoice = ClientScreenType.Register(new Identifier(CreateMod.Id, "elevator_floor_choice"),
+            (pad, data, layer) => new FloorChoiceScene(pad, layer, (FloorChoiceRequest)data));
         ElevatorPackets.Opening += OpenFloor;
+        FloorTask.Choosing += OpenFloorChoice;
         s_displayLink = ClientScreenType.Register(new Identifier(CreateMod.Id, "display_link"),
             (pad, data, layer) => new DisplayLinkScene(pad, layer, (DisplayLinkRequest)data));
         BlockNumbers.Opening += OpenNumber;
@@ -82,6 +88,12 @@ internal static class CreateScreens
         if (player is LocalPlayer local && player.Level.GetBlockEntity(pos) is ElevatorContactBlockEntity contact)
             s_floor.Open(local.UserIndex,
                 new FloorRequest(pos, contact.ShortName, contact.LongName, contact.Doors));
+    }
+
+    private static void OpenFloorChoice(Player player, ContraptionEntity entity)
+    {
+        if (player is LocalPlayer local && entity.Contraption is ElevatorContraption cabin)
+            s_floorChoice.Open(local.UserIndex, new FloorChoiceRequest(entity, cabin));
     }
 
     private static void OpenDisplayLink(Player player, BlockPos pos)

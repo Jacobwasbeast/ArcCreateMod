@@ -11,6 +11,8 @@ internal sealed class ActorSwitchTask : ControlsTask
 
     internal static ActorSwitchTask Instance { get; } = new();
 
+    internal override bool IsOffAtStart(ActorContext context) => ControlsActor.IsOffAtStart(context);
+
     internal override string GetPrompt(ActorContext context)
     {
         if (context.FindShown() is not ControlsBlockEntity shown)
