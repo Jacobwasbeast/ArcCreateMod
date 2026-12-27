@@ -5,6 +5,8 @@ namespace ArcCreate.Screens.Clipboards;
 
 internal static class TextWrap
 {
+    private const char LineBreak = '\n';
+
     internal static void Split(Font font, string text, int width, List<string> lines)
     {
         lines.Clear();
@@ -12,7 +14,7 @@ internal static class TextWrap
         while (start < text.Length)
         {
             int end = FindEnd(font, text, start, width);
-            lines.Add(text[start..end]);
+            lines.Add(text[start..end].TrimEnd(LineBreak));
             start = end;
         }
 
@@ -26,6 +28,8 @@ internal static class TextWrap
         int lastSpace = -1;
         while (end < text.Length)
         {
+            if (text[end - 1] == LineBreak)
+                return end;
             if (text[end - 1] == ' ')
                 lastSpace = end;
             if (text[end] != ' ' && font.Width(text[start..(end + 1)]) > width)

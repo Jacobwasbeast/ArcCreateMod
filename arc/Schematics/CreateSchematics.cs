@@ -4,6 +4,7 @@ using Arc.Api.ScreenHandler;
 using Arc.Api.Tool;
 using Arc.Api.Util;
 using ArcCreate.Schematics.Blueprints;
+using ArcCreate.Equipment.Clipboards;
 using ArcCreate.Schematics.Cannon;
 using ArcCreate.Schematics.Files;
 using ArcCreate.Schematics.Printing;
@@ -69,5 +70,6 @@ internal static class CreateSchematics
             (syncId, inventory, buffer) => SchematicannonMenu.Open(inventory, buffer));
         ChecklistPapers.Register(Items.Book, ChecklistBook.Write);
         ChecklistPapers.Register(Items.WrittenBook, ChecklistBook.Write);
+        ChecklistPapers.Register(CreateClipboards.Clipboard, ChecklistClipboard.Write);
     }
 }

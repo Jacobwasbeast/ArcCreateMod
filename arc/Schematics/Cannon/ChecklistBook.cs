@@ -45,14 +45,7 @@ internal static class ChecklistBook
         return MakeBook(pages);
     }
 
-    private static string GetText(MaterialEntry entry)
-    {
-        int size = entry.Item.GetMaxStackSize();
-        string count = " x" + entry.Shown;
-        if (size > 1 && entry.Shown > size)
-            count += " | " + entry.Shown / size + "x" + size + " +" + entry.Shown % size;
-        return entry.Name + "\n" + count + "\n";
-    }
+    private static string GetText(MaterialEntry entry) => entry.Name + "\n" + entry.Count + "\n";
 
     private static int CountLines(string name) => (name.Length + LettersPerLine - 1) / LettersPerLine;
 
