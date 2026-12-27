@@ -34,6 +34,10 @@ internal sealed class PaveMaterial
     }
 
     internal BlockState State { get; }
+
+    internal BlockState Slab => (FindSlab(State.GetBlock()) as SlabBlock)?.GetHalf().DefaultBlockState
+        .SetValue(HalfSlabBlock.Type, HalfSlabBlock.Bottom);
+
     internal bool IsMissing => State.GetMaterial() == Material.Air;
     internal bool Falls => State.GetBlock() is FallingBlock;
 

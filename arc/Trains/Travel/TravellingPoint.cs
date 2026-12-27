@@ -160,6 +160,7 @@ internal sealed class TravellingPoint
 
     private double? Pass(TravelGuide guide, bool isForward, double before, double covered)
     {
+        guide.Cover(Edge, before, Position);
         if (Edge.Curve != null)
             guide.EnterCurve(Math.Max(0.0, covered), Edge);
         IReadOnlyList<EdgePoint> points = Edge.Data.Points;

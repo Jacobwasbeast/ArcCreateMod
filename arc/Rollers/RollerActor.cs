@@ -1,9 +1,11 @@
 using System;
+using System.Collections.Generic;
 using ArcCreate.Breaking;
 using ArcCreate.Contraptions.Actors;
 using ArcCreate.Contraptions.Geometry;
 using ArcCreate.Contraptions.Pulleys;
 using ArcCreate.Kinetics;
+using ArcCreate.Trains.Tracks;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
 using ConsolesForever.Items;
@@ -21,7 +23,6 @@ internal sealed class RollerActor : BreakingActor
     private const float SpeedBoost = 1.5f;
     private const float Slowest = 100.0f / 128.0f;
     private const float Fastest = 1600.0f;
-    private const int HighestCleared = 2;
     private const int PaveTicks = 2;
 
     protected override MachineDamage Damage => MachineDamage.Roller;
@@ -47,15 +48,16 @@ internal sealed class RollerActor : BreakingActor
         foreach (Direction side in Direction.Values)
             if (RoadFiller.IsPortal(level.GetBlockState(pos.Relative(side))))
                 return false;
-        return base.CanBreak(level, pos, state) && Collision.Exists(level, pos);
+        return base.CanBreak(level, pos, state) && state.GetBlock() is not TrackBlock && Collision.Exists(level, pos);
     }
 
     protected override void Clear(ActorContext context, BlockPos pos, BlockState state)
     {
         var filler = new RoadFiller(context);
-        if (FindHardest(context, filler, pos) is not BlockPos target)
+        List<RoadCell> road = TrackBed.Find(context, pos);
+        if (FindHardest(context, FindObstacles(context, filler, road)) is not BlockPos target)
         {
-            Pave(context, filler, pos);
+            Pave(context, filler, road, pos);
             return;
         }
 
@@ -71,14 +73,11 @@ internal sealed class RollerActor : BreakingActor
         BlockPos origin = BlockPos.DecompressBlockPos(context.Data.GetLong(OriginTag));
         context.Data.Remove(OriginTag);
         var filler = new RoadFiller(context);
-        for (int height = filler.LowestCleared; height <= HighestCleared; height++)
-        {
-            BlockPos other = origin.Above(height);
-            if (other != pos && IsInTheWay(context, filler, other, height))
+        List<RoadCell> road = TrackBed.Find(context, origin);
+        foreach (BlockPos other in FindObstacles(context, filler, road))
+            if (other != pos)
                 Break(context, other, context.Level.GetBlockState(other));
-        }
-
-        Pave(context, filler, origin);
+        Pave(context, filler, road, origin);
     }
 
     protected override void Break(ActorContext context, BlockPos pos, BlockState state)
@@ -91,34 +90,43 @@ internal sealed class RollerActor : BreakingActor
 
     protected override void TickClient(ActorContext context) => ActorSpin.Of(context).Roll(context, WheelRadius);
 
-    private BlockPos? FindHardest(ActorContext context, RoadFiller filler, BlockPos pos)
+    private List<BlockPos> FindObstacles(ActorContext context, RoadFiller filler, List<RoadCell> road)
+    {
+        var obstacles = new List<BlockPos>();
+        if (!filler.IsTunnelling)
+            return obstacles;
+        Level level = context.Level;
+        foreach (RoadCell cell in road)
+            for (int height = filler.GetLowestCleared(cell); height <= cell.HighestObstacle; height++)
+            {
+                BlockPos above = cell.Pos.Above(height);
+                BlockState state = level.GetBlockState(above);
+                if (!filler.IsPart(state, height) && CanBreak(level, above, state))
+                    obstacles.Add(above);
+            }
+
+        return obstacles;
+    }
+
+    private static BlockPos? FindHardest(ActorContext context, List<BlockPos> obstacles)
     {
         BlockPos? hardest = null;
         float most = -1.0f;
-        for (int height = filler.LowestCleared; height <= HighestCleared; height++)
+        foreach (BlockPos pos in obstacles)
         {
-            BlockPos above = pos.Above(height);
-            if (!IsInTheWay(context, filler, above, height))
-                continue;
-            float hardness = context.Level.GetBlockState(above).GetDestroySpeed(context.Level, above);
+            float hardness = context.Level.GetBlockState(pos).GetDestroySpeed(context.Level, pos);
             if (hardness < most)
                 continue;
             most = hardness;
-            hardest = above;
+            hardest = pos;
         }
 
         return hardest;
     }
 
-    private bool IsInTheWay(ActorContext context, RoadFiller filler, BlockPos pos, int height)
+    private static void Pave(ActorContext context, RoadFiller filler, List<RoadCell> road, BlockPos pos)
     {
-        BlockState state = context.Level.GetBlockState(pos);
-        return !filler.IsPart(state, height) && CanBreak(context.Level, pos, state);
-    }
-
-    private static void Pave(ActorContext context, RoadFiller filler, BlockPos pos)
-    {
-        if (filler.Fill(pos))
+        if (filler.Fill(road))
             Revisit(context, pos, PaveTicks);
     }
 

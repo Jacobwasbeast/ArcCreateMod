@@ -13,6 +13,10 @@ internal class TravelGuide
 
     internal virtual bool StopsAtPortal(EdgeEnds ends) => false;
 
+    internal virtual void Cover(TrackEdge edge, double from, double to)
+    {
+    }
+
     internal virtual void EnterCurve(double distance, TrackEdge edge)
     {
     }
