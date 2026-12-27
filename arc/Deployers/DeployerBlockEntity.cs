@@ -17,7 +17,7 @@ using ConsolesForever.Sounds;
 
 namespace ArcCreate.Deployers;
 
-public sealed class DeployerBlockEntity : KineticBlockEntity, IBeltProcessor, IFiltered
+public sealed class DeployerBlockEntity : KineticBlockEntity, IBeltProcessor, IFiltered, IPosed
 {
     private const string PhaseTag = "State";
     internal const string ModeTag = "Mode";
@@ -61,11 +61,18 @@ public sealed class DeployerBlockEntity : KineticBlockEntity, IBeltProcessor, IF
     private bool _checkPower = true;
     private float _reach;
     private int _timer;
+    private float? _pose;
 
     public DeployerBlockEntity()
     {
         Inventory = new DeployerInventory(stack => Filter.Accepts(stack),
             stack => !Filter.Item.IsEmpty() && Filter.Accepts(stack), MarkChanged);
+    }
+
+    float IPosed.Pose
+    {
+        get => GetHandOffset(1.0f);
+        set => _pose = value;
     }
 
     internal DeployerInventory Inventory { get; }
@@ -120,6 +127,8 @@ public sealed class DeployerBlockEntity : KineticBlockEntity, IBeltProcessor, IF
 
     internal float GetHandOffset(float partialTicks)
     {
+        if (_pose is { } pose)
+            return pose;
         float left = (_timer - partialTicks * Step) / FullStroke;
         float progress = _phase switch
         {

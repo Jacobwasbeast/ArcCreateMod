@@ -11,7 +11,6 @@ internal sealed class BearingHand
     private const float CatchUp = 3.0f;
 
     private readonly string _angleTag;
-    private float _angle;
     private float _angleError;
 
     internal BearingHand(string angleTag)
@@ -20,16 +19,17 @@ internal sealed class BearingHand
     }
 
     internal ControlledContraptionEntity Moved { get; private set; }
+    internal float Angle { get; set; }
 
     internal float GetAngle(float target, float fastest, float partialTicks)
     {
-        return Moved == null || Moved.IsStalled ? _angle : _angle + GetStep(target, fastest) * partialTicks;
+        return Moved == null || Moved.IsStalled ? Angle : Angle + GetStep(target, fastest) * partialTicks;
     }
 
     internal void Turn(float target, float fastest)
     {
         if (Moved is not { IsStalled: true })
-            _angle = (_angle + GetStep(target, fastest)) % FullTurn;
+            Angle = (Angle + GetStep(target, fastest)) % FullTurn;
         ApplyAngle();
     }
 
@@ -41,7 +41,7 @@ internal sealed class BearingHand
         var entity = new ControlledContraptionEntity(level, bearing, contraption);
         Attach(entity, contraption);
         level.AddEntity(entity);
-        _angle = 0.0f;
+        Angle = 0.0f;
     }
 
     internal void Attach(ControlledContraptionEntity entity, ClockworkContraption contraption)
@@ -53,27 +53,27 @@ internal sealed class BearingHand
 
     internal void Disassemble()
     {
-        _angle = 0.0f;
+        Angle = 0.0f;
         ApplyAngle();
         Moved?.Contraption.StopActors();
         Moved?.Disassemble();
         Moved = null;
     }
 
-    internal void Load(CompoundTag tag) => _angle = tag.GetFloat(_angleTag);
+    internal void Load(CompoundTag tag) => Angle = tag.GetFloat(_angleTag);
 
-    internal void Save(CompoundTag tag) => tag.PutFloat(_angleTag, _angle);
+    internal void Save(CompoundTag tag) => tag.PutFloat(_angleTag, Angle);
 
     internal void Follow(CompoundTag tag, bool isRunning)
     {
         float angle = tag.GetFloat(_angleTag);
         if (isRunning && Moved != null)
         {
-            _angleError = Angles.Shortest(_angle, angle);
+            _angleError = Angles.Shortest(Angle, angle);
             return;
         }
 
-        _angle = angle;
+        Angle = angle;
         if (!isRunning)
             Moved = null;
     }
@@ -82,13 +82,13 @@ internal sealed class BearingHand
     {
         float step = 0.0f;
         if (fastest != 0.0f)
-            step = System.Math.Clamp(Angles.Shortest(_angle, target), -fastest, fastest);
+            step = System.Math.Clamp(Angles.Shortest(Angle, target), -fastest, fastest);
         return step + _angleError / CatchUp;
     }
 
     private void ApplyAngle()
     {
         if (Moved != null)
-            Moved.Angle = _angle;
+            Moved.Angle = Angle;
     }
 }

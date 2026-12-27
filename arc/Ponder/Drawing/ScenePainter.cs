@@ -55,6 +55,7 @@ internal sealed class ScenePainter : IDisposable
     internal void Draw(MenuPainter painter, float middleX, float middleY, float scale, float partialTicks)
     {
         Update();
+        _stage.ShowPoses(partialTicks);
         long before = RotationClock.Set(_stage.Ticks);
         _eye.Begin(_stage.Camera.GetYaw(partialTicks));
         BeginView(painter.Frame, middleX, middleY, scale, partialTicks);

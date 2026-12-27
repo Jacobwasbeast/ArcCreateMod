@@ -10,6 +10,12 @@ namespace ArcCreate.Ponder.Playback;
 
 internal sealed class SceneStage
 {
+    private const double InterestPace = 0.25;
+
+    private readonly Dictionary<BlockPos, ScenePose> _poses = new();
+    private Vector3d? _interest;
+    private Vector3d _nextInterest;
+
     internal SceneStage(SceneWorld world, SceneCamera camera)
     {
         World = world;
@@ -25,7 +31,31 @@ internal sealed class SceneStage
     internal List<ModelElement> Models { get; } = new();
     internal List<WindowElement> Windows { get; } = new();
     internal SceneOutlines Outlines { get; } = new();
+    internal Vector3d PointOfInterest => _interest ?? Vector3d.Zero;
     internal long Ticks { get; private set; }
+
+    internal void LookAt(Vector3d at)
+    {
+        _interest ??= at;
+        _nextInterest = at;
+    }
+
+    internal ScenePose GetPose(BlockPos pos)
+    {
+        if (!_poses.TryGetValue(pos, out ScenePose pose))
+        {
+            pose = new ScenePose(World, pos);
+            _poses.Add(pos, pose);
+        }
+
+        return pose;
+    }
+
+    internal void ShowPoses(float partialTicks)
+    {
+        foreach (ScenePose pose in _poses.Values)
+            pose.Show(partialTicks);
+    }
 
     internal void ShowOutline(object slot, Selection selection, Palette colour)
     {
@@ -48,6 +78,10 @@ internal sealed class SceneStage
         World.TickEntities();
         World.Particles.Tick();
         Camera.Tick();
+        if (_interest is { } interest)
+            _interest = interest + (_nextInterest - interest) * InterestPace;
+        foreach (ScenePose pose in _poses.Values)
+            pose.Remember();
         for (int i = 0; i < Sections.Count; i++)
             Sections[i].Tick(this);
         for (int i = 0; i < Models.Count; i++)

@@ -77,6 +77,14 @@ public sealed class ArmBlockEntity : KineticBlockEntity
         MarkChanged();
     }
 
+    internal void Instruct(ArmPhase phase, ItemInstance held, int target)
+    {
+        Phase = phase;
+        Held = held.Copy();
+        _target = target;
+        _progress = 0.0f;
+    }
+
     internal void ChangeOrder()
     {
         Order = Order.Next;

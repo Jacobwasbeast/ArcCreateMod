@@ -34,12 +34,12 @@ internal sealed class SceneLevel : ImaginaryLevel
     internal int Light { get; set; } = FullLight;
     internal Dictionary<BlockPos, BlockEntity> Machines => _entities;
 
-    internal void Refresh(BlockPos pos)
+    internal void Refresh(BlockPos pos, Block before)
     {
         BlockState state = _world.GetBlock(pos);
         if (_entities.TryGetValue(pos, out BlockEntity entity))
         {
-            if (entity.GetBlock() == state.GetBlock() || CanStay(entity, state.GetBlock()))
+            if (before == state.GetBlock() || CanStay(entity, before, state.GetBlock()))
             {
                 entity.ClearCache();
                 return;
@@ -67,10 +67,10 @@ internal sealed class SceneLevel : ImaginaryLevel
         return Shown == null || Shown.Contains(pos) ? _world.GetBlock(pos) : Blocks.Air.DefaultBlockState;
     }
 
-    private static bool CanStay(BlockEntity entity, Block block)
+    private static bool CanStay(BlockEntity entity, Block before, Block block)
     {
-        return block is IEntityBlock && BlockData.IsOwn(block) &&
-               BlockData.IsOwn(entity.GetBlock()) && CreateRegistry.Fits(entity, block);
+        return block is IEntityBlock && BlockData.IsOwn(block) && BlockData.IsOwn(before) &&
+               CreateRegistry.Fits(entity, block);
     }
 
     public override BlockEntity GetBlockEntity(BlockPos pos)

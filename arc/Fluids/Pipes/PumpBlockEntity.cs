@@ -49,6 +49,11 @@ public sealed class PumpBlockEntity : KineticBlockEntity, IPipe
         base.OnSpeedChanged(before);
         if (Level.IsClientSide || Math.Abs(before) == Math.Abs(Speed))
             return;
+        Repressurize();
+    }
+
+    internal void Repressurize()
+    {
         Direction front = Front;
         PipePropagator.Rebuild(Level, Pos.Relative(front));
         PipePropagator.Rebuild(Level, Pos.Relative(front.GetOpposite()));

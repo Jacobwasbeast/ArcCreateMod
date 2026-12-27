@@ -10,7 +10,7 @@ using ConsolesForever.Nbt;
 namespace ArcCreate.Contraptions.Bearings;
 
 public abstract class BearingBlockEntity : GeneratorBlockEntity, IAssembler, IBearing, IContraptionController,
-    IMovedBlockEntity, INumbered
+    IMovedBlockEntity, INumbered, IPosed
 {
     private const string RunningTag = "Running";
     private const string AngleTag = "Angle";
@@ -33,6 +33,12 @@ public abstract class BearingBlockEntity : GeneratorBlockEntity, IAssembler, IBe
     NumberSetting INumbered.Number => _choice;
 
     bool INumbered.NeedsWrench => false;
+
+    float IPosed.Pose
+    {
+        get => _angle;
+        set => _angle = value;
+    }
 
     internal AssemblyException Error { get; private set; }
     AssemblyException IAssembler.Error => Error;

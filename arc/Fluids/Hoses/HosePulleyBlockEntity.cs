@@ -8,7 +8,7 @@ using ConsolesForever.Nbt;
 
 namespace ArcCreate.Fluids.Hoses;
 
-public sealed class HosePulleyBlockEntity : KineticBlockEntity
+public sealed class HosePulleyBlockEntity : KineticBlockEntity, IPosed
 {
     private const string OffsetTag = "Offset";
     private const string TankTag = "Tank";
@@ -33,6 +33,12 @@ public sealed class HosePulleyBlockEntity : KineticBlockEntity
         _drain = new PoolDrain(this);
         _fill = new PoolFill(this);
         _tank = new HoseTank(this, _drain, _fill);
+    }
+
+    float IPosed.Pose
+    {
+        get => _offset;
+        set => _offset = _offsetBefore = value;
     }
 
     internal bool IsMoving { get; private set; } = true;

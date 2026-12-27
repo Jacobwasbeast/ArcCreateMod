@@ -8,7 +8,8 @@ using ConsolesForever.Nbt;
 
 namespace ArcCreate.Contraptions.Linear;
 
-public abstract class LinearMoverBlockEntity : KineticBlockEntity, IAssembler, IContraptionController, INumbered
+public abstract class LinearMoverBlockEntity : KineticBlockEntity, IAssembler, IContraptionController,
+    INumbered, IPosed
 {
     private const string RunningTag = "Running";
     private const string WaitingTag = "Waiting";
@@ -34,6 +35,12 @@ public abstract class LinearMoverBlockEntity : KineticBlockEntity, IAssembler, I
     private bool _isSynced;
     private float _offsetError;
     private int _untilSync;
+
+    float IPosed.Pose
+    {
+        get => Offset;
+        set => Offset = value;
+    }
 
     internal AssemblyException Error { get; private set; }
     AssemblyException IAssembler.Error => Error;

@@ -1,3 +1,4 @@
+using System.Globalization;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Nbt;
 
@@ -34,12 +35,20 @@ internal static class NamedStates
 
     internal static BlockState With(this BlockState state, string property, int value)
     {
-        return state.With(property, value.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        return state.With(property, value.ToString(CultureInfo.InvariantCulture));
     }
 
-    internal static BlockState Toggle(this BlockState state, string property)
+    internal static BlockState Cycle(this BlockState state, string property)
     {
         string value = state.Get(property);
-        return value.Length == 0 ? state : state.With(property, value == True ? False : True);
+        if (value.Length == 0)
+            return state;
+        if (!int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int number))
+            return state.With(property, value == True ? False : True);
+        BlockState next = state.With(property, number + 1);
+        if (next.GetBlock() == state.GetBlock())
+            return next;
+        next = state.With(property, 0);
+        return next.GetBlock() == state.GetBlock() ? next : state.With(property, 1);
     }
 }

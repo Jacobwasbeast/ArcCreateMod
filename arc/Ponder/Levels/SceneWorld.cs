@@ -77,8 +77,8 @@ internal sealed class SceneWorld : IDisposable
 
         foreach (BlockPos pos in _structure.Blocks.Keys)
         {
-            Backstage.Refresh(pos);
-            Stage.Refresh(pos);
+            Backstage.Refresh(pos, Blocks.Air);
+            Stage.Refresh(pos, Blocks.Air);
         }
 
         foreach (BlockPos pos in _structure.Blocks.Keys)
@@ -100,11 +100,12 @@ internal sealed class SceneWorld : IDisposable
 
     internal bool SetBlock(BlockPos pos, BlockState state)
     {
-        if (GetBlock(pos) == state)
+        BlockState before = GetBlock(pos);
+        if (before == state)
             return false;
         _blocks[pos] = state;
-        Backstage.Refresh(pos);
-        Stage.Refresh(pos);
+        Backstage.Refresh(pos, before.GetBlock());
+        Stage.Refresh(pos, before.GetBlock());
         if (Backstage.GetBlockEntity(pos) is { } entity)
             Share(entity);
         MarkChanged(pos);

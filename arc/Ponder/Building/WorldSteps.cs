@@ -147,9 +147,9 @@ internal sealed class WorldSteps
         });
     }
 
-    internal void ToggleProperty(BlockPos pos, string property)
+    internal void CycleProperty(BlockPos pos, string property)
     {
-        ModifyBlock(pos, state => state.Toggle(property), false);
+        ModifyBlock(pos, state => state.Cycle(property), false);
     }
 
     internal void ToggleRedstonePower(Selection selection)
@@ -249,17 +249,27 @@ internal sealed class WorldSteps
 
     internal void RemoveEntity(SceneActor actor) => ModifyEntity(actor, entity => entity.Remove());
 
-    internal void ModifyItemEntities(Action<ItemEntity> change)
+    internal void PushEntity(SceneActor actor, Vector3d motion)
+    {
+        ModifyEntity(actor, entity =>
+        {
+            entity.Xd = motion.X;
+            entity.Yd = motion.Y;
+            entity.Zd = motion.Z;
+        });
+    }
+
+    internal void ModifyEntities<T>(Action<T> change) where T : Entity
     {
         _scene.Run(stage =>
         {
             foreach (Entity entity in stage.World.Entities)
-                if (entity is ItemEntity item)
+                if (entity is T item)
                     change(item);
         });
     }
 
-    internal void RemoveItemEntities() => ModifyItemEntities(entity => entity.Remove());
+    internal void RemoveItemEntities() => ModifyEntities<ItemEntity>(entity => entity.Remove());
 
     internal void CreateItemOnBeltLike(BlockPos pos, Direction side, ItemInstance stack)
     {
@@ -344,6 +354,6 @@ internal sealed class WorldSteps
         string power = state.Get("power");
         if (power.Length > 0)
             state = state.With("power", power == "0" ? "15" : "0");
-        return state.Toggle("powered").Toggle("lit");
+        return state.Cycle("powered").Cycle("lit");
     }
 }

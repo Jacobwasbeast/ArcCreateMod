@@ -20,6 +20,7 @@ internal sealed class SceneBuilder
         _camera = camera;
         Select = new SelectionTools(size);
         World = new WorldSteps(this);
+        Machines = new MachineSteps(this);
         Overlay = new OverlaySteps(this);
         Effects = new EffectSteps(this);
         Special = new SpecialSteps(this);
@@ -30,6 +31,7 @@ internal sealed class SceneBuilder
     internal bool HasNext { get; private set; } = true;
     internal SelectionTools Select { get; }
     internal WorldSteps World { get; }
+    internal MachineSteps Machines { get; }
     internal OverlaySteps Overlay { get; }
     internal EffectSteps Effects { get; }
     internal SpecialSteps Special { get; }

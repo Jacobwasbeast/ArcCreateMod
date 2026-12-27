@@ -26,7 +26,7 @@ internal sealed class BogeyRenderer : BlockEntityRenderer
         GlStateManager.Translatef((float)x + 0.5f, (float)y + 0.5f, (float)z + 0.5f);
         if (BogeyBlock.AxisOf(state) == DirectionAxis.X)
             GlStateManager.Rotatef(QuarterTurn, 0.0f, 1.0f, 0.0f);
-        BogeyPainter.Draw(bogey.IsLarge, 0.0f);
+        BogeyPainter.Draw(bogey.IsLarge, ((BogeyBlockEntity)blockEntity).GetWheelAngle(bogey.IsLarge));
         GlStateManager.PopMatrix();
     }
 }

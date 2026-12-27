@@ -11,7 +11,8 @@ using ConsolesForever.Sounds;
 
 namespace ArcCreate.Contraptions.Elevators;
 
-public sealed class ElevatorPulleyBlockEntity : KineticBlockEntity, IAssembler, IContraptionController
+public sealed class ElevatorPulleyBlockEntity : KineticBlockEntity, IAssembler, IContraptionController,
+    IPosed
 {
     private const string RunningTag = "Running";
     private const string OffsetTag = "Offset";
@@ -43,6 +44,12 @@ public sealed class ElevatorPulleyBlockEntity : KineticBlockEntity, IAssembler, 
     private int _target;
     private int _untilSync;
     private int _untilReport;
+
+    float IPosed.Pose
+    {
+        get => _offset;
+        set => _offset = value;
+    }
 
     internal AssemblyException Error { get; private set; }
     AssemblyException IAssembler.Error => Error;
