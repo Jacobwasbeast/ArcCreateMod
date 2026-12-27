@@ -46,11 +46,11 @@ internal static class CartCoupler
         for (int side = 0; side < 2; side++)
         {
             bool isLeading = side == 0;
-            if (CoupledCarts.FindLinks(cart)?.Get(isLeading) is not { } link ||
-                CoupledCarts.Find(cart.Level, link.CartId) is not { } other)
+            if (CoupledCarts.FindLinks(cart)?.Get(isLeading) is not { } link)
                 continue;
             Unlink(cart, isLeading);
-            Unlink(other, !isLeading);
+            if (CoupledCarts.Find(cart.Level, link.CartId) is { } other)
+                Unlink(other, !isLeading);
             if (!link.IsContraption)
                 couplings++;
         }

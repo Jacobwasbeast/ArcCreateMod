@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Arc.Api.Attachments;
+using Arc.Api.Entity.Event;
 using Arc.Api.Event.Lifecycle;
 using Arc.Api.Util;
 using ConsolesForever.Entities;
@@ -23,6 +24,13 @@ internal static class CoupledCarts
                 Track(cart);
         });
         ServerEntityEvents.EntityUnload.Register((entity, level) => Forget(entity));
+        ServerEntityWorldChangeEvents.AfterEntityChangeWorld.Register((original, copy, from, to) =>
+        {
+            if (copy is not Minecart cart || FindLinks(cart) == null)
+                return;
+            cart.Attachments().Remove(s_links);
+            Untrack(cart);
+        });
         ServerTickEvents.EndWorldTick.Register(Tick);
         ServerWorldEvents.Unload.Register((server, level) => s_loaded.Remove(level));
     }
