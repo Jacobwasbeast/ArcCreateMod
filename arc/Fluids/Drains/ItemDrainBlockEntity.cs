@@ -58,7 +58,9 @@ public sealed class ItemDrainBlockEntity : BlockEntity, IBlockEntityClientSerial
 
     public bool CarriesFunnels => true;
 
-    public bool CanReceive(Direction movement) => Item == null && movement.Axis != DirectionAxis.Y;
+    public bool AcceptsFrom(Direction movement) => movement.Axis != DirectionAxis.Y;
+
+    public bool CanReceive(Direction movement) => Item == null && AcceptsFrom(movement);
 
     public void Receive(BeltItem item, Direction movement)
     {

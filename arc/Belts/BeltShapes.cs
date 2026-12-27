@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using ArcCreate.Kinetics;
 using ArcCreate.Logistics;
 using ArcCreate.Logistics.Funnels;
+using ArcCreate.Logistics.Tunnels;
 using ConsolesForever.Core;
 using ConsolesForever.Levels;
 
@@ -54,6 +55,8 @@ internal static class BeltShapes
     internal static bool IsCoveredBy(Level level, BlockPos pos, BeltSlope slope)
     {
         if (slope != BeltSlope.Horizontal)
+            return false;
+        if (TunnelBlock.IsTunnel(level.GetBlockState(pos)))
             return false;
         List<AABB> boxes = Collision.Find(level, pos);
         if (boxes.Count == 0 || BaseFunnelBlock.FindFacing(level.GetBlockState(pos)) is { } facing &&

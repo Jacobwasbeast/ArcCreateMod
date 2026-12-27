@@ -74,6 +74,8 @@ public sealed class DepotBlockEntity : BlockEntity, IBlockEntityClientSerializab
 
     public bool CarriesFunnels => true;
 
+    public bool AcceptsFrom(Direction movement) => true;
+
     public bool CanReceive(Direction movement) => IsEmpty;
 
     public void Receive(BeltItem item, Direction movement)

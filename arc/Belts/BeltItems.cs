@@ -251,7 +251,8 @@ internal sealed class BeltItems
                 return;
         }
 
-        if (BeltFunnels.Meet(_belt, item, item.Position + moved, _forward) || waiting || item.Stack.IsEmpty())
+        if (BeltFunnels.Meet(_belt, item, item.Position + moved, _forward) || waiting || item.Stack.IsEmpty() ||
+            BeltTunnels.Stops(_belt, item, item.Position + moved, _forward))
             return;
         item.Move(moved);
         if (moved != distance && !client && end.HasValue)
@@ -278,7 +279,7 @@ internal sealed class BeltItems
         {
             Eject(item);
             _items.RemoveAt(index--);
-            _belt.MarkItemsChanged();
+            Leave();
             return;
         }
 
@@ -291,6 +292,12 @@ internal sealed class BeltItems
             return;
         if (item.Stack.IsEmpty())
             _items.RemoveAt(index--);
+        Leave();
+    }
+
+    private void Leave()
+    {
+        BeltTunnels.Find(_belt, _forward ? Length - 1 : 0)?.Flap(_belt.MovementFacing, false);
         _belt.MarkItemsChanged();
     }
 

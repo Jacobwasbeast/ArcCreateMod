@@ -96,6 +96,8 @@ public sealed class ChuteBlockEntity : BlockEntity, IBlockEntityClientSerializab
 
     public bool CarriesFunnels => false;
 
+    public bool AcceptsFrom(Direction movement) => _canCatch;
+
     public bool CanReceive(Direction movement) => _canCatch && Item.IsEmpty();
 
     public void Receive(BeltItem item, Direction movement)

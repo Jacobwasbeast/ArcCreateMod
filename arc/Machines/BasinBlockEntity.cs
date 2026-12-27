@@ -97,6 +97,8 @@ public sealed class BasinBlockEntity : BlockEntity, IBlockEntityClientSerializab
 
     public bool CarriesFunnels => false;
 
+    public bool AcceptsFrom(Direction movement) => true;
+
     public bool CanReceive(Direction movement) => true;
 
     public void Receive(BeltItem item, Direction movement) => _inventory.Insert(item.Stack);

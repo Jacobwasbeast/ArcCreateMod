@@ -21,6 +21,7 @@ using ArcCreate.Kinetics;
 using ArcCreate.Logistics.Chutes;
 using ArcCreate.Logistics.Depots;
 using ArcCreate.Logistics.Funnels;
+using ArcCreate.Logistics.Tunnels;
 using ArcCreate.Machines;
 using ArcCreate.Materials;
 using ArcCreate.Processing;
@@ -76,6 +77,7 @@ public sealed class CreateMod : IModInitializer
     internal static BlockEntityType<DepotBlockEntity> DepotType { get; private set; }
     internal static BlockEntityType<ChuteBlockEntity> ChuteType { get; private set; }
     internal static BlockEntityType<FunnelBlockEntity> FunnelType { get; private set; }
+    internal static BlockEntityType<TunnelBlockEntity> TunnelType { get; private set; }
     internal static SoundEvent SpoutSound { get; private set; }
     internal static SoundEvent SandingSound { get; private set; }
     internal static ParticleType AirFlow { get; private set; }
@@ -158,6 +160,9 @@ public sealed class CreateMod : IModInitializer
         FunnelBlock brassFunnel = AddBlock("brass_funnel", SoundType.Metal, new FunnelBlock(true));
         AddBlock("brass_belt_funnel", SoundType.Metal, brassFunnel.BeltForm);
         AddItem("brass_funnel", new FunnelItem(brassFunnel));
+        TunnelBlock andesiteTunnel = AddBlock("andesite_tunnel", SoundType.Stone,
+            new TunnelBlock(BeltCasing.Andesite));
+        AddItem("andesite_tunnel", new BlockItem(andesiteTunnel));
         Wrench = AddItem("wrench", new WrenchItem());
         Sandpaper = AddItem("sand_paper", new SandpaperItem());
         RedSandpaper = AddItem("red_sand_paper", new SandpaperItem());
@@ -185,6 +190,7 @@ public sealed class CreateMod : IModInitializer
         DepotType = AddType("depot", () => new DepotBlockEntity(), depot);
         FunnelType = AddType("funnel", () => new FunnelBlockEntity(), andesiteFunnel, andesiteFunnel.BeltForm,
             brassFunnel, brassFunnel.BeltForm);
+        TunnelType = AddType("andesite_tunnel", () => new TunnelBlockEntity(), andesiteTunnel);
         ChuteType = AddType("chute", () => new ChuteBlockEntity(), chute);
         FluidStorage.Sided.RegisterForBlockEntity(TankType, (entity, side) => entity.Controller?.Storage);
         FluidStorage.Sided.RegisterForBlockEntity(CreativeTankType, (entity, side) => entity.Controller?.Storage);

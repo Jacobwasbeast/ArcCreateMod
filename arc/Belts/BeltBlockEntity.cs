@@ -122,16 +122,22 @@ public sealed class BeltBlockEntity : KineticBlockEntity, IBeltTarget, IAirTarge
 
     public bool CarriesFunnels => Path.Slope.Carries;
 
+    public bool AcceptsFrom(Direction movement)
+    {
+        return Path.Slope.Carries && Speed != 0.0f && MovementFacing != movement.GetOpposite();
+    }
+
     public bool CanReceive(Direction movement)
     {
-        return Path.Slope.Carries && Speed != 0.0f && MovementFacing != movement.GetOpposite() &&
-               Controller is { } belt && belt.Items.CanInsert(Index, movement);
+        return AcceptsFrom(movement) && Controller is { } belt && belt.Items.CanInsert(Index, movement);
     }
 
     public void Receive(BeltItem item, Direction movement)
     {
-        if (CanReceive(movement))
-            Controller.Items.Insert(Index, movement, item.TakeOver());
+        if (!CanReceive(movement))
+            return;
+        BeltTunnels.Find(this, Index)?.Flap(movement.GetOpposite(), true);
+        Controller.Items.Insert(Index, movement, item.TakeOver());
     }
 
     internal override bool IsLinkedTo(KineticBlockEntity other)

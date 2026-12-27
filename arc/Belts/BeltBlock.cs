@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using ArcCreate.Kinetics;
+using ArcCreate.Logistics.Tunnels;
 using ArcCreate.Machines;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
@@ -138,7 +139,8 @@ public sealed class BeltBlock : HorizontalKineticBlock, IWorldlyContainerHolder
         }
 
         int segment = ((BeltBlockEntity)level.GetBlockEntity(pos)).Index;
-        if (level.IsClientSide || dropped.Yd > 0.0 || !belt.Items.CanInsert(segment, Direction.UP))
+        if (level.IsClientSide || dropped.Yd > 0.0 || TunnelBlock.IsTunnel(level.GetBlockState(pos.Above())) ||
+            !belt.Items.CanInsert(segment, Direction.UP))
             return;
         belt.Items.Drop(segment, dropped.GetItem().Copy());
         dropped.Remove();
@@ -207,6 +209,8 @@ public sealed class BeltBlock : HorizontalKineticBlock, IWorldlyContainerHolder
             CasingOf(state) != BeltCasing.None && BeltShapes.IsCoveredBy(level, pos.Above(), SlopeOf(state)));
         if (covered != state)
             level.SetBlock(pos, covered, UpdateClients, false);
+        if (fromPos != pos.Above())
+            TunnelBlock.Settle(level, pos.Above());
     }
 
     public override void OnRemove(Level level, BlockPos pos, BlockState state)

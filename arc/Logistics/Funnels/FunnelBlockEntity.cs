@@ -107,6 +107,8 @@ public sealed class FunnelBlockEntity : BlockEntity, ITickable, IBeltTarget, IBl
             dropped.SetItem(stack);
     }
 
+    public bool AcceptsFrom(Direction movement) => CanReceive(movement);
+
     public bool CanReceive(Direction movement)
     {
         BlockState state = State;
