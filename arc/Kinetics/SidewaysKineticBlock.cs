@@ -38,10 +38,19 @@ public abstract class SidewaysKineticBlock : FacingKineticBlock
     {
         Direction look = Direction.FromVec3(placer.GetViewVector(1.0f));
         Direction facing = placer.IsSneaking() ? look : look.GetOpposite();
-        bool alongFirst = facing.Axis == DirectionAxis.Y
-            ? PlaceFlat(level, pos, placer.GetDirection().Axis == DirectionAxis.X)
-            : PlaceUpright(level, pos, facing.Axis);
+        return Place(level, pos, facing, placer.GetDirection().Axis == DirectionAxis.X);
+    }
+
+    protected BlockState Place(Direction facing, bool alongFirst)
+    {
         return DefaultBlockState.SetValue(Facing, facing).SetValue(AlongFirst, alongFirst);
+    }
+
+    protected BlockState Place(Level level, BlockPos pos, Direction facing, bool alongFirst)
+    {
+        return Place(facing, facing.Axis == DirectionAxis.Y
+            ? PlaceFlat(level, pos, alongFirst)
+            : PlaceUpright(level, pos, facing.Axis));
     }
 
     public override BlockState Rotate(BlockState state, Rotation rotation)

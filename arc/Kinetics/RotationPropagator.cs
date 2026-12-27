@@ -42,15 +42,25 @@ internal static class RotationPropagator
     internal static List<KineticBlockEntity> FindConnected(KineticBlockEntity entity)
     {
         List<KineticBlockEntity> found = FindAround(entity, entity.GetState());
-        found.RemoveAll(other =>
-            GearRatios.Between(entity, other) == 0.0f && GearRatios.Between(other, entity) == 0.0f);
+        found.RemoveAll(other => !entity.Regulates(other) && !other.Regulates(entity) &&
+                                 GearRatios.Between(entity, other) == 0.0f &&
+                                 GearRatios.Between(other, entity) == 0.0f);
         return found;
+    }
+
+    private static float Convey(KineticBlockEntity from, KineticBlockEntity to)
+    {
+        if (to.Regulates(from))
+            return to.GetRegulatedSpeed(from, false);
+        return from.Regulates(to)
+            ? from.GetRegulatedSpeed(to, true)
+            : from.TheoreticalSpeed * GearRatios.Between(from, to);
     }
 
     private static void Meet(KineticBlockEntity current, KineticBlockEntity neighbour, Stack<PropagationStep> steps)
     {
-        float given = current.TheoreticalSpeed * GearRatios.Between(current, neighbour);
-        float received = neighbour.TheoreticalSpeed * GearRatios.Between(neighbour, current);
+        float given = Convey(current, neighbour);
+        float received = Convey(neighbour, current);
         float neighbourSpeed = neighbour.TheoreticalSpeed;
         if (given == 0.0f && received == 0.0f)
             return;

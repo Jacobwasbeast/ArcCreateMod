@@ -9,6 +9,7 @@
     "create:brass_belt_funnel",
     "#minecraft:banners",
     "create:windmill_bearing",
-    "create:mechanical_bearing"
+    "create:mechanical_bearing",
+    "create:rotation_speed_controller"
   ]
 }

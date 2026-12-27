@@ -10,6 +10,7 @@ using ArcCreate.Fluids.Tanks;
 using ArcCreate.Rendering;
 using ArcCreate.Rendering.Contraptions;
 using ArcCreate.Screens;
+using ArcCreate.Turntables;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.Liquids;
 using ConsolesForever.Items;
@@ -27,6 +28,7 @@ public sealed class CreateClient : IClientModInitializer
         PolishedItem.Register(CreateMod.Sandpaper);
         PolishedItem.Register(CreateMod.RedSandpaper);
         ClientTickEvents.EndWorldTick.Register(world => KineticRenderer.Tick());
+        ClientTickEvents.EndClientTick.Register(TurntableView.Tick);
         CreateScreens.Register();
         BlockEntityRendererRegistry renderers = BlockEntityRendererRegistry.Instance;
         renderers.Register(CreateMod.RelayType, dispatcher => new RelayRenderer());

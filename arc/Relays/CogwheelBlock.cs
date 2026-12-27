@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using ArcCreate.Kinetics;
+using ArcCreate.Regulators;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
 using ConsolesForever.Entities;
@@ -69,10 +70,13 @@ public sealed class CogwheelBlock : ShaftBlock
         return true;
     }
 
-    private static DirectionAxis ChooseAxis(Level level, BlockPos pos, Direction clicked, bool sneaking)
+    private DirectionAxis ChooseAxis(Level level, BlockPos pos, Direction clicked, bool sneaking)
     {
         if (sneaking)
             return clicked.Axis;
+        BlockState below = level.GetBlockState(pos.Below());
+        if (Cog == CogSize.Large && below.GetBlock() is SpeedControllerBlock controller)
+            return AxisMath.Turn(AxisMath.Positive(controller.GetRotationAxis(below)), DirectionAxis.Y).Axis;
         BlockState against = level.GetBlockState(pos.Relative(clicked.GetOpposite()));
         if (CogOf(against) == CogSize.Small)
             return ((KineticBlock)against.GetBlock()).GetRotationAxis(against);

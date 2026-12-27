@@ -45,6 +45,8 @@ public abstract class KineticBlockEntity : BlockEntity, IBlockEntityClientSerial
     internal float AppliedStress => _impact * System.Math.Abs(TheoreticalSpeed);
     internal float ProvidedCapacity => _capacity * System.Math.Abs(GeneratedSpeed);
     protected virtual float GeneratedSpeed => 0.0f;
+    protected float NetworkCapacity => _networkCapacity;
+    protected float NetworkStress => _networkStress;
 
     internal KineticNetwork Network
     {
@@ -73,6 +75,10 @@ public abstract class KineticBlockEntity : BlockEntity, IBlockEntityClientSerial
     internal virtual float GetShaftRatio(Direction side) => 1.0f;
 
     internal virtual float GetLinkRatio(KineticBlockEntity other) => 0.0f;
+
+    internal virtual bool Regulates(KineticBlockEntity other) => false;
+
+    internal virtual float GetRegulatedSpeed(KineticBlockEntity other, bool isForOther) => 0.0f;
 
     internal virtual void AddFarNeighbours(List<BlockPos> neighbours)
     {
@@ -212,7 +218,16 @@ public abstract class KineticBlockEntity : BlockEntity, IBlockEntityClientSerial
         _networkStress = stress;
         _networkSize = size;
         MarkUnsaved();
-        bool overstressed = capacity < stress;
+        SetOverstressed(capacity < stress);
+        OnNetworkChanged();
+    }
+
+    protected virtual void OnNetworkChanged()
+    {
+    }
+
+    private void SetOverstressed(bool overstressed)
+    {
         if (overstressed == Overstressed)
             return;
         float before = Speed;

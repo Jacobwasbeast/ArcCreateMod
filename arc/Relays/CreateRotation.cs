@@ -2,9 +2,13 @@ using System.Collections.Generic;
 using Arc.Api.BlockEntities;
 using Arc.Api.ObjectBuilder;
 using Arc.Api.Tool;
+using ArcCreate.Flywheels;
+using ArcCreate.Gauges;
 using ArcCreate.Kinetics;
 using ArcCreate.Materials;
+using ArcCreate.Regulators;
 using ArcCreate.Relays.Encased;
+using ArcCreate.Turntables;
 using ConsolesForever.Blocks;
 using static ArcCreate.CreateRegistry;
 
@@ -14,10 +18,20 @@ internal static class CreateRotation
 {
     private const float StoneHardness = 1.5f;
     private const float StoneResistance = 6.0f;
+    private const float WoodHardness = 2.0f;
+    private const float MetalHardness = 3.0f;
+    private const float MetalResistance = 6.0f;
+    private const float TurntableImpact = 4.0f;
 
     internal static BlockEntityType<SplitShaftBlockEntity> SplitShaftType { get; private set; }
     internal static BlockEntityType<ChainDriveBlockEntity> ChainDriveType { get; private set; }
     internal static BlockEntityType<ChainGearshiftBlockEntity> ChainGearshiftType { get; private set; }
+
+    internal static BlockEntityType<SpeedControllerBlockEntity> SpeedControllerType { get; private set; }
+    internal static BlockEntityType<SpeedometerBlockEntity> SpeedometerType { get; private set; }
+    internal static BlockEntityType<StressometerBlockEntity> StressometerType { get; private set; }
+    internal static BlockEntityType<FlywheelBlockEntity> FlywheelType { get; private set; }
+    internal static BlockEntityType<TurntableBlockEntity> TurntableType { get; private set; }
 
     internal static List<Block> Relays { get; } = new();
 
@@ -37,6 +51,25 @@ internal static class CreateRotation
             AddKinetic("adjustable_chain_gearshift", new ChainGearshiftBlock(), Stone());
         ChainGearshiftType = AddType("adjustable_chain_gearshift", () => new ChainGearshiftBlockEntity(),
             chainGearshift);
+        RegisterRegulators();
+        FlywheelBlock flywheel = AddKinetic("flywheel", new FlywheelBlock(), Metal());
+        FlywheelType = AddType("flywheel", () => new FlywheelBlockEntity(), flywheel);
+        TurntableBlock turntable =
+            AddKinetic("turntable", new TurntableBlock { StressImpact = TurntableImpact }, Wood());
+        TurntableType = AddType("turntable", () => new TurntableBlockEntity(), turntable);
+    }
+
+    private static void RegisterRegulators()
+    {
+        SpeedControllerBlock controller =
+            AddKinetic("rotation_speed_controller", new SpeedControllerBlock(), Metal());
+        SpeedControllerType = AddType("rotation_speed_controller", () => new SpeedControllerBlockEntity(), controller);
+        GaugeBlock speedometer =
+            AddKinetic("speedometer", new GaugeBlock(() => SpeedometerType.Instantiate()), Wood());
+        SpeedometerType = AddType("speedometer", () => new SpeedometerBlockEntity(), speedometer);
+        GaugeBlock stressometer =
+            AddKinetic("stressometer", new GaugeBlock(() => StressometerType.Instantiate()), Wood());
+        StressometerType = AddType("stressometer", () => new StressometerBlockEntity(), stressometer);
     }
 
     private static void AddEncased(string metal, Block casing)
@@ -63,7 +96,23 @@ internal static class CreateRotation
 
     private static ArcBlockSettings Stone()
     {
-        return ArcBlockSettings.Of(Material.Stone).Strength(StoneHardness, StoneResistance).Sounds(SoundType.Stone)
-            .NonOpaque().BreakByTool(ArcToolTags.Pickaxes).BreakByTool(ArcToolTags.Axes).BreakByHand(false);
+        return ForPickaxeAndAxe(ArcBlockSettings.Of(Material.Stone).Strength(StoneHardness, StoneResistance)
+            .Sounds(SoundType.Stone)).BreakByHand(false);
+    }
+
+    private static ArcBlockSettings Wood()
+    {
+        return ForPickaxeAndAxe(ArcBlockSettings.Of(Material.Wood).Strength(WoodHardness).Sounds(SoundType.Wood));
+    }
+
+    private static ArcBlockSettings Metal()
+    {
+        return ForPickaxeAndAxe(ArcBlockSettings.Of(Material.Metal).Strength(MetalHardness, MetalResistance)
+            .Sounds(SoundType.Metal)).BreakByHand(false);
+    }
+
+    private static ArcBlockSettings ForPickaxeAndAxe(ArcBlockSettings settings)
+    {
+        return settings.NonOpaque().BreakByTool(ArcToolTags.Pickaxes).BreakByTool(ArcToolTags.Axes);
     }
 }
