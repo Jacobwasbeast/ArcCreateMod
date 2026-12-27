@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Arc.Api.BlockEntities;
 using Arc.Api.Util;
+using ArcCreate.Equipment.Goggles.Info;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
@@ -10,7 +11,7 @@ using ConsolesForever.Nbt;
 namespace ArcCreate.Kinetics;
 
 public abstract class KineticBlockEntity : BlockEntity, IBlockEntityClientSerializable, ITickable,
-    IReorientable
+    IReorientable, IGoggleInfo, IHoverInfo
 {
     private const string SpeedTag = "Speed";
     private const string SourceTag = "Source";
@@ -50,6 +51,9 @@ public abstract class KineticBlockEntity : BlockEntity, IBlockEntityClientSerial
     internal bool IsGenerating => GeneratedSpeed != 0.0f;
     internal float AppliedStress => _impact * System.Math.Abs(TheoreticalSpeed);
     internal float ProvidedCapacity => _capacity * System.Math.Abs(GeneratedSpeed);
+    internal float StressImpact => GetState().GetBlock() is KineticBlock block ? block.StressImpact : 0.0f;
+    internal bool IsFastEnough => System.Math.Abs(Speed) >= MinimumSpeed;
+    protected virtual float MinimumSpeed => 0.0f;
     protected virtual float GeneratedSpeed => 0.0f;
     protected virtual bool SetsTurnGoal => false;
     protected float NetworkCapacity => _networkCapacity;
@@ -313,6 +317,23 @@ public abstract class KineticBlockEntity : BlockEntity, IBlockEntityClientSerial
             return;
         DetachNeighbours();
         RemoveSource();
+    }
+
+    void IGoggleInfo.AddGoggleInfo(InfoText text) => AddGoggleInfo(text);
+
+    void IHoverInfo.AddHoverInfo(InfoText text, bool isSneaking) => AddHoverInfo(text, isSneaking);
+
+    private protected virtual void AddGoggleInfo(InfoText text)
+    {
+        if (StressImpact == 0.0f)
+            return;
+        text.Add().Tell("create.gui.goggles.kinetic_stats");
+        KineticInfo.AddImpact(text, this);
+    }
+
+    private protected virtual void AddHoverInfo(InfoText text, bool isSneaking)
+    {
+        KineticInfo.AddProblem(text, this);
     }
 
     public virtual void FromClientTag(CompoundTag tag)

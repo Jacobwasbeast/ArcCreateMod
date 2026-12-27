@@ -1,12 +1,16 @@
 using System;
+using ArcCreate.Equipment.Goggles.Info;
+using ConsolesForever.Blocks;
 using ConsolesForever.Core;
 using ConsolesForever.Nbt;
+using ConsolesForever.Util.Text;
 
 namespace ArcCreate.Contraptions;
 
 public sealed class AssemblyException : Exception
 {
     private const string ErrorTag = "LastException";
+    private const string TitleKey = "create.gui.assembly.exception";
     private const string KeyTag = "Key";
     private const string ArgumentsTag = "Arguments";
     private const string PositionTag = "Position";
@@ -22,9 +26,10 @@ public sealed class AssemblyException : Exception
     public string[] Arguments { get; }
     public BlockPos? Position { get; private init; }
 
-    internal static AssemblyException Unmovable(BlockPos pos, string blockName)
+    internal static AssemblyException Unmovable(BlockPos pos, Block block)
     {
-        return new AssemblyException("unmovableBlock", pos.X.ToString(), pos.Y.ToString(), pos.Z.ToString(), blockName)
+        return new AssemblyException("unmovableBlock", pos.X.ToString(), pos.Y.ToString(), pos.Z.ToString(),
+            block.GetDescriptionId(-1))
         {
             Position = pos
         };
@@ -37,6 +42,15 @@ public sealed class AssemblyException : Exception
             Position = pos
         };
     }
+
+    internal void AddInfo(InfoText text)
+    {
+        text.Add().Tell(TitleKey, InfoColour.Gold);
+        foreach (string line in InfoLine.Fill(TitleKey + "." + Key, Array.ConvertAll(Arguments, Translate)).Split('\n'))
+            text.AddParagraph(line);
+    }
+
+    private static string Translate(string argument) => L10N.GetJavaString(argument) ?? argument;
 
     internal static void Save(CompoundTag tag, AssemblyException error)
     {

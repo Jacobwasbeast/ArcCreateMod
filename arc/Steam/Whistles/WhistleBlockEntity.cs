@@ -1,19 +1,22 @@
 using System;
 using Arc.Api.BlockEntities;
 using Arc.Api.Util;
+using ArcCreate.Equipment.Goggles.Info;
 using ArcCreate.Fluids.Tanks;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
 using ConsolesForever.Nbt;
+using ConsolesForever.Util.Text;
 
 namespace ArcCreate.Steam.Whistles;
 
-public sealed class WhistleBlockEntity : BlockEntity, IBlockEntityClientSerializable, ITickable
+public sealed class WhistleBlockEntity : BlockEntity, IBlockEntityClientSerializable, ITickable, IGoggleInfo
 {
     internal const float OpenEnough = 0.5f;
 
     private const string PitchTag = "Pitch";
+    private const char NoteSeparator = ';';
     private const int HighestNote = 24;
     private const int NotesPerExtension = 2;
     private const float NotesPerOctave = 12.0f;
@@ -99,6 +102,12 @@ public sealed class WhistleBlockEntity : BlockEntity, IBlockEntityClientSerializ
         float depth = JetDepth + JetDepthPerSize * Size.Index;
         SteamJets.Emit(Level, Pos.X + 0.5 + away.StepX * depth, Pos.Y + 0.5 + JetHeight,
             Pos.Z + 0.5 + away.StepZ * depth, away.StepX * JetReach, 1.0, away.StepZ * JetReach);
+    }
+
+    void IGoggleInfo.AddGoggleInfo(InfoText text)
+    {
+        string[] notes = L10N.GetString("create.generic.notes").Split(NoteSeparator);
+        text.Add().Tell("create.generic.pitch", InfoColour.White, notes[_note % notes.Length]);
     }
 
     public void FromClientTag(CompoundTag tag) => _note = tag.GetInt(PitchTag);

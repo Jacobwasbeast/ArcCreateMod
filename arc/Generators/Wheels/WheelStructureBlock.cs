@@ -1,3 +1,4 @@
+using ArcCreate.Equipment.Goggles.Info;
 using ArcCreate.Relays;
 using ArcCreate.Wrenches;
 using ConsolesForever.Blocks;
@@ -11,7 +12,7 @@ using ConsolesForever.Util.Math;
 
 namespace ArcCreate.Generators.Wheels;
 
-public sealed class WheelStructureBlock : Block, IWrenchTarget
+public sealed class WheelStructureBlock : Block, IWrenchTarget, IInfoProxy
 {
     public WheelStructureBlock() : base(Material.Wood)
     {
@@ -38,6 +39,11 @@ public sealed class WheelStructureBlock : Block, IWrenchTarget
     {
         return wheel.GetBlock() is LargeWaterWheelBlock block &&
                block.GetRotationAxis(wheel) != structure.GetValue(DirectionalBlock.FacingProperty).Axis;
+    }
+
+    BlockPos IInfoProxy.FindInfoSource(LevelSource level, BlockPos pos, BlockState state)
+    {
+        return FindWheel(level, pos, state) ?? pos;
     }
 
     public bool Turn(Level level, BlockPos pos, BlockState state, Direction face, Player player) => false;

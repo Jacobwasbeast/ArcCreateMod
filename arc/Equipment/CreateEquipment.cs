@@ -4,6 +4,7 @@ using ArcCreate.Equipment.Cannons;
 using ArcCreate.Equipment.Cardboard;
 using ArcCreate.Equipment.Clipboards;
 using ArcCreate.Equipment.Diving;
+using ArcCreate.Equipment.Goggles;
 using ArcCreate.Equipment.Grips;
 using ArcCreate.Equipment.Growing;
 using ArcCreate.Equipment.Symmetry;
@@ -27,5 +28,6 @@ internal static class CreateEquipment
         CreateToolboxes.Register();
         CreateClipboards.Register();
         CreateBlueprints.Register();
+        GogglesItem.Register();
     }
 }

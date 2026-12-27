@@ -1,4 +1,5 @@
 using System;
+using ArcCreate.Equipment.Goggles.Info;
 using ArcCreate.Kinetics;
 using ArcCreate.Relays;
 using ConsolesForever.Blocks.BlockEntities;
@@ -21,6 +22,8 @@ public sealed class SpeedometerBlockEntity : GaugeBlockEntity
         Clone(copy);
         return copy;
     }
+
+    private protected override void AddGoggleInfo(InfoText text) => GaugeInfo.Add(text, this);
 
     protected override void OnSpeedChanged(float before)
     {

@@ -3,6 +3,7 @@ using Arc.Api.BlockEntities;
 using Arc.Api.Transfer;
 using Arc.Api.Util;
 using ArcCreate.Belts;
+using ArcCreate.Equipment.Goggles.Info;
 using ArcCreate.Machines;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
@@ -15,7 +16,7 @@ using ConsolesForever.Nbt;
 
 namespace ArcCreate.Logistics.Chutes;
 
-public class ChuteBlockEntity : BlockEntity, IBlockEntityClientSerializable, ITickable, IBeltTarget
+public class ChuteBlockEntity : BlockEntity, IBlockEntityClientSerializable, ITickable, IBeltTarget, IGoggleInfo
 {
     private const string ItemTag = "Item";
     private const string PositionTag = "ItemPosition";
@@ -183,6 +184,8 @@ public class ChuteBlockEntity : BlockEntity, IBlockEntityClientSerializable, ITi
         else
             _output.TryMove(rises, Level.IsClientSide);
     }
+
+    void IGoggleInfo.AddGoggleInfo(InfoText text) => ChuteInfo.Add(text, this);
 
     public void FromClientTag(CompoundTag tag)
     {

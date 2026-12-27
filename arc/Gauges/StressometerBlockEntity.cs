@@ -1,5 +1,7 @@
+using ArcCreate.Equipment.Goggles.Info;
 using ArcCreate.Relays;
 using ConsolesForever.Blocks.BlockEntities;
+using ConsolesForever.Nbt;
 
 namespace ArcCreate.Gauges;
 
@@ -9,9 +11,14 @@ public sealed class StressometerBlockEntity : GaugeBlockEntity
     private const int Green = 0x00ff00;
     private const int Yellow = 0xffff00;
     private const int Red = 0xff0000;
+    private const string StressTag = "NetworkStress";
+    private const string CapacityTag = "NetworkCapacity";
 
-    internal float Stress => NetworkStress;
-    internal float Capacity => NetworkCapacity;
+    private float? _shownStress;
+    private float? _shownCapacity;
+
+    internal float Stress => _shownStress ?? NetworkStress;
+    internal float Capacity => _shownCapacity ?? NetworkCapacity;
 
     public override ulong GetType() => CreateRotation.StressometerType.GetGameType();
 
@@ -36,6 +43,24 @@ public sealed class StressometerBlockEntity : GaugeBlockEntity
         float target = Overstressed ? OverstressedTarget :
             NetworkCapacity == 0.0f ? 0.0f : NetworkStress / NetworkCapacity;
         Point(target, target > 0.0f ? GetColour(target) : Colour);
+        RequestSync();
+    }
+
+    private protected override void AddGoggleInfo(InfoText text) => GaugeInfo.Add(text, this);
+
+    public override void FromClientTag(CompoundTag tag)
+    {
+        base.FromClientTag(tag);
+        _shownStress = tag.GetFloat(StressTag);
+        _shownCapacity = tag.GetFloat(CapacityTag);
+    }
+
+    public override CompoundTag ToClientTag(CompoundTag tag)
+    {
+        base.ToClientTag(tag);
+        tag.PutFloat(StressTag, NetworkStress);
+        tag.PutFloat(CapacityTag, NetworkCapacity);
+        return tag;
     }
 
     private static int GetColour(float target)

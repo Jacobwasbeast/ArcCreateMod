@@ -1,5 +1,6 @@
 using Arc.Api.BlockEntities;
 using Arc.Api.Util;
+using ArcCreate.Equipment.Goggles.Info;
 using ArcCreate.Fluids.Tanks;
 using ArcCreate.Kinetics;
 using ArcCreate.Logistics.Filters;
@@ -12,7 +13,7 @@ using ConsolesForever.Nbt;
 
 namespace ArcCreate.Steam;
 
-public sealed class SteamEngineBlockEntity : BlockEntity, INumbered, ITickable
+public sealed class SteamEngineBlockEntity : BlockEntity, INumbered, ITickable, IGoggleInfo
 {
     private const float SlotDepth = 14.5f;
     private const float HalfTurn = 180.0f;
@@ -125,6 +126,8 @@ public sealed class SteamEngineBlockEntity : BlockEntity, INumbered, ITickable
             return null;
         return FilterSlot.Centred(side, SlotDepth, up.GetOpposite()).Moved(up, 1.0f);
     }
+
+    void IGoggleInfo.AddGoggleInfo(InfoText text) => FindShaft(Level.GetBlockState(Pos))?.AddEngineInfo(text);
 
     void INumbered.OnNumberChanged()
     {

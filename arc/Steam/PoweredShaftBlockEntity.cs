@@ -1,4 +1,5 @@
 using System;
+using ArcCreate.Equipment.Goggles.Info;
 using ArcCreate.Kinetics;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Core;
@@ -86,6 +87,12 @@ public sealed class PoweredShaftBlockEntity : GeneratorBlockEntity
         _direction = 0;
         UpdateGeneratedSpeed();
     }
+
+    private protected override void AddGoggleInfo(InfoText text)
+    {
+    }
+
+    internal void AddEngineInfo(InfoText text) => base.AddGoggleInfo(text);
 
     public override void FromClientTag(CompoundTag tag)
     {

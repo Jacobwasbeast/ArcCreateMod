@@ -7,11 +7,12 @@ using ConsolesForever.Nbt;
 
 namespace ArcCreate.Contraptions.Gantries;
 
-public sealed class GantryCarriageBlockEntity : KineticBlockEntity
+public sealed class GantryCarriageBlockEntity : KineticBlockEntity, IAssembler
 {
     private bool _startsNextTick;
 
     internal AssemblyException Error { get; private set; }
+    AssemblyException IAssembler.Error => Error;
 
     public override ulong GetType() => CreateContraptions.GantryCarriageType.GetGameType();
 

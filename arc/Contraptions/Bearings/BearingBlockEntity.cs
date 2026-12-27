@@ -1,5 +1,6 @@
 using System;
 using ArcCreate.Contraptions.Geometry;
+using ArcCreate.Equipment.Goggles.Info;
 using ArcCreate.Kinetics;
 using ArcCreate.Logistics.Filters;
 using ArcCreate.Settings;
@@ -8,7 +9,7 @@ using ConsolesForever.Nbt;
 
 namespace ArcCreate.Contraptions.Bearings;
 
-public abstract class BearingBlockEntity : GeneratorBlockEntity, IBearing, IContraptionController,
+public abstract class BearingBlockEntity : GeneratorBlockEntity, IAssembler, IBearing, IContraptionController,
     IMovedBlockEntity, INumbered
 {
     private const string RunningTag = "Running";
@@ -34,6 +35,7 @@ public abstract class BearingBlockEntity : GeneratorBlockEntity, IBearing, ICont
     bool INumbered.NeedsWrench => false;
 
     internal AssemblyException Error { get; private set; }
+    AssemblyException IAssembler.Error => Error;
     public bool IsRunning { get; private set; }
     internal ControlledContraptionEntity Moved { get; private set; }
     protected bool AssembleNextTick { get; set; }
@@ -42,6 +44,7 @@ public abstract class BearingBlockEntity : GeneratorBlockEntity, IBearing, ICont
     protected virtual int FewestSails => 0;
     protected virtual bool NeedsRotation => true;
     private Direction Facing => FacingKineticBlock.FacingOf(GetState());
+    private bool HasNeighbour => !Level.GetBlockState(Pos.Relative(Facing)).GetMaterial().IsReplaceable();
     private float DegreesNow => Speed == 0.0f ? 0.0f : _limit.Clamp(TurningSpeed * DegreesPerTick);
     private bool IsReturned => System.Math.Abs(_angle) is < ReturnedAngle or > FullTurn - ReturnedAngle;
 
@@ -232,6 +235,14 @@ public abstract class BearingBlockEntity : GeneratorBlockEntity, IBearing, ICont
         base.Save(tag);
         SaveState(tag);
         return tag;
+    }
+
+    private protected override void AddHoverInfo(InfoText text, bool isSneaking)
+    {
+        base.AddHoverInfo(text, isSneaking);
+        if (text.IsSectionEmpty && !isSneaking && !IsRunning &&
+            (Speed != 0.0f || !NeedsRotation) && HasNeighbour)
+            text.AddHint("create.hint.empty_bearing");
     }
 
     public override void FromClientTag(CompoundTag tag)

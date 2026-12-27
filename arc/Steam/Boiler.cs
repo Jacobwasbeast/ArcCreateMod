@@ -10,6 +10,8 @@ namespace ArcCreate.Steam;
 internal sealed class Boiler
 {
     internal const float PassiveEfficiency = 1.0f / 8.0f;
+    internal const int WaterPerLevel = 10;
+    internal const int HighestLevel = 18;
 
     private const string SupplyTag = "Supply";
     private const string ActiveHeatTag = "ActiveHeat";
@@ -19,9 +21,7 @@ internal sealed class Boiler
     private const string UpdateTag = "Update";
     private const int SampleRate = 5;
     private const int Samples = 10;
-    private const int WaterPerLevel = 10;
     private const int BlocksPerLevel = 4;
-    private const int HighestLevel = 18;
     private const float EndlessWater = WaterPerLevel * 20.0f;
 
     private readonly TankBlockEntity _tank;
@@ -61,6 +61,7 @@ internal sealed class Boiler
         }
     }
 
+    internal float WaterSupply => _water;
     internal int SizeLevel => Math.Min(HighestLevel, _tank.Size / BlocksPerLevel);
     internal int WaterLevel => Math.Min(HighestLevel, (int)MathF.Ceiling(_water) / WaterPerLevel);
     internal int HeatLevel => _isPassive ? 1 : _activeHeat;

@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using ArcCreate.Belts;
+using ArcCreate.Equipment.Goggles.Info;
 using ArcCreate.Kinetics;
 using ArcCreate.Logistics.Filters;
 using ArcCreate.Machines;
@@ -24,6 +26,8 @@ public sealed class DeployerBlockEntity : KineticBlockEntity, IBeltProcessor, IF
     internal const string OwnerTag = "Owner";
     internal const string InventoryTag = "Inventory";
     private const string HeldTag = "HeldItem";
+    private const string FullTag = "Overflow";
+    private const string InfoPrefix = "create.tooltip.deployer.";
     internal const string FilterTag = "Filter";
     private const string FistBumpTag = "Fistbump";
     private const string ReachTag = "Reach";
@@ -51,6 +55,7 @@ public sealed class DeployerBlockEntity : KineticBlockEntity, IBeltProcessor, IF
     private readonly DeployerHand _hand = new();
     private DeployerPhase _phase;
     private DeployerMode _mode = DeployerMode.Use;
+    private bool _isFull;
     private bool _bumpsFist;
     private bool _isPowered;
     private bool _checkPower = true;
@@ -379,11 +384,33 @@ public sealed class DeployerBlockEntity : KineticBlockEntity, IBeltProcessor, IF
                 ItemCrumbs.Scatter(Level, CrumbReach), ItemCrumbs.Scatter(Level, CrumbReach)));
     }
 
+    private protected override void AddGoggleInfo(InfoText text)
+    {
+        text.Add().Tell(InfoPrefix + "header");
+        text.Add().Tell(InfoPrefix + (IsPunching ? "punching" : "using"), InfoColour.Yellow);
+        ItemInstance held = Inventory.Held;
+        if (!held.IsEmpty())
+            text.Add().Tell(InfoPrefix + "contains", InfoColour.Green, held.GetHoverName(),
+                held.GetCount().ToString(CultureInfo.InvariantCulture));
+        if (StressImpact == 0.0f)
+            return;
+        text.Separate();
+        KineticInfo.AddImpact(text, this);
+    }
+
+    private protected override void AddHoverInfo(InfoText text, bool isSneaking)
+    {
+        base.AddHoverInfo(text, isSneaking);
+        if (text.IsSectionEmpty && Speed != 0.0f && _isFull)
+            text.AddHint("create.hint.full_deployer");
+    }
+
     public override void FromClientTag(CompoundTag tag)
     {
         base.FromClientTag(tag);
         ReadState(tag);
         Inventory.Held = tag.Contains(HeldTag) ? new ItemInstance(tag.GetCompound(HeldTag)) : ItemInstance.Empty;
+        _isFull = tag.GetBoolean(FullTag);
         _bumpsFist = tag.GetBoolean(FistBumpTag);
         _reach = tag.GetFloat(ReachTag);
         if (tag.Contains(UsedTag) && Level != null)
@@ -396,6 +423,7 @@ public sealed class DeployerBlockEntity : KineticBlockEntity, IBeltProcessor, IF
         WriteState(tag);
         if (!Inventory.Held.IsEmpty())
             tag.Put(HeldTag, Inventory.Held.Save(new CompoundTag()));
+        tag.PutBoolean(FullTag, Inventory.HasOverflow);
         tag.PutBoolean(FistBumpTag, _bumpsFist);
         tag.PutFloat(ReachTag, _reach);
         if (_hand.Used.IsEmpty())

@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using ArcCreate.Kinetics;
 using ArcCreate.Processing;
@@ -15,8 +14,7 @@ public abstract class BasinMachineBlockEntity : KineticBlockEntity
     protected BasinBlockEntity Basin => Level.GetBlockEntity(Pos.Below(2)) as BasinBlockEntity;
     protected abstract RecipeBook Recipes { get; }
     protected abstract bool IsRunning { get; }
-    protected virtual float MinimumSpeed => 0.0f;
-    protected bool CanWork => Speed != 0.0f && Math.Abs(Speed) >= MinimumSpeed;
+    protected bool CanWork => Speed != 0.0f && IsFastEnough;
 
     internal void ScheduleCheck() => _checkNeeded = true;
 

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using ArcCreate.Equipment.Goggles.Info;
 using ArcCreate.Kinetics;
 using ArcCreate.Machines;
 using ConsolesForever.Blocks;
@@ -294,6 +295,13 @@ public sealed class ArmBlockEntity : KineticBlockEntity
         }
 
         Target?.Refresh();
+    }
+
+    private protected override void AddHoverInfo(InfoText text, bool isSneaking)
+    {
+        base.AddHoverInfo(text, isSneaking);
+        if (text.IsSectionEmpty && !isSneaking && Points is { IsAssigned: true, Count: 0 })
+            text.AddHint("create.hint.mechanical_arm_no_targets");
     }
 
     public override void FromClientTag(CompoundTag tag)

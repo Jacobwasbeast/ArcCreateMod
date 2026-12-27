@@ -3,6 +3,7 @@ using Arc.Api.BlockEntities;
 using Arc.Api.Transfer;
 using Arc.Api.Util;
 using ArcCreate.Belts;
+using ArcCreate.Equipment.Goggles.Info;
 using ArcCreate.Processing;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
@@ -14,8 +15,8 @@ using ConsolesForever.Nbt;
 
 namespace ArcCreate.Fluids.Drains;
 
-public sealed class ItemDrainBlockEntity : BlockEntity, IBlockEntityClientSerializable, ITickable, IBeltTarget,
-    IFluidMachine
+public sealed class ItemDrainBlockEntity : BlockEntity, IBlockEntityClientSerializable, ITickable, IGoggleInfo,
+    IBeltTarget, IFluidMachine
 {
     private const string CellTag = "Tank";
     private const string TicksTag = "ProcessingTicks";
@@ -245,6 +246,8 @@ public sealed class ItemDrainBlockEntity : BlockEntity, IBlockEntityClientSerial
         Item = item;
         Contents = item == null ? null : EmptiedItem.Of(item.Stack);
     }
+
+    void IGoggleInfo.AddGoggleInfo(InfoText text) => FluidInfo.Add(text, Cell);
 
     public void FromClientTag(CompoundTag tag)
     {

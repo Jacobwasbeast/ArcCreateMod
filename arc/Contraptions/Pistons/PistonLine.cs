@@ -23,6 +23,22 @@ internal static class PistonLine
         return state.GetBlock() is MechanicalPistonBlock && MechanicalPistonBlock.FacingOf(state) == facing;
     }
 
+    internal static int? FindPoleLength(Level level, BlockPos pole, DirectionAxis axis)
+    {
+        int length = 1;
+        bool isFound = false;
+        foreach (Direction side in Direction.Values)
+        {
+            if (side.Axis != axis)
+                continue;
+            BlockPos end = FindEnd(level, pole, side);
+            length += AxisSteps(pole, end, side) - 1;
+            isFound |= level.GetBlockState(end).GetBlock() is MechanicalPistonBlock;
+        }
+
+        return isFound ? length : null;
+    }
+
     internal static void BreakAround(Level level, BlockPos piston, Direction facing, bool drops)
     {
         BlockPos head = FindEnd(level, piston, facing);

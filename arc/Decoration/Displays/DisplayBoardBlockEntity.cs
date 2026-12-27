@@ -21,7 +21,6 @@ public sealed class DisplayBoardBlockEntity : KineticBlockEntity
     private const int LongestSide = 32;
     private const int FarthestController = 64;
     private const int CheckInterval = 10;
-    private const float MinimumSpeed = 30.0f;
     private const float InstantSpeed = 128.0f;
     private const float PixelsPerBlock = 16.0f;
     private const float BorderPixels = 2.0f;
@@ -46,10 +45,12 @@ public sealed class DisplayBoardBlockEntity : KineticBlockEntity
     }
 
     internal bool IsController { get; private set; }
-    internal bool IsRunning => Math.Abs(Speed) >= MinimumSpeed;
+    internal bool IsRunning => IsFastEnough;
     internal int Width { get; private set; } = 1;
     internal int Height { get; private set; } = 1;
     internal DisplayLine[] Lines { get; private set; }
+
+    protected override float MinimumSpeed => SpeedLevel.MediumSpeed;
 
     public override ulong GetType() => CreateDisplays.DisplayBoardType.GetGameType();
 

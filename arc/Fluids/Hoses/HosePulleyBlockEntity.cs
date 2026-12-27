@@ -1,5 +1,6 @@
 using System;
 using Arc.Api.Transfer;
+using ArcCreate.Equipment.Goggles.Info;
 using ArcCreate.Kinetics;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Core;
@@ -13,6 +14,7 @@ public sealed class HosePulleyBlockEntity : KineticBlockEntity
     private const string TankTag = "Tank";
     private const string DrainTag = "Drain";
     private const string FillTag = "Fill";
+    private const string EndlessTag = "Infinite";
     private const float SpeedPerBlock = 512.0f;
     private const float ShortestHose = 3.0f / 16.0f;
     private const int LookInterval = 10;
@@ -24,6 +26,7 @@ public sealed class HosePulleyBlockEntity : KineticBlockEntity
     private float _offset;
     private float _offsetBefore;
     private int _untilLook;
+    private bool _isEndless;
 
     public HosePulleyBlockEntity()
     {
@@ -96,6 +99,10 @@ public sealed class HosePulleyBlockEntity : KineticBlockEntity
             RequestSync();
         _drain.Tick();
         _fill.Tick();
+        bool isEndless = _drain.IsEndless || _fill.IsEndless;
+        if (isEndless != _isEndless)
+            RequestSync();
+        _isEndless = isEndless;
         if (++_untilLook < LookInterval)
             return;
         _untilLook = 0;
@@ -134,16 +141,25 @@ public sealed class HosePulleyBlockEntity : KineticBlockEntity
 
     private BlockPos Below(float offset) => Pos.Below((int)MathF.Ceiling(offset));
 
+    private protected override void AddGoggleInfo(InfoText text)
+    {
+        base.AddGoggleInfo(text);
+        if (_isEndless)
+            text.AddHint("create.hint.hose_pulley");
+    }
+
     public override void FromClientTag(CompoundTag tag)
     {
         base.FromClientTag(tag);
         _offset = tag.GetFloat(OffsetTag);
+        _isEndless = tag.GetBoolean(EndlessTag);
     }
 
     public override CompoundTag ToClientTag(CompoundTag tag)
     {
         base.ToClientTag(tag);
         tag.PutFloat(OffsetTag, _offset);
+        tag.PutBoolean(EndlessTag, _isEndless);
         return tag;
     }
 

@@ -8,7 +8,8 @@ using ConsolesForever.Nbt;
 
 namespace ArcCreate.Contraptions.Bearings;
 
-public sealed class ClockworkBearingBlockEntity : KineticBlockEntity, IBearing, IContraptionController, INumbered
+public sealed class ClockworkBearingBlockEntity : KineticBlockEntity, IAssembler, IBearing,
+    IContraptionController, INumbered
 {
     private const int IconRow = 5;
     private const string RunningTag = "Running";
@@ -34,6 +35,7 @@ public sealed class ClockworkBearingBlockEntity : KineticBlockEntity, IBearing, 
     bool INumbered.NeedsWrench => false;
 
     internal AssemblyException Error { get; private set; }
+    AssemblyException IAssembler.Error => Error;
 
     public bool IsRunning { get; private set; }
 

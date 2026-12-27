@@ -46,7 +46,7 @@ internal abstract class PoolWorker
     protected Level Level => _pulley.Level;
     protected BlockPos Pulley => _pulley.Pos;
     protected BlockPos? Root { get; private set; }
-    protected bool IsEndless { get; set; }
+    internal bool IsEndless { get; private protected set; }
     protected int Wait { get; private set; }
     protected bool HasActed => _lowest != null;
     protected PriorityQueue<PoolStep, PoolStep> Queue { get; }

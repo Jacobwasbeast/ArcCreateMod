@@ -4,6 +4,7 @@ using Arc.Api.BlockEntities;
 using Arc.Api.Transfer;
 using Arc.Api.Util;
 using ArcCreate.Burners;
+using ArcCreate.Equipment.Goggles.Info;
 using ArcCreate.Multiblocks;
 using ArcCreate.Steam;
 using ConsolesForever.Blocks;
@@ -16,7 +17,7 @@ using ConsolesForever.Nbt;
 namespace ArcCreate.Fluids.Tanks;
 
 public sealed class TankBlockEntity : MultiblockEntity, IBlockEntityClientSerializable,
-    ITickable, IHeatUser
+    ITickable, IHeatUser, IGoggleInfo
 {
     internal const long BlockCapacity = 8 * FluidConstants.Bucket;
     internal const string ContentTag = "Content";
@@ -208,6 +209,16 @@ public sealed class TankBlockEntity : MultiblockEntity, IBlockEntityClientSerial
             return;
         _signal = Signal;
         UpdateSignals();
+    }
+
+    void IGoggleInfo.AddGoggleInfo(InfoText text)
+    {
+        if (IsCreative || Controller is not { } controller)
+            return;
+        if (controller.Boiler.IsActive)
+            BoilerInfo.Add(text, controller.Boiler);
+        else
+            FluidInfo.Add(text, controller.Cell);
     }
 
     public void FromClientTag(CompoundTag tag)

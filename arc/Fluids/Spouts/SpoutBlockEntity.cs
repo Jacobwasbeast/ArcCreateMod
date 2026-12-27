@@ -3,6 +3,7 @@ using Arc.Api.BlockEntities;
 using Arc.Api.Transfer;
 using Arc.Api.Util;
 using ArcCreate.Belts;
+using ArcCreate.Equipment.Goggles.Info;
 using ArcCreate.Processing;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
@@ -14,8 +15,8 @@ using Random = ConsolesForever.Util.Math.Random;
 
 namespace ArcCreate.Fluids.Spouts;
 
-public sealed class SpoutBlockEntity : BlockEntity, IBlockEntityClientSerializable, ITickable, IBeltProcessor,
-    IFluidMachine
+public sealed class SpoutBlockEntity : BlockEntity, IBlockEntityClientSerializable, ITickable, IGoggleInfo,
+    IBeltProcessor, IFluidMachine
 {
     private const string CellTag = "Tank";
     private const string TicksTag = "ProcessingTicks";
@@ -177,6 +178,8 @@ public sealed class SpoutBlockEntity : BlockEntity, IBlockEntityClientSerializab
     }
 
     private static float Scatter(Random random) => (random.NextFloat() - 0.5f) * 2.0f * SplashReach;
+
+    void IGoggleInfo.AddGoggleInfo(InfoText text) => FluidInfo.Add(text, Cell);
 
     public void FromClientTag(CompoundTag tag)
     {

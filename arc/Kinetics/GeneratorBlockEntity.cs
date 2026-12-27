@@ -1,10 +1,15 @@
+using ArcCreate.Equipment.Goggles.Info;
 using ConsolesForever.Blocks.States;
+using ConsolesForever.Nbt;
 
 namespace ArcCreate.Kinetics;
 
 public abstract class GeneratorBlockEntity : KineticBlockEntity
 {
+    private const string ProvidedTag = "Provided";
+
     private bool _restartNeeded = true;
+    private float _shownCapacity;
 
     protected override void TickServer()
     {
@@ -70,5 +75,25 @@ public abstract class GeneratorBlockEntity : KineticBlockEntity
         TheoreticalSpeed = speed;
         LeadNewNetwork();
         Connect();
+    }
+
+    private protected override void AddGoggleInfo(InfoText text)
+    {
+        base.AddGoggleInfo(text);
+        if (_shownCapacity != 0.0f)
+            KineticInfo.AddCapacity(text, _shownCapacity);
+    }
+
+    public override void FromClientTag(CompoundTag tag)
+    {
+        base.FromClientTag(tag);
+        _shownCapacity = tag.GetFloat(ProvidedTag);
+    }
+
+    public override CompoundTag ToClientTag(CompoundTag tag)
+    {
+        base.ToClientTag(tag);
+        tag.PutFloat(ProvidedTag, ProvidedCapacity);
+        return tag;
     }
 }

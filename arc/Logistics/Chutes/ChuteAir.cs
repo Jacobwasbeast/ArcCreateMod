@@ -34,8 +34,6 @@ internal sealed class ChuteAir
 
     private readonly ChuteBlockEntity _chute;
     private readonly Predicate<ItemInstance> _accepts;
-    private float _pull;
-    private float _push;
     private IItemCarrier _below;
     private float _depthBelow;
     private int _untilRebuild;
@@ -47,13 +45,15 @@ internal sealed class ChuteAir
         _accepts = chute.Accepts;
     }
 
+    internal float Pull { get; private set; }
+    internal float Push { get; private set; }
     internal float Reach { get; private set; }
 
     internal float Motion
     {
         get
         {
-            float motion = (_push + _pull) / SpeedPerBlock;
+            float motion = (Push + Pull) / SpeedPerBlock;
             return (Math.Clamp(motion, -Fastest, Fastest) - (motion <= 0.0f ? Gravity : 0.0f)) / TicksPerSecond;
         }
     }
@@ -88,10 +88,10 @@ internal sealed class ChuteAir
         float pull = FindFan(Direction.UP) is { } fan ? fan.Speed : 0.0f;
         if (pull == 0.0f)
             foreach (Direction source in ChuteLinks.Sources)
-                pull += ChuteLinks.FindInput(Level, Pos, source)?.Air._pull ?? 0.0f;
-        if (pull == _pull)
+                pull += ChuteLinks.FindInput(Level, Pos, source)?.Air.Pull ?? 0.0f;
+        if (pull == Pull)
             return;
-        _pull = pull;
+        Pull = pull;
         OnChanged();
         ChuteLinks.FindTarget(Level, Pos, _chute.State)?.Air.UpdatePull();
     }
@@ -99,10 +99,10 @@ internal sealed class ChuteAir
     internal void UpdatePush(int branches)
     {
         float push = FindFan(Direction.Down)?.Speed ??
-                     (ChuteLinks.FindTarget(Level, Pos, _chute.State)?.Air._push ?? 0.0f) / branches;
-        if (push == _push)
+                     (ChuteLinks.FindTarget(Level, Pos, _chute.State)?.Air.Push ?? 0.0f) / branches;
+        if (push == Push)
             return;
-        _push = push;
+        Push = push;
         OnChanged();
         SpreadPush();
     }
@@ -134,7 +134,7 @@ internal sealed class ChuteAir
 
     internal void Show(BaseChuteBlock block, BlockState state, float motion)
     {
-        if (_pull == 0.0f && _push == 0.0f)
+        if (Pull == 0.0f && Push == 0.0f)
             return;
         bool rises = motion > 0.0f;
         float speed = Math.Abs(motion);
@@ -154,15 +154,15 @@ internal sealed class ChuteAir
 
     internal void Load(CompoundTag tag)
     {
-        _pull = tag.GetFloat(PullTag);
-        _push = tag.GetFloat(PushTag);
+        Pull = tag.GetFloat(PullTag);
+        Push = tag.GetFloat(PushTag);
         Reach = tag.GetFloat(ReachTag);
     }
 
     internal void Save(CompoundTag tag)
     {
-        tag.PutFloat(PullTag, _pull);
-        tag.PutFloat(PushTag, _push);
+        tag.PutFloat(PullTag, Pull);
+        tag.PutFloat(PushTag, Push);
         tag.PutFloat(ReachTag, Reach);
     }
 
@@ -193,7 +193,7 @@ internal sealed class ChuteAir
         float reach = 0.0f;
         if (pullsUp && BaseChuteBlock.FindFacing(Level.GetBlockState(Pos.Below())) == null)
         {
-            float speed = _pull - _push;
+            float speed = Pull - Push;
             reach = speed < ReachStep ? speed / ReachStep : speed < ReachStep * 2.0f ? 1.0f :
                 speed < ReachStep * 4.0f ? 2.0f : LongestReach;
             if (reach > 0.0f)

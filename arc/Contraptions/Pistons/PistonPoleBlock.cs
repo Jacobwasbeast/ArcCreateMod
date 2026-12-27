@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using System.Globalization;
+using ArcCreate.Equipment.Goggles.Info;
 using ArcCreate.Kinetics;
 using ArcCreate.Wrenches;
 using ConsolesForever.Blocks;
@@ -10,7 +12,7 @@ using ConsolesForever.Levels;
 
 namespace ArcCreate.Contraptions.Pistons;
 
-public sealed class PistonPoleBlock : TurnableBlock
+public sealed class PistonPoleBlock : TurnableBlock, IInfoBlock
 {
     private static readonly BoxShape s_shape = new((6, 0, 6, 10, 16, 10));
 
@@ -41,6 +43,12 @@ public sealed class PistonPoleBlock : TurnableBlock
         if (!level.IsClientSide)
             PistonLine.Collapse(level, pos, FacingOf(state).Axis, !player.Abilities.Instabuild);
         return base.PlayerWillDestroy(level, pos, state, player);
+    }
+
+    void IInfoBlock.AddGoggleInfo(Level level, BlockPos pos, BlockState state, InfoText text)
+    {
+        if (PistonLine.FindPoleLength(level, pos, FacingOf(state).Axis) is { } length)
+            text.Add().Tell("create.gui.goggles.pole_length").Say(" " + length.ToString(CultureInfo.InvariantCulture));
     }
 
     public override void GetIdentity(BlockState state, BlockIdentity identity)

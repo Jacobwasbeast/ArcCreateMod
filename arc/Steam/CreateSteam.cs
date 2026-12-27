@@ -16,7 +16,7 @@ namespace ArcCreate.Steam;
 
 internal static class CreateSteam
 {
-    private const float EngineCapacity = 1024.0f;
+    internal const float EngineCapacity = 1024.0f;
     private const float ShaftHardness = 1.5f;
     private const float ShaftResistance = 6.0f;
 

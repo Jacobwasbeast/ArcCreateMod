@@ -40,6 +40,8 @@ internal static class EquipmentRenderers
         BlueprintRenderer.Register();
         BlueprintReadout.Register();
         BlueprintPrompt.Register();
+        GogglesRenderer.Register();
+        GoggleReadout.Register();
         ItemModelRegistry.RegisterPredicate(CreateClipboards.Clipboard, new Identifier(CreateMod.Id, "clipboard_type"),
             (stack, level, holder) => (float)ClipboardContent.GetKind(stack));
     }

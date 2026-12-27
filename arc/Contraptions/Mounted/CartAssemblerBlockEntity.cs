@@ -14,7 +14,7 @@ using ConsolesForever.Nbt;
 
 namespace ArcCreate.Contraptions.Mounted;
 
-public sealed class CartAssemblerBlockEntity : BlockEntity, ITickable, INumbered
+public sealed class CartAssemblerBlockEntity : BlockEntity, IAssembler, ITickable, INumbered
 {
     private const int Cooldown = 8;
     private const int IconRow = 1;
@@ -33,6 +33,7 @@ public sealed class CartAssemblerBlockEntity : BlockEntity, ITickable, INumbered
     private CartLanding _landing;
 
     internal AssemblyException Error { get; private set; }
+    AssemblyException IAssembler.Error => Error;
 
     NumberSetting INumbered.Number => _turning;
 

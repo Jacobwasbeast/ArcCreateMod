@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using Arc.Api.BlockEntities;
 using ArcCreate.Belts;
+using ArcCreate.Equipment.Goggles.Info;
 using ArcCreate.Logistics.Filters;
 using ArcCreate.Machines;
 using ConsolesForever.Blocks;
@@ -14,7 +16,7 @@ using ConsolesForever.Nbt;
 
 namespace ArcCreate.Logistics.Tunnels;
 
-public sealed class BrassTunnelBlockEntity : TunnelBlockEntity, IFiltered
+public sealed class BrassTunnelBlockEntity : TunnelBlockEntity, IFiltered, IGoggleInfo
 {
     private const string FilterTag = "Filter";
     private const string ModeTag = "ScrollValue";
@@ -23,6 +25,7 @@ public sealed class BrassTunnelBlockEntity : TunnelBlockEntity, IFiltered
     private const string WaitTag = "DistributionProgress";
     private const string TurnTag = "PreviousIndex";
     private const string ReleasingTag = "SyncedOutput";
+    private const string InfoPrefix = "create.tooltip.brass_tunnel.";
     private const int Idle = -1;
     private const int FirstWait = 2;
     private const int Interval = 10;
@@ -284,6 +287,23 @@ public sealed class BrassTunnelBlockEntity : TunnelBlockEntity, IFiltered
             return;
         SetChanged();
         this.Sync();
+    }
+
+    void IGoggleInfo.AddGoggleInfo(InfoText text)
+    {
+        FindGroup();
+        foreach (BrassTunnelBlockEntity tunnel in _group)
+        {
+            if (tunnel.Held.IsEmpty())
+                continue;
+            if (text.Lines.Count == 0)
+                text.Add().Tell(InfoPrefix + "contains");
+            text.Add().Tell(InfoPrefix + "contains_entry", InfoColour.Grey, tunnel.Held.GetHoverName(),
+                tunnel.Held.GetCount().ToString(CultureInfo.InvariantCulture));
+        }
+
+        if (text.Lines.Count != 0)
+            text.Add().Tell(InfoPrefix + "retrieve", InfoColour.DarkGrey);
     }
 
     public override void FromClientTag(CompoundTag tag)

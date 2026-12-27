@@ -5,6 +5,7 @@ using Arc.Api.Transfer;
 using Arc.Api.Util;
 using ArcCreate.Belts;
 using ArcCreate.Burners;
+using ArcCreate.Equipment.Goggles.Info;
 using ArcCreate.Kinetics;
 using ArcCreate.Logistics.Filters;
 using ArcCreate.Logistics.Funnels;
@@ -21,7 +22,7 @@ using ConsolesForever.Nbt;
 
 namespace ArcCreate.Machines;
 
-public sealed class BasinBlockEntity : BlockEntity, IFiltered, ITickable, IMachine, IBeltTarget, IHeatUser,
+public sealed class BasinBlockEntity : BlockEntity, IFiltered, ITickable, IGoggleInfo, IMachine, IBeltTarget, IHeatUser,
     IUnpackTarget
 {
     internal const string InventoryTag = "Inventory";
@@ -298,6 +299,8 @@ public sealed class BasinBlockEntity : BlockEntity, IFiltered, ITickable, IMachi
         _lastTurn = _turn % FullTurn;
         _turn = _lastTurn + _turnSpeed;
     }
+
+    void IGoggleInfo.AddGoggleInfo(InfoText text) => BasinInfo.Add(text, this);
 
     public void FromClientTag(CompoundTag tag)
     {

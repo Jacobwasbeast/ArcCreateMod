@@ -151,7 +151,7 @@ internal sealed class PistonContraption : TranslatingContraption
             {
                 if (retracts)
                     break;
-                throw AssemblyException.Unmovable(pos, state.GetBlock().GetName());
+                throw AssemblyException.Unmovable(pos, state.GetBlock());
             }
 
             if (retracts && state.GetBlock().GetPistonPushReaction(state) == PistonPushReaction.PushOnly)

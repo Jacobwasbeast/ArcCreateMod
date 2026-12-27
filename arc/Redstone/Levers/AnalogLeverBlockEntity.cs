@@ -1,13 +1,15 @@
 using System;
+using System.Globalization;
 using Arc.Api.BlockEntities;
 using Arc.Api.Util;
+using ArcCreate.Equipment.Goggles.Info;
 using ArcCreate.Fluids;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Nbt;
 
 namespace ArcCreate.Redstone.Levers;
 
-public sealed class AnalogLeverBlockEntity : BlockEntity, ITickable, IBlockEntityClientSerializable
+public sealed class AnalogLeverBlockEntity : BlockEntity, ITickable, IBlockEntityClientSerializable, IGoggleInfo
 {
     internal const int Strongest = 15;
     private const int OutputDelay = 15;
@@ -48,6 +50,12 @@ public sealed class AnalogLeverBlockEntity : BlockEntity, ITickable, IBlockEntit
         var copy = new AnalogLeverBlockEntity { Strength = Strength, _delay = _delay };
         Clone(copy);
         return copy;
+    }
+
+    void IGoggleInfo.AddGoggleInfo(InfoText text)
+    {
+        text.Add().Tell("create.tooltip.analogStrength", InfoColour.White,
+            Strength.ToString(CultureInfo.InvariantCulture));
     }
 
     public void FromClientTag(CompoundTag tag) => Read(tag);
