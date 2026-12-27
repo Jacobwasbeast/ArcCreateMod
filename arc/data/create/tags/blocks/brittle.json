@@ -34,6 +34,8 @@
     "create:green_valve_handle",
     "create:red_valve_handle",
     "create:black_valve_handle",
-    "create:light_gray_valve_handle"
+    "create:light_gray_valve_handle",
+    "create:peculiar_bell",
+    "create:haunted_bell"
   ]
 }

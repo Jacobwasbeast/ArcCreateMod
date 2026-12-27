@@ -1,6 +1,8 @@
 using Arc.Api.ItemGroups;
 using Arc.Api.Util;
+using ArcCreate.Decoration.Bells;
 using ArcCreate.Decoration.Cardboard;
+using ArcCreate.Decoration.Clocks;
 using ArcCreate.Decoration.Cloths;
 using ArcCreate.Decoration.Copper;
 using ArcCreate.Decoration.Copycats;
@@ -22,6 +24,8 @@ internal static class CreateDecoration
     {
         CreateCloths.Register();
         CreateDisplays.Register();
+        CreateBells.Register();
+        CreateClocks.Register();
         CreateQuartz.RegisterLamp();
         CreateMetalwork.RegisterFrames();
         CreateCopycats.Register();

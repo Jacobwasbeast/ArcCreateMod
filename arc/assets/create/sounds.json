@@ -54,5 +54,20 @@
     "sounds": [
       "create:chiff"
     ]
+  },
+  "desk_bell": {
+    "sounds": [
+      "create:desk_bell"
+    ]
+  },
+  "haunted_bell_convert": {
+    "sounds": [
+      "create:haunted_bell_convert"
+    ]
+  },
+  "haunted_bell_use": {
+    "sounds": [
+      "create:haunted_bell_use"
+    ]
   }
 }

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " C ",
+    "CBC",
+    " C "
+  ],
+  "key": {
+    "B": {
+      "item": "create:cuckoo_clock"
+    },
+    "C": {
+      "tag": "c:gunpowders"
+    }
+  },
+  "result": {
+    "item": "create:mysterious_cuckoo_clock"
+  }
+}

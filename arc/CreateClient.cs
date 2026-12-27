@@ -3,14 +3,17 @@ using Arc;
 using Arc.Api.BlockEntities;
 using Arc.Api.Client.Event.Lifecycle;
 using Arc.Api.Client.Models;
+using Arc.Api.Client.Networking;
 using Arc.Api.Client.Particles;
 using Arc.Api.Client.Rendering;
 using Arc.Api.Util;
+using ArcCreate.Decoration.Bells;
 using ArcCreate.Fluids.Liquids;
 using ArcCreate.Fluids.Tanks;
 using ArcCreate.Kinetics;
 using ArcCreate.Rendering;
 using ArcCreate.Rendering.Contraptions;
+using ArcCreate.Rendering.Souls;
 using ArcCreate.Screens;
 using ArcCreate.Soundscapes;
 using ArcCreate.Steam;
@@ -44,6 +47,8 @@ public sealed class CreateClient : IClientModInitializer
         ClientTickEvents.EndClientTick.Register(TurntableView.Tick);
         CreateScreens.Register();
         WhistleBlockEntity.Blowing += WhistleVoices.Sustain;
+        ClientTickEvents.EndWorldTick.Register(SoulPulses.Tick);
+        ClientPlayConnectionEvents.Disconnect.Register((handler, client) => SoulPulses.Clear());
         BlockEntityRendererRegistry renderers = BlockEntityRendererRegistry.Instance;
         renderers.Register(CreateMod.RelayType, dispatcher => new RelayRenderer());
         renderers.Register(CreateMod.GearboxType, dispatcher => new ShaftHalvesRenderer());
@@ -93,6 +98,8 @@ public sealed class CreateClient : IClientModInitializer
         ParticleFactoryRegistry.Instance.Register(CreateMod.AirFlow, sprites => new AirFlowProvider(sprites));
         ParticleFactoryRegistry.Instance.Register(CreateMod.ChuteAir, sprites => new ChuteAirProvider(sprites));
         ParticleFactoryRegistry.Instance.Register(CreateSteam.Jet, sprites => new SteamJetProvider(sprites));
+        ParticleFactoryRegistry.Instance.Register(CreateBells.Soul, sprites => new SoulProvider(sprites));
+        ParticleFactoryRegistry.Instance.Register(CreateBells.SoulBase, sprites => new SoulBaseProvider(sprites));
         ParticleFactoryRegistry.Instance.Register(CreateMod.FluidDrop, new FluidDropProvider());
     }
 

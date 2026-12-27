@@ -12,7 +12,7 @@ namespace ArcCreate.Decoration;
 
 public abstract class DirectionalBlock : BoxedBlock, IWrenchable
 {
-    protected DirectionalBlock(Material material) : base(material, Facing)
+    protected DirectionalBlock(Material material, params Property[] others) : base(material, WithFacing(others))
     {
         RegisterDefaultState(StateDefinition.Any().SetValue(Facing, Direction.UP));
     }
@@ -44,5 +44,13 @@ public abstract class DirectionalBlock : BoxedBlock, IWrenchable
         Direction facing = FacingOf(state);
         return facing.Axis != face.Axis &&
                level.SetBlock(pos, state.SetValue(Facing, AxisMath.Turn(facing, face.Axis)), UpdateAll, false);
+    }
+
+    private static Property[] WithFacing(Property[] others)
+    {
+        var properties = new Property[others.Length + 1];
+        properties[0] = Facing;
+        others.CopyTo(properties, 1);
+        return properties;
     }
 }
