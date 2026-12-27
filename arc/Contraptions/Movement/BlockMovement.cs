@@ -56,6 +56,14 @@ public class BlockMovement
 
     public virtual bool IsNotSupportive(BlockState state, Direction side) => IsBrittle(state);
 
+    public virtual bool IsSticky(BlockState state, Direction side) => false;
+
+    internal bool CanGlue(Level level, BlockPos pos, BlockState state, Direction side)
+    {
+        return IsAttachedTowards(level, pos, state, side) ||
+               IsNecessary(level, pos, state) && !IsNotSupportive(state, side);
+    }
+
     public virtual BlockState Capture(Level level, BlockPos pos, BlockState state) => state;
 
     public virtual void AddLinked(StructureSearch search, BlockPos pos, BlockState state)

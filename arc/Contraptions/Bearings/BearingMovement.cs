@@ -14,6 +14,11 @@ internal sealed class BearingMovement : FrontedMovement
                base.IsAllowed(level, pos, state);
     }
 
+    public override bool IsSticky(BlockState state, Direction side)
+    {
+        return side == FacingKineticBlock.FacingOf(state);
+    }
+
     public override void AddLinked(StructureSearch search, BlockPos pos, BlockState state)
     {
         search.Add(pos.Relative(FacingKineticBlock.FacingOf(state)));

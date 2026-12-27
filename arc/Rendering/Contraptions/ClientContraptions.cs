@@ -4,9 +4,11 @@ using Arc.Api.Client.Rendering;
 using Arc.Api.Networking;
 using Arc.Api.Util;
 using ArcCreate.Contraptions;
+using ArcCreate.Contraptions.Chassis;
 using ArcCreate.Contraptions.Collisions;
 using ArcCreate.Contraptions.Gantries;
 using ArcCreate.Contraptions.Geometry;
+using ArcCreate.Contraptions.Glue;
 using ArcCreate.Contraptions.Networking;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.States;
@@ -36,6 +38,14 @@ internal static class ClientContraptions
             dispatcher => new GantryShaftRenderer());
         BlockEntityRendererRegistry.Instance.Register(CreateContraptions.GantryCarriageType,
             dispatcher => new GantryCarriageRenderer());
+        BlockEntityRendererRegistry.Instance.Register(CreateChassis.LinearType, dispatcher => new ChassisRenderer());
+        BlockEntityRendererRegistry.Instance.Register(CreateChassis.RadialType, dispatcher => new ChassisRenderer());
+        EntityRendererRegistry.Instance.Register(CreateGlue.EntityType,
+            (dispatcher, context) => new HiddenRenderer(dispatcher));
+        BlockEntityRendererRegistry.Instance.Register(CreateContraptions.StickerType,
+            dispatcher => new StickerRenderer());
+        ChassisReachDisplay.Register();
+        GlueOutlines.Register();
         var world = new ContraptionWorld();
         ClientEntityEvents.EntityLoad.Register((entity, level) => world.Add(entity));
         ClientEntityEvents.EntityUnload.Register((entity, level) =>

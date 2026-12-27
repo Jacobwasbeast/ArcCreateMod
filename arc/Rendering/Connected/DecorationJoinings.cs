@@ -1,3 +1,4 @@
+using ArcCreate.Contraptions.Chassis;
 using ArcCreate.Decoration.Copper;
 using ArcCreate.Decoration.Doors;
 using ArcCreate.Decoration.Glass;
@@ -17,6 +18,8 @@ internal static class DecorationJoinings
     {
         JoinCasings();
         JoinMetalwork();
+        JoinedTextures.Register(new ChassisJoining("linear_chassis_side"), CreateChassis.Linear);
+        JoinedTextures.Register(new ChassisJoining("secondary_linear_chassis_side"), CreateChassis.SecondaryLinear);
         JoinRoof(CreateCopper.Shingles);
         JoinRoof(CreateCopper.Tiles);
         JoinGlass();

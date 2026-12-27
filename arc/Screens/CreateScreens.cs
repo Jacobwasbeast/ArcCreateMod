@@ -38,7 +38,8 @@ internal static class CreateScreens
     private static void OpenNumber(Player player, BlockPos pos)
     {
         if (player is LocalPlayer local && player.Level.GetBlockEntity(pos) is INumbered numbered)
-            s_number.Open(local.UserIndex, new NumberRequest(pos, numbered.Number.Range, numbered.Number.Value));
+            s_number.Open(local.UserIndex, new NumberRequest(pos, numbered.Number.Range, numbered.Number.Value,
+                numbered is INumberedGroup));
     }
 
     internal static void OpenStep(int pad, StepRequest request) => s_step.Open(pad, request);

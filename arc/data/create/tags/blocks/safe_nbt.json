@@ -14,6 +14,9 @@
     "create:mechanical_piston",
     "create:sticky_mechanical_piston",
     "create:rope_pulley",
-    "create:sequenced_gearshift"
+    "create:sequenced_gearshift",
+    "create:linear_chassis",
+    "create:secondary_linear_chassis",
+    "create:radial_chassis"
   ]
 }

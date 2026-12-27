@@ -7,6 +7,11 @@ namespace ArcCreate.Contraptions.Gantries;
 
 internal sealed class GantryCarriageMovement : BlockMovement
 {
+    public override bool IsSticky(BlockState state, Direction side)
+    {
+        return side == FacingKineticBlock.FacingOf(state);
+    }
+
     public override void AddLinked(StructureSearch search, BlockPos pos, BlockState state)
     {
         search.Add(pos.Relative(FacingKineticBlock.FacingOf(state)));

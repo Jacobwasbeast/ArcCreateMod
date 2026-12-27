@@ -16,6 +16,7 @@ internal static class StructureMover
 
     internal static void Take(Level level, Contraption contraption)
     {
+        contraption.Glue.Take(contraption);
         List<MovedBlock> blocks = SortForRemoval(contraption);
         foreach (MovedBlock block in blocks)
         {
@@ -50,6 +51,7 @@ internal static class StructureMover
                 moved.OnPlacedByContraption(transform);
         foreach (MovedBlock block in blocks)
             level.BlockUpdated(transform.Apply(block.Pos), block.State.GetBlock(), true);
+        contraption.Glue.Place(level, transform);
     }
 
     private static void Place(Level level, Contraption contraption, MovedBlock block,

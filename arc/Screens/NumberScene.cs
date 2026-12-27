@@ -12,10 +12,12 @@ internal sealed class NumberScene : PanelScene
 {
     private const int ValueRow = 0;
     private const int DirectionRow = 1;
+    private const int GroupRow = 2;
 
     private readonly NumberRequest _request;
     private int _size;
     private bool _isNegative;
+    private bool _isForGroup;
 
     internal NumberScene(int pad, UILayer layer, NumberRequest request) : base(pad, layer)
     {
@@ -25,6 +27,8 @@ internal sealed class NumberScene : PanelScene
         List.AddSlider(ValueRow, SizeLabel, request.Range.Lowest, request.Range.Highest, _size, true);
         if (request.Range.HasDirection)
             List.AddButton(DirectionRow, DirectionLabel);
+        if (request.HasGroup)
+            List.AddButton(GroupRow, GroupLabel);
     }
 
     protected override string Title => L10N.GetString(_request.Range.NameKey);
@@ -36,6 +40,9 @@ internal sealed class NumberScene : PanelScene
     private string DirectionLabel =>
         L10N.GetString(_isNegative ? "create.generic.clockwise" : "create.generic.counter_clockwise");
 
+    private string GroupLabel =>
+        L10N.GetString(_isForGroup ? "arccreate.number.connected_blocks" : "arccreate.number.this_block");
+
     public override int GetSceneType() => CreateScreens.NumberId;
 
     public override void OnListSlide(int id, int value)
@@ -46,19 +53,26 @@ internal sealed class NumberScene : PanelScene
 
     public override void OnListPress(int id)
     {
-        if (id != DirectionRow)
-            return;
-        _isNegative = !_isNegative;
-        List.SetLabel(DirectionRow, DirectionLabel);
+        if (id == DirectionRow)
+        {
+            _isNegative = !_isNegative;
+            List.SetLabel(DirectionRow, DirectionLabel);
+        }
+
+        if (id == GroupRow)
+        {
+            _isForGroup = !_isForGroup;
+            List.SetLabel(GroupRow, GroupLabel);
+        }
     }
 
     public override void Destroy()
     {
         int value = _isNegative ? -_size : _size;
         LocalPlayer player = Minecraft.GetInstance().LocalPlayers[PlayerId];
-        if (value != _request.Value && player?.PacketListener != null)
+        if ((value != _request.Value || _isForGroup) && player?.PacketListener != null)
             player.PacketListener.Send(ClientPlayNetworking.CreateC2SPacket(BlockNumbers.Channel,
-                BlockNumbers.Write(_request.Pos, value)));
+                BlockNumbers.Write(_request.Pos, value, _isForGroup)));
         base.Destroy();
     }
 }

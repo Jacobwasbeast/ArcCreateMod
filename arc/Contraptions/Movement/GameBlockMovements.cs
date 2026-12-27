@@ -38,6 +38,7 @@ internal static class GameBlockMovements
         (block => block is WoolCarpetBlock, new CarpetMovement()),
         (block => block is DoorBlock, new DoorMovement()),
         (block => block is BedBlock, new BedMovement()),
+        (block => block is SlimeBlock or HoneyBlock, new StickyMovement()),
         (block => block is ChestBlock, new ChestMovement())
     };
 

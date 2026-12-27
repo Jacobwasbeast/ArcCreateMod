@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using ArcCreate.Contraptions.Glue;
 using ArcCreate.Contraptions.Movement;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.States;
@@ -12,18 +13,23 @@ public sealed class StructureSearch
     internal const int MaxBlocks = 2048;
 
     private readonly Contraption _contraption;
-    private readonly Direction _pushed;
+    private readonly GlueLookup _glue;
     private readonly Queue<BlockPos> _frontier = new();
     private readonly HashSet<BlockPos> _seen = new();
 
     internal StructureSearch(Contraption contraption, Level level, Direction pushed)
     {
         _contraption = contraption;
-        _pushed = pushed;
+        _glue = new GlueLookup(level);
+        Pushed = pushed;
         Level = level;
     }
 
     public Level Level { get; }
+
+    public Direction Pushed { get; }
+
+    internal IReadOnlyCollection<SuperGlueEntity> Glue => _glue.Found;
 
     public void Add(BlockPos pos)
     {
@@ -74,14 +80,14 @@ public sealed class StructureSearch
         BlockMovement nextMovement = BlockMovement.Of(nextState);
         if (!nextMovement.IsAllowed(Level, next, nextState))
         {
-            if (side == _pushed && nextMovement.IsNecessary(Level, next, nextState))
+            if (side == Pushed && nextMovement.IsNecessary(Level, next, nextState))
                 throw AssemblyException.Unmovable(next, nextState.GetBlock().GetName());
             return;
         }
 
-        if (nextMovement.IsAttachedTowards(Level, next, nextState, side.GetOpposite()) ||
-            _contraption.IsGlued(Level, pos, side) ||
-            side == _pushed && !movement.IsNotSupportive(state, side) ||
+        bool isGlued = _glue.Joins(pos, side);
+        if (isGlued || nextMovement.IsAttachedTowards(Level, next, nextState, side.GetOpposite()) ||
+            side == Pushed && !movement.IsNotSupportive(state, side) ||
             Sticks(state, movement, nextState, nextMovement, side))
             Add(next);
     }

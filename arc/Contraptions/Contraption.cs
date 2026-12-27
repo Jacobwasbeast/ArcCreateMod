@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Arc.Api.BlockEntities;
 using ArcCreate.Contraptions.Actors;
 using ArcCreate.Contraptions.Collisions;
+using ArcCreate.Contraptions.Glue;
 using ArcCreate.Contraptions.Movement;
 using ArcCreate.Kinetics;
 using ConsolesForever.Blocks.BlockEntities;
@@ -19,6 +20,7 @@ public abstract class Contraption
 
     internal IReadOnlyDictionary<BlockPos, MovedBlock> Blocks => _blocks;
     internal List<ActorContext> Actors => _actors;
+    internal ContraptionGlue Glue { get; } = new();
     internal ColliderList Colliders { get; } = new();
     internal ContraptionEntity Entity { get; set; }
     internal BlockPos Anchor { get; set; }
@@ -29,8 +31,6 @@ public abstract class Contraption
     internal abstract string TypeId { get; }
 
     internal virtual bool IsAnchor(BlockPos pos) => pos == Anchor;
-
-    internal virtual bool IsGlued(Level level, BlockPos pos, Direction side) => false;
 
     internal virtual bool KeepsInWorld(Level level, BlockPos pos, BlockState state) => false;
 
@@ -138,6 +138,7 @@ public abstract class Contraption
         foreach (BlockPos start in starts)
             search.Add(start);
         search.Run();
+        Glue.Add(search.Glue);
     }
 
     protected void WidenBoundsAround(DirectionAxis axis)

@@ -13,6 +13,12 @@ internal sealed class PistonMovement : BlockMovement
                base.IsAllowed(level, pos, state);
     }
 
+    public override bool IsSticky(BlockState state, Direction side)
+    {
+        return state.GetBlock() is MechanicalPistonBlock { IsSticky: true } &&
+               side == MechanicalPistonBlock.FacingOf(state);
+    }
+
     public override void AddLinked(StructureSearch search, BlockPos pos, BlockState state)
     {
         Direction facing = MechanicalPistonBlock.FacingOf(state);

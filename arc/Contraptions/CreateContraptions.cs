@@ -6,12 +6,15 @@ using Arc.Api.ObjectBuilder;
 using Arc.Api.Registries;
 using Arc.Api.Tool;
 using ArcCreate.Contraptions.Bearings;
+using ArcCreate.Contraptions.Chassis;
 using ArcCreate.Contraptions.Gantries;
+using ArcCreate.Contraptions.Glue;
 using ArcCreate.Contraptions.Movement;
 using ArcCreate.Contraptions.Networking;
 using ArcCreate.Contraptions.Pistons;
 using ArcCreate.Contraptions.Pulleys;
 using ArcCreate.Contraptions.Sails;
+using ArcCreate.Contraptions.Stickers;
 using ArcCreate.Kinetics;
 using ConsolesForever.Blocks;
 using ConsolesForever.Items;
@@ -42,6 +45,7 @@ internal static class CreateContraptions
     internal static BlockEntityType<RopePulleyBlockEntity> RopePulleyType { get; private set; }
     internal static BlockEntityType<GantryShaftBlockEntity> GantryShaftType { get; private set; }
     internal static BlockEntityType<GantryCarriageBlockEntity> GantryCarriageType { get; private set; }
+    internal static BlockEntityType<StickerBlockEntity> StickerType { get; private set; }
     internal static RopeBlock Rope { get; private set; }
     internal static RopeBlock PulleyMagnet { get; private set; }
     internal static PistonPoleBlock PistonPole { get; private set; }
@@ -67,6 +71,9 @@ internal static class CreateContraptions
         RegisterPulley();
         RegisterGantry();
         RegisterSails();
+        CreateChassis.Register();
+        CreateGlue.Register();
+        RegisterSticker();
         ContraptionPackets.Register();
         var world = new ContraptionWorld();
         ServerEntityEvents.EntityLoad.Register((entity, level) => world.Add(entity));
@@ -146,6 +153,14 @@ internal static class CreateContraptions
             carriage);
         BlockMovement.Register(shaft, new GantryShaftMovement());
         BlockMovement.Register(carriage, new GantryCarriageMovement());
+    }
+
+    private static void RegisterSticker()
+    {
+        StickerBlock sticker = CreateRegistry.AddBlock("sticker", SoundType.Stone, new StickerBlock());
+        CreateRegistry.AddItem("sticker", new BlockItem(sticker));
+        StickerType = CreateRegistry.AddType("sticker", () => new StickerBlockEntity(), sticker);
+        BlockMovement.Register(sticker, new StickerMovement());
     }
 
     private static void RegisterSails()

@@ -42,6 +42,8 @@ internal static class ContraptionData
         }
 
         tag.Put(ActorsTag, actors);
+        if (!forClients)
+            contraption.Glue.Save(tag);
         contraption.SaveDetails(tag);
         return tag;
     }
@@ -67,6 +69,7 @@ internal static class ContraptionData
                     actor.Load(saved);
         }
 
+        contraption.Glue.Load(tag);
         contraption.LoadDetails(tag);
         return contraption;
     }

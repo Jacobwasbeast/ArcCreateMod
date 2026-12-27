@@ -24,6 +24,7 @@ internal static class SpinningParts
     internal static SpinningPart PumpCog { get; } = new("block/mechanical_pump/cog", Direction.South);
     internal static SpinningPart BearingTop { get; } = new("block/bearing/top", Direction.UP);
     internal static SpinningPart WoodenBearingTop { get; } = new("block/bearing/top_wooden", Direction.UP);
+    internal static SpinningPart StickerHead { get; } = new("block/sticker/head", Direction.UP);
     internal static SpinningPart[] SpoutNozzle { get; } =
     {
         new("block/spout/top", Direction.UP), new("block/spout/middle", Direction.UP),
@@ -43,7 +44,7 @@ internal static class SpinningParts
                      Shaft, ShaftHalf, Cogwheel, CogwheelShaft, LargeCogwheel, CrankBase, CrankHandle, MillstoneCog,
                      PressHead, CogwheelRim, MixerPole, MixerHead, Propeller, BeltPulley, CrushingWheel,
                      PumpCog, FunnelFlap, BeltFunnelFlap, TunnelFlap, ValvePointer, SpoutNozzle[0],
-                     SpoutNozzle[1], SpoutNozzle[2], BearingTop, WoodenBearingTop
+                     SpoutNozzle[1], SpoutNozzle[2], BearingTop, WoodenBearingTop, StickerHead
                  })
             part.Request(context);
         MachineParts.Request(context);

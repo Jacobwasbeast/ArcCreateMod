@@ -26,8 +26,10 @@ internal static class NumberPainter
     {
         HitResult hit = dispatcher.CameraHitResult;
         if (entity is not INumbered numbered || hit is not { Type: HitResultType.Block } ||
-            hit.AsBlockPos != entity.GetBlockPos() || numbered.FindNumberSlot(hit.Direction) is not { } slot)
+            hit.AsBlockPos != entity.GetBlockPos() || !BlockNumbers.CanSee(dispatcher.Camera, numbered) ||
+            numbered.FindNumberSlot(hit.Direction) is not { } slot)
             return;
+        BlockLight.Use(dispatcher.Level, entity.GetBlockPos().Relative(hit.Direction));
         GlStateManager.PushMatrix();
         GlStateManager.Translatef(x + slot.X, y + slot.Y, z + slot.Z);
         GlStateManager.Rotatef(slot.Yaw, 0.0f, 1.0f, 0.0f);
@@ -43,6 +45,7 @@ internal static class NumberPainter
         GlStateManager.EnableLighting();
         GlStateManager.Color4f(1.0f, 1.0f, 1.0f, 1.0f);
         GlStateManager.PopMatrix();
+        BlockLight.Use(dispatcher.Level, entity.GetBlockPos());
     }
 
     private static void DrawText(Font font, string text)
