@@ -6,6 +6,7 @@ using ArcCreate.Contraptions.Glue;
 using ArcCreate.Contraptions.Movement;
 using ArcCreate.Contraptions.Riding;
 using ArcCreate.Contraptions.Storage;
+using ArcCreate.Decoration.Doors;
 using ArcCreate.Decoration.Seats;
 using ArcCreate.Kinetics;
 using ConsolesForever.Blocks.BlockEntities;
@@ -63,6 +64,8 @@ public abstract class Contraption
     internal virtual bool KeepsInWorld(Level level, BlockPos pos, BlockState state) => false;
 
     internal virtual bool MergesIntoWorld(Level level, BlockPos pos, BlockState state) => false;
+
+    internal virtual DoorControl? FindDoorControl(Level level) => null;
 
     internal virtual void SaveDetails(CompoundTag tag)
     {

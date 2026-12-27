@@ -1,4 +1,5 @@
 using Arc.Api.Client.Hints;
+using ArcCreate.Contraptions.Elevators;
 using ArcCreate.Redstone.Detectors;
 using ArcCreate.Redstone.Links;
 using ArcCreate.Wrenches;
@@ -25,6 +26,8 @@ internal static class RedstonePrompts
             ShowLinkPrompt(prompts, state);
         else if (state.GetBlock() is DetectorBlock detector && !prompts.GetPlayer().IsSneaking())
             ShowDetectorPrompt(prompts, detector, state);
+        else if (state.GetBlock() is ElevatorContactBlock)
+            prompts.SetUse(ChangePrompt);
     }
 
     private static void ShowDetectorPrompt(ButtonPrompts prompts, DetectorBlock detector, BlockState state)

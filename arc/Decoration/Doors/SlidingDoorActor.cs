@@ -23,9 +23,7 @@ internal sealed class SlidingDoorActor : ActorBehaviour
         bool open = context.State.GetValue(DoorBlock.Open);
         if (!context.Level.IsClientSide)
         {
-            if (open && !context.Data.Contains(OpenTag))
-                Close(context);
-            context.Data.PutBoolean(OpenTag, false);
+            TickOpening(context, open);
             return;
         }
 
@@ -36,14 +34,35 @@ internal sealed class SlidingDoorActor : ActorBehaviour
             Volume, 1.0f, false, SoundRange);
     }
 
-    private static void Close(ActorContext context)
+    private static void TickOpening(ActorContext context, bool isOpen)
     {
-        DoorInteraction.SetOpen(context.Contraption.Entity, context.Block, false);
+        bool opens = ShouldOpen(context);
+        if (context.IsFirstMovement && opens)
+            return;
+        bool isSettled = context.Data.Contains(OpenTag) && context.Data.GetBoolean(OpenTag) == opens;
+        context.Data.PutBoolean(OpenTag, opens);
+        if (!isSettled && isOpen != opens)
+            SetOpen(context, opens);
+    }
+
+    private static bool ShouldOpen(ActorContext context)
+    {
+        Contraption contraption = context.Contraption;
+        return !context.IsDisabled && contraption.FindDoorControl(context.Level) is { } control &&
+               DoorControls.Opens(control, FindFacing(context));
+    }
+
+    private static void SetOpen(ActorContext context, bool opens)
+    {
+        DoorInteraction.SetOpen(context.Contraption.Entity, context.Block, opens);
         Direction facing = FindFacing(context);
         BlockPos beside = context.Position.GetValueOrDefault().ToBlockPos().Relative(facing);
         BlockState door = context.Level.GetBlockState(beside);
         if (door.GetBlock() is DoorBlock && door.GetValue(DoorBlock.Facing).Axis == facing.Axis)
-            ((DoorBlock)door.GetBlock()).SetOpen(context.Level, beside, false);
+            ((DoorBlock)door.GetBlock()).SetOpen(context.Level, beside, opens);
+        if (opens)
+            context.Level.PlaySound(null, context.Position.GetValueOrDefault().ToBlockPos(), SoundEvents.IronDoorOpen,
+                SoundSource.Blocks, Volume, 1.0f, SoundRange);
     }
 
     private static Direction FindFacing(ActorContext context)

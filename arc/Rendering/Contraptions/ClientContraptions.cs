@@ -6,6 +6,7 @@ using Arc.Api.Util;
 using ArcCreate.Contraptions;
 using ArcCreate.Contraptions.Chassis;
 using ArcCreate.Contraptions.Collisions;
+using ArcCreate.Contraptions.Elevators;
 using ArcCreate.Contraptions.Gantries;
 using ArcCreate.Contraptions.Geometry;
 using ArcCreate.Contraptions.Glue;
@@ -42,6 +43,8 @@ internal static class ClientContraptions
             dispatcher => new PistonRenderer());
         BlockEntityRendererRegistry.Instance.Register(CreateContraptions.RopePulleyType,
             dispatcher => new RopePulleyRenderer());
+        BlockEntityRendererRegistry.Instance.Register(CreateElevators.PulleyType,
+            dispatcher => new ElevatorPulleyRenderer());
         BlockEntityRendererRegistry.Instance.Register(CreateContraptions.GantryShaftType,
             dispatcher => new GantryShaftRenderer());
         BlockEntityRendererRegistry.Instance.Register(CreateContraptions.GantryCarriageType,
@@ -102,6 +105,8 @@ internal static class ClientContraptions
             if (buf.ReadNbt() is { } data)
                 entity.ShowBlockData(pos, data);
         });
+        Receive(ElevatorPackets.Floors, (entity, buf) =>
+            (entity.Contraption as ElevatorContraption)?.ShowFloors(ElevatorPackets.ReadFloors(buf)));
         Receive(ContraptionPackets.Seats, (entity, buf) => entity.Contraption.Seats.Read(buf));
         Receive(ContraptionPackets.Disassembly, (entity, buf) => entity.CarryTouching(StructureTransform.Read(buf)));
     }

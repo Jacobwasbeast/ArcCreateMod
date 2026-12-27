@@ -12,7 +12,6 @@ using ArcCreate.Redstone.Diodes;
 using ArcCreate.Redstone.Levers;
 using ArcCreate.Redstone.Links;
 using ConsolesForever.Blocks;
-using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Core;
 using ConsolesForever.Items;
 
@@ -24,6 +23,7 @@ internal static class CreateRedstone
     private const float StoneResistance = 6.0f;
     private const float LeverHardness = 0.5f;
 
+    internal static ContactBlock Contact { get; private set; }
     internal static AnalogLeverBlock AnalogLever { get; private set; }
     internal static BlockEntityType<AnalogLeverBlockEntity> AnalogLeverType { get; private set; }
     internal static BlockEntityType<PulseRepeaterBlockEntity> PulseRepeaterType { get; private set; }
@@ -46,11 +46,11 @@ internal static class CreateRedstone
 
     private static void RegisterContact()
     {
-        ContactBlock contact = Add("redstone_contact", new ContactBlock(),
+        Contact = Add("redstone_contact", new ContactBlock(),
             ArcBlockSettings.Of(Material.Stone, MaterialColor.ColorGrey).Strength(StoneHardness, StoneResistance)
                 .Sounds(SoundType.Stone).BreakByTool(ArcToolTags.Pickaxes).BreakByTool(ArcToolTags.Axes));
-        BlockMovement.Register(contact, new ContactMovement());
-        ActorBehaviour.Register(contact, new ContactActor(contact));
+        BlockMovement.Register(Contact, new ContactMovement());
+        ActorBehaviour.Register(Contact, new ContactActor(Contact));
     }
 
     private static void RegisterLever()

@@ -6,7 +6,7 @@ using ConsolesForever.Nbt;
 
 namespace ArcCreate.Contraptions.Pulleys;
 
-internal sealed class PulleyContraption : TranslatingContraption
+internal class PulleyContraption : TranslatingContraption
 {
     internal const string Id = "pulley";
     private const string StartTag = "InitialOffset";
@@ -17,9 +17,16 @@ internal sealed class PulleyContraption : TranslatingContraption
 
     internal static PulleyContraption Assemble(Level level, BlockPos pulley, int length)
     {
-        var contraption = new PulleyContraption { Anchor = pulley.Below(), StartLength = length };
-        contraption.Search(level, null);
+        var contraption = new PulleyContraption();
+        contraption.Gather(level, pulley, length);
         return contraption;
+    }
+
+    protected void Gather(Level level, BlockPos pulley, int length)
+    {
+        Anchor = pulley.Below();
+        StartLength = length;
+        Search(level, null);
     }
 
     internal override bool IsAnchor(BlockPos pos)

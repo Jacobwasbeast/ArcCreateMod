@@ -7,6 +7,7 @@ using Arc.Api.Registries;
 using Arc.Api.Tool;
 using ArcCreate.Contraptions.Bearings;
 using ArcCreate.Contraptions.Chassis;
+using ArcCreate.Contraptions.Elevators;
 using ArcCreate.Contraptions.Gantries;
 using ArcCreate.Contraptions.Glue;
 using ArcCreate.Contraptions.Mounted;
@@ -72,6 +73,7 @@ internal static class CreateContraptions
         RegisterClockwork();
         RegisterPistons();
         RegisterPulley();
+        CreateElevators.Register();
         RegisterGantry();
         RegisterSails();
         CreateMounted.Register();

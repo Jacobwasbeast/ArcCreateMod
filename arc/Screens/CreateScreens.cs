@@ -1,6 +1,7 @@
 using Arc.Api.Client.Hints;
 using Arc.Api.Client.Screen;
 using Arc.Api.Util;
+using ArcCreate.Contraptions.Elevators;
 using ArcCreate.Redstone.Detectors;
 using ArcCreate.Sequencing;
 using ArcCreate.Settings;
@@ -19,11 +20,13 @@ internal static class CreateScreens
     private static ClientScreenType s_sequence;
     private static ClientScreenType s_step;
     private static ClientScreenType s_threshold;
+    private static ClientScreenType s_floor;
 
     internal static int NumberId => s_number.SceneId;
     internal static int SequenceId => s_sequence.SceneId;
     internal static int StepId => s_step.SceneId;
     internal static int ThresholdId => s_threshold.SceneId;
+    internal static int FloorId => s_floor.SceneId;
 
     internal static void Register()
     {
@@ -35,9 +38,12 @@ internal static class CreateScreens
             (pad, data, layer) => new StepScene(pad, layer, (StepRequest)data));
         s_threshold = ClientScreenType.Register(new Identifier(CreateMod.Id, "threshold"),
             (pad, data, layer) => new ThresholdScene(pad, layer, (ThresholdRequest)data));
+        s_floor = ClientScreenType.Register(new Identifier(CreateMod.Id, "elevator_floor"),
+            (pad, data, layer) => new FloorScene(pad, layer, (FloorRequest)data));
         BlockNumbers.Opening += OpenNumber;
         SequencedGearshiftBlock.Opening += OpenSequence;
         ThresholdChannel.Opening += OpenThreshold;
+        ElevatorPackets.Opening += OpenFloor;
         ButtonPromptCallback.Event.Register(ShowPrompt);
     }
 
@@ -61,6 +67,13 @@ internal static class CreateScreens
     {
         if (player is LocalPlayer local && player.Level.GetBlockEntity(pos) is ThresholdSwitchBlockEntity)
             s_threshold.Open(local.UserIndex, new ThresholdRequest(pos));
+    }
+
+    private static void OpenFloor(Player player, BlockPos pos)
+    {
+        if (player is LocalPlayer local && player.Level.GetBlockEntity(pos) is ElevatorContactBlockEntity contact)
+            s_floor.Open(local.UserIndex,
+                new FloorRequest(pos, contact.ShortName, contact.LongName, contact.Doors));
     }
 
     private static void ShowPrompt(ButtonPrompts prompts)

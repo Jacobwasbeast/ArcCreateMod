@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using ArcCreate.Contraptions.Linear;
 using ArcCreate.Contraptions.Movement;
 using ArcCreate.Logistics.Filters;
@@ -13,23 +12,19 @@ namespace ArcCreate.Contraptions.Pulleys;
 
 public sealed class RopePulleyBlockEntity : LinearMoverBlockEntity, IMovedBlockEntity, IMeasured
 {
-    private const string LeaderTag = "MirrorParent";
-    private const string FollowersTag = "MirrorChildren";
     private const string NeedsContraptionTag = "NeedsContraption";
     private const int LowestRope = 1;
     private const float HalfTick = 0.5f;
-    private const int PartsPerPos = 3;
     private const double ViewDistance = RopeLine.MostRope * (double)RopeLine.MostRope;
 
-    private readonly List<BlockPos> _followers = new();
-    private BlockPos? _leader;
+    private readonly PulleyGroup _group = new();
     private bool _needsContraption;
 
     protected override int Range => Math.Clamp(Pos.Y - LowestRope, 0, RopeLine.MostRope);
     protected override int StartOffset => (Moved?.Contraption as PulleyContraption)?.StartLength ?? 0;
     protected override Direction Outward => Direction.Down;
     protected override bool NeedsContraption => _needsContraption;
-    protected override bool IsPassive => _leader != null;
+    protected override bool IsPassive => _group.Leader != null;
 
     int IMeasured.LowestAmount => 0;
 
@@ -39,7 +34,7 @@ public sealed class RopePulleyBlockEntity : LinearMoverBlockEntity, IMovedBlockE
 
     string IMeasured.AmountKey => "create.gui.threshold_switch.pulley_y_level";
 
-    private ControlledContraptionEntity Carried => _leader is BlockPos leader
+    private ControlledContraptionEntity Carried => _group.Leader is BlockPos leader
         ? (Level.GetBlockEntity(leader) as RopePulleyBlockEntity)?.Moved
         : Moved;
 
@@ -84,30 +79,23 @@ public sealed class RopePulleyBlockEntity : LinearMoverBlockEntity, IMovedBlockE
         if (!hasBlocks)
             return true;
         Carry(contraption);
-        LeadOthers(contraption);
+        _group.Gather(Level, contraption, Pos, TryLead);
         return true;
     }
 
-    private void LeadOthers(PulleyContraption contraption)
+    private bool TryLead(BlockPos pos)
     {
-        foreach (BlockPos local in contraption.GetLeading(Level, Direction.UP))
-        {
-            if (local.Y != 0)
-                continue;
-            BlockPos below = local + contraption.Origin;
-            var pos = new BlockPos(below.X, Pos.Y, below.Z);
-            if (pos == Pos || Level.GetBlockEntity(pos) is not RopePulleyBlockEntity { IsRunning: false } other)
-                continue;
-            _followers.Add(pos);
-            other.Follow(Pos);
-        }
+        if (Level.GetBlockEntity(pos) is not RopePulleyBlockEntity { IsRunning: false } other)
+            return false;
+        other.Follow(Pos);
+        return true;
     }
 
     private void Follow(BlockPos leader)
     {
         int length = RopeLine.Measure(Level, Pos);
         RopeLine.Remove(Level, Pos, length);
-        _leader = leader;
+        _group.Leader = leader;
         StartAt(length);
     }
 
@@ -115,17 +103,16 @@ public sealed class RopePulleyBlockEntity : LinearMoverBlockEntity, IMovedBlockE
     {
         StartAt(offset);
         Disassemble();
-        _leader = null;
+        _group.Leader = null;
         RequestSync();
     }
 
     protected override void BeforePlacing()
     {
         SnapToCell();
-        foreach (BlockPos pos in _followers)
-            if (Level.GetBlockEntity(pos) is RopePulleyBlockEntity other && other._leader == Pos)
+        foreach (BlockPos pos in _group.Release())
+            if (Level.GetBlockEntity(pos) is RopePulleyBlockEntity other && other._group.Leader == Pos)
                 other.StopFollowing(Offset);
-        _followers.Clear();
         if (GetState().GetBlock() is RopePulleyBlock)
             RopeLine.Lay(Level, Pos, (int)Offset);
     }
@@ -153,29 +140,13 @@ public sealed class RopePulleyBlockEntity : LinearMoverBlockEntity, IMovedBlockE
     {
         base.LoadState(tag);
         _needsContraption = tag.GetBoolean(NeedsContraptionTag);
-        _leader = tag.Contains(LeaderTag) ? BlockPos.DecompressBlockPos(tag.GetLong(LeaderTag)) : null;
-        _followers.Clear();
-        int[] parts = tag.GetIntArray(FollowersTag);
-        for (int i = 0; i + PartsPerPos <= parts.Length; i += PartsPerPos)
-            _followers.Add(new BlockPos(parts[i], parts[i + 1], parts[i + 2]));
+        _group.Load(tag);
     }
 
     protected override void SaveState(CompoundTag tag)
     {
         base.SaveState(tag);
         tag.PutBoolean(NeedsContraptionTag, _needsContraption);
-        if (_leader is BlockPos leader)
-            tag.PutLong(LeaderTag, leader.CompressBlockPos());
-        if (_followers.Count == 0)
-            return;
-        int[] parts = new int[_followers.Count * PartsPerPos];
-        for (int i = 0; i < _followers.Count; i++)
-        {
-            parts[i * PartsPerPos] = _followers[i].X;
-            parts[i * PartsPerPos + 1] = _followers[i].Y;
-            parts[i * PartsPerPos + 2] = _followers[i].Z;
-        }
-
-        tag.PutIntArray(FollowersTag, parts);
+        _group.Save(tag);
     }
 }

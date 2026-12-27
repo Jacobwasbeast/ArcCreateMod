@@ -1,4 +1,5 @@
 using ArcCreate.Contraptions.Actors;
+using ArcCreate.Contraptions.Elevators;
 using ArcCreate.Contraptions.Geometry;
 using ArcCreate.Wrenches;
 using ConsolesForever.Blocks.States;
@@ -31,10 +32,13 @@ internal sealed class ContactActor : ActorBehaviour
             return;
         Release(context);
         BlockState state = level.GetBlockState(pos);
-        if (state.GetBlock() != _contact ||
+        if (state.GetBlock() is not (ContactBlock or ElevatorContactBlock) ||
             TurnableBlock.FacingOf(state) != GetWorldFacing(context).GetOpposite())
             return;
-        level.SetBlockAndUpdate(pos, ContactBlock.SetPowered(state, true));
+        if (state.GetBlock() == _contact)
+            level.SetBlockAndUpdate(pos, ContactBlock.SetPowered(state, true));
+        else
+            (context.Contraption as ElevatorContraption)?.AnnounceFloor(level, pos);
         context.Data.PutLong(LastTag, pos.CompressBlockPos());
     }
 
