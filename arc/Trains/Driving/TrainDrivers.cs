@@ -48,8 +48,11 @@ internal static class TrainDrivers
 
     internal static void Whistle(ServerPlayer player, bool isHeld)
     {
-        if (Find(player)?.Body.Carriage is { } carriage && TrainWhistle.Find(carriage.Train) != null)
-            WhistlePackets.Send(carriage.Train, isHeld);
+        if (Find(player)?.Body.Carriage is not { } carriage || TrainWhistle.Find(carriage.Train) == null)
+            return;
+        WhistlePackets.Send(carriage.Train, isHeld);
+        if (isHeld)
+            TrainAdvancements.Whistle.AwardTo(player);
     }
 
     internal static void Tick()

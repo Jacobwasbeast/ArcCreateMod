@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using ArcCreate.Advancements;
 using ArcCreate.Decoration.Displays;
 using ArcCreate.Trains.Graph;
 using ArcCreate.Trains.Schedules;
@@ -60,6 +61,8 @@ internal sealed class DeparturesSource : DisplaySource
         var rows = new List<DisplayRow>(space.Rows);
         foreach (Departure departure in Railway.Server.Trains.Timetable.Find(filter, space.Rows))
             rows.Add(new DisplayRow(layout, Describe(departure, hasPlatform ? filter : null)));
+        if (rows.Count > 0)
+            TrainAdvancements.DisplayBoard.AwardTo(context.Link);
         while (rows.Count < space.Rows)
             rows.Add(new DisplayRow(layout, Blank, Nothing, Blank, Blank, Blank));
         return rows;
