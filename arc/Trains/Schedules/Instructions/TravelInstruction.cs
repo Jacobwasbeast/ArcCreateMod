@@ -48,7 +48,7 @@ internal sealed class TravelInstruction : Instruction
         if (!train.Runner.FindDriver())
             return null;
         if (train.Station is { } reached && Fits(reached.Name))
-            return new Route(reached, 0.0, 0.0, TrackPath.Empty, false);
+            return Route.Stay(reached);
         var stations = new List<StationPoint>();
         foreach (EdgePoint point in train.Graph.Points)
             if (point is StationPoint station && Fits(station.Name))

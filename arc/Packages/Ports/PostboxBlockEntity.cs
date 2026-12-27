@@ -1,8 +1,12 @@
+using System;
 using ArcCreate.Contraptions;
+using ArcCreate.Trains.Mail;
 using ArcCreate.Trains.Stations;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
+using ConsolesForever.Core;
 using ConsolesForever.Nbt;
+using ConsolesForever.Server.Levels;
 using ConsolesForever.Sounds;
 
 namespace ArcCreate.Packages.Ports;
@@ -13,7 +17,11 @@ public sealed class PostboxBlockEntity : PortBlockEntity
     private const float Volume = 1.0f;
     private const float SoundRange = 16.0f;
 
+    private const int Sparkles = 40;
+    private const double SparkleSpread = 0.3;
+
     private bool _isFilled;
+    private MailPort _port;
 
     internal StationFlag Flag { get; } =
         new(ContraptionSounds.ShowAssembled, ContraptionSounds.ShowDisassembled);
@@ -38,6 +46,26 @@ public sealed class PostboxBlockEntity : PortBlockEntity
         base.ToClientTag(tag);
         tag.PutBoolean(FilledTag, !Contents.IsEmpty());
         return tag;
+    }
+
+    internal void Join(StationMail mail) => _port = mail.Attach(this);
+
+    internal void Leave(StationMail mail)
+    {
+        mail?.Detach(Pos);
+        _port = null;
+    }
+
+    internal void ShowDelivery()
+    {
+        (Level as ServerLevel)?.SendParticles(ParticleType.ParticleHappyVillager, Pos.X + 0.5, Pos.Y + 0.5,
+            Pos.Z + 0.5, Sparkles, SparkleSpread, SparkleSpread, SparkleSpread, 0.0, Array.Empty<int>());
+    }
+
+    protected override void OnContentsChanged()
+    {
+        base.OnContentsChanged();
+        _port?.Copy(this);
     }
 
     protected override void TickClient() => Flag.Tick(Level, Pos, _isFilled);

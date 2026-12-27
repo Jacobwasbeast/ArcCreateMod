@@ -28,9 +28,11 @@ internal sealed class Train
     private const double HighestStretch = 4.0;
     private const double NearStation = 5.0;
     private const double FastestCrash = 0.5;
+    private const int MailInterval = 20;
 
     private readonly double[] _tensions;
     private readonly TrackReturn _return;
+    private int _untilMail;
 
     internal Train(Railway railway, long id, string owner, IReadOnlyList<Carriage> carriages, int[] spacings,
         bool isDoubleEnded)
@@ -151,6 +153,8 @@ internal sealed class Train
             return;
         }
 
+        if (Station is { } station && --_untilMail < 0)
+            ExchangeMail(station);
         FindDrivers();
         Runner.Tick();
         Navigation.Tick();
@@ -507,6 +511,13 @@ internal sealed class Train
         StayAt(station);
         Sections.ForgetReserved();
         Runner.Arrive();
+        ExchangeMail(station);
         return true;
+    }
+
+    private void ExchangeMail(StationPoint station)
+    {
+        station.ExchangeMail(this);
+        _untilMail = MailInterval;
     }
 }

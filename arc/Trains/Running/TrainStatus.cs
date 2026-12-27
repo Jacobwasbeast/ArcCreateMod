@@ -20,6 +20,8 @@ internal sealed class TrainStatus
 
     internal void FailNavigation(string key, params string[] arguments) => Report(ref _isLost, key, arguments);
 
+    internal void MissPostbox(string address) => Report(ref _isLost, "no_package_target", address);
+
     internal void FindPath() => Resolve(ref _isLost, "navigation_success");
 
     internal void FindDriver() => Resolve(ref _lacksDriver, "found_driver");

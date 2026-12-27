@@ -27,6 +27,18 @@ internal sealed class StationTarget : PortTarget
 
     internal override bool Send(PortBlockEntity port, ItemInstance box) => false;
 
+    internal override void Attach(PortBlockEntity port)
+    {
+        if (port is PostboxBlockEntity postbox && FindEntity(port) is StationBlockEntity { Station: { } station })
+            postbox.Join(station.Mail);
+    }
+
+    internal override void Detach(PortBlockEntity port)
+    {
+        if (port is PostboxBlockEntity postbox)
+            postbox.Leave((FindEntity(port) as StationBlockEntity)?.Station?.Mail);
+    }
+
     internal override Vector3d? FindPoint(PortBlockEntity port)
     {
         return FindEntity(port) is StationBlockEntity ? Vector3d.CentreOf(port.Pos + Offset) : null;

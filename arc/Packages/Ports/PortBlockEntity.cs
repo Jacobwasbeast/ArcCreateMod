@@ -22,7 +22,7 @@ public abstract class PortBlockEntity : BlockEntity, IBlockEntityClientSerializa
 
     protected PortBlockEntity()
     {
-        Contents = new PortInventory(Collects, () => _isChanged = true);
+        Contents = new PortInventory(Collects, OnContentsChanged);
     }
 
     internal PortInventory Contents { get; }
@@ -129,6 +129,8 @@ public abstract class PortBlockEntity : BlockEntity, IBlockEntityClientSerializa
         tag.PutInt(OpenTag, OpenCount);
         return tag;
     }
+
+    protected virtual void OnContentsChanged() => _isChanged = true;
 
     protected virtual void Check()
     {

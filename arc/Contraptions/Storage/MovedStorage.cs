@@ -59,6 +59,7 @@ internal sealed class MovedStorage
 
     internal ICombinedStorage Items { get; }
     internal ICombinedStorage AllItems => _allItems;
+    internal IReadOnlyList<CountedInventory> Inventories => _reachable;
     internal int ItemVersion => _allItems.Version;
     internal ICombinedStorage Fuel { get; }
     internal IStorage<FluidVariant> Fluids { get; }

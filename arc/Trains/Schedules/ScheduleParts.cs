@@ -11,6 +11,8 @@ internal static class ScheduleParts
     internal static void Register()
     {
         Instructions.Add(() => new TravelInstruction());
+        Instructions.Add(() => new DeliveryInstruction());
+        Instructions.Add(() => new RetrievalInstruction());
         Instructions.Add(() => new TitleInstruction());
         Instructions.Add(() => new ThrottleInstruction());
         Conditions.Add(() => new DelayCondition());

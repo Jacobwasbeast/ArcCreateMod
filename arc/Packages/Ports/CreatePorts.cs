@@ -19,6 +19,7 @@ internal static class CreatePorts
 
     internal static BlockEntityType<FrogportBlockEntity> FrogportType { get; private set; }
     internal static BlockEntityType<PostboxBlockEntity> PostboxType { get; private set; }
+    internal static Block WhitePostbox { get; private set; }
     internal static ScreenHandlerType<PortMenu> MenuType { get; private set; }
     internal static SoundEvent CloseSound { get; private set; }
     internal static SoundEvent CatchSound { get; private set; }
@@ -58,9 +59,14 @@ internal static class CreatePorts
                     .NonOpaque());
             blocks[color.BlockData] = block;
             if (color == DyeColor.White)
+            {
+                WhitePostbox = block;
                 CreateRegistry.AddItem(name, new BlockItem(block));
+            }
             else
+            {
                 CreateRegistry.AddUnlistedItem(name, new BlockItem(block));
+            }
         }
 
         PostboxType = CreateRegistry.AddType("package_postbox", () => new PostboxBlockEntity(), blocks);

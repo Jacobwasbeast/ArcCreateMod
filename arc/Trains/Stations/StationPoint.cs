@@ -1,8 +1,13 @@
+using System;
 using Arc.Api.Networking;
 using ArcCreate.Trains.Graph;
+using ArcCreate.Trains.Mail;
 using ArcCreate.Trains.Running;
 using ArcCreate.Trains.Targets;
+using ConsolesForever.Items;
+using ConsolesForever.Levels;
 using ConsolesForever.Nbt;
+using ConsolesForever.Server;
 
 namespace ArcCreate.Trains.Stations;
 
@@ -10,6 +15,7 @@ internal sealed class StationPoint : BlockEdgePoint
 {
     private const string NameTag = "Name";
     private const string AssemblingTag = "Assembling";
+    private const string PortsTag = "Ports";
     private const string DefaultName = "Track Station";
     private const double Imminent = 30.0;
 
@@ -18,6 +24,8 @@ internal sealed class StationPoint : BlockEdgePoint
     internal override EdgePointKind Kind => EdgePointKind.Station;
     internal string Name { get; set; } = DefaultName;
     internal bool IsAssembling { get; set; }
+    internal StationMail Mail { get; } = new();
+    private Level Level => MinecraftServer.Instance.GetLevel(BlockDimension);
     internal Train PresentTrain => _nearest?.Station == this ? _nearest : null;
 
     internal Train ImminentTrain => PresentTrain ??
@@ -28,6 +36,10 @@ internal sealed class StationPoint : BlockEdgePoint
     internal bool CanApproachFrom(TrackNode side) => IsPrimary(side) && !IsAssembling;
 
     internal override bool CanPass(TrackNode side) => !IsAssembling;
+
+    internal bool HoldsMail(Predicate<ItemInstance> isWanted) => Mail.Holds(Level, isWanted);
+
+    internal void ExchangeMail(Train train) => Mail.Exchange(train, Level);
 
     internal void ReserveFor(Train train)
     {
@@ -52,12 +64,14 @@ internal sealed class StationPoint : BlockEdgePoint
         base.Save(tag);
         tag.PutString(NameTag, Name);
         tag.PutBoolean(AssemblingTag, IsAssembling);
+        tag.Put(PortsTag, Mail.Save());
     }
 
     internal override void LoadSettings(CompoundTag tag)
     {
         Name = tag.GetString(NameTag);
         IsAssembling = tag.GetBoolean(AssemblingTag);
+        Mail.Load(tag.GetList(PortsTag, Tag.TagCompound));
     }
 
     internal override void Write(PacketByteBuf buffer)
