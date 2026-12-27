@@ -62,6 +62,16 @@ public sealed class PumpBlock : FacingKineticBlock, IPipeBlock
         return DefaultBlockState.SetValue(Facing, beside ?? target);
     }
 
+    public override BlockState GetTurned(BlockState state, DirectionAxis around)
+    {
+        return state.SetValue(Facing, FacingOf(state).GetOpposite());
+    }
+
+    protected override void OnTurned(Level level, BlockPos pos, BlockState state)
+    {
+        PipePropagator.Schedule(level, pos, this);
+    }
+
     public override void OnPlace(Level level, BlockPos pos, BlockState state)
     {
         base.OnPlace(level, pos, state);

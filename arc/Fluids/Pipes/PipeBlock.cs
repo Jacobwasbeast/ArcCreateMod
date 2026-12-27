@@ -1,17 +1,19 @@
 using System;
 using System.Collections.Generic;
+using ArcCreate.Wrenches;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
 using ConsolesForever.Entities;
 using ConsolesForever.Entities.Ai.Pathfinding;
+using ConsolesForever.Entities.Players;
 using ConsolesForever.Levels;
 using Random = ConsolesForever.Util.Math.Random;
 
 namespace ArcCreate.Fluids.Pipes;
 
-public sealed class PipeBlock : BaseEntityBlock, IPipeBlock
+public sealed class PipeBlock : BaseEntityBlock, IPipeBlock, IWrenchable
 {
     private const int StraightSides = 2;
     private const double Near = 4.0 / 16.0;
@@ -83,6 +85,8 @@ public sealed class PipeBlock : BaseEntityBlock, IPipeBlock
     {
         return Connect(level, pos, DefaultBlockState, Direction.FromVec3(placer.GetViewVector(1.0f)), null);
     }
+
+    public bool Turn(Level level, BlockPos pos, BlockState state, Direction face, Player player) => false;
 
     public override void OnPlace(Level level, BlockPos pos, BlockState state)
     {

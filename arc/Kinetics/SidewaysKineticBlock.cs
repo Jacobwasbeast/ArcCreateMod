@@ -53,6 +53,12 @@ public abstract class SidewaysKineticBlock : FacingKineticBlock
         return base.Rotate(state, rotation).SetValue(AlongFirst, state.GetValue(AlongFirst) != isQuarterTurn);
     }
 
+    public override BlockState GetTurned(BlockState state, DirectionAxis around)
+    {
+        bool swaps = around == DirectionAxis.Y || FacingOf(state).Axis == around;
+        return base.GetTurned(state, around).SetValue(AlongFirst, state.GetValue(AlongFirst) != swaps);
+    }
+
     private bool PlaceUpright(Level level, BlockPos pos, DirectionAxis facing)
     {
         Direction right = facing == DirectionAxis.X ? Direction.South : Direction.East;

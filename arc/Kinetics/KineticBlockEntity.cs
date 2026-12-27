@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Arc.Api.BlockEntities;
 using Arc.Api.Util;
+using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
@@ -123,6 +124,14 @@ public abstract class KineticBlockEntity : BlockEntity, IBlockEntityClientSerial
         Network?.Remove(this);
         RotationPropagator.Disconnect(this, state);
         _network = null;
+    }
+
+    internal virtual void Reorient(BlockState turned)
+    {
+        Disconnect(GetState());
+        RemoveSource();
+        Level.SetBlock(Pos, turned, Block.UpdateAll, false);
+        ScheduleConnect();
     }
 
     internal void Unload()

@@ -39,6 +39,11 @@ public abstract class HorizontalKineticBlock : KineticBlock
         return state.SetValue(FacingProperty, mirror.Apply(FacingOf(state)));
     }
 
+    public override BlockState GetTurned(BlockState state, DirectionAxis around)
+    {
+        return around == DirectionAxis.Y ? state.SetValue(FacingProperty, FacingOf(state).GetClockWise()) : state;
+    }
+
     public override BlockState GetBlockState(int data)
     {
         return DefaultBlockState.SetValue(FacingProperty, Direction.From2DDataValue(data));

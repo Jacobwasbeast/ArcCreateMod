@@ -1,4 +1,5 @@
 using ArcCreate.Kinetics;
+using ArcCreate.Wrenches;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
@@ -51,13 +52,13 @@ public sealed class CreativeMotorBlock : FacingKineticBlock
 
     public override bool TestUse(Level level, BlockPos pos, BlockState state, Player player)
     {
-        return player.Abilities.Instabuild;
+        return player.Abilities.Instabuild && player.GetMainHandItem().GetItem() is not WrenchItem;
     }
 
     public override bool Use(Level level, BlockPos pos, BlockState state, Player player, InteractionHand hand,
         Direction direction, float hitX, float hitY, float hitZ, bool clientSide)
     {
-        if (!player.Abilities.Instabuild)
+        if (!TestUse(level, pos, state, player))
             return false;
         if (!level.IsClientSide && level.GetBlockEntity(pos) is CreativeMotorBlockEntity motor)
             motor.ChangeSpeed(player.IsSneaking());

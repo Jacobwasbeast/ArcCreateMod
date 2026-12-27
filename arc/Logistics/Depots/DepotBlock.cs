@@ -1,4 +1,5 @@
 using ArcCreate.Belts;
+using ArcCreate.Wrenches;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.Containers;
@@ -13,7 +14,7 @@ using ConsolesForever.Menus.Containers;
 
 namespace ArcCreate.Logistics.Depots;
 
-public sealed class DepotBlock : BaseEntityBlock, IWorldlyContainerHolder
+public sealed class DepotBlock : BaseEntityBlock, IWorldlyContainerHolder, IWrenchable
 {
     private static readonly AABB s_shape = AABB.NewPermanent(0.0, 0.0, 0.0, 1.0, 13.0 / 16.0, 1.0);
 
@@ -46,6 +47,8 @@ public sealed class DepotBlock : BaseEntityBlock, IWorldlyContainerHolder
     {
         return (level.GetBlockEntity(pos) as DepotBlockEntity)?.Container;
     }
+
+    public bool Turn(Level level, BlockPos pos, BlockState state, Direction face, Player player) => false;
 
     public override bool TestUse(Level level, BlockPos pos, BlockState state, Player player)
     {

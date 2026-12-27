@@ -20,6 +20,21 @@ internal static class AxisMath
 
     internal static Direction Positive(DirectionAxis axis) => Direction.Get(AxisDirection.Positive, axis);
 
+    internal static Direction Turn(Direction direction, DirectionAxis around)
+    {
+        if (direction.Axis == around)
+            return direction;
+        if (around == DirectionAxis.Y)
+            return direction.GetClockWise();
+        if (around == DirectionAxis.X)
+            return direction == Direction.North ? Direction.Down :
+                direction == Direction.Down ? Direction.South :
+                direction == Direction.South ? Direction.UP : Direction.North;
+        return direction == Direction.UP ? Direction.East :
+            direction == Direction.East ? Direction.Down :
+            direction == Direction.Down ? Direction.West : Direction.UP;
+    }
+
     internal static bool IsPositive(Direction direction)
     {
         return direction.StepX + direction.StepY + direction.StepZ > 0;

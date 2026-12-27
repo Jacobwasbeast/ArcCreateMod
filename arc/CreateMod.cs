@@ -24,6 +24,7 @@ using ArcCreate.Machines;
 using ArcCreate.Materials;
 using ArcCreate.Processing;
 using ArcCreate.Relays;
+using ArcCreate.Wrenches;
 using ConsolesForever.Blocks;
 using ConsolesForever.Core;
 using ConsolesForever.Items;
@@ -85,6 +86,7 @@ public sealed class CreateMod : IModInitializer
     internal static Item CreativeCake { get; private set; }
     internal static Item VerticalGearbox { get; private set; }
     internal static Item BeltConnector { get; private set; }
+    internal static Item Wrench { get; private set; }
 
     public void OnInitialize()
     {
@@ -144,6 +146,7 @@ public sealed class CreateMod : IModInitializer
         AddItem("depot", new BlockItem(depot));
         ChuteBlock chute = AddBlock("chute", SoundType.NetheriteBlock, new ChuteBlock());
         AddItem("chute", new ChuteItem(chute));
+        Wrench = AddItem("wrench", new WrenchItem());
         CreateFluids.Register();
         CreateFoods.Register();
         RelayType = AddType("simple_kinetic", () => new RelayBlockEntity(), Shaft, cogwheel, large);

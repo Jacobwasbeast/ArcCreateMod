@@ -1,12 +1,14 @@
+using ArcCreate.Wrenches;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
 using ConsolesForever.Entities.Ai.Pathfinding;
+using ConsolesForever.Entities.Players;
 using ConsolesForever.Levels;
 
 namespace ArcCreate.Fluids;
 
-public abstract class FluidMachineBlock : BaseEntityBlock
+public abstract class FluidMachineBlock : BaseEntityBlock, IWrenchable
 {
     private readonly AABB _shape;
 
@@ -28,6 +30,8 @@ public abstract class FluidMachineBlock : BaseEntityBlock
 
     public override BlockFaceShape GetBlockFaceShape(LevelSource levelSource, BlockState state, BlockPos pos,
         Direction direction) => BlockFaceShape.Undefined;
+
+    public bool Turn(Level level, BlockPos pos, BlockState state, Direction face, Player player) => false;
 
     public override AABB GetShape(BlockState state, LevelSource levelSource, BlockPos pos) => _shape;
 

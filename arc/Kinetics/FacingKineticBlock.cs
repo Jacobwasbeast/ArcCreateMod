@@ -40,6 +40,11 @@ public abstract class FacingKineticBlock : KineticBlock
         return state.SetValue(Facing, mirror.Apply(state.GetValue(Facing)));
     }
 
+    public override BlockState GetTurned(BlockState state, DirectionAxis around)
+    {
+        return state.SetValue(Facing, AxisMath.Turn(FacingOf(state), around));
+    }
+
     public override BlockState GetBlockState(int data)
     {
         return DefaultBlockState.SetValue(Facing, Direction.From3DDataValue(data));

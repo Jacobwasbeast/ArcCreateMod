@@ -1,3 +1,5 @@
+using ConsolesForever.Blocks.States;
+
 namespace ArcCreate.Kinetics;
 
 public abstract class GeneratorBlockEntity : KineticBlockEntity
@@ -18,6 +20,12 @@ public abstract class GeneratorBlockEntity : KineticBlockEntity
         if (Source.HasValue && IsGenerating)
             _restartNeeded = true;
         base.RemoveSource();
+    }
+
+    internal override void Reorient(BlockState turned)
+    {
+        base.Reorient(turned);
+        _restartNeeded = true;
     }
 
     protected override void OnDriven(KineticBlockEntity source)

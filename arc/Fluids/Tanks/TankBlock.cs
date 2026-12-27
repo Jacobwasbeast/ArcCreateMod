@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Arc.Api.Transfer;
+using ArcCreate.Wrenches;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
@@ -9,7 +10,7 @@ using ConsolesForever.Levels;
 
 namespace ArcCreate.Fluids.Tanks;
 
-public sealed class TankBlock : BaseEntityBlock
+public sealed class TankBlock : BaseEntityBlock, IWrenchable
 {
     private const int LitLight = 12;
 
@@ -57,6 +58,14 @@ public sealed class TankBlock : BaseEntityBlock
     public override int GetAnalogOutputSignal(BlockState state, Level level, BlockPos pos)
     {
         return Find(level, pos)?.Signal ?? 0;
+    }
+
+    public bool Turn(Level level, BlockPos pos, BlockState state, Direction face, Player player)
+    {
+        if (Find(level, pos) is not { } tank)
+            return false;
+        tank.ToggleWindows();
+        return true;
     }
 
     public override void OnRemove(Level level, BlockPos pos, BlockState state)

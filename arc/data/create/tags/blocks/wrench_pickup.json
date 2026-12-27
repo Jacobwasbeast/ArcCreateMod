@@ -1,0 +1,24 @@
+{
+  "values": [
+    "create:andesite_casing",
+    "create:copper_casing",
+    "create:brass_casing",
+    "minecraft:redstone_wire",
+    "minecraft:redstone_torch",
+    "minecraft:repeater",
+    "minecraft:lever",
+    "minecraft:redstone_lamp",
+    "minecraft:comparator",
+    "minecraft:observer",
+    "minecraft:redstone_wall_torch",
+    "minecraft:piston",
+    "minecraft:sticky_piston",
+    "minecraft:tripwire",
+    "minecraft:tripwire_hook",
+    "minecraft:daylight_detector",
+    "minecraft:hopper",
+    "#minecraft:buttons",
+    "#minecraft:pressure_plates",
+    "#minecraft:rails"
+  ]
+}

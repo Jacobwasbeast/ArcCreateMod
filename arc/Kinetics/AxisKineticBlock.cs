@@ -37,6 +37,11 @@ public abstract class AxisKineticBlock : KineticBlock
         return state.SetValue(Axis, turned.Axis);
     }
 
+    public override BlockState GetTurned(BlockState state, DirectionAxis around)
+    {
+        return state.SetValue(Axis, AxisMath.Turn(AxisMath.Positive(state.GetValue(Axis)), around).Axis);
+    }
+
     public override BlockState GetBlockState(int data)
     {
         return DefaultBlockState.SetValue(Axis, DirectionAxis.Values[data % DirectionAxis.Values.Length]);

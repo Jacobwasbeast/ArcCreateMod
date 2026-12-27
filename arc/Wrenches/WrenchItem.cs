@@ -1,0 +1,72 @@
+using System.Collections.Generic;
+using Arc.Api.Tags;
+using Arc.Api.Util;
+using ConsolesForever.Blocks;
+using ConsolesForever.Blocks.States;
+using ConsolesForever.Core;
+using ConsolesForever.Entities;
+using ConsolesForever.Entities.Players;
+using ConsolesForever.Items;
+using ConsolesForever.Levels;
+using ConsolesForever.Sounds;
+
+namespace ArcCreate.Wrenches;
+
+public sealed class WrenchItem : Item
+{
+    private const float Volume = 0.25f;
+    private const float TurnPitch = 1.25f;
+    private const float RemovePitch = 0.75f;
+    private const float SoundRange = 16.0f;
+
+    private static readonly Tag<Block> s_removable = TagRegistry.Block(new Identifier(CreateMod.Id, "wrench_pickup"));
+
+    public WrenchItem()
+    {
+        SetMaxStackSize(1);
+    }
+
+    public override InteractionResult UseOn(Player player, Level level, BlockPos pos, InteractionHand hand,
+        Direction direction, float hitX, float hitY, float hitZ, bool simulate)
+    {
+        BlockState state = level.GetBlockState(pos);
+        var wrenchable = state.GetBlock() as IWrenchable;
+        bool removes = player.IsSneaking();
+        if (!player.Abilities.MayBuild ||
+            wrenchable == null && !(removes && s_removable.Contains(state.GetBlock())))
+            return base.UseOn(player, level, pos, hand, direction, hitX, hitY, hitZ, simulate);
+        if (simulate || level.IsClientSide)
+            return InteractionResult.Success;
+        float pitch = level.Random.NextFloat();
+        if (removes)
+        {
+            Remove(level, pos, player);
+            level.PlaySound(null, pos, SoundEvents.ItemPickup, SoundSource.Blocks, Volume,
+                RemovePitch * (pitch * 0.5f + 0.5f), SoundRange);
+            level.PlaySound(null, pos, SoundType.NetheriteBlock.HitSound, SoundSource.Blocks, Volume,
+                RemovePitch * (pitch * 0.5f + 0.5f), SoundRange);
+        }
+        else if (wrenchable.Turn(level, pos, state, direction, player))
+        {
+            level.PlaySound(null, pos, SoundEvents.WoodenTrapdoorClose, SoundSource.Blocks, Volume,
+                TurnPitch * (pitch + 0.5f), SoundRange);
+        }
+
+        return InteractionResult.Success;
+    }
+
+    private static void Remove(Level level, BlockPos pos, Player player)
+    {
+        level.DestroyBlock(pos, !player.Abilities.Instabuild);
+        List<Entity> dropped = level.GetEntitiesOfClass(typeof(ItemEntity),
+            AABB.NewTemp(pos.X, pos.Y, pos.Z, pos.X + 1.0, pos.Y + 1.0, pos.Z + 1.0));
+        foreach (Entity entity in dropped.ToArray())
+        {
+            var item = (ItemEntity)entity;
+            if (item.TickCount > 0)
+                continue;
+            item.PickupDelay = 0;
+            item.PlayerTouch(player);
+        }
+    }
+}

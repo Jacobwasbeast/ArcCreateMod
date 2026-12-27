@@ -1,5 +1,6 @@
 using ArcCreate.Belts;
 using ArcCreate.Machines;
+using ArcCreate.Wrenches;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.Containers;
 using ConsolesForever.Blocks.States;
@@ -13,7 +14,7 @@ using ConsolesForever.Menus.Containers;
 
 namespace ArcCreate.Logistics.Chutes;
 
-public abstract class BaseChuteBlock : BaseEntityBlock, IWorldlyContainerHolder
+public abstract class BaseChuteBlock : BaseEntityBlock, IWorldlyContainerHolder, IWrenchable
 {
     protected BaseChuteBlock() : base(Material.Metal)
     {
@@ -44,6 +45,9 @@ public abstract class BaseChuteBlock : BaseEntityBlock, IWorldlyContainerHolder
     {
         return (level.GetBlockEntity(pos) as ChuteBlockEntity)?.Container;
     }
+
+    public virtual bool Turn(Level level, BlockPos pos, BlockState state, Direction face, Player player) =>
+        false;
 
     public override bool TestUse(Level level, BlockPos pos, BlockState state, Player player)
     {

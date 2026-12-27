@@ -21,6 +21,7 @@ public sealed class CreateClient : IClientModInitializer
         ModelLoadingRegistry.Register(SpinningParts.Load);
         foreach (Item item in CreateRegistry.Items)
             ItemModelRegistry.RegisterModel(item, new Identifier(Item.ItemRegistry.GetKey(item).Prefixed("item")));
+        PlacedItem.Register(CreateMod.Wrench, "item/wrench/item", "item/wrench/gear");
         ClientTickEvents.EndWorldTick.Register(world => KineticRenderer.Tick());
         BlockEntityRendererRegistry renderers = BlockEntityRendererRegistry.Instance;
         renderers.Register(CreateMod.RelayType, dispatcher => new RelayRenderer());

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using ArcCreate.Fluids;
+using ArcCreate.Wrenches;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.Containers;
@@ -14,7 +15,7 @@ using ConsolesForever.Sounds;
 
 namespace ArcCreate.Machines;
 
-public sealed class BasinBlock : BaseEntityBlock, IWorldlyContainerHolder
+public sealed class BasinBlock : BaseEntityBlock, IWorldlyContainerHolder, IWrenchable
 {
     private const double Rim = 2.0 / 16.0;
     private const double Inner = 14.0 / 16.0;
@@ -47,6 +48,8 @@ public sealed class BasinBlock : BaseEntityBlock, IWorldlyContainerHolder
         Direction direction) => BlockFaceShape.Undefined;
 
     public override BlockEntity NewBlockEntity(Level level, int data) => CreateMod.BasinType.Instantiate();
+
+    public bool Turn(Level level, BlockPos pos, BlockState state, Direction face, Player player) => false;
 
     public override void AddCollisionAABBs(BlockState state, Level level, BlockPos pos, AABB entityBox,
         List<AABB> collidingBoxes, Entity entity, bool isActualState)

@@ -146,6 +146,16 @@ public sealed class BeltBlock : HorizontalKineticBlock, IWorldlyContainerHolder
         return TryGetPaint(held, out DyeColor color) && (level.IsClientSide ? belt.Color != color : belt.Dye(color));
     }
 
+    public override bool Turn(Level level, BlockPos pos, BlockState state, Direction face, Player player)
+    {
+        if (PartOf(state) != BeltPart.Pulley || level.GetBlockEntity(pos) is not BeltBlockEntity belt)
+            return false;
+        belt.Reorient(state.SetValue(Part, BeltPart.Middle));
+        if (!player.Abilities.Instabuild)
+            MachineItems.Give(player, level, new ItemInstance(Item.ByBlock(CreateMod.Shaft)));
+        return true;
+    }
+
     public override void OnRemove(Level level, BlockPos pos, BlockState state)
     {
         if (!level.IsClientSide && level.GetBlockEntity(pos) is BeltBlockEntity belt)

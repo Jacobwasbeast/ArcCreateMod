@@ -40,6 +40,11 @@ public sealed class FanBlock : FacingKineticBlock
         (level.GetBlockEntity(pos) as FanBlockEntity)?.OnNeighborChanged();
     }
 
+    protected override void OnTurned(Level level, BlockPos pos, BlockState state)
+    {
+        (level.GetBlockEntity(pos) as FanBlockEntity)?.OnNeighborChanged();
+    }
+
     public override void OnRemove(Level level, BlockPos pos, BlockState state)
     {
         base.OnRemove(level, pos, state);

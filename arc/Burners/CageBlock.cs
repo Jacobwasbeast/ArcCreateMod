@@ -1,7 +1,9 @@
+using ArcCreate.Wrenches;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
 using ConsolesForever.Entities.Ai.Pathfinding;
+using ConsolesForever.Entities.Players;
 using ConsolesForever.Items;
 using ConsolesForever.Levels;
 using ConsolesForever.Sounds;
@@ -9,7 +11,7 @@ using ConsolesForever.Util.Math;
 
 namespace ArcCreate.Burners;
 
-public abstract class CageBlock : Block
+public abstract class CageBlock : Block, IWrenchable
 {
     protected const float SoundRange = 16.0f;
     private const int CrackleChance = 10;
@@ -21,6 +23,8 @@ public abstract class CageBlock : Block
     {
         DerivedInit();
     }
+
+    public bool Turn(Level level, BlockPos pos, BlockState state, Direction face, Player player) => false;
 
     public override BlockRenderShape GetRenderShape(BlockState state) => BlockRenderShape.Model;
 

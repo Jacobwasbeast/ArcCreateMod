@@ -1,13 +1,14 @@
+using ArcCreate.Wrenches;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
 using ConsolesForever.Entities.Ai.Pathfinding;
-using ConsolesForever.Items;
+using ConsolesForever.Entities.Players;
 using ConsolesForever.Levels;
 
 namespace ArcCreate.Kinetics;
 
-public abstract class KineticBlock : BaseEntityBlock
+public abstract class KineticBlock : BaseEntityBlock, IWrenchable
 {
     protected KineticBlock(Material material) : base(material)
     {
@@ -22,6 +23,23 @@ public abstract class KineticBlock : BaseEntityBlock
     public abstract bool HasShaftTowards(BlockState state, Direction face);
 
     public virtual bool CanStand(Level level, BlockPos pos, BlockState state) => true;
+
+    public virtual BlockState GetTurned(BlockState state, DirectionAxis around) => state;
+
+    public virtual bool Turn(Level level, BlockPos pos, BlockState state, Direction face, Player player)
+    {
+        BlockState turned = GetTurned(state, face.Axis);
+        if (turned == state || !CanStand(level, pos, turned) ||
+            level.GetBlockEntity(pos) is not KineticBlockEntity entity)
+            return false;
+        entity.Reorient(turned);
+        OnTurned(level, pos, turned);
+        return true;
+    }
+
+    protected virtual void OnTurned(Level level, BlockPos pos, BlockState state)
+    {
+    }
 
     public override bool IsCubeShaped(BlockState state) => false;
 

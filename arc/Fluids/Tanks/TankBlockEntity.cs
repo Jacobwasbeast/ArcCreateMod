@@ -23,6 +23,7 @@ public sealed class TankBlockEntity : BlockEntity, IBlockEntityClientSerializabl
     private const string OffsetZTag = "OffsetZ";
     private const string WidthTag = "Width";
     private const string HeightTag = "Height";
+    private const string WindowTag = "Window";
     private const string ContentTag = "Content";
     private const int SyncInterval = 8;
 
@@ -34,6 +35,7 @@ public sealed class TankBlockEntity : BlockEntity, IBlockEntityClientSerializabl
     private bool _needsSync = true;
     private int _untilSync;
     private int _signal;
+    private bool _hasWindows = true;
     private int _litLayers;
 
     public TankBlockEntity(bool isCreative)
@@ -150,12 +152,19 @@ public sealed class TankBlockEntity : BlockEntity, IBlockEntityClientSerializabl
         _changed = true;
     }
 
+    internal void ToggleWindows()
+    {
+        _hasWindows = !_hasWindows;
+        _changed = true;
+        Arrange();
+    }
+
     internal void Arrange()
     {
         for (int y = 0; y < Height; y++)
             for (int x = 0; x < Width; x++)
                 for (int z = 0; z < Width; z++)
-                    Arrange(Pos.Offset(x, y, z), y, TankShape.At(Width, x, z));
+                    Arrange(Pos.Offset(x, y, z), y, _hasWindows ? TankShape.At(Width, x, z) : TankShape.Plain);
     }
 
     private void Arrange(BlockPos pos, int layer, TankShape shape)
@@ -244,6 +253,7 @@ public sealed class TankBlockEntity : BlockEntity, IBlockEntityClientSerializabl
     {
         _offset = new BlockPos(tag.GetInt(OffsetXTag), tag.GetInt(OffsetYTag), tag.GetInt(OffsetZTag));
         Reshape(Math.Clamp(tag.GetInt(WidthTag), 1, MaxWidth), Math.Clamp(tag.GetInt(HeightTag), 1, MaxHeight));
+        _hasWindows = !tag.Contains(WindowTag) || tag.GetBoolean(WindowTag);
         Cell.Load(tag.GetCompound(ContentTag));
     }
 
@@ -254,6 +264,7 @@ public sealed class TankBlockEntity : BlockEntity, IBlockEntityClientSerializabl
         tag.PutInt(OffsetZTag, _offset.Z);
         tag.PutInt(WidthTag, Width);
         tag.PutInt(HeightTag, Height);
+        tag.PutBoolean(WindowTag, _hasWindows);
         tag.Put(ContentTag, Cell.Save());
     }
 }

@@ -4,6 +4,7 @@ using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
 using ConsolesForever.Entities;
+using ConsolesForever.Entities.Players;
 using ConsolesForever.Levels;
 
 namespace ArcCreate.Logistics.Chutes;
@@ -75,6 +76,14 @@ public sealed class ChuteBlock : BaseChuteBlock
         base.NeighborChanged(state, level, pos, block, fromPos);
         if (fromPos.Equals(pos.Above()))
             ChuteLinks.Refresh(level, pos);
+    }
+
+    public override bool Turn(Level level, BlockPos pos, BlockState state, Direction face, Player player)
+    {
+        if (FacingOf(state) != Direction.Down || ShapeOf(state) == ChuteShape.Intersection)
+            return false;
+        return level.SetBlock(pos, state.SetValue(Shape, HasWindow(state) ? ChuteShape.Normal : ChuteShape.Window),
+            UpdateAll, false);
     }
 
     public override void OnRemove(Level level, BlockPos pos, BlockState state)
