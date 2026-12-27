@@ -337,6 +337,12 @@ public abstract class ContraptionEntity : Entity
             Contraption.Seats.Release(passenger);
     }
 
+    public override void FillIndirectPassengers(ulong type, SortedSet<Entity> passengers)
+    {
+        if (type != EntityType.ServerPlayer)
+            base.FillIndirectPassengers(type, passengers);
+    }
+
     public override void PositionRider(Entity passenger)
     {
         if (HasPassenger(passenger))

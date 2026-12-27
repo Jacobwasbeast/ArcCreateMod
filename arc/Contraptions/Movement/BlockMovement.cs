@@ -1,7 +1,7 @@
-using System.Collections.Generic;
-using ArcCreate.Kinetics;
+using System.Collections.Concurrent;
 using Arc.Api.Tags;
 using Arc.Api.Util;
+using ArcCreate.Kinetics;
 using ArcCreate.Settings.Server;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.States;
@@ -22,7 +22,7 @@ public class BlockMovement
     private static readonly Tag<Block> s_movableWithoutCollision =
         TagRegistry.Block(new Identifier(CreateMod.Id, "movable_empty_collider"));
 
-    private static readonly Dictionary<Block, BlockMovement> s_movements = new();
+    private static readonly ConcurrentDictionary<Block, BlockMovement> s_movements = new();
 
     public static void Register(Block block, BlockMovement movement) => s_movements[block] = movement;
 
@@ -32,8 +32,7 @@ public class BlockMovement
         if (s_movements.TryGetValue(block, out BlockMovement movement))
             return movement;
         movement = GameBlockMovements.Find(block);
-        s_movements.Add(block, movement);
-        return movement;
+        return s_movements.TryAdd(block, movement) ? movement : s_movements[block];
     }
 
     public virtual bool IsNecessary(Level level, BlockPos pos, BlockState state)

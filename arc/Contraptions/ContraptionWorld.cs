@@ -29,8 +29,9 @@ internal sealed class ContraptionWorld
     internal void Remove(Entity entity)
     {
         if (entity is ContraptionEntity contraption &&
-            _loaded.TryGetValue(entity.Level, out List<ContraptionEntity> loaded))
-            loaded.Remove(contraption);
+            _loaded.TryGetValue(entity.Level, out List<ContraptionEntity> loaded) &&
+            loaded.Remove(contraption) && loaded.Count == 0)
+            _loaded.Remove(entity.Level);
     }
 
     internal IReadOnlyList<ContraptionEntity> GetLoaded(Level level)
