@@ -27,6 +27,8 @@ public sealed class CrafterBlock : HorizontalKineticBlock, IWorldlyContainerHold
             .SetValue(Pointing, CrafterPointing.Up));
     }
 
+    internal override (float From, float To) SpinRing => (0.75f, 0.85f);
+
     private static EnumProperty<CrafterPointing> Pointing { get; } =
         new("pointing", typeof(CrafterPointing), CrafterPointing.All);
 

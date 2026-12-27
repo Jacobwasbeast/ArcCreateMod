@@ -73,10 +73,15 @@ internal sealed class ClusterOutline
         GlStateManager.DisableTexture();
         builder.Begin();
         builder.SetColor(color);
-        foreach ((BlockPos from, BlockPos to) in _edges)
-            OutlineBars.Add(builder, from.X, from.Y, from.Z, to.X, to.Y, to.Z, width / 2.0f);
+        AddEdges(builder, width);
         builder.End();
         GlStateManager.EnableTexture();
+    }
+
+    internal void AddEdges(BufferBuilder builder, float width)
+    {
+        foreach ((BlockPos from, BlockPos to) in _edges)
+            OutlineBars.Add(builder, from.X, from.Y, from.Z, to.X, to.Y, to.Z, width / 2.0f);
     }
 
     private void FindEdges(CellGrid grid, List<BlockPos> surface, DirectionAxis axis)

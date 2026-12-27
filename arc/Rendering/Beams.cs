@@ -29,7 +29,11 @@ internal static class Beams
 
     internal static BufferBuilder Begin(WorldRenderContext context, int color, int alpha)
     {
-        Vector3d camera = FindCamera(context);
+        return Begin(FindCamera(context), color, alpha);
+    }
+
+    internal static BufferBuilder Begin(Vector3d camera, int color, int alpha)
+    {
         s_x = (float)camera.X;
         s_y = (float)camera.Y;
         s_z = (float)camera.Z;

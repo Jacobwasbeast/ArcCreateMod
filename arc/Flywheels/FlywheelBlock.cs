@@ -18,6 +18,8 @@ public sealed class FlywheelBlock : AxisKineticBlock
     {
     }
 
+    internal override (float From, float To) SpinRing => (1.75f, 2.0f);
+
     public override bool HasShaftTowards(BlockState state, Direction face) => face.Axis == GetRotationAxis(state);
 
     public override BlockEntity NewBlockEntity(Level level, int data) => CreateRotation.FlywheelType.Instantiate();

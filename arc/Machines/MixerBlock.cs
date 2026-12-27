@@ -15,6 +15,8 @@ public sealed class MixerBlock : KineticBlock
     {
     }
 
+    internal override (float From, float To) SpinRing => (0.75f, 0.85f);
+
     public override CogSize Cog => CogSize.Small;
 
     public override BlockRenderShape GetRenderShape(BlockState state) => BlockRenderShape.Model;

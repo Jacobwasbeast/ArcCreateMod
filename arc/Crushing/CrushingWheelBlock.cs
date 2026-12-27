@@ -15,6 +15,8 @@ public sealed class CrushingWheelBlock : AxisKineticBlock
     {
     }
 
+    internal override (float From, float To) SpinRing => (1.0f, 1.125f);
+
     public override bool HasShaftTowards(BlockState state, Direction face) => face.Axis == state.GetValue(Axis);
 
     public override BlockEntity NewBlockEntity(Level level, int data) => CreateMod.CrushingWheelType.Instantiate();

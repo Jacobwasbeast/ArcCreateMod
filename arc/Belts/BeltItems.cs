@@ -250,7 +250,7 @@ internal sealed class BeltItems
     {
         BeltItem item = _items[index];
         bool client = Level.IsClientSide;
-        if (client && item.IsHeld)
+        if (client && item.IsHeld || item.IsStalled)
             return;
         if (item.IsPinned)
         {

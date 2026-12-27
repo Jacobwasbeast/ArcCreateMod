@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using ArcCreate.Ponder.Levels;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Sounds;
@@ -50,6 +51,8 @@ internal sealed class MachineNoise
 
     internal void Make(BlockEntity source, float speed)
     {
-        Heard?.Invoke(this, source, Math.Clamp(Math.Abs(speed) / FastestSpeed + StillPitch, LowestPitch, 1.0f));
+        if (source.Level is not SceneLevel)
+            Heard?.Invoke(this, source,
+                Math.Clamp(Math.Abs(speed) / FastestSpeed + StillPitch, LowestPitch, 1.0f));
     }
 }

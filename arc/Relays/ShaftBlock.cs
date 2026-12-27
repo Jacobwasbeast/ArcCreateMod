@@ -29,6 +29,16 @@ public class ShaftBlock : AxisKineticBlock, IBracketable
 
     protected override bool IsNoisy => false;
 
+    internal override (float From, float To) SpinRing
+    {
+        get
+        {
+            if (Cog == CogSize.None)
+                return (0.125f, 0.35f);
+            return Cog == CogSize.Large ? (1.0f, 1.125f) : base.SpinRing;
+        }
+    }
+
     BracketType IBracketable.BracketType => Cog == CogSize.None ? BracketType.Shaft : BracketType.Cog;
 
     DirectionAxis IBracketable.FindBracketAxis(BlockState state) => state.GetValue(Axis);

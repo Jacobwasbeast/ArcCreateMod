@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Arc.Api.BlockEntities;
 using Arc.Api.Util;
 using ArcCreate.Equipment.Goggles.Info;
+using ArcCreate.Ponder.Levels;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
@@ -135,12 +136,22 @@ public abstract class KineticBlockEntity : BlockEntity, IBlockEntityClientSerial
 
     protected virtual void TickServer()
     {
+        if (Level is not SceneLevel && !TickRotation())
+            return;
+        if (!_syncNeeded)
+            return;
+        _syncNeeded = false;
+        this.Sync();
+    }
+
+    private bool TickRotation()
+    {
         if (_connectNeeded)
         {
             _connectNeeded = false;
             Connect();
             if (IsRemoved())
-                return;
+                return false;
         }
 
         if (_untilCheck-- <= 0)
@@ -157,10 +168,14 @@ public abstract class KineticBlockEntity : BlockEntity, IBlockEntityClientSerial
             Network?.Update();
         }
 
-        if (!_syncNeeded)
-            return;
-        _syncNeeded = false;
-        this.Sync();
+        return true;
+    }
+
+    internal void TurnAt(float speed)
+    {
+        float before = Speed;
+        TheoreticalSpeed = speed;
+        OnSpeedChanged(before);
     }
 
     protected void Connect() => RotationPropagator.Connect(this);

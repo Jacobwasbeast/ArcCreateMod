@@ -78,6 +78,8 @@ public sealed class FunnelBlockEntity : BlockEntity, ITickable, IBeltTarget, INu
 
     internal float GetFlap(float partialTicks) => _flap.Get(partialTicks);
 
+    internal void Push(bool inward) => _flap.Push(inward);
+
     internal void Hurry() => _wait = 0;
 
     internal void TakeSettings(FunnelBlockEntity other)

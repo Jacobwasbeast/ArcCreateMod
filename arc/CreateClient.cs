@@ -15,6 +15,8 @@ using ArcCreate.Fluids.Tanks;
 using ArcCreate.Kinetics;
 using ArcCreate.Notices;
 using ArcCreate.Packages.Ports;
+using ArcCreate.Ponder;
+using ArcCreate.Ponder.Menus;
 using ArcCreate.Redstone.Controllers;
 using ArcCreate.Rendering;
 using ArcCreate.Rendering.Carts;
@@ -79,6 +81,8 @@ public sealed class CreateClient : IClientModInitializer
         GaugeScreens.Register();
         TrainScreens.Register();
         ScheduleScreens.Register();
+        PonderScreens.Register();
+        PonderScenes.Register();
         StockPrompts.Register();
         WhistleBlockEntity.Blowing += WhistleVoices.Sustain;
         ClientTickEvents.EndWorldTick.Register(SoulPulses.Tick);
@@ -143,6 +147,7 @@ public sealed class CreateClient : IClientModInitializer
         CouplingSelection.Register();
         ParticleFactoryRegistry.Instance.Register(CreateMod.AirFlow, sprites => new AirFlowProvider(sprites));
         ParticleFactoryRegistry.Instance.Register(CreateMod.ChuteAir, sprites => new ChuteAirProvider(sprites));
+        ParticleFactoryRegistry.Instance.Register(CreateMod.SpinRing, sprites => new SpinRingProvider(sprites));
         ParticleFactoryRegistry.Instance.Register(CreateSteam.Jet, sprites => new SteamJetProvider(sprites));
         ParticleFactoryRegistry.Instance.Register(CreateBells.Soul, sprites => new SoulProvider(sprites));
         ParticleFactoryRegistry.Instance.Register(CreateBells.SoulBase, sprites => new SoulBaseProvider(sprites));

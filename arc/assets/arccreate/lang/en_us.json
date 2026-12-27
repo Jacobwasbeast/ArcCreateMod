@@ -222,5 +222,20 @@
   "tooltip.arccreate.set_recipe": "Set Recipe",
   "tooltip.arccreate.craft": "Craft",
   "tooltip.arccreate.clear_recipe": "Clear Recipe",
-  "arccreate.clipboard.new_entry": "New Entry"
+  "arccreate.clipboard.new_entry": "New Entry",
+  "tooltip.arccreate.ponder_play": "Play",
+  "tooltip.arccreate.ponder_pause": "Pause",
+  "tooltip.arccreate.ponder_replay": "Replay",
+  "tooltip.arccreate.ponder_scene": "Change Scene",
+  "arccreate.ponder.loading": "Loading...",
+  "arccreate.ponder.play": "Play",
+  "arccreate.ponder.pause": "Pause",
+  "arccreate.ponder.replay": "Replay",
+  "arccreate.ponder.previous": "Previous",
+  "arccreate.ponder.next": "Next",
+  "arccreate.ponder.next_up": "Next scene is ready",
+  "arccreate.ponder.use": "Use",
+  "arccreate.ponder.hit": "Hit",
+  "arccreate.ponder.adjust": "Adjust",
+  "arccreate.ponder.sneak": "Sneak"
 }

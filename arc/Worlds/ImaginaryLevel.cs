@@ -12,7 +12,11 @@ namespace ArcCreate.Worlds;
 
 internal abstract class ImaginaryLevel : Level
 {
-    protected ImaginaryLevel(Level real) : base(null, real.LevelData, real.Dimension, real.IsClientSide)
+    protected ImaginaryLevel(Level real) : this(real, real.IsClientSide)
+    {
+    }
+
+    protected ImaginaryLevel(Level real, bool isClientSide) : base(null, real.LevelData, real.Dimension, isClientSide)
     {
         Real = real;
     }

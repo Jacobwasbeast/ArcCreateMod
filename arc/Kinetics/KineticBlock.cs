@@ -18,6 +18,7 @@ public abstract class KineticBlock : BaseEntityBlock, IWrenchable
     public float StressImpact { get; init; }
     public float StressCapacity { get; init; }
     public virtual CogSize Cog => CogSize.None;
+    internal virtual (float From, float To) SpinRing => (0.75f, 0.65f);
     protected virtual bool IsNoisy => true;
     protected virtual bool HasCogs => Cog != CogSize.None;
 

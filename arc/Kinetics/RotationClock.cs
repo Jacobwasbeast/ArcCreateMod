@@ -13,6 +13,13 @@ internal static class RotationClock
 
     internal static void Tick() => Ticks++;
 
+    internal static long Set(long ticks)
+    {
+        long before = Ticks;
+        Ticks = ticks;
+        return before;
+    }
+
     internal static double GetTime(float partialTicks) => Ticks + (double)partialTicks;
 
     internal static float GetTurned(float speed, float partialTicks)

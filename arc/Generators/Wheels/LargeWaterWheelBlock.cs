@@ -21,6 +21,8 @@ public sealed class LargeWaterWheelBlock : AxisKineticBlock
         RegisterDefaultState(StateDefinition.Any().SetValue(Axis, DirectionAxis.Y).SetValue(s_extension, false));
     }
 
+    internal override (float From, float To) SpinRing => (2.25f, 2.5f);
+
     internal static bool IsExtension(BlockState state) => state.GetValue(s_extension);
 
     public override bool HasShaftTowards(BlockState state, Direction face) => face.Axis == GetRotationAxis(state);

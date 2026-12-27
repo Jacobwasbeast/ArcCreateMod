@@ -9,7 +9,6 @@ using ConsolesForever.Entities.Players;
 using ConsolesForever.Items;
 using ConsolesForever.Items.Materials;
 using ConsolesForever.Levels;
-using ConsolesForever.Util;
 using ConsolesForever.Util.Text;
 
 namespace ArcCreate.Decoration.Displays;
@@ -27,6 +26,8 @@ public sealed class DisplayBoardBlock : HorizontalKineticBlock
     {
         RegisterDefaultState(DefaultBlockState.SetValue(Up, false).SetValue(Down, false));
     }
+
+    internal override (float From, float To) SpinRing => (0.75f, 0.85f);
 
     public override CogSize Cog => CogSize.Small;
 

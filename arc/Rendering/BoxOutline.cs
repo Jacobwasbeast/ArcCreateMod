@@ -42,7 +42,7 @@ internal static class BoxOutline
         GlStateManager.EnableTexture();
     }
 
-    private static void AddEdges(BufferBuilder builder, float sizeX, float sizeY, float sizeZ, float reach)
+    internal static void AddEdges(BufferBuilder builder, float sizeX, float sizeY, float sizeZ, float reach)
     {
         for (int corner = 0; corner < 4; corner++)
         {

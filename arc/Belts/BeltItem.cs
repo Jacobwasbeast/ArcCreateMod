@@ -68,6 +68,7 @@ public sealed class BeltItem
     internal Direction InsertedFrom { get; private set; }
     internal bool IsHeld { get; set; }
     internal bool IsPinned { get; set; }
+    internal bool IsStalled { get; set; }
     internal AirProgress Air { get; set; }
 
     private float RestingOffset => (Angle - StraightAngle) * OffsetPerDegree;
@@ -166,7 +167,7 @@ public sealed class BeltItem
         tag.PutInt(AngleTag, Angle);
         tag.PutInt(SegmentTag, InsertedAt);
         tag.PutByte(SideTag, (byte)InsertedFrom.Data3D);
-        tag.PutBoolean(HeldTag, IsHeld);
+        tag.PutBoolean(HeldTag, IsHeld || IsStalled);
         if (Air != null)
         {
             var air = new CompoundTag();

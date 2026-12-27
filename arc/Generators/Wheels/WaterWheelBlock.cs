@@ -14,6 +14,8 @@ public sealed class WaterWheelBlock : FacingKineticBlock
     {
     }
 
+    internal override (float From, float To) SpinRing => (1.0f, 1.125f);
+
     public override BlockRenderShape GetRenderShape(BlockState state) => BlockRenderShape.Model;
 
     public override bool HasShaftTowards(BlockState state, Direction face) => face.Axis == GetRotationAxis(state);

@@ -20,6 +20,8 @@ public sealed class GantryShaftBlock : FacingKineticBlock
             .SetValue(Part, GantryPart.Single).SetValue(Powered, false));
     }
 
+    internal override (float From, float To) SpinRing => (0.25f, 0.35f);
+
     internal static EnumProperty<GantryPart> Part { get; } = new("part", typeof(GantryPart), GantryPart.All);
     internal static BooleanProperty Powered { get; } = new("powered");
 

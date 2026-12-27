@@ -129,6 +129,7 @@ public sealed class CreateMod : IModInitializer
     internal static SoundEvent SandingSound { get; private set; }
     internal static ParticleType AirFlow { get; private set; }
     internal static ParticleType ChuteAir { get; private set; }
+    internal static ParticleType SpinRing { get; private set; }
     internal static ParticleType FluidDrop { get; private set; }
     internal static ShaftBlock Shaft { get; private set; }
     internal static CogwheelBlock Cogwheel { get; private set; }
@@ -297,6 +298,7 @@ public sealed class CreateMod : IModInitializer
         MachineNoise.Register();
         AirFlow = Registry.Register(Registry.ParticleTypes, Id + ":air_flow", ArcParticleTypes.WithData(3));
         ChuteAir = Registry.Register(Registry.ParticleTypes, Id + ":air", ArcParticleTypes.WithData(2));
+        SpinRing = Registry.Register(Registry.ParticleTypes, Id + ":rotation_indicator", ArcParticleTypes.WithData(5));
         FluidDrop = Registry.Register(Registry.ParticleTypes, Id + ":fluid_drop", ArcParticleTypes.WithData(1));
         CreateDecoration.Register();
         ArrivalChimes.RegisterDefaults();

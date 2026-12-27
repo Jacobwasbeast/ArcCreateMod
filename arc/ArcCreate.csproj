@@ -20,7 +20,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <CreateArt Include="$(Art)models/**/*;$(Art)textures/**/*;$(Art)particles/**/*;$(Art)sounds/**/*" Base="$(Art)" />
+    <CreateArt Include="$(Art)models/**/*;$(Art)textures/**/*;$(Art)particles/**/*;$(Art)sounds/**/*;$(Art)ponder/**/*" Base="$(Art)" />
     <CreateArt Include="$(Generated)blockstates/**/*;$(Generated)models/**/*;$(Generated)lang/en_us.json" Base="$(Generated)" />
     <None Include="assets/create/textures/block/copper_block.png" Link="assets/minecraft/textures/block/copper_block.png" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../LICENSE.md" Link="LICENSE.md" CopyToOutputDirectory="PreserveNewest" />
