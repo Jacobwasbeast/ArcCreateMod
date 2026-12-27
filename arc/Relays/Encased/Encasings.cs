@@ -22,6 +22,8 @@ internal static class Encasings
         s_encased.Add((bare, Item.ByBlock(casing)), encased);
     }
 
+    internal static Block Find(Block bare, Block casing) => (Block)s_encased[(bare, Item.ByBlock(casing))];
+
     internal static InteractionResult Use(Player player, Level level, InteractionHand hand, HitResult hit)
     {
         if (player.IsSneaking() || player.IsSpectator() || !player.Abilities.MayBuild)

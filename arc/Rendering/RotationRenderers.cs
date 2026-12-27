@@ -1,6 +1,7 @@
 using Arc.Api.Client.Rendering;
 using ArcCreate.ChainConveyors;
 using ArcCreate.Relays;
+using ArcCreate.Rendering.Connected;
 using ArcCreate.Steam;
 
 namespace ArcCreate.Rendering;
@@ -26,6 +27,7 @@ internal static class RotationRenderers
         renderers.Register(CreateSteam.EngineType, dispatcher => new SteamEngineRenderer());
         renderers.Register(CreateSteam.PoweredShaftType, dispatcher => new PoweredShaftRenderer());
         renderers.Register(CreateSteam.WhistleType, dispatcher => new WhistleRenderer());
+        RotationJoinings.Register();
         ChainOutlines.Register();
         ChainControls.Register();
     }
