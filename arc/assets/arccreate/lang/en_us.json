@@ -10,6 +10,7 @@
   "tooltip.arccreate.glue_discard": "Discard",
   "tooltip.arccreate.glue_remove": "Remove Glue",
   "arccreate.unit.blocks": "Blocks",
+  "arccreate.number.unit": "Unit:",
   "arccreate.number.this_block": "Applies to: This Block",
   "arccreate.number.connected_blocks": "Applies to: Connected Blocks",
   "tooltip.arccreate.ride": "Ride",

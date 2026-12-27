@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 
 namespace ArcCreate.Settings;
 
@@ -19,9 +20,19 @@ internal sealed class NumberRange
         Highest = options.Length - 1;
     }
 
+    internal NumberRange(string nameKey, int stepsPerUnit, params NumberUnit[] units)
+    {
+        NameKey = nameKey;
+        StepsPerUnit = stepsPerUnit;
+        Units = units;
+        Highest = stepsPerUnit * units[^1].Size;
+    }
+
     internal string NameKey { get; }
     internal string UnitKey { get; }
     internal NumberOption[] Options { get; }
+    internal NumberUnit[] Units { get; }
+    internal int StepsPerUnit { get; }
     internal int Lowest { get; init; } = 1;
     internal int Highest { get; }
     internal bool HasDirection { get; init; }
@@ -30,5 +41,21 @@ internal sealed class NumberRange
     {
         int size = Math.Clamp(HasDirection ? Math.Abs(value) : value, Lowest, Highest);
         return HasDirection && value < 0 ? -size : size;
+    }
+
+    internal int FindUnit(int value)
+    {
+        int unit = Units.Length - 1;
+        while (unit > 0 && value <= StepsPerUnit * Units[unit - 1].Size)
+            unit--;
+        return unit;
+    }
+
+    internal string Write(int value)
+    {
+        if (Units == null)
+            return Math.Abs(value).ToString(CultureInfo.InvariantCulture);
+        NumberUnit unit = Units[FindUnit(value + 1)];
+        return (value / unit.Size).ToString(CultureInfo.InvariantCulture) + unit.Suffix;
     }
 }

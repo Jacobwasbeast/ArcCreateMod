@@ -31,6 +31,7 @@ public sealed class CreateClient : IClientModInitializer
     {
         ModelLoadingRegistry.Register(SpinningParts.Load);
         DecorationRenderers.Register();
+        RedstoneRenderers.Register();
         LinkModels(CreateRegistry.Items);
         LinkModels(CreateRegistry.BuildingItems);
         LinkModels(CreateRegistry.UnlistedItems);

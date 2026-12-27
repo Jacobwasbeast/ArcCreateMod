@@ -1,5 +1,3 @@
-using System;
-using System.Globalization;
 using ConsolesForever.Nbt;
 
 namespace ArcCreate.Settings;
@@ -12,7 +10,7 @@ internal sealed class NumberSetting
     {
         Range = range;
         Value = start;
-        Text = Write(start);
+        Text = range.Write(start);
     }
 
     internal NumberRange Range { get; }
@@ -26,7 +24,7 @@ internal sealed class NumberSetting
         if (allowed == Value)
             return false;
         Value = allowed;
-        Text = Write(allowed);
+        Text = Range.Write(allowed);
         return true;
     }
 
@@ -37,6 +35,4 @@ internal sealed class NumberSetting
     }
 
     internal void Save(CompoundTag tag) => tag.PutInt(ValueTag, Value);
-
-    private static string Write(int value) => Math.Abs(value).ToString(CultureInfo.InvariantCulture);
 }

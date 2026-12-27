@@ -3,7 +3,6 @@ using ArcCreate.Decoration.Metalwork;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.Containers;
-using ConsolesForever.Blocks.Crafting;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
 using ConsolesForever.Entities;
@@ -17,7 +16,7 @@ using Random = ConsolesForever.Util.Math.Random;
 
 namespace ArcCreate.Decoration.Displays;
 
-public sealed class PlacardBlock : HorizontalBlock, IEntityBlock, IGirderFixture
+public sealed class PlacardBlock : AttachedBlock, IEntityBlock, IGirderFixture
 {
     private const int Signal = 15;
     private const int PulseLength = 19;
@@ -31,27 +30,14 @@ public sealed class PlacardBlock : HorizontalBlock, IEntityBlock, IGirderFixture
 
     private static readonly DirectionalBoxes s_shapes = new((2.0, 0.0, 2.0, 14.0, 3.0, 14.0));
 
-    public PlacardBlock() : base(Material.Metal, Face, Facing, Powered)
+    public PlacardBlock() : base(Material.Metal, Powered)
     {
         BlockEntity = true;
-        RegisterDefaultState(StateDefinition.Any().SetValue(Face, GrindstoneBlock.Wall)
-            .SetValue(Facing, Direction.North).SetValue(Powered, false));
+        RegisterDefaultState(DefaultBlockState.SetValue(Powered, false));
     }
-
-    private static AbstractProperty<AttachFace> Face => GrindstoneBlock.Face;
 
     private static AbstractProperty<bool> Powered { get; } =
         (AbstractProperty<bool>)BooleanProperty.Create("powered");
-
-    internal static AttachFace FaceOf(BlockState state) => state.GetValue(Face);
-
-    internal static Direction OutwardOf(BlockState state)
-    {
-        AttachFace face = FaceOf(state);
-        if (face == GrindstoneBlock.Wall)
-            return FacingOf(state);
-        return face == GrindstoneBlock.Ceiling ? Direction.Down : Direction.UP;
-    }
 
     public Direction GetGirderSide(BlockState state) => OutwardOf(state);
 
@@ -63,48 +49,6 @@ public sealed class PlacardBlock : HorizontalBlock, IEntityBlock, IGirderFixture
     {
         base.GetIdentity(state, identity);
         identity.Set("waterlogged", "false");
-    }
-
-    public override bool MayPlace(Level level, BlockPos pos, Direction direction) => MayPlace(level, pos);
-
-    public override bool MayPlace(Level level, BlockPos pos)
-    {
-        if (!base.MayPlace(level, pos))
-            return false;
-        foreach (Direction side in Direction.Values)
-            if (Holds(level, pos, side))
-                return true;
-        return false;
-    }
-
-    public override BlockState GetStateForPlacement(Level level, BlockPos pos, Direction direction, float hitX,
-        float hitY, float hitZ, int auxValue, LivingEntity placer)
-    {
-        foreach (Direction side in PlacementAssist.SortByLook(placer, direction))
-        {
-            if (!Holds(level, pos, side))
-                continue;
-            if (side == Direction.UP)
-                return Place(GrindstoneBlock.Ceiling, placer.GetDirection());
-            return side == Direction.Down
-                ? Place(GrindstoneBlock.Floor, placer.GetDirection().GetOpposite())
-                : Place(GrindstoneBlock.Wall, side.GetOpposite());
-        }
-
-        return DefaultBlockState;
-    }
-
-    public override bool CanSurvive(Level level, BlockPos pos, BlockState state)
-    {
-        return Holds(level, pos, OutwardOf(state).GetOpposite());
-    }
-
-    public override void NeighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos)
-    {
-        if (level.IsClientSide || CanSurvive(level, pos, state))
-            return;
-        SpawnResources(level, pos, state, 0);
-        level.RemoveBlock(pos);
     }
 
     public override bool IsSignalSource(BlockState state) => true;
@@ -180,6 +124,14 @@ public sealed class PlacardBlock : HorizontalBlock, IEntityBlock, IGirderFixture
 
     protected override BoxSet GetBoxes(BlockState state) => s_shapes.Get(OutwardOf(state));
 
+    protected override bool Holds(Level level, BlockPos pos, Direction side)
+    {
+        BlockPos beside = pos.Relative(side);
+        return level.GetBlockState(beside).GetClipAABB(level, beside) != null;
+    }
+
+    protected override Direction GetFloorFacing(LivingEntity placer) => placer.GetDirection().GetOpposite();
+
     private static bool Hang(Level level, BlockPos pos, Player player, ItemInstance held, PlacardBlockEntity placard)
     {
         if (level.IsClientSide)
@@ -191,12 +143,6 @@ public sealed class PlacardBlock : HorizontalBlock, IEntityBlock, IGirderFixture
         if (!player.Abilities.Instabuild)
             held.Shrink(1);
         return true;
-    }
-
-    private static bool Holds(Level level, BlockPos pos, Direction side)
-    {
-        BlockPos beside = pos.Relative(side);
-        return level.GetBlockState(beside).GetClipAABB(level, beside) != null;
     }
 
     private static void Sparkle(Level level, BlockPos pos, Direction outward)
@@ -214,20 +160,9 @@ public sealed class PlacardBlock : HorizontalBlock, IEntityBlock, IGirderFixture
         }
     }
 
-    private BlockState Place(AttachFace face, Direction facing)
-    {
-        return DefaultBlockState.SetValue(Face, face).SetValue(Facing, facing);
-    }
-
     private void SetPowered(Level level, BlockPos pos, BlockState state, bool isPowered)
     {
         level.SetBlock(pos, state.SetValue(Powered, isPowered), UpdateAll, false);
         UpdateNeighbours(level, pos, state);
-    }
-
-    private void UpdateNeighbours(Level level, BlockPos pos, BlockState state)
-    {
-        level.UpdateNeighborsAt(pos, this, false);
-        level.UpdateNeighborsAt(pos.Relative(OutwardOf(state).GetOpposite()), this, false);
     }
 }

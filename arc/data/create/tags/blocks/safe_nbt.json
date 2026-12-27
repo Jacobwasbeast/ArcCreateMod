@@ -19,6 +19,10 @@
     "create:secondary_linear_chassis",
     "create:radial_chassis",
     "create:placard",
-    "create:clockwork_bearing"
+    "create:clockwork_bearing",
+    "create:analog_lever",
+    "create:pulse_repeater",
+    "create:pulse_extender",
+    "create:pulse_timer"
   ]
 }
