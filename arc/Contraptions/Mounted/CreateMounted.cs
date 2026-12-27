@@ -3,6 +3,7 @@ using Arc.Api.Entity;
 using Arc.Api.ObjectBuilder;
 using Arc.Api.Tool;
 using ArcCreate.Carts;
+using ArcCreate.Carts.Couplings;
 using ArcCreate.Contraptions.Movement;
 using ConsolesForever.Blocks;
 
@@ -20,6 +21,7 @@ internal static class CreateMounted
     internal static void Register()
     {
         CartHolds.Register();
+        CreateCouplings.Register();
         ContraptionTypes.Register(CartContraption.Id, () => new CartContraption());
         EntityType = CreateContraptions.AddMover("contraption", level => new CartContraptionEntity(level));
         CartAssemblerBlock assembler = CreateRegistry.AddBlock("cart_assembler", new CartAssemblerBlock(),

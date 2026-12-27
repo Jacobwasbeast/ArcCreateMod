@@ -61,7 +61,7 @@ public sealed class StructureSearch
         BlockMovement movement = BlockMovement.Of(state);
         if (!movement.IsNecessary(Level, pos, state))
             return;
-        if (!movement.IsAllowed(Level, pos, state))
+        if (!_contraption.CanTake(Level, pos, state))
             throw AssemblyException.Unmovable(pos, state.GetBlock().GetName());
         movement.AddLinked(this, pos, state);
         BlockState below = Level.GetBlockState(pos.Below());
@@ -81,7 +81,7 @@ public sealed class StructureSearch
             return;
         BlockState nextState = Level.GetBlockState(next);
         BlockMovement nextMovement = BlockMovement.Of(nextState);
-        if (!nextMovement.IsAllowed(Level, next, nextState))
+        if (!_contraption.CanTake(Level, next, nextState))
         {
             if (side == Pushed && nextMovement.IsNecessary(Level, next, nextState))
                 throw AssemblyException.Unmovable(next, nextState.GetBlock().GetName());

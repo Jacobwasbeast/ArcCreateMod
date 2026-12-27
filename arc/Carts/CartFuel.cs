@@ -10,8 +10,10 @@ internal static class CartFuel
     private const int LowFuel = 5;
     private const int FuelPerItem = 3600;
 
-    internal static void Drive(MinecartFurnace cart, ICombinedStorage storage)
+    internal static void Drive(Minecart moved, ICombinedStorage storage)
     {
+        if (moved is not MinecartFurnace cart)
+            return;
         if (cart.Fuel > 1 && CartHeading.FindRail(cart) != null)
         {
             Vector3d motion = new Vector3d(cart.Xd, cart.Yd, cart.Zd).Normalize();

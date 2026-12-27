@@ -1,5 +1,7 @@
 using Arc.Api.BlockEntities;
 using Arc.Api.Util;
+using ArcCreate.Carts;
+using ArcCreate.Carts.Couplings;
 using ArcCreate.Contraptions.Geometry;
 using ArcCreate.Logistics.Filters;
 using ArcCreate.Rails;
@@ -28,6 +30,7 @@ public sealed class CartAssemblerBlockEntity : BlockEntity, ITickable, INumbered
     private readonly NumberSetting _turning = new(s_turnings, 0);
     private int _untilReady;
     private Minecart _queued;
+    private CartLanding _landing;
 
     internal AssemblyException Error { get; private set; }
 
@@ -45,14 +48,20 @@ public sealed class CartAssemblerBlockEntity : BlockEntity, ITickable, INumbered
         return copy;
     }
 
-    internal void Queue(Minecart cart) => _queued ??= cart;
+    internal void Queue(Minecart cart)
+    {
+        _queued ??= cart;
+        _landing ??= CartLanding.Find(cart);
+    }
 
     public override void Tick()
     {
         if (_untilReady > 0)
             _untilReady--;
         Minecart cart = _queued;
+        CartLanding landing = _landing;
         _queued = null;
+        _landing = null;
         BlockState state = Level.GetBlockState(Pos);
         if (cart == null || cart.Removed || _untilReady > 0 || state.GetBlock() is not CartAssemblerBlock)
             return;
@@ -61,7 +70,7 @@ public sealed class CartAssemblerBlockEntity : BlockEntity, ITickable, INumbered
         if (action.HasFlag(CartAction.Assemble))
             Assemble(state, cart);
         if (action.HasFlag(CartAction.Disassemble))
-            Disassemble(state, cart);
+            Disassemble(cart, landing);
         if (action.HasFlag(CartAction.Accelerate))
             Accelerate(state, cart);
         if (action.HasFlag(CartAction.Push))
@@ -90,21 +99,44 @@ public sealed class CartAssemblerBlockEntity : BlockEntity, ITickable, INumbered
             return;
         Error = null;
         this.Sync();
+        Minecart farCart = contraption.FarCart;
+        if (farCart != null && !Join(cart, farCart))
+            return;
         StructureMover.Take(Level, contraption);
-        var entity = new CartContraptionEntity(Level, contraption, CartAssemblerBlock.GetPush(state));
+        var entity = new CartContraptionEntity(Level, contraption,
+            farCart == null ? CartAssemblerBlock.GetPush(state) : GetSpan(cart, farCart));
+        if (farCart != null)
+            entity.SpanTo(farCart);
         entity.SetPos(Pos.X + 0.5, Pos.Y, Pos.Z + 0.5);
         Level.AddEntity(entity);
         entity.StartRiding(cart, true);
         SetPush(cart, 0.0, 0.0);
     }
 
-    private static void Disassemble(BlockState state, Minecart cart)
+    private bool Join(Minecart cart, Minecart farCart)
     {
-        if (CartContraptionEntity.FindOn(cart) is not { } entity)
-            return;
-        entity.Face(CartAssemblerBlock.GetPush(state).ToYRot());
-        cart.EjectPassengers();
-        SetPush(cart, cart.Xd, cart.Zd);
+        CartLanding.Centre(cart, Pos);
+        CartLanding.Centre(farCart, CartHeading.PositionOf(farCart).ToBlockPos());
+        return CartCoupler.Couple(null, cart, farCart);
+    }
+
+    private static Direction GetSpan(Minecart cart, Minecart farCart)
+    {
+        Vector3d span = CartHeading.PositionOf(farCart) - CartHeading.PositionOf(cart);
+        return Direction.FromYRot(CartHeading.GetAngle(span));
+    }
+
+    private void Disassemble(Minecart cart, CartLanding landing)
+    {
+        if (landing != null)
+        {
+            landing.Finish();
+            SetPush(cart, cart.Xd, cart.Zd);
+        }
+        else if (CartContraptionEntity.FindMoving(cart) != null)
+        {
+            _untilReady = 0;
+        }
     }
 
     private void Accelerate(BlockState state, Minecart cart)

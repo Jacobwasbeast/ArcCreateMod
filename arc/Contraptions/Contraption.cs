@@ -35,6 +35,11 @@ public abstract class Contraption
 
     internal virtual bool IsAnchor(BlockPos pos) => pos == Anchor;
 
+    internal virtual bool CanTake(Level level, BlockPos pos, BlockState state)
+    {
+        return BlockMovement.Of(state).IsAllowed(level, pos, state);
+    }
+
     internal virtual bool KeepsInWorld(Level level, BlockPos pos, BlockState state) => false;
 
     internal virtual bool MergesIntoWorld(Level level, BlockPos pos, BlockState state) => false;

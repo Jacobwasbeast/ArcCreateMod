@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using ArcCreate.Carts;
+using ArcCreate.Carts.Couplings;
 using ArcCreate.Contraptions.Geometry;
 using ConsolesForever.Core;
 using ConsolesForever.Entities;
@@ -16,6 +17,7 @@ public sealed class CartContraptionEntity : ContraptionEntity
     private const string FacingTag = "InitialOrientation";
     private const string YawTag = "Yaw";
     private const string PitchTag = "Pitch";
+    private const string FarCartTag = "OnCoupling";
     private const float FastestTurn = 12.0f;
     private const float TurnWidth = 6.0f;
     private const float LeastTurn = 1.0f;
@@ -45,6 +47,7 @@ public sealed class CartContraptionEntity : ContraptionEntity
     internal override Vector3d Anchor => base.Anchor - s_anchorOffset;
     internal override Vector3d PreviousAnchor => base.PreviousAnchor - s_anchorOffset;
     internal override float StalledAngle => _yaw;
+    internal string FarCartId { get; private set; }
     internal float InitialYaw => _facing.ToYRot();
 
     internal override ContraptionRotation Rotation => _pitch != 0.0f && _yaw != 0.0f
@@ -57,7 +60,26 @@ public sealed class CartContraptionEntity : ContraptionEntity
         return passengers.Count == 0 ? null : passengers[0].LockRef() as CartContraptionEntity;
     }
 
+    internal static CartContraptionEntity FindMoving(Minecart cart)
+    {
+        if (FindOn(cart) is { } entity)
+            return entity;
+        CartLinks links = CoupledCarts.FindLinks(cart);
+        if (links is not { IsOnContraption: true })
+            return null;
+        Minecart other = CoupledCarts.FindNext(cart, links.Leading is { IsContraption: true });
+        return other == null ? null : FindOn(other);
+    }
+
     public override ulong GetType() => CreateMounted.EntityType.GetGameType();
+
+    internal void SpanTo(Minecart farCart) => FarCartId = farCart.GetUUID();
+
+    internal Minecart FindFarCart()
+    {
+        return Level.IsClientSide ? CartPartner.Find(this) :
+            FarCartId == null ? null : CoupledCarts.Find(Level, FarCartId);
+    }
 
     internal void Face(float yaw)
     {
@@ -90,21 +112,46 @@ public sealed class CartContraptionEntity : ContraptionEntity
     {
         if (GetVehicle() is not Minecart cart || Contraption is not CartContraption contraption)
             return;
-        if (!Level.IsClientSide && !_hasCartStorage)
+        Minecart farCart = FindFarCart();
+        if (!Level.IsClientSide)
         {
-            _hasCartStorage = true;
-            if (cart is IContainer container)
-                Contraption.Storage.Borrow(container);
+            CartPartner.Show(this, farCart);
+            if (FarCartId != null && farCart == null)
+                return;
+            BorrowStorage(cart, farCart);
         }
 
-        bool isTurning = Turn(cart, contraption.Turning);
+        bool isTurning = farCart == null ? Turn(cart, contraption.Turning) : Span(cart, farCart);
         if (!isTurning || contraption.Turning != CartTurning.FollowAndPause)
             TickActors();
         if (Level.IsClientSide || Removed)
             return;
         CartHolds.SetStalled(cart, IsStalled);
-        if (!IsStalled && cart is MinecartFurnace furnace)
-            CartFuel.Drive(furnace, Contraption.Storage.Fuel);
+        if (IsStalled)
+            return;
+        CartFuel.Drive(cart, Contraption.Storage.Fuel);
+        CartFuel.Drive(farCart, Contraption.Storage.Fuel);
+    }
+
+    private void BorrowStorage(Minecart cart, Minecart farCart)
+    {
+        if (_hasCartStorage)
+            return;
+        _hasCartStorage = true;
+        if (cart is IContainer container)
+            Contraption.Storage.Borrow(container);
+        if (farCart is IContainer farContainer)
+            Contraption.Storage.Borrow(farContainer);
+    }
+
+    private bool Span(Minecart cart, Minecart farCart)
+    {
+        _previousYaw = _yaw;
+        _previousPitch = _pitch;
+        Vector3d span = CartHeading.PositionOf(farCart) - CartHeading.PositionOf(cart);
+        _yaw = (float)CartHeading.GetAngle(span);
+        _pitch = (float)CartHeading.GetClimb(span);
+        return false;
     }
 
     private bool Turn(Minecart cart, CartTurning turning)
@@ -149,6 +196,8 @@ public sealed class CartContraptionEntity : ContraptionEntity
         tag.PutByte(FacingTag, (byte)_facing.Data2D);
         tag.PutFloat(YawTag, _yaw);
         tag.PutFloat(PitchTag, _pitch);
+        if (FarCartId != null)
+            tag.PutString(FarCartTag, FarCartId);
     }
 
     internal override void LoadMoved(CompoundTag tag)
@@ -157,6 +206,7 @@ public sealed class CartContraptionEntity : ContraptionEntity
         Face(tag.GetFloat(YawTag));
         _pitch = tag.GetFloat(PitchTag);
         _previousPitch = _pitch;
+        FarCartId = tag.Contains(FarCartTag) ? tag.GetString(FarCartTag) : null;
         base.LoadMoved(tag);
     }
 }

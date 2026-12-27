@@ -4,7 +4,7 @@ using ConsolesForever.Blocks.States;
 using ConsolesForever.Blocks.Transport;
 using ConsolesForever.Core;
 using ConsolesForever.Entities.Vehicles;
-using ConsolesForever.Util.Math;
+using ConsolesForever.Levels;
 
 namespace ArcCreate.Carts;
 
@@ -26,18 +26,29 @@ internal static class CartHeading
 
     internal static float GetYaw(Vector3d heading)
     {
-        return (float)(ThreeQuarters + Math.Atan2(heading.Z, heading.X) * RadiansToDegrees);
+        return (float)(ThreeQuarters + GetAngle(heading));
     }
 
-    internal static BlockPos FindRailPos(Minecart cart)
+    internal static double GetAngle(Vector3d heading) => Math.Atan2(heading.Z, heading.X) * RadiansToDegrees;
+
+    internal static double GetClimb(Vector3d heading)
     {
-        var pos = new BlockPos(Mth.Floor(cart.X), Mth.Floor(cart.Y), Mth.Floor(cart.Z));
-        return BaseRailBlock.IsRail(cart.Level, pos.Below()) ? pos.Below() : pos;
+        return Math.Atan2(heading.Y, new Vector3d(heading.X, 0.0, heading.Z).Length) * RadiansToDegrees;
     }
 
-    internal static RailShape FindRail(Minecart cart)
+    internal static Vector3d PositionOf(Minecart cart) => new(cart.X, cart.Y, cart.Z);
+
+    internal static BlockPos FindRailPos(Level level, Vector3d position)
     {
-        BlockState state = cart.Level.GetBlockState(FindRailPos(cart));
+        BlockPos pos = position.ToBlockPos();
+        return BaseRailBlock.IsRail(level, pos.Below()) ? pos.Below() : pos;
+    }
+
+    internal static RailShape FindRail(Minecart cart) => FindRail(cart.Level, PositionOf(cart));
+
+    internal static RailShape FindRail(Level level, Vector3d position)
+    {
+        BlockState state = level.GetBlockState(FindRailPos(level, position));
         return state.GetBlock() is BaseRailBlock rail ? state.GetValue(rail.GetShapeProperty()) : null;
     }
 

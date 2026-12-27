@@ -13,6 +13,7 @@ using ArcCreate.Fluids.Tanks;
 using ArcCreate.Kinetics;
 using ArcCreate.Notices;
 using ArcCreate.Rendering;
+using ArcCreate.Rendering.Carts;
 using ArcCreate.Rendering.Contraptions;
 using ArcCreate.Rendering.Souls;
 using ArcCreate.Screens;
@@ -100,6 +101,8 @@ public sealed class CreateClient : IClientModInitializer
         RailTints.Register();
         ClientNotices.Register();
         ClientContraptions.Register();
+        CouplingPainter.Register();
+        CouplingSelection.Register();
         ParticleFactoryRegistry.Instance.Register(CreateMod.AirFlow, sprites => new AirFlowProvider(sprites));
         ParticleFactoryRegistry.Instance.Register(CreateMod.ChuteAir, sprites => new ChuteAirProvider(sprites));
         ParticleFactoryRegistry.Instance.Register(CreateSteam.Jet, sprites => new SteamJetProvider(sprites));
