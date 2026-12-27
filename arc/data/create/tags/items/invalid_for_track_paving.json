@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "create:wooden_bracket",
+    "create:metal_bracket"
+  ]
+}

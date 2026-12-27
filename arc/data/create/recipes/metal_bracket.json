@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SSS",
+    "PCP"
+  ],
+  "key": {
+    "C": {
+      "item": "create:andesite_alloy"
+    },
+    "P": {
+      "tag": "c:ingots/iron"
+    },
+    "S": {
+      "tag": "c:nuggets/iron"
+    }
+  },
+  "result": {
+    "item": "create:metal_bracket",
+    "count": 4
+  }
+}

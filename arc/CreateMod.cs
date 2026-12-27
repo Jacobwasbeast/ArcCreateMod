@@ -14,6 +14,7 @@ using ArcCreate.Contraptions;
 using ArcCreate.Crushing;
 using ArcCreate.Decoration;
 using ArcCreate.Decoration.Copper;
+using ArcCreate.Decoration.Metalwork;
 using ArcCreate.Deployers;
 using ArcCreate.Fans;
 using ArcCreate.Fluids.Drains;
@@ -203,6 +204,8 @@ public sealed class CreateMod : IModInitializer
         CreateMachines.Register();
         CreateFluids.Register();
         CreateFoods.Register();
+        CreateMetalwork.RegisterGirderShaft();
+        CreateRotation.Relays.Add(CreateMetalwork.GirderShaft);
         RelayType = AddType("simple_kinetic", () => new RelayBlockEntity(), CreateRotation.Relays.ToArray());
         GearboxType = AddType("gearbox", () => new GearboxBlockEntity(), Gearbox);
         HandCrankType = AddType("hand_crank", () => new HandCrankBlockEntity(), crank);
