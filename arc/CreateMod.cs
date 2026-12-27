@@ -38,6 +38,7 @@ using ArcCreate.Machines;
 using ArcCreate.Materials;
 using ArcCreate.Multiblocks;
 using ArcCreate.Processing;
+using ArcCreate.Rails;
 using ArcCreate.Relays;
 using ArcCreate.Relays.Encased;
 using ArcCreate.Relays.Placing;
@@ -255,6 +256,7 @@ public sealed class CreateMod : IModInitializer
         FluidStorage.RegisterContainer(ItemVariant.Of(GameItems.GlassBottle),
             ItemVariant.Of(PotionUtils.SetPotion(new ItemInstance(GameItems.Potion), Potions.Water)),
             FluidVariant.Of(Blocks.Water), FluidConstants.Bucket / BottlesPerBucket);
+        CreateRails.Register();
         CreateContraptions.Register();
         CreateMovedBlocks.Register();
         CreateMovedBlocks.RegisterStorage(vault, depot, tank, creativeTank);

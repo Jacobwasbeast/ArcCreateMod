@@ -94,6 +94,7 @@ public sealed class CreateClient : IClientModInitializer
                 new FluidRenderHandler(new Identifier(art + "_still"), new Identifier(art + "_flow")), fluid);
         }
 
+        RailTints.Register();
         ClientContraptions.Register();
         ParticleFactoryRegistry.Instance.Register(CreateMod.AirFlow, sprites => new AirFlowProvider(sprites));
         ParticleFactoryRegistry.Instance.Register(CreateMod.ChuteAir, sprites => new ChuteAirProvider(sprites));
