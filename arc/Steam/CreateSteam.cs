@@ -3,6 +3,7 @@ using Arc.Api.ObjectBuilder;
 using Arc.Api.Particles;
 using Arc.Api.Registries;
 using Arc.Api.Tool;
+using ArcCreate.Contraptions.Movement;
 using ArcCreate.Relays;
 using ArcCreate.Steam.Whistles;
 using ConsolesForever.Blocks;
@@ -45,6 +46,8 @@ internal static class CreateSteam
         AddItem("steam_whistle", new BlockItem(Whistle));
         WhistleType = AddType("steam_whistle", () => new WhistleBlockEntity(), Whistle);
         WhistleExtension = AddBlock("steam_whistle_extension", new WhistleExtensionBlock(), CreateRotation.Copper());
+        BlockMovement.Register(Whistle, new SupportedMovement(Whistle.GetTankSide));
+        BlockMovement.Register(WhistleExtension, new SupportedMovement(state => Direction.Down));
         PoweredShaft = AddBlock("powered_shaft", new PoweredShaftBlock { StressCapacity = EngineCapacity },
             ArcBlockSettings.Of(Material.Stone).Strength(ShaftHardness, ShaftResistance).Sounds(SoundType.Stone)
                 .NonOpaque().BreakByHand(false).BreakByTool(ArcToolTags.Pickaxes));
