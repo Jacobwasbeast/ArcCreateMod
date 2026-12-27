@@ -1,9 +1,12 @@
 using System.Collections.Generic;
+using ArcCreate.Advancements;
 using ArcCreate.Kinetics;
 using ArcCreate.Regulators;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
 using ConsolesForever.Entities;
+using ConsolesForever.Entities.Players;
+using ConsolesForever.Items;
 using ConsolesForever.Levels;
 
 namespace ArcCreate.Relays;
@@ -48,6 +51,13 @@ public sealed class CogwheelBlock : ShaftBlock
         return DefaultBlockState.SetValue(Axis, ChooseAxis(level, pos, direction, placer.IsSneaking()));
     }
 
+    public override void SetPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer,
+        ItemInstance itemInstance)
+    {
+        base.SetPlacedBy(level, pos, state, placer, itemInstance);
+        AwardMeshing(level, pos, state, placer as Player);
+    }
+
     internal override BlockState GetPlaced(Level level, BlockPos pos, DirectionAxis axis) => GetState(axis);
 
     public override bool CanStand(Level level, BlockPos pos, BlockState state)
@@ -70,6 +80,20 @@ public sealed class CogwheelBlock : ShaftBlock
         }
 
         return true;
+    }
+
+    private static void AwardMeshing(Level level, BlockPos pos, BlockState state, Player player)
+    {
+        DirectionAxis axis = state.GetValue(Axis);
+        CogSize size = CogOf(state);
+        foreach (Direction side in Direction.Values)
+        {
+            if (side.Axis == axis)
+                continue;
+            BlockState across = level.GetBlockState(pos.Relative(side).Relative(AxisMath.Turn(side, axis)));
+            if (across.GetBlock() is CogwheelBlock && across.GetValue(Axis) == axis && CogOf(across) != size)
+                AndesiteAdvancements.Cogs.AwardTo(player);
+        }
     }
 
     private DirectionAxis ChooseAxis(Level level, BlockPos pos, Direction clicked, bool sneaking)

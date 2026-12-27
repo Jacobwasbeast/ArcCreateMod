@@ -241,5 +241,10 @@
   "arccreate.ponder.use": "Use",
   "arccreate.ponder.hit": "Hit",
   "arccreate.ponder.adjust": "Adjust",
-  "arccreate.ponder.sneak": "Sneak"
+  "arccreate.ponder.sneak": "Sneak",
+  "achievement_page.create.andesite": "Andesite Age",
+  "achievement_page.create.logistics": "Logistics",
+  "achievement_page.create.copper": "Copper Age",
+  "achievement_page.create.brass": "Brass Age",
+  "achievement_page.create.trains": "Trains"
 }

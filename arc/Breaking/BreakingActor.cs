@@ -24,6 +24,8 @@ internal abstract class BreakingActor : ActorBehaviour
         return BreakRules.IsBreakable(state, state.GetDestroySpeed(level, pos));
     }
 
+    public override bool BreaksBlocks => true;
+
     public sealed override bool Clears(Level level, BlockPos pos, BlockState state) => CanBreak(level, pos, state);
 
     protected virtual bool IsPlacedToBreak(ActorContext context) => true;

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using ArcCreate.Advancements;
 using ArcCreate.Contraptions.Geometry;
 using ConsolesForever.Core;
 using ConsolesForever.Entities;
@@ -267,6 +268,12 @@ public sealed class PotatoProjectileEntity : Entity
             return;
         Pop(at);
         ProjectileType type = Kind;
+        if (target is PotatoProjectileEntity other && other.Kind != type)
+        {
+            BrassAdvancements.CollidingPotatoes.AwardTo(owner as Player);
+            BrassAdvancements.CollidingPotatoes.AwardTo(other.GetOwner() as Player);
+        }
+
         if (target is WitherBoss boss && boss.IsPowered() || type.BeforeHit?.Strike(Ammo, target) == true)
             return;
         bool isEnderMan = target is EnderMan;
@@ -297,6 +304,8 @@ public sealed class PotatoProjectileEntity : Entity
             living.InvulnerableTime = type.ReloadTicks + FastReload;
         if (isServer)
             Push(living, owner, type.Knockback + _extraKnockback);
+        if (living != owner && (living is Player || living is IEnemy && !living.IsAlive()))
+            BrassAdvancements.PotatoCannon.AwardTo(owner as Player);
         if (type.IsSticky && living.IsAlive())
             Stick(living);
         else

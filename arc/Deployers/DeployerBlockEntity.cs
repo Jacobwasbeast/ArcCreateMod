@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using ArcCreate.Advancements;
 using ArcCreate.Belts;
 using ArcCreate.Equipment.Goggles.Info;
 using ArcCreate.Kinetics;
@@ -191,6 +192,8 @@ public sealed class DeployerBlockEntity : KineticBlockEntity, IBeltProcessor, IF
         PlaySound(SoundEvents.ItemPickup, QuietVolume, PickupPitch);
         if (recipe.Ingredients.Count == 1)
             PlaySound(CreateMod.SandingSound, SandingVolume, 1.0f);
+        foreach (ItemInstance result in results)
+            CasingAdvancements.Find(result)?.AwardTo(this);
         MarkChanged();
     }
 
@@ -290,6 +293,7 @@ public sealed class DeployerBlockEntity : KineticBlockEntity, IBeltProcessor, IF
         Inventory.Held = ItemInstance.Empty;
         DeployerActions.Activate(Level, _hand, Center, target, facing,
             facing.Axis == DirectionAxis.Y ? Direction.South : facing, _mode);
+        BrassAdvancements.Deployer.AwardTo(this);
         Inventory.Held = _hand.Held;
         foreach (ItemInstance extra in _hand.Extra)
             AddOverflow(extra);
@@ -358,6 +362,7 @@ public sealed class DeployerBlockEntity : KineticBlockEntity, IBeltProcessor, IF
             return;
         _bumpsFist = false;
         partner._bumpsFist = false;
+        BrassAdvancements.FistBump.AwardTo(this);
         partner.Enter(DeployerPhase.Retracting, FullStroke);
         BlockPos between = Pos.Relative(Facing, AxisMath.Distance(partner.Pos - Pos) / 2);
         Level.PlaySound(null, between, SoundEvents.PlayerAttackNodamage, SoundSource.Blocks, BumpVolume, BumpVolume,

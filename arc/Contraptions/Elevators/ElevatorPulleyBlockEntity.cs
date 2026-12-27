@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using ArcCreate.Advancements;
 using ArcCreate.Contraptions.Geometry;
 using ArcCreate.Contraptions.Pulleys;
 using ArcCreate.Kinetics;
@@ -242,6 +243,8 @@ public sealed class ElevatorPulleyBlockEntity : KineticBlockEntity, IAssembler, 
         Moved.ResetPrevious();
         Level.AddEntity(Moved);
         ContraptionSounds.PlayAssembled(Level, Pos);
+        if (cabin.BreaksBlocks)
+            AndesiteAdvancements.ContraptionActors.AwardTo(this);
         _group.Gather(Level, cabin, Pos, TryLead);
         ElevatorColumn column = ElevatorColumns.GetOrCreate(Level, cabin.Column);
         column.SetTarget(Pos.Y - 1 - length + cabin.ContactHeight);

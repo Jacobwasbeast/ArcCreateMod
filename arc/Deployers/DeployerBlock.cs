@@ -89,8 +89,8 @@ public sealed class DeployerBlock : SidewaysKineticBlock, IWorldlyContainerHolde
         return true;
     }
 
-    public bool Adjust(Level level, BlockPos pos, BlockState state, Direction side, float hitX, float hitY,
-        float hitZ)
+    public bool Adjust(Player player, Level level, BlockPos pos, BlockState state, Direction side, float hitX,
+        float hitY, float hitZ)
     {
         if (!IsOnHand(state, hitX, hitY, hitZ) || level.GetBlockEntity(pos) is not DeployerBlockEntity deployer)
             return false;

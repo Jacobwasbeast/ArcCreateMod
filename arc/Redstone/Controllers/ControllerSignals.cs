@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using ArcCreate.Advancements;
 using ArcCreate.Inputs;
 using ArcCreate.Redstone.Links;
 using ConsolesForever.Core;
@@ -20,7 +21,7 @@ internal static class ControllerSignals
         var location = new BlockPos(player);
         for (int button = 0; button < MoveButtons.Count; button++)
             if (MoveButtons.IsDown(buttons, button))
-                Press(player.Level, signals, location, LinkedControllerItem.GetFrequencies(items, button), isPressed);
+                Press(player, signals, location, LinkedControllerItem.GetFrequencies(items, button), isPressed);
     }
 
     internal static void Tick(Level level)
@@ -43,7 +44,7 @@ internal static class ControllerSignals
 
     internal static void Clear() => s_levels.Clear();
 
-    private static void Press(Level level, List<ControllerSignal> signals, BlockPos location,
+    private static void Press(ServerPlayer player, List<ControllerSignal> signals, BlockPos location,
         FrequencyPair frequencies, bool isPressed)
     {
         foreach (ControllerSignal signal in signals)
@@ -60,8 +61,10 @@ internal static class ControllerSignals
         if (!isPressed)
             return;
         var added = new ControllerSignal(location, frequencies);
-        LinkNetworks.Add(level, added);
+        LinkNetworks.Add(player.Level, added);
         signals.Add(added);
+        if (LinkNetworks.HasReceiver(player.Level, frequencies))
+            BrassAdvancements.LinkedController.AwardTo(player);
     }
 
     private static void Tick(Level level, List<ControllerSignal> signals)

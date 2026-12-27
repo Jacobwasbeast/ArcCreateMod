@@ -1,5 +1,6 @@
 using Arc.Api.BlockEntities;
 using Arc.Api.Util;
+using ArcCreate.Advancements;
 using ArcCreate.Carts;
 using ArcCreate.Carts.Couplings;
 using ArcCreate.Contraptions.Geometry;
@@ -112,6 +113,8 @@ public sealed class CartAssemblerBlockEntity : BlockEntity, IAssembler, ITickabl
         Level.AddEntity(entity);
         entity.StartRiding(cart, true);
         SetPush(cart, 0.0, 0.0);
+        if (contraption.BreaksBlocks)
+            AndesiteAdvancements.ContraptionActors.AwardTo(this);
     }
 
     private bool Join(Minecart cart, Minecart farCart)

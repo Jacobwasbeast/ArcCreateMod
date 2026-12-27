@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using ArcCreate.Advancements;
 using ArcCreate.Belts;
 using ArcCreate.Processing;
+using ArcCreate.Trains.Tracks;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Core;
 using ConsolesForever.Entities;
@@ -17,6 +19,8 @@ public sealed class PressBlockEntity : BasinMachineBlockEntity, IBeltProcessor
     private const string TicksTag = "Ticks";
     private const string PressedTag = "Pressed";
     private const string ModeTag = "Mode";
+    private const string TracksTag = "TracksCreated";
+    private const int ManyTracks = 1000;
     private const int Cycle = 240;
     private const int Bottom = Cycle / 2;
     private const int RiseStart = Cycle * 2 / 3;
@@ -41,6 +45,7 @@ public sealed class PressBlockEntity : BasinMachineBlockEntity, IBeltProcessor
     private int _ticks;
     private int _lastTicks;
     private int _untilScan = ScanInterval;
+    private int _tracks;
     private readonly List<ItemInstance> _pressed = new();
 
     private int Step => Speed == 0.0f
@@ -94,6 +99,7 @@ public sealed class PressBlockEntity : BasinMachineBlockEntity, IBeltProcessor
         _pressed.Add(stack.Copy());
         recipe.Apply(1, Level.Random, results);
         stack.Shrink(1);
+        Award(results);
         RequestSync();
         return true;
     }
@@ -213,8 +219,22 @@ public sealed class PressBlockEntity : BasinMachineBlockEntity, IBeltProcessor
         for (uint slot = 0; slot < basin.Inventory.InputCount; slot++)
             if (!basin.Inventory.GetItem(slot).IsEmpty())
                 _pressed.Add(basin.Inventory.GetItem(slot).Copy());
-        if (!MakeRecipe())
+        if (MakeRecipe())
+            AndesiteAdvancements.Compacting.AwardTo(this);
+        else
             _pressed.Clear();
+    }
+
+    private void Award(List<ItemInstance> results)
+    {
+        AndesiteAdvancements.Press.AwardTo(this);
+        foreach (ItemInstance result in results)
+            if (result.GetItem() is BlockItem { Block: TrackBlock })
+                _tracks += result.GetCount();
+        if (_tracks < ManyTracks)
+            return;
+        TrainAdvancements.TrackFactory.AwardTo(this);
+        _tracks = 0;
     }
 
     private void PressItem()
@@ -229,6 +249,7 @@ public sealed class PressBlockEntity : BasinMachineBlockEntity, IBeltProcessor
         ProcessingRecipes.Pressing.Find(stack).Apply(1, Level.Random, results);
         foreach (ItemInstance result in results)
             Drop(target, result);
+        Award(results);
         stack.Shrink(1);
         if (stack.IsEmpty())
             target.Remove();
@@ -296,12 +317,14 @@ public sealed class PressBlockEntity : BasinMachineBlockEntity, IBeltProcessor
     public override void Load(CompoundTag tag)
     {
         base.Load(tag);
+        _tracks = tag.GetInt(TracksTag);
         ReadProgress(tag);
     }
 
     public override CompoundTag Save(CompoundTag tag)
     {
         base.Save(tag);
+        tag.PutInt(TracksTag, _tracks);
         WriteProgress(tag);
         return tag;
     }

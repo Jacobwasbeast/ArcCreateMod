@@ -1,3 +1,4 @@
+using ArcCreate.Advancements;
 using ArcCreate.Kinetics;
 using ArcCreate.Logistics.Filters;
 using ArcCreate.Settings;
@@ -170,6 +171,9 @@ public sealed class ClockworkBearingBlockEntity : KineticBlockEntity, IAssembler
         _hour.Assemble(Level, Pos, hour);
         if (minute != null)
             _minute.Assemble(Level, Pos, minute);
+        BrassAdvancements.ClockworkBearing.AwardTo(this);
+        if (hour.BreaksBlocks || minute is { BreaksBlocks: true })
+            AndesiteAdvancements.ContraptionActors.AwardTo(this);
         IsRunning = true;
         RequestSync();
     }

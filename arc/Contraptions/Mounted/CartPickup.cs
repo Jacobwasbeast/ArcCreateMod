@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using ArcCreate.Advancements;
 using ArcCreate.Contraptions.Interactions;
 using ArcCreate.Contraptions.Movement;
 using ArcCreate.Deployers;
@@ -18,6 +19,8 @@ internal sealed class CartPickup : MovedInteraction
     private const string Prompt = "tooltip.arccreate.pick_up_cart";
     private const string BoundKey = "create.contraption.minecart_contraption_illegal_pickup";
     private const string TooBigKey = "create.contraption.minecart_contraption_too_big";
+
+    private const int ManyBlocks = 200;
 
     private static readonly Dictionary<MinecartType, Item> s_items = new();
     private static readonly CartPickup s_instance = new();
@@ -84,6 +87,8 @@ internal sealed class CartPickup : MovedInteraction
 
         if (cart.HasCustomName())
             item.SetHoverName(cart.GetCustomName());
+        if (entity.Contraption.Blocks.Count > ManyBlocks)
+            AndesiteAdvancements.CartPickup.AwardTo(player);
         entity.Remove();
         cart.Remove();
         player.Inventory.PlaceItemBackInInventory(player.Level, item);

@@ -49,7 +49,8 @@ public sealed class WrenchItem : Item
             Remove(level, pos, player);
             PlayRemoval(level, pos);
         }
-        else if (!(wrenchable is IWrenchedPart part && part.Adjust(level, pos, state, direction, hitX, hitY, hitZ)) &&
+        else if (!(wrenchable is IWrenchedPart part &&
+                   part.Adjust(player, level, pos, state, direction, hitX, hitY, hitZ)) &&
                  wrenchable.Turn(level, pos, state, direction, player))
         {
             PlayTurn(level, pos);

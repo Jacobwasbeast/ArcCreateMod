@@ -1,4 +1,5 @@
 using System;
+using ArcCreate.Advancements;
 using ArcCreate.Kinetics;
 using ArcCreate.Processing;
 using ConsolesForever.Blocks;
@@ -131,7 +132,10 @@ public sealed class MixerBlockEntity : BasinMachineBlockEntity
         if (--_left > 0)
             return;
         _left = NotStarted;
-        if (!MakeRecipe() || !CanRepeat())
+        bool isMade = MakeRecipe();
+        if (isMade)
+            AndesiteAdvancements.Mixer.AwardTo(this);
+        if (!isMade || !CanRepeat())
             _ticks++;
         RequestSync();
     }

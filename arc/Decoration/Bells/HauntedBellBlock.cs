@@ -1,6 +1,8 @@
+using ArcCreate.Advancements;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
+using ConsolesForever.Entities.Players;
 using ConsolesForever.Levels;
 using ConsolesForever.Sounds;
 using Random = ConsolesForever.Util.Math.Random;
@@ -16,6 +18,8 @@ public sealed class HauntedBellBlock : TollingBellBlock
     }
 
     protected override SoundEvent TollSound => CreateBells.HauntedSound;
+
+    protected override void OnRungBy(Player player) => BrassAdvancements.HauntedBell.AwardTo(player);
 
     internal BlockState CopyPlace(BlockState from)
     {

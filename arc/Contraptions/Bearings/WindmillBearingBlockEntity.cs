@@ -1,3 +1,4 @@
+using ArcCreate.Advancements;
 using ArcCreate.Settings;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Nbt;
@@ -61,6 +62,14 @@ public sealed class WindmillBearingBlockEntity : BearingBlockEntity
         _resumes = false;
         if (!IsRunning)
             AssembleNextTick = true;
+    }
+
+    private protected override void OnAssembled(BearingContraption contraption)
+    {
+        base.OnAssembled(contraption);
+        AndesiteAdvancements.Windmill.AwardTo(this);
+        if (contraption.Sails >= SailsPerSpeed * FastestSpeed)
+            AndesiteAdvancements.StrongestWindmill.AwardTo(this);
     }
 
     protected override bool PlacesWhenStopped(bool isReturned) => true;

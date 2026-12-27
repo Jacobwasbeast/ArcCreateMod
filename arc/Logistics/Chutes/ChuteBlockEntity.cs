@@ -2,6 +2,7 @@ using System;
 using Arc.Api.BlockEntities;
 using Arc.Api.Transfer;
 using Arc.Api.Util;
+using ArcCreate.Advancements;
 using ArcCreate.Belts;
 using ArcCreate.Equipment.Goggles.Info;
 using ArcCreate.Machines;
@@ -72,6 +73,8 @@ public class ChuteBlockEntity : BlockEntity, IBlockEntityClientSerializable, ITi
         Position = LastPosition = position;
         _untilTake = 0;
         MarkChanged();
+        if (!Item.IsEmpty())
+            AndesiteAdvancements.Chute.AwardTo(this);
     }
 
     internal float GetPosition(float partialTicks) => LastPosition + (Position - LastPosition) * partialTicks;

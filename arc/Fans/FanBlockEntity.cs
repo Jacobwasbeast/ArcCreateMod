@@ -1,4 +1,5 @@
 using System;
+using ArcCreate.Advancements;
 using ArcCreate.Kinetics;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Core;
@@ -82,6 +83,8 @@ public sealed class FanBlockEntity : KineticBlockEntity
         {
             _untilRebuild = RebuildInterval;
             Current.Rebuild();
+            if (Current.Reach > 0.0f)
+                AndesiteAdvancements.EncasedFan.AwardTo(this);
         }
 
         if (Speed != 0.0f)

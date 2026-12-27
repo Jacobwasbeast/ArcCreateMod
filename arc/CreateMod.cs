@@ -8,6 +8,7 @@ using Arc.Api.Particles;
 using Arc.Api.Registries;
 using Arc.Api.Transfer;
 using Arc.Api.Util;
+using ArcCreate.Advancements;
 using ArcCreate.Belts;
 using ArcCreate.Burners;
 using ArcCreate.ChainConveyors;
@@ -317,6 +318,7 @@ public sealed class CreateMod : IModInitializer
                 foreach (Item item in CreateRegistry.Items)
                     stacks.Add(new ItemInstance(item));
             }).Build();
+        CreateAdvancements.Register();
         BlockNumbers.Register();
         SequenceChannel.Register();
         ChainPackets.Register();

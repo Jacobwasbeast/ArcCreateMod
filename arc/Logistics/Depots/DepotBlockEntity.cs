@@ -45,7 +45,7 @@ public sealed class DepotBlockEntity : BlockEntity, IBlockEntityClientSerializab
 
     ItemInstance IItemCarrier.TakeCentred(Predicate<ItemInstance> accepts) => _items.TakeCentred(accepts);
 
-    void IAirTarget.Treat(AirTreatment treatment) => _items.Treat(treatment);
+    bool IAirTarget.Treat(AirTreatment treatment) => _items.Treat(treatment);
 
     public override void Tick()
     {

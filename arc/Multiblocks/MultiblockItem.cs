@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using ArcCreate.Advancements;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
@@ -57,6 +58,7 @@ public sealed class MultiblockItem : BlockItem
         foreach (BlockPos pos in missing)
         {
             level.SetBlock(pos, state, Block.UpdateAll, false);
+            MachineBuilders.Remember(level, player, pos, state);
             stack.Shrink(1);
         }
     }

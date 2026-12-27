@@ -1,6 +1,7 @@
 using System;
 using Arc.Api.BlockEntities;
 using Arc.Api.Transfer;
+using ArcCreate.Advancements;
 using ArcCreate.ChainConveyors;
 using ArcCreate.ChainConveyors.Packages;
 using ArcCreate.Contraptions.Geometry;
@@ -61,6 +62,7 @@ public sealed class FrogportBlockEntity : PortBlockEntity, IChainPort
         if (Tongue.IsMoving || !Contents.HasEmptySlot)
             return false;
         Tongue.Start(box, false);
+        LogisticsAdvancements.Frogport.AwardTo(this);
         return true;
     }
 

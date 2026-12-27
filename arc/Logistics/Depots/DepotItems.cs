@@ -213,22 +213,23 @@ internal class DepotItems
         return stack;
     }
 
-    internal void Treat(AirTreatment treatment)
+    internal bool Treat(AirTreatment treatment)
     {
         if (Item == null)
-            return;
+            return false;
         if (Level.IsClientSide)
         {
             treatment.ShowOnItem(Level, Pos.X + 0.5, Pos.Y + 1.0, Pos.Z + 0.5);
-            return;
+            return false;
         }
 
         _results.Clear();
         if (!Item.Treat(Level, treatment, _results))
-            return;
+            return false;
         BeltItem treated = Item;
         Item = null;
         AddResults(treated);
+        return true;
     }
 
     internal void Tick()

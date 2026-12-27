@@ -3,6 +3,7 @@ using ArcCreate.Contraptions.Geometry;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
+using ConsolesForever.Entities;
 using ConsolesForever.Levels;
 
 namespace ArcCreate.Contraptions.Actors;
@@ -22,6 +23,7 @@ public abstract class ActorBehaviour
     public virtual bool TicksWhileDisabled => false;
     public virtual bool DrawsItself => false;
     public virtual bool StartsStill => false;
+    public virtual bool BreaksBlocks => false;
 
     public virtual bool IsActive(ActorContext context) => !context.IsDisabled;
 
@@ -48,6 +50,10 @@ public abstract class ActorBehaviour
     }
 
     public virtual void OnMotionChanged(ActorContext context, Vector3d before)
+    {
+    }
+
+    public virtual void OnThrown(Entity entity)
     {
     }
 

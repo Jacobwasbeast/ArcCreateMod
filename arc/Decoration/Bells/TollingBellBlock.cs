@@ -69,7 +69,8 @@ public abstract class TollingBellBlock : BellBlock
     {
         if (!CanRingFrom(state, direction, hitY))
             return false;
-        Ring(level, pos, direction);
+        if (Ring(level, pos, direction))
+            OnRungBy(player);
         return true;
     }
 
@@ -104,11 +105,16 @@ public abstract class TollingBellBlock : BellBlock
         return boxes.Get(FacingOf(state));
     }
 
-    private void Ring(Level level, BlockPos pos, Direction direction)
+    protected virtual void OnRungBy(Player player)
+    {
+    }
+
+    private bool Ring(Level level, BlockPos pos, Direction direction)
     {
         if (level.IsClientSide || level.GetBlockEntity(pos) is not TollingBellBlockEntity bell || !bell.CanRing)
-            return;
+            return false;
         level.BlockEvent(pos, this, TollingBellBlockEntity.RingEvent, direction.Data3D);
         level.PlaySound(null, pos, TollSound, SoundSource.Blocks, _volume, _pitch, SoundRange);
+        return true;
     }
 }

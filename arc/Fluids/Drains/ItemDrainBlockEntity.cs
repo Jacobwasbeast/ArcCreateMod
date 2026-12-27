@@ -2,6 +2,7 @@ using System;
 using Arc.Api.BlockEntities;
 using Arc.Api.Transfer;
 using Arc.Api.Util;
+using ArcCreate.Advancements;
 using ArcCreate.Belts;
 using ArcCreate.Equipment.Goggles.Info;
 using ArcCreate.Processing;
@@ -156,6 +157,7 @@ public sealed class ItemDrainBlockEntity : BlockEntity, IBlockEntityClientSerial
             transaction.Commit();
         }
 
+        CopperAdvancements.Drain.AwardTo(this);
         ItemInstance rest = Contents.Rest;
         if (rest.IsEmpty())
         {
@@ -217,7 +219,12 @@ public sealed class ItemDrainBlockEntity : BlockEntity, IBlockEntityClientSerial
         if (Item.Stack.GetCount() == before)
             return;
         if (Item.Stack.IsEmpty())
+        {
+            if (end.Target is ItemDrainBlockEntity)
+                CopperAdvancements.ChainedDrain.AwardTo(this);
             SetItem(null);
+        }
+
         _changed = true;
     }
 

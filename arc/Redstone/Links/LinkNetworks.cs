@@ -48,6 +48,17 @@ internal static class LinkNetworks
             Update(network, link);
     }
 
+    internal static bool HasReceiver(Level level, FrequencyPair frequencies)
+    {
+        if (!s_levels.TryGetValue(level, out Dictionary<FrequencyPair, List<ILinked>> networks) ||
+            !networks.TryGetValue(frequencies, out List<ILinked> network))
+            return false;
+        foreach (ILinked link in network)
+            if (link.IsListening && link.IsAlive)
+                return true;
+        return false;
+    }
+
     internal static bool IsPowered(FrequencyPair frequencies)
     {
         foreach (Dictionary<FrequencyPair, List<ILinked>> networks in s_levels.Values)

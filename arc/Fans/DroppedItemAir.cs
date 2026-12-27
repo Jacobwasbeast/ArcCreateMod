@@ -18,7 +18,7 @@ internal static class DroppedItemAir
             .Persistent((tag, progress) => progress.Save(tag), AirProgress.Load).Register();
     }
 
-    internal static void Advance(Level level, ItemEntity dropped, AirTreatment treatment)
+    internal static bool Advance(Level level, ItemEntity dropped, AirTreatment treatment)
     {
         AttachmentHolder attachments = dropped.Attachments();
         AirProgress progress = attachments.Get(s_type);
@@ -28,8 +28,10 @@ internal static class DroppedItemAir
             attachments.Set(s_type, progress);
         }
 
-        if (progress.Advance())
-            Finish(level, dropped, treatment);
+        if (!progress.Advance())
+            return false;
+        Finish(level, dropped, treatment);
+        return true;
     }
 
     private static void Finish(Level level, ItemEntity dropped, AirTreatment treatment)

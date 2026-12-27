@@ -23,7 +23,7 @@ internal sealed class DeployerActor : ActorBehaviour
         MovedDeployer deployer = MovedDeployer.Of(context);
         if (deployer.HoldsBlueprint)
         {
-            context.Stalls = deployer.Printer is { } printer && !printer.Print(context, pos);
+            context.Stalls = deployer.Printer is { } printer && !printer.Print(context, pos, deployer.Hand.Owner);
             return;
         }
 
@@ -40,7 +40,7 @@ internal sealed class DeployerActor : ActorBehaviour
         MovedDeployer deployer = MovedDeployer.Of(context);
         if (deployer.Printer is { Waiting: { } waiting } printer)
         {
-            context.Stalls = !printer.Print(context, waiting);
+            context.Stalls = !printer.Print(context, waiting, deployer.Hand.Owner);
             return;
         }
 
@@ -62,8 +62,10 @@ internal sealed class DeployerActor : ActorBehaviour
         Direction front = facing.Axis == DirectionAxis.Y ? context.Turn(Direction.South) : facing;
         Vector3d centre = context.Position.GetValueOrDefault() - context.Turn(Vector3d.StepOf(local)) * Reach;
         deployer.Pause = 0;
+        var laid = new LaidTracks(deployer.Hand);
         DeployerActions.Activate(context.Level, deployer.Hand, new Vec3(centre.X, centre.Y, centre.Z), target, facing,
             front.Axis == DirectionAxis.Y ? Direction.South : front, mode);
+        laid.AwardOwner(context);
         deployer.PutAway(context);
         context.Stalls = deployer.Hand.Target != null;
     }

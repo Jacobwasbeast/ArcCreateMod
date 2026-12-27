@@ -1,4 +1,5 @@
 using System;
+using ArcCreate.Advancements;
 using ArcCreate.Kinetics;
 using ArcCreate.Logistics.Filters;
 using ArcCreate.Relays;
@@ -60,6 +61,8 @@ public sealed class SpeedControllerBlockEntity : KineticBlockEntity, INumbered
         Disconnect(GetState());
         RemoveSource();
         Connect();
+        if (HasBracket && Speed != 0.0f)
+            BrassAdvancements.SpeedController.AwardTo(this);
     }
 
     internal override bool Regulates(KineticBlockEntity other)

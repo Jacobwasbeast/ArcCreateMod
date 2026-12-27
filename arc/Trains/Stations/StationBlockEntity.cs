@@ -91,7 +91,7 @@ public sealed class StationBlockEntity : BlockEntity, ITickable, IBlockEntityCli
 
     ItemInstance IItemCarrier.TakeCentred(Predicate<ItemInstance> accepts) => _shelf.TakeCentred(accepts);
 
-    void IAirTarget.Treat(AirTreatment treatment) => _shelf.Treat(treatment);
+    bool IAirTarget.Treat(AirTreatment treatment) => _shelf.Treat(treatment);
 
     public override void Tick()
     {

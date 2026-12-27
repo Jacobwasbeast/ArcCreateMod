@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Arc.Api.BlockEntities;
 using Arc.Api.Transfer;
 using Arc.Api.Util;
+using ArcCreate.Advancements;
 using ArcCreate.Belts;
 using ArcCreate.Equipment.Goggles.Info;
 using ArcCreate.Processing;
@@ -35,6 +36,7 @@ public sealed class SpoutBlockEntity : BlockEntity, IBlockEntityClientSerializab
     private const float SoundRange = 16.0f;
 
     private readonly EasedLevel _shown = new();
+    private readonly FilledFoods _foods = new();
     private bool _changed;
     private bool _isStarved;
     private bool _splashes;
@@ -91,6 +93,8 @@ public sealed class SpoutBlockEntity : BlockEntity, IBlockEntityClientSerializab
         }
 
         ItemFilling.Fill(stack, Cell.Resource, Level.Random, results);
+        CopperAdvancements.Spout.AwardTo(this);
+        _foods.Add(this, results);
         Spend(amount);
         return true;
     }
@@ -200,12 +204,14 @@ public sealed class SpoutBlockEntity : BlockEntity, IBlockEntityClientSerializab
     public override void Load(CompoundTag tag)
     {
         base.Load(tag);
+        _foods.Load(tag);
         Read(tag);
     }
 
     public override CompoundTag Save(CompoundTag tag)
     {
         base.Save(tag);
+        _foods.Save(tag);
         Write(tag);
         return tag;
     }

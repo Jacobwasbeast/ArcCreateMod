@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using ArcCreate.Advancements;
 using ArcCreate.Packages.Orders;
 using ArcCreate.Stock.Networks;
 using ConsolesForever.Items;
@@ -66,8 +67,10 @@ internal static class GaugeRequests
         }
 
         GaugePackets.Answer(panel, answers);
-        if (isComplete && Send(orders, panel.Settings))
-            StockNetworks.Find(panel.Network)?.Promises.Add(panel.Item, panel.Settings.Output);
+        if (!isComplete || !Send(orders, panel.Settings))
+            return;
+        LogisticsAdvancements.FactoryGauge.AwardTo(panel.Gauge);
+        StockNetworks.Find(panel.Network)?.Promises.Add(panel.Item, panel.Settings.Output);
     }
 
     private static bool Send(Dictionary<long, List<CountedItem>> orders, GaugeSettings settings)
@@ -103,9 +106,11 @@ internal static class GaugeRequests
         int missing = Math.Clamp(panel.Demand - panel.Stock.Promised - panel.Stock.Stored, 0,
             panel.Item.GetMaxStackSize() * MostStacks);
         var wanted = new CountedItem(panel.Item, Math.Min(missing, available));
-        if (StockRequest.Send(panel.Network, QueueLimits.Restocking, PackageOrder.OfItems(new[] { wanted }), own,
+        if (!StockRequest.Send(panel.Network, QueueLimits.Restocking, PackageOrder.OfItems(new[] { wanted }), own,
                 panel.Settings.Address))
-            panel.OwnPromises.Add(wanted.Stack, wanted.Count);
+            return;
+        panel.OwnPromises.Add(wanted.Stack, wanted.Count);
+        LogisticsAdvancements.FactoryGauge.AwardTo(panel.Gauge);
     }
 
     private static CountedItem Find(List<CountedItem> items, ItemInstance stack)

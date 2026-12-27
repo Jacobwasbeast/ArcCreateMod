@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using ArcCreate.Advancements;
 using ArcCreate.Fans.Treatments;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Core;
@@ -64,8 +65,8 @@ internal sealed class AirCurrent
         if (level.IsClientSide && level.Random.NextFloat() < ParticleChance)
             Show(level);
         foreach ((BlockEntity entity, IAirTarget target, AirTreatment treatment) in _targets)
-            if (!entity.IsRemoved())
-                target.Treat(treatment);
+            if (!entity.IsRemoved() && target.Treat(treatment))
+                AndesiteAdvancements.FanProcessing.AwardTo(_fan);
         if (_untilSearch-- <= 0)
         {
             _untilSearch = SearchInterval;
@@ -189,7 +190,7 @@ internal sealed class AirCurrent
             treatment.Affect(level, entity);
         else if (level.IsClientSide)
             treatment.ShowOnItem(level, entity.X, entity.Y, entity.Z);
-        else
-            DroppedItemAir.Advance(level, dropped, treatment);
+        else if (DroppedItemAir.Advance(level, dropped, treatment))
+            AndesiteAdvancements.FanProcessing.AwardTo(_fan);
     }
 }

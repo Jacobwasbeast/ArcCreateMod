@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using ArcCreate.Advancements;
 using ArcCreate.Belts;
 using ArcCreate.Breaking;
 using ArcCreate.Machines;
@@ -143,6 +144,7 @@ internal sealed class SawTable
             Inventory.ClearContent();
             foreach (ItemInstance result in results)
                 Inventory.Return(result);
+            AndesiteAdvancements.SawProcessing.AwardTo(_saw);
         }
 
         _saw.MarkChanged();

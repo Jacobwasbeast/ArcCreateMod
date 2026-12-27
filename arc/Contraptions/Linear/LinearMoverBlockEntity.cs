@@ -1,4 +1,5 @@
 using System;
+using ArcCreate.Advancements;
 using ArcCreate.Contraptions.Geometry;
 using ArcCreate.Kinetics;
 using ArcCreate.Logistics.Filters;
@@ -181,6 +182,8 @@ public abstract class LinearMoverBlockEntity : KineticBlockEntity, IAssembler, I
         _forcesPosition = true;
         Level.AddEntity(Moved);
         ContraptionSounds.PlayAssembled(Level, Pos);
+        if (contraption.BreaksBlocks)
+            AndesiteAdvancements.ContraptionActors.AwardTo(this);
     }
 
     private void Advance()

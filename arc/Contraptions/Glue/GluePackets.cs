@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Arc.Api.Networking;
 using Arc.Api.Util;
+using ArcCreate.Advancements;
 using ConsolesForever.Core;
 using ConsolesForever.Levels;
 using ConsolesForever.Server.Levels;
@@ -57,6 +58,7 @@ internal static class GluePackets
         var glue = new SuperGlueEntity(player.Level, new BlockPos(area.X0, area.Y0, area.Z0),
             new BlockPos(area.X1, area.Y1, area.Z1));
         player.Level.AddEntity(glue);
+        AndesiteAdvancements.SuperGlue.AwardTo(player);
         GlueEffects.CoverEdges(glue);
     }
 

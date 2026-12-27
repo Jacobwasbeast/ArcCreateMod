@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Arc.Api.BlockEntities;
+using ArcCreate.Advancements;
 using ArcCreate.Belts;
 using ArcCreate.Fans;
 using ArcCreate.Fans.Treatments;
@@ -28,6 +29,7 @@ public sealed class EjectorBlockEntity : KineticBlockEntity, IDepot, INumbered
     private const string PhaseTag = "State";
     private const string LidTag = "Lid";
     private const int FullStack = 64;
+    private const int FarThrow = 25;
     private const float FullSpeed = 256.0f;
     private const float SideSlotHeight = 6.0f;
     private const float SideSlotDepth = 15.5f;
@@ -120,7 +122,7 @@ public sealed class EjectorBlockEntity : KineticBlockEntity, IDepot, INumbered
 
     ItemInstance IItemCarrier.TakeCentred(Predicate<ItemInstance> accepts) => _items.TakeCentred(accepts);
 
-    void IAirTarget.Treat(AirTreatment treatment) => _items.Treat(treatment);
+    bool IAirTarget.Treat(AirTreatment treatment) => _items.Treat(treatment);
 
     FilterSlot? INumbered.FindNumberSlot(Direction side)
     {
@@ -275,6 +277,8 @@ public sealed class EjectorBlockEntity : KineticBlockEntity, IDepot, INumbered
     {
         foreach (Entity entity in FindEntities())
         {
+            if (entity is Player player && Arc.Distance * Arc.Distance + Arc.Rise * Arc.Rise >= FarThrow * FarThrow)
+                AndesiteAdvancements.FarthestEjector.AwardTo(player);
             if (entity is Player or ItemEntity || !entity.IsAlive() || !CanPush(entity))
                 continue;
             entity.OnGround = false;

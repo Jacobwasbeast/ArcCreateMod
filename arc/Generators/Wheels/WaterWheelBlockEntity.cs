@@ -1,3 +1,4 @@
+using ArcCreate.Advancements;
 using ArcCreate.Kinetics;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
@@ -65,6 +66,7 @@ public class WaterWheelBlockEntity : GeneratorBlockEntity
             return 0;
         DirectionAxis axis = wheel.GetRotationAxis(GetState());
         int flow = 0;
+        bool touchesLava = false;
         foreach (Direction side in Direction.Values)
         {
             if (side.Axis == axis)
@@ -73,11 +75,15 @@ public class WaterWheelBlockEntity : GeneratorBlockEntity
             for (int shift = 1 - Size; shift < Size; shift++)
             {
                 BlockPos offset = BlockPos.Zero.Relative(side, Size).Relative(along, shift);
-                if (Level.HasChunkAt(Pos + offset))
-                    flow += FluidPush.Around(Level, Pos, axis, offset);
+                if (!Level.HasChunkAt(Pos + offset))
+                    continue;
+                flow += FluidPush.Around(Level, Pos, axis, offset);
+                touchesLava |= Level.GetBlockState(Pos + offset).GetMaterial() == Material.Lava;
             }
         }
 
+        if (flow != 0)
+            (touchesLava ? AndesiteAdvancements.LavaWheel : AndesiteAdvancements.WaterWheel).AwardTo(this);
         return flow;
     }
 

@@ -160,8 +160,9 @@ internal sealed class BeltItems
         return ItemInstance.Empty;
     }
 
-    internal void Treat(int segment, AirTreatment treatment)
+    internal bool Treat(int segment, AirTreatment treatment)
     {
+        bool isTreated = false;
         for (int i = 0; i < _items.Count; i++)
         {
             BeltItem item = _items[i];
@@ -182,7 +183,10 @@ internal sealed class BeltItems
                 _items.Insert(i++, item.MakeResult(result, Level.Random));
             i--;
             _belt.MarkItemsChanged();
+            isTreated = true;
         }
+
+        return isTreated;
     }
 
     internal void EjectFrom(int segment, ItemInstance stack)

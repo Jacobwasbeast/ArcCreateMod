@@ -1,5 +1,6 @@
 using System;
 using Arc.Api.Transfer;
+using ArcCreate.Advancements;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
@@ -45,6 +46,17 @@ internal sealed class PipeFlow
         }
     }
 
+    internal bool IsFlowing
+    {
+        get
+        {
+            foreach (PipeConnection side in Sides)
+                if (side is { Stream: not null })
+                    return true;
+            return false;
+        }
+    }
+
     internal bool HasPressure
     {
         get
@@ -55,6 +67,8 @@ internal sealed class PipeFlow
             return false;
         }
     }
+
+    internal void AwardBuilder(Advancement advancement) => advancement.AwardTo(_owner);
 
     internal bool LetsIn(FluidVariant fluid) => _letsIn == null || _letsIn(fluid);
 
@@ -136,6 +150,7 @@ internal sealed class PipeFlow
 
             if (!inside.Equals(arriving))
             {
+                AwardBuilder(CopperAdvancements.CrossStreams);
                 FluidReactions.Collide(Level, Pos, inside, arriving);
                 return false;
             }

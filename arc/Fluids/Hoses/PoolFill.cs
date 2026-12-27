@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using ArcCreate.Advancements;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.Liquids;
 using ConsolesForever.Blocks.States;
@@ -49,6 +50,8 @@ internal sealed class PoolFill : PoolWorker
         Splash(root, fluid, false);
         if (evaporates)
             fluid.Fizz(Level, root);
+        else
+            CopperAdvancements.HosePulley.AwardTo(Pulley);
         return true;
     }
 
@@ -94,6 +97,7 @@ internal sealed class PoolFill : PoolWorker
         Splash(pos, fluid, false);
         PoolCell.Fill(Level, pos, fluid);
         Touch(pos);
+        CopperAdvancements.HosePulley.AwardTo(Pulley);
     }
 
     private void Spread(PoolStep step, LiquidBlock fluid)

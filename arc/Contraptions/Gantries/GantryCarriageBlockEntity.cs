@@ -1,3 +1,4 @@
+using ArcCreate.Advancements;
 using ArcCreate.Contraptions.Linear;
 using ArcCreate.Kinetics;
 using ConsolesForever.Blocks.BlockEntities;
@@ -95,6 +96,8 @@ public sealed class GantryCarriageBlockEntity : KineticBlockEntity, IAssembler
         moved.Follow(shaft);
         Level.AddEntity(moved);
         ContraptionSounds.PlayAssembled(Level, Pos);
+        if (contraption.BreaksBlocks)
+            AndesiteAdvancements.ContraptionActors.AwardTo(this);
     }
 
     public override void FromClientTag(CompoundTag tag)

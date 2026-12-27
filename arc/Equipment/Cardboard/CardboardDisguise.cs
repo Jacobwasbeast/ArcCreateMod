@@ -1,3 +1,4 @@
+using ArcCreate.Advancements;
 using ConsolesForever.Entities;
 using ConsolesForever.Entities.Ai.Goals;
 using ConsolesForever.Entities.Ai.Goals.Targeting;
@@ -37,8 +38,10 @@ internal static class CardboardDisguise
     {
         if (IsHiding(player))
         {
-            if (!IsBoxSized(player))
-                player.SetSize(Width, Height);
+            if (IsBoxSized(player))
+                return true;
+            player.SetSize(Width, Height);
+            LogisticsAdvancements.CardboardArmor.AwardTo(player);
             return true;
         }
 

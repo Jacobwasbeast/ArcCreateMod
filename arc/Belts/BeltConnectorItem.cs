@@ -1,3 +1,4 @@
+using ArcCreate.Advancements;
 using ConsolesForever.Core;
 using ConsolesForever.Entities;
 using ConsolesForever.Entities.Players;
@@ -43,6 +44,7 @@ public sealed class BeltConnectorItem : Item
         if (start == pos)
             return InteractionResult.Success;
         BeltChain.Build(level, start, pos);
+        AndesiteAdvancements.Belt.AwardTo(player);
         held.Shrink(1);
         return InteractionResult.Success;
     }

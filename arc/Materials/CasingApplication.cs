@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using ArcCreate.Advancements;
 using ArcCreate.Deployers;
 using ArcCreate.Processing;
 using ConsolesForever.Blocks;
@@ -27,14 +28,14 @@ internal static class CasingApplication
         if (level.IsClientSide)
             return InteractionResult.Success;
         level.DestroyBlock(pos, false);
-        foreach (ItemInstance left in Transform(level, pos, recipe))
+        foreach (ItemInstance left in Transform(player, level, pos, recipe))
             Block.PopResource(level, pos, left);
         if (!player.Abilities.Instabuild && !recipe.KeepsHeldItem)
             Spend(player, level, hand, held);
         return InteractionResult.Success;
     }
 
-    private static List<ItemInstance> Transform(Level level, BlockPos pos, ProcessingRecipe recipe)
+    private static List<ItemInstance> Transform(Player player, Level level, BlockPos pos, ProcessingRecipe recipe)
     {
         var results = new List<ItemInstance>();
         recipe.Apply(1, level.Random, results);
@@ -42,6 +43,7 @@ internal static class CasingApplication
             return results;
         results.RemoveAt(0);
         level.SetBlock(pos, made.Block.DefaultBlockState, Block.UpdateAll, false);
+        CasingAdvancements.Find(new ItemInstance(made))?.AwardTo(player);
         SoundType sound = made.Block.GetSoundType();
         level.PlaySound(null, pos, sound.PlaceSound, SoundSource.Blocks, sound.Volume, sound.Pitch, SoundRange);
         return results;

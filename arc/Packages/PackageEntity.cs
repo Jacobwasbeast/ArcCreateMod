@@ -63,6 +63,7 @@ public sealed class PackageEntity : LivingEntity
     }
 
     internal ItemInstance Box => EntityData.Get(s_box);
+    internal Player ThrownBy { get; set; }
 
     internal static void DefineData()
     {
@@ -139,6 +140,8 @@ public sealed class PackageEntity : LivingEntity
 
     public override void Push(Entity entity)
     {
+        if (entity is not PackageEntity)
+            ThrownBy = null;
         if (entity is PackageEntity
                 ? entity.BoundingBox.MinY < BoundingBox.MaxY
                 : entity.BoundingBox.MinY <= BoundingBox.MinY)

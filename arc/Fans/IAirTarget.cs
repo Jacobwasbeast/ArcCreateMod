@@ -4,5 +4,5 @@ namespace ArcCreate.Fans;
 
 internal interface IAirTarget
 {
-    void Treat(AirTreatment treatment);
+    bool Treat(AirTreatment treatment);
 }

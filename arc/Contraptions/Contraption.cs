@@ -36,6 +36,18 @@ public abstract class Contraption
 
     internal IReadOnlyDictionary<BlockPos, MovedBlock> Blocks => _blocks;
     internal List<ActorContext> Actors => _actors;
+
+    internal bool BreaksBlocks
+    {
+        get
+        {
+            foreach (ActorContext actor in _actors)
+                if (actor.Behaviour.BreaksBlocks)
+                    return true;
+            return false;
+        }
+    }
+
     internal ContraptionGlue Glue { get; } = new();
     internal MovedStorage Storage => _storage ??= new MovedStorage(this);
 

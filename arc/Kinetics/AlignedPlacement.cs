@@ -1,4 +1,5 @@
 using System;
+using ArcCreate.Advancements;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
@@ -81,6 +82,7 @@ internal static class AlignedPlacement
         if (!level.SetBlock(place, state, Block.UpdateAll | Block.UpdateImmediate, false))
             return InteractionResult.Fail;
         state.GetBlock().SetPlacedBy(level, place, state, player, held);
+        MachineBuilders.Remember(level, player, place, state);
         SoundType sounds = state.GetBlock().GetSoundType();
         level.PlaySound(player, place, sounds.PlaceSound, SoundSource.Blocks, (sounds.Volume + 1.0f) * Middle,
             sounds.Pitch * PitchFactor, SoundRange);

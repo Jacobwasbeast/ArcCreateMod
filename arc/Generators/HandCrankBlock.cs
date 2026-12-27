@@ -1,3 +1,4 @@
+using ArcCreate.Advancements;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
@@ -50,6 +51,8 @@ public sealed class HandCrankBlock : HandleBlock
         {
             crank.Turn(player.IsSneaking());
             player.CauseFoodExhaustion(TurnSpeed * HungerPerTurn);
+            if (player.FoodData.GetFoodLevel() == 0)
+                AndesiteAdvancements.HandCrank.AwardTo(player);
         }
 
         return true;

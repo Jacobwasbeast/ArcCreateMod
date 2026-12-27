@@ -28,7 +28,7 @@ internal sealed class MovedPrinter
 
     internal BlockPos? Waiting { get; private set; }
 
-    internal bool Print(ActorContext context, BlockPos pos)
+    internal bool Print(ActorContext context, BlockPos pos, string owner)
     {
         Waiting = null;
         if (!_blueprint.Placement.GetBounds(_blueprint.Size).IsInside(pos))
@@ -44,7 +44,8 @@ internal sealed class MovedPrinter
         if (_load.Template == null)
             return true;
         _schematic ??= new SchematicLevel(context.Level, _load.Template, _blueprint.Placement);
-        Place(context.Level, pos);
+        if (Place(context.Level, pos))
+            LaidTracks.AwardOwner(context, owner, _schematic.GetBlockState(pos).GetBlock());
         return true;
     }
 
@@ -56,16 +57,18 @@ internal sealed class MovedPrinter
             _store.IsEndless |= IsOpenCrate(block);
     }
 
-    private void Place(Level level, BlockPos pos)
+    private bool Place(Level level, BlockPos pos)
     {
         if (!level.GetBlockState(pos).GetMaterial().IsReplaceable())
-            return;
+            return false;
         BlockState state = BlockReset.Of(_schematic.GetBlockState(pos));
         if (BeltBlock.IsBelt(state))
-            return;
+            return false;
         ItemRequirement cost = BlockCosts.Of(_schematic, pos, state);
-        if (!cost.IsInvalid && !cost.IsEmpty && _store.Take(cost) == null)
-            SchematicPlacer.Place(level, pos, state, _schematic.FindData(pos));
+        if (cost.IsInvalid || cost.IsEmpty || _store.Take(cost) != null)
+            return false;
+        SchematicPlacer.Place(level, pos, state, _schematic.FindData(pos));
+        return true;
     }
 
     private static bool IsOpenCrate(MovedBlock block)

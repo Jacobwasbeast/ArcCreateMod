@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Arc.Api.Transfer;
+using ArcCreate.Advancements;
 using ArcCreate.Belts;
 using ArcCreate.Breaking;
 using ArcCreate.Kinetics;
@@ -39,6 +40,7 @@ public sealed class CrafterBlockEntity : KineticBlockEntity, IUnpackTarget
     private const double SparkDistance = 0.65;
     private const float CrumbCircle = 0.25f;
     private const float CrumbSpeed = 0.35f;
+    private const float LazySpeed = 5.0f;
     private const float FillVolume = 0.25f;
     private const float FillPitch = 0.5f;
     private const float ClickVolume = 0.25f;
@@ -93,6 +95,16 @@ public sealed class CrafterBlockEntity : KineticBlockEntity, IUnpackTarget
         var copy = new CrafterBlockEntity();
         Clone(copy);
         return copy;
+    }
+
+    protected override void OnSpeedChanged(float before)
+    {
+        base.OnSpeedChanged(before);
+        if (Speed == 0.0f)
+            return;
+        BrassAdvancements.Crafter.AwardTo(this);
+        if (Math.Abs(Speed) < LazySpeed)
+            BrassAdvancements.LazyCrafter.AwardTo(this);
     }
 
     internal float GetExportProgress(float partialTicks) => GetProgress(ExportTime, partialTicks);

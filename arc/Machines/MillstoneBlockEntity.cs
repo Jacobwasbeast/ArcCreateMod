@@ -1,4 +1,5 @@
 using System;
+using ArcCreate.Advancements;
 using ArcCreate.Belts;
 using ArcCreate.Kinetics;
 using ArcCreate.Soundscapes;
@@ -106,6 +107,7 @@ public sealed class MillstoneBlockEntity : KineticBlockEntity, IMachine, IBeltTa
             Inventory.AddResult(result.Roll(Level.Random));
         if (remainder != null)
             Inventory.AddResult(new ItemInstance(remainder));
+        AndesiteAdvancements.Millstone.AwardTo(this);
     }
 
     private void SpawnParticle()

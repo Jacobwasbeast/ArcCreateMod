@@ -1,6 +1,9 @@
 using System;
+using System.Collections.Generic;
 using Arc.Api.Transfer;
+using ArcCreate.Advancements;
 using ArcCreate.Fluids.Tanks;
+using ArcCreate.Steam.Whistles;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
 using ConsolesForever.Nbt;
@@ -22,6 +25,7 @@ internal sealed class Boiler
     private const int SampleRate = 5;
     private const int Samples = 10;
     private const int BlocksPerLevel = 4;
+    private const int OrganPitches = 12;
     private const float EndlessWater = WaterPerLevel * 20.0f;
 
     private readonly TankBlockEntity _tank;
@@ -89,6 +93,8 @@ internal sealed class Boiler
 
         if (_tank.IsCreative)
             _water = EndlessWater;
+        if (PowerLevel == HighestLevel)
+            CopperAdvancements.StrongestBoiler.AwardTo(_tank);
         return isChanged || _water != before;
     }
 
@@ -114,6 +120,20 @@ internal sealed class Boiler
                     CountPartsAround(_tank.Pos.Offset(x, y, z));
         _heatChanged = true;
         return enginesBefore != Engines || whistlesBefore != _whistles;
+    }
+
+    internal void CheckOrgan()
+    {
+        var pitches = new HashSet<float>();
+        for (int y = 0; y < _tank.Height; y++)
+            for (int x = 0; x < _tank.Width; x++)
+                for (int z = 0; z < _tank.Width; z++)
+                    foreach (Direction side in Direction.Values)
+                        if (_tank.Level.GetBlockEntity(_tank.Pos.Offset(x, y, z).Relative(side)) is
+                            WhistleBlockEntity whistle)
+                            pitches.Add(whistle.Pitch);
+        if (pitches.Count >= OrganPitches)
+            CopperAdvancements.PipeOrgan.AwardTo(_tank);
     }
 
     private void CountPartsAround(BlockPos pos)

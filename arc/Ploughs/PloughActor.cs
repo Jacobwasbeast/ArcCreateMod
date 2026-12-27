@@ -1,5 +1,6 @@
 using Arc.Api.Tags;
 using Arc.Api.Util;
+using ArcCreate.Advancements;
 using ArcCreate.Breaking;
 using ArcCreate.Contraptions.Actors;
 using ArcCreate.Contraptions.Geometry;
@@ -7,9 +8,12 @@ using ArcCreate.Deployers;
 using ArcCreate.Kinetics;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.Building.Falling;
+using ConsolesForever.Blocks.Crafting;
 using ConsolesForever.Blocks.Plants;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
+using ConsolesForever.Entities;
+using ConsolesForever.Entities.Players;
 using ConsolesForever.Items;
 using ConsolesForever.Levels;
 using ConsolesForever.Nbt;
@@ -20,6 +24,8 @@ internal sealed class PloughActor : BreakingActor
 {
     private const double Reach = 0.45;
     private const double Middle = 0.5;
+    private const double FastThrow = 0.25;
+    private const double WitnessReach = 32.0;
     private const string UnbreakableTag = "Unbreakable";
 
     private static readonly Tag<Block> s_blacklist =
@@ -52,6 +58,16 @@ internal sealed class PloughActor : BreakingActor
         var centre = new Vec3(pos.X + Middle, pos.Y + Middle, pos.Z + Middle);
         if (level.Clip(centre, new Vec3(centre.X, centre.Y - 1.0, centre.Z)) is { Type: HitResultType.Block } hit)
             DeployerPlayer.For(level).UseTool(_hoe ??= MakeHoe(), hit);
+    }
+
+    public override void OnThrown(Entity entity)
+    {
+        if (entity is not FallingBlockEntity falling || falling.BlockState.GetBlock() is not AnvilBlock ||
+            falling.Xd * falling.Xd + falling.Yd * falling.Yd + falling.Zd * falling.Zd < FastThrow * FastThrow)
+            return;
+        foreach (Player witness in falling.Level.Players)
+            if (witness.DistanceToSqr(falling) <= WitnessReach * WitnessReach)
+                AndesiteAdvancements.AnvilPlough.AwardTo(witness);
     }
 
     protected override bool CanBreak(Level level, BlockPos pos, BlockState state)

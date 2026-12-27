@@ -62,8 +62,8 @@ public sealed class CrafterBlock : HorizontalKineticBlock, IWorldlyContainerHold
 
     public override bool Turn(Level level, BlockPos pos, BlockState state, Direction face, Player player) => false;
 
-    public bool Adjust(Level level, BlockPos pos, BlockState state, Direction side, float hitX, float hitY,
-        float hitZ)
+    public bool Adjust(Player player, Level level, BlockPos pos, BlockState state, Direction side, float hitX,
+        float hitY, float hitZ)
     {
         if (CrafterInputs.Find(level, pos) is not { } crafter)
             return false;

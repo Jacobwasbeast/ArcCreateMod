@@ -1,4 +1,5 @@
 using System;
+using ArcCreate.Advancements;
 using ArcCreate.Kinetics;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Core;
@@ -49,6 +50,8 @@ public sealed class PumpBlockEntity : KineticBlockEntity, IPipe
         base.OnSpeedChanged(before);
         if (Level.IsClientSide || Math.Abs(before) == Math.Abs(Speed))
             return;
+        if (Speed != 0.0f)
+            CopperAdvancements.Pump.AwardTo(this);
         Repressurize();
     }
 

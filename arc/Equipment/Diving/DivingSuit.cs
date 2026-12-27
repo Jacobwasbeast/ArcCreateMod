@@ -1,6 +1,8 @@
+using ArcCreate.Advancements;
 using ArcCreate.Equipment.Backtanks;
 using ConsolesForever.Blocks;
 using ConsolesForever.Entities;
+using ConsolesForever.Entities.Players;
 using ConsolesForever.Items;
 using ConsolesForever.Items.Combat;
 
@@ -12,18 +14,14 @@ internal static class DivingSuit
 
     internal static ItemInstance FindSupply(LivingEntity wearer)
     {
-        ItemInstance helmet = DivingHelmetItem.FindWorn(wearer);
-        if (helmet.IsEmpty())
-            return ItemInstance.Empty;
-        bool inLava = wearer.IsInLava();
-        if (inLava ? !helmet.GetItem().IsFireResistant : wearer.CanBreathe())
-            return ItemInstance.Empty;
-        ItemInstance tank = AirTank.FindWorn(wearer);
-        return inLava && !tank.GetItem().IsFireResistant ? ItemInstance.Empty : tank;
+        ItemInstance tank = FindTank(wearer);
+        return wearer.IsInLava() && !tank.GetItem().IsFireResistant ? ItemInstance.Empty : tank;
     }
 
     internal static bool Breathe(LivingEntity wearer, bool breathes)
     {
+        if (wearer is Player diver && !FindTank(wearer).IsEmpty())
+            (wearer.IsInLava() ? CopperAdvancements.LavaDiving : CopperAdvancements.DivingSuit).AwardTo(diver);
         ItemInstance tank = FindSupply(wearer);
         if (tank.IsEmpty())
             return breathes;
@@ -43,6 +41,14 @@ internal static class DivingSuit
     }
 
     internal static bool IsHeadInLava(LivingEntity wearer) => wearer.IsUnderLiquid(Material.Lava);
+
+    private static ItemInstance FindTank(LivingEntity wearer)
+    {
+        ItemInstance helmet = DivingHelmetItem.FindWorn(wearer);
+        if (helmet.IsEmpty() || (wearer.IsInLava() ? !helmet.GetItem().IsFireResistant : wearer.CanBreathe()))
+            return ItemInstance.Empty;
+        return AirTank.FindWorn(wearer);
+    }
 
     private static bool ResistsFire(LivingEntity wearer, EquipmentSlot slot)
     {

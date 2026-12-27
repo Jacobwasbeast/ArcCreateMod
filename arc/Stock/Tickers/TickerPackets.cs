@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Arc.Api.Networking;
 using Arc.Api.Util;
+using ArcCreate.Advancements;
 using ArcCreate.Packages;
 using ArcCreate.Packages.Orders;
 using ArcCreate.Settings;
@@ -150,6 +151,7 @@ internal static class TickerPackets
         {
             StockSounds.Play(ticker.Level, ticker.Pos, StockSounds.Request);
             ticker.Announce();
+            LogisticsAdvancements.StockTicker.AwardTo(player);
         }
 
         ticker.Order(order, address);

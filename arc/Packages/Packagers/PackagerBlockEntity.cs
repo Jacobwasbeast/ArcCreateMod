@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Arc.Api.BlockEntities;
 using Arc.Api.Transfer;
 using Arc.Api.Util;
+using ArcCreate.Advancements;
 using ArcCreate.Packages.Orders;
 using ArcCreate.Packages.Ports;
 using ArcCreate.Stock.Links;
@@ -266,6 +267,7 @@ public class PackagerBlockEntity : BlockEntity, IBlockEntityClientSerializable, 
         }
 
         Box = box;
+        LogisticsAdvancements.Packager.AwardTo(this);
         Move(ItemInstance.Empty, false);
     }
 

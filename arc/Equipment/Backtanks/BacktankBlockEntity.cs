@@ -1,4 +1,5 @@
 using System;
+using ArcCreate.Advancements;
 using ArcCreate.Kinetics;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
@@ -50,6 +51,13 @@ public sealed class BacktankBlockEntity : KineticBlockEntity
         var copy = new BacktankBlockEntity();
         Clone(copy);
         return copy;
+    }
+
+    protected override void OnSpeedChanged(float before)
+    {
+        base.OnSpeedChanged(before);
+        if (Speed != 0.0f)
+            CopperAdvancements.Backtank.AwardTo(this);
     }
 
     internal void Fill(ItemInstance placed)

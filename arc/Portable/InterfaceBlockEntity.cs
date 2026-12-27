@@ -1,6 +1,7 @@
 using System;
 using Arc.Api.BlockEntities;
 using Arc.Api.Util;
+using ArcCreate.Advancements;
 using ArcCreate.Contraptions;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Core;
@@ -71,6 +72,7 @@ public abstract class InterfaceBlockEntity : BlockEntity, IBlockEntityClientSeri
     internal void OnTransferred()
     {
         _timer = IdleTicks + AnimationTicks;
+        AndesiteAdvancements.PortableInterface.AwardTo(this);
         Publish();
     }
 

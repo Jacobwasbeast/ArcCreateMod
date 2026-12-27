@@ -32,7 +32,10 @@ internal static class ActorContact
                 entity.Hurt(damage, (float)Math.Clamp(
                     DamagePerSpeed * Math.Pow(context.LocalMotion.Length, SpeedPower) + 1.0, Least, Most));
             if (throws && isClient == entity is Player)
+            {
                 Throw(entity, context.Motion);
+                context.Behaviour.OnThrown(entity);
+            }
         }
     }
 

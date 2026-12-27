@@ -116,7 +116,8 @@ public sealed class PackageItem : Item
         {
             Xd = motionX,
             Yd = motionY,
-            Zd = motionZ
+            Zd = motionZ,
+            ThrownBy = player
         });
         if (!player.Abilities.Instabuild)
             itemInstance.Shrink(1);

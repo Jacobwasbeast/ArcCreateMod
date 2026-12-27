@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using ArcCreate.Arms.Points;
 using ConsolesForever.Core;
 using ConsolesForever.Levels;
 using ConsolesForever.Nbt;
@@ -16,6 +17,7 @@ internal sealed class ArmPoints
     internal List<ArmPoint> Outputs { get; } = new();
     internal bool IsAssigned { get; private set; }
     internal int Count => _unresolved?.Size() ?? Inputs.Count + Outputs.Count;
+    internal bool HasBurner => HasBurnerAmong(Inputs) || HasBurnerAmong(Outputs);
     internal bool HasMusic => HasMusicAmong(Inputs) || HasMusicAmong(Outputs);
 
     internal static bool IsInRange(BlockPos arm, BlockPos pos)
@@ -72,6 +74,14 @@ internal sealed class ArmPoints
                level.HasChunkAt(arm + new BlockPos(-reach, 0, reach)) &&
                level.HasChunkAt(arm + new BlockPos(reach, 0, -reach)) &&
                level.HasChunkAt(arm + new BlockPos(reach, 0, reach));
+    }
+
+    private static bool HasBurnerAmong(List<ArmPoint> points)
+    {
+        foreach (ArmPoint point in points)
+            if (point is BurnerPoint)
+                return true;
+        return false;
     }
 
     private static bool HasMusicAmong(List<ArmPoint> points)

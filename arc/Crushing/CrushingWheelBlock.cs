@@ -1,3 +1,5 @@
+using System;
+using ArcCreate.Advancements;
 using ArcCreate.Kinetics;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
@@ -97,6 +99,10 @@ public sealed class CrushingWheelBlock : AxisKineticBlock
         BlockState wanted = CreateMod.Crusher.GetState(output, isRunning);
         if (current != wanted)
             level.SetBlockAndUpdate(between, wanted);
+        if (isRunning)
+            BrassAdvancements.CrushingWheel.AwardTo(wheel);
+        if (isRunning && Math.Abs(wheel.Speed) >= RotationPropagator.MaxSpeed)
+            BrassAdvancements.FastestCrusher.AwardTo(wheel);
         if (level.GetBlockEntity(between) is CrusherBlockEntity crusher)
             crusher.SetWheelSpeed(isRunning ? wheel.Speed : 0.0f);
     }

@@ -1,6 +1,7 @@
 using System;
 using Arc.Api.BlockEntities;
 using Arc.Api.Util;
+using ArcCreate.Advancements;
 using ArcCreate.Equipment.Goggles.Info;
 using ArcCreate.Fluids.Tanks;
 using ConsolesForever.Blocks.BlockEntities;
@@ -74,15 +75,23 @@ public sealed class WhistleBlockEntity : BlockEntity, IBlockEntityClientSerializ
         _note = note;
         Level.BlockEntityChanged(Pos, this);
         this.Sync();
+        BlockState whistle = Level.GetBlockState(Pos);
+        if (whistle.GetBlock() is WhistleBlock block)
+            TankBlock.Find(Level, Pos.Relative(block.GetTankSide(whistle)))?.Boiler.CheckOrgan();
     }
 
     public override void Tick()
     {
-        if (!Level.IsClientSide)
-            return;
         BlockState state = Level.GetBlockState(Pos);
         if (state.GetBlock() is not WhistleBlock whistle)
             return;
+        if (!Level.IsClientSide)
+        {
+            if (WhistleBlock.IsPowered(state))
+                CopperAdvancements.SteamWhistle.AwardTo(this);
+            return;
+        }
+
         Size = state.GetValue(WhistleBlock.Size);
         bool wasBlowing = IsBlowing;
         IsBlowing = WhistleBlock.IsPowered(state) &&

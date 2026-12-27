@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using Arc.Api.Transfer;
+using ArcCreate.Advancements;
 using ArcCreate.Fluids.Liquids;
+using ConsolesForever.Blocks;
 using ConsolesForever.Core;
 using ConsolesForever.Levels;
 using ConsolesForever.Nbt;
@@ -89,6 +91,10 @@ internal sealed class SpilledFluid : SnapshotParticipant<(FluidVariant Fluid, lo
         if (_drains)
         {
             _drains = false;
+            if (_fluid.Fluid == CreateFluids.Honey)
+                _pipe.AwardBuilder(CopperAdvancements.HoneyDrain);
+            else if (_fluid.Fluid == Blocks.Water)
+                _pipe.AwardBuilder(CopperAdvancements.WaterSupply);
             WorldFluid.Take(level, _pos);
         }
 

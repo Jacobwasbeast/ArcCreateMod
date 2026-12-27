@@ -1,5 +1,6 @@
 using Arc.Api.BlockEntities;
 using Arc.Api.Util;
+using ArcCreate.Advancements;
 using ArcCreate.Equipment.Goggles.Info;
 using ArcCreate.Fluids.Tanks;
 using ArcCreate.Kinetics;
@@ -79,6 +80,8 @@ public sealed class SteamEngineBlockEntity : BlockEntity, INumbered, ITickable, 
 
     private void Power(BlockState state, PoweredShaftBlockEntity shaft, float efficiency)
     {
+        if (efficiency > 0.0f)
+            CopperAdvancements.SteamEngine.AwardTo(this);
         Direction up = SteamEngineBlock.GetUp(state);
         if (up.Axis == DirectionAxis.Y)
             up = SteamEngineBlock.GetHorizontal(state);

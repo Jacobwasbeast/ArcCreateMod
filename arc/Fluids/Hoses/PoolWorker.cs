@@ -30,21 +30,20 @@ internal abstract class PoolWorker
     private static readonly Tag<Block> s_bottomless =
         TagRegistry.Block(new Identifier(CreateMod.Id, "bottomless/allow"));
 
-    private readonly HosePulleyBlockEntity _pulley;
     private bool _otherActed;
     private BlockPos? _lowest;
     private BlockPos _highest;
 
     protected PoolWorker(HosePulleyBlockEntity pulley, bool isTopFirst)
     {
-        _pulley = pulley;
+        Pulley = pulley;
         Order = new PoolOrder(isTopFirst);
         Queue = new PriorityQueue<PoolStep, PoolStep>(Order);
         Wait = CheckInterval;
     }
 
-    protected Level Level => _pulley.Level;
-    protected BlockPos Pulley => _pulley.Pos;
+    protected Level Level => Pulley.Level;
+    protected HosePulleyBlockEntity Pulley { get; }
     protected BlockPos? Root { get; private set; }
     internal bool IsEndless { get; private protected set; }
     protected int Wait { get; private set; }

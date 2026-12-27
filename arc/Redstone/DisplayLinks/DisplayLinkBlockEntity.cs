@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Arc.Api.BlockEntities;
 using Arc.Api.Util;
+using ArcCreate.Advancements;
 using ArcCreate.Contraptions;
 using ArcCreate.Redstone.DisplayLinks.Sources;
 using ArcCreate.Redstone.Links;
@@ -165,6 +166,7 @@ public sealed class DisplayLinkBlockEntity : BlockEntity, ITickable, IBlockEntit
         _isPulsing = true;
         Update();
         _isPulsing = false;
+        BrassAdvancements.DisplayLink.AwardTo(this);
     }
 
     public void FromClientTag(CompoundTag tag)

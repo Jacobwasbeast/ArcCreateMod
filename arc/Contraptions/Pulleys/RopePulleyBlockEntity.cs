@@ -1,4 +1,5 @@
 using System;
+using ArcCreate.Advancements;
 using ArcCreate.Contraptions.Linear;
 using ArcCreate.Contraptions.Movement;
 using ArcCreate.Logistics.Filters;
@@ -14,6 +15,7 @@ public sealed class RopePulleyBlockEntity : LinearMoverBlockEntity, IMovedBlockE
 {
     private const string NeedsContraptionTag = "NeedsContraption";
     private const int LowestRope = 1;
+    private const float DeepLength = 200.0f;
     private const float HalfTick = 0.5f;
     private const double ViewDistance = RopeLine.MostRope * (double)RopeLine.MostRope;
 
@@ -48,6 +50,14 @@ public sealed class RopePulleyBlockEntity : LinearMoverBlockEntity, IMovedBlockE
         Clone(copy);
         CopyMode(copy);
         return copy;
+    }
+
+    protected override void TickServer()
+    {
+        float before = Offset;
+        base.TickServer();
+        if (before < DeepLength && Offset >= DeepLength)
+            AndesiteAdvancements.DeepestPulley.AwardTo(this);
     }
 
     private protected override FilterSlot? FindModeSlot(Direction side)

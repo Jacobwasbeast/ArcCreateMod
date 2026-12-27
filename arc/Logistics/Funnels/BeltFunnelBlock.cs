@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using ArcCreate.Advancements;
 using ArcCreate.Belts;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.States;
@@ -104,7 +105,13 @@ public sealed class BeltFunnelBlock : BaseFunnelBlock
             shape == FunnelShape.Pushing ? FunnelShape.Pulling :
             shape == FunnelShape.Extended || !IsLevel(level.GetBlockState(pos.Below())) ? FunnelShape.Retracted :
             FunnelShape.Extended;
-        return turned != shape && level.SetBlock(pos, state.SetValue(Shape, turned), UpdateAll, false);
+        if (turned == shape || !level.SetBlock(pos, state.SetValue(Shape, turned), UpdateAll, false))
+            return false;
+        BlockState opposite = level.GetBlockState(pos.Relative(FacingOf(state)));
+        if (turned == FunnelShape.Extended && opposite.GetBlock() is BeltFunnelBlock &&
+            ShapeOf(opposite) == FunnelShape.Extended && FacingOf(opposite) == FacingOf(state).GetOpposite())
+            AndesiteAdvancements.FunnelKiss.AwardTo(player);
+        return true;
     }
 
     public override Item GetResource(BlockState state, Random random, int lootBonus) => Item.ByBlock(_wallForm);

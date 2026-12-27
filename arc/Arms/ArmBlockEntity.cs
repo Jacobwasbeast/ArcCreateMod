@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using ArcCreate.Advancements;
+using ArcCreate.Arms.Points;
 using ArcCreate.Equipment.Goggles.Info;
 using ArcCreate.Kinetics;
 using ArcCreate.Machines;
@@ -31,6 +33,7 @@ public sealed class ArmBlockEntity : KineticBlockEntity
     private const float PickupPitch = 0.5f;
     private const float PickupSpread = 0.25f;
     private const float SoundRange = 16.0f;
+    private const int ManyTargets = 10;
 
     private readonly Func<ItemInstance, int> _countRoom;
     private ArmPose _from = ArmPose.Resting;
@@ -136,7 +139,14 @@ public sealed class ArmBlockEntity : KineticBlockEntity
         if (_checkPower)
             UpdatePower();
         if (Points.Resolve(Level, Pos))
+        {
             MarkChanged();
+            if (Points.Outputs.Count >= ManyTargets)
+                BrassAdvancements.ArmManyTargets.AwardTo(this);
+            if (Points.HasBurner)
+                BrassAdvancements.ArmBurner.AwardTo(this);
+        }
+
         bool wasMoving = _progress < 1.0f;
         Move();
         if (_progress >= 1.0f)
@@ -266,7 +276,13 @@ public sealed class ArmBlockEntity : KineticBlockEntity
     private void Deposit()
     {
         if (Target is { } point && point.Refresh())
+        {
             Held = point.Deposit(Held);
+            if (Held.IsEmpty() && point is JukeboxPoint)
+                BrassAdvancements.MusicalArm.AwardTo(this);
+        }
+
+        BrassAdvancements.MechanicalArm.AwardTo(this);
         if (Held.IsEmpty())
             Held = ItemInstance.Empty;
         GoTo(Held.IsEmpty() ? ArmPhase.SearchInputs : ArmPhase.SearchOutputs, NoPoint);

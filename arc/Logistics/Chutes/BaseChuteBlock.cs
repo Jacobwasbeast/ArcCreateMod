@@ -1,5 +1,7 @@
+using ArcCreate.Advancements;
 using ArcCreate.Belts;
 using ArcCreate.Machines;
+using ArcCreate.Packages;
 using ArcCreate.Wrenches;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.Containers;
@@ -72,9 +74,13 @@ public abstract class BaseChuteBlock : BaseEntityBlock, IWorldlyContainerHolder,
     public override void UpdateEntityAfterFallOn(Level level, Entity entity)
     {
         base.UpdateEntityAfterFallOn(level, entity);
-        if (!level.IsClientSide && !LooseItems.Find(entity).IsEmpty() &&
-            level.GetBlockEntity(new BlockPos(entity.X, entity.Y + 0.5, entity.Z).Below()) is ChuteBlockEntity chute)
-            LandedItems.Catch(chute, entity, Direction.Down, chute.Pos, 1.0);
+        if (level.IsClientSide || LooseItems.Find(entity).IsEmpty() ||
+            level.GetBlockEntity(new BlockPos(entity.X, entity.Y + 0.5, entity.Z).Below()) is not
+                ChuteBlockEntity chute)
+            return;
+        LandedItems.Catch(chute, entity, Direction.Down, chute.Pos, 1.0);
+        if (entity is PackageEntity { Removed: true } package)
+            LogisticsAdvancements.PackageChuteThrow.AwardTo(package.ThrownBy);
     }
 
     public override void NeighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos)

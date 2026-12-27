@@ -1,4 +1,5 @@
 using System;
+using ArcCreate.Advancements;
 using ArcCreate.Contraptions.Geometry;
 using ArcCreate.Equipment.Goggles.Info;
 using ArcCreate.Kinetics;
@@ -169,6 +170,13 @@ public abstract class BearingBlockEntity : GeneratorBlockEntity, IAssembler, IBe
         _angle = 0.0f;
         RequestSync();
         UpdateGeneratedSpeed();
+        OnAssembled(contraption);
+    }
+
+    private protected virtual void OnAssembled(BearingContraption contraption)
+    {
+        if (contraption.BreaksBlocks)
+            AndesiteAdvancements.ContraptionActors.AwardTo(this);
     }
 
     public virtual void Disassemble()

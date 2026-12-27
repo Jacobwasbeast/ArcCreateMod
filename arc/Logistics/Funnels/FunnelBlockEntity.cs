@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Arc.Api.BlockEntities;
 using Arc.Api.Transfer;
 using Arc.Api.Util;
+using ArcCreate.Advancements;
 using ArcCreate.Belts;
 using ArcCreate.Logistics.Filters;
 using ArcCreate.Settings;
@@ -137,7 +138,7 @@ public sealed class FunnelBlockEntity : BlockEntity, ITickable, IBeltTarget, INu
             return false;
         }
 
-        Moved?.Invoke(Level, Pos, stack);
+        Pass(stack);
         stack.Shrink(moved);
         Flap(facing, true);
         return true;
@@ -269,7 +270,7 @@ public sealed class FunnelBlockEntity : BlockEntity, ITickable, IBeltTarget, INu
         dropped.SetDefaultPickUpDelay();
         Level.AddEntity(dropped);
         _blocking = dropped;
-        Moved?.Invoke(Level, Pos, stack);
+        Pass(stack);
         Flap(facing, false);
     }
 
@@ -287,9 +288,15 @@ public sealed class FunnelBlockEntity : BlockEntity, ITickable, IBeltTarget, INu
         ItemInstance stack = Take(storage, _fitsBelow);
         if (stack.IsEmpty())
             return;
-        Moved?.Invoke(Level, Pos, stack);
+        Pass(stack);
         target.Receive(new BeltItem(stack, Level.Random), facing);
         Flap(facing, false);
+    }
+
+    private void Pass(ItemInstance stack)
+    {
+        Moved?.Invoke(Level, Pos, stack);
+        AndesiteAdvancements.Funnel.AwardTo(this);
     }
 
     private void Flap(Direction facing, bool inward)

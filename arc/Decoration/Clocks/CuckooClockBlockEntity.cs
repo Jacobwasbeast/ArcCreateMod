@@ -1,4 +1,5 @@
 using System;
+using ArcCreate.Advancements;
 using ArcCreate.Kinetics;
 using ArcCreate.Timekeeping;
 using ConsolesForever.Blocks.BlockEntities;
@@ -19,6 +20,7 @@ public sealed class CuckooClockBlockEntity : KineticBlockEntity
     private const int CreeperStart = 32;
     private const int CreeperEnd = 36;
     private const int BlastTime = 50;
+    private const double WitnessReach = 32.0;
     private const float BlastPower = 3.0f;
     private const float SameAsPower = -1.0f;
     private const int FuseTime = 40;
@@ -94,6 +96,8 @@ public sealed class CuckooClockBlockEntity : KineticBlockEntity
     private void StartShow(ClockShow show)
     {
         var clock = (CuckooClockBlock)GetState().GetBlock();
+        if (show == ClockShow.Creeper)
+            AndesiteAdvancements.CuckooClock.AwardTo(this, WitnessReach);
         Level.BlockEvent(Pos, clock, ShowEvent, (clock.IsMysterious ? ClockShow.Surprise : show).Id);
     }
 

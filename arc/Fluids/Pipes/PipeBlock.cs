@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using ArcCreate.Advancements;
 using ArcCreate.Brackets;
 using ArcCreate.Kinetics;
 using ArcCreate.Wrenches;
@@ -59,14 +60,16 @@ public sealed class PipeBlock : SixWayPipeBlock, IBracketable, IWrenchedPart
         return Connect(level, pos, DefaultBlockState, Direction.FromVec3(placer.GetViewVector(1.0f)), null);
     }
 
-    public bool Adjust(Level level, BlockPos pos, BlockState state, Direction side, float hitX, float hitY,
-        float hitZ)
+    public bool Adjust(Player player, Level level, BlockPos pos, BlockState state, Direction side, float hitX,
+        float hitY, float hitZ)
     {
         if (BracketSlot.IsBraced(level, pos))
             return false;
         DirectionAxis along = PipeSearch.FindStraightAxis(state) ?? FindAimed(side.Axis, hitX, hitY, hitZ);
         if (side.Axis == along)
             return false;
+        if (level.GetBlockEntity(pos) is IPipe { Flow.IsFlowing: true })
+            CopperAdvancements.GlassPipe.AwardTo(player);
         (level.GetBlockEntity(pos) as IReorientable)?.Reorient(CreatePipes.Glass.GetState(along));
         return true;
     }

@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using ArcCreate.Advancements;
+using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.Liquids;
 using ConsolesForever.Core;
 using ConsolesForever.Nbt;
@@ -50,8 +52,12 @@ internal sealed class PoolDrain : PoolWorker
             Check(root);
         if (!IsEndless)
             return TakeNext(simulates) || StartOver(root);
-        if (!simulates)
-            Splash(root, _fluid, true);
+        if (simulates)
+            return true;
+        Splash(root, _fluid, true);
+        CopperAdvancements.HosePulley.AwardTo(Pulley);
+        if (_fluid == Blocks.Lava)
+            CopperAdvancements.EndlessLava.AwardTo(Pulley);
         return true;
     }
 
@@ -86,6 +92,7 @@ internal sealed class PoolDrain : PoolWorker
             if (simulates)
                 return true;
             Splash(pos, cell.Fluid, true);
+            CopperAdvancements.HosePulley.AwardTo(Pulley);
             cell.Empty(Level, pos);
             Touch(pos);
             bool isKnown = _known.Contains(pos);
@@ -233,7 +240,7 @@ internal sealed class PoolDrain : PoolWorker
 
     private bool ReachesSource()
     {
-        if (Root is not BlockPos pos || pos == Pulley)
+        if (Root is not BlockPos pos || pos == Pulley.Pos)
             return false;
         for (int i = 0; i < HighestFall; i++)
         {
