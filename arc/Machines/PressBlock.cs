@@ -17,6 +17,8 @@ public sealed class PressBlock : HorizontalKineticBlock
 
     public override BlockRenderShape GetRenderShape(BlockState state) => BlockRenderShape.Model;
 
+    public override bool CanStand(Level level, BlockPos pos, BlockState state) => ProcessorShape.CanStand(level, pos);
+
     public override BlockEntity NewBlockEntity(Level level, int data) => CreateMod.PressType.Instantiate();
 
     public override void AddCollisionAABBs(BlockState state, Level level, BlockPos pos, AABB entityBox,

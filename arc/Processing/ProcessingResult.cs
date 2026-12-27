@@ -12,11 +12,13 @@ public sealed class ProcessingResult
     private readonly ItemInstance _stack;
     private readonly float _chance;
 
-    private ProcessingResult(ItemInstance stack, float chance)
+    internal ProcessingResult(ItemInstance stack, float chance)
     {
         _stack = stack;
         _chance = chance;
     }
+
+    internal ItemInstance Largest => _stack;
 
     internal static ProcessingResult Read(JsonValue json)
     {

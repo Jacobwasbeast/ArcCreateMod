@@ -14,6 +14,7 @@ using ArcCreate.Materials;
 using ArcCreate.Processing;
 using ArcCreate.Relays;
 using ConsolesForever.Blocks;
+using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Items;
 
 namespace ArcCreate;
@@ -28,6 +29,7 @@ public sealed class CreateMod : IModInitializer
     private const float MotorCapacity = 16384.0f;
     private const float MillstoneImpact = 4.0f;
     private const float PressImpact = 8.0f;
+    private const float MixerImpact = 4.0f;
 
     internal static List<Item> Items { get; } = new();
     internal static BlockEntityType<RelayBlockEntity> RelayType { get; private set; }
@@ -37,6 +39,8 @@ public sealed class CreateMod : IModInitializer
     internal static BlockEntityType<WaterWheelBlockEntity> WaterWheelType { get; private set; }
     internal static BlockEntityType<MillstoneBlockEntity> MillstoneType { get; private set; }
     internal static BlockEntityType<PressBlockEntity> PressType { get; private set; }
+    internal static BlockEntityType<MixerBlockEntity> MixerType { get; private set; }
+    internal static BlockEntityType<BasinBlockEntity> BasinType { get; private set; }
     internal static Block AndesiteCasing { get; private set; }
     internal static Item AndesiteAlloy { get; private set; }
     internal static Item VerticalGearbox { get; private set; }
@@ -68,7 +72,12 @@ public sealed class CreateMod : IModInitializer
             new MillstoneBlock { StressImpact = MillstoneImpact });
         AddItem("millstone", new KineticItem(millstone));
         PressBlock press = AddBlock("mechanical_press", SoundType.Stone, new PressBlock { StressImpact = PressImpact });
-        AddItem("mechanical_press", new KineticItem(press));
+        AddItem("mechanical_press", new ProcessorItem(press));
+        MixerBlock mixer = AddBlock("mechanical_mixer", SoundType.Stone, new MixerBlock { StressImpact = MixerImpact });
+        AddItem("mechanical_mixer", new ProcessorItem(mixer));
+        BasinBlock basin = AddBlock("basin", SoundType.Metal, new BasinBlock());
+        AddItem("basin", new BlockItem(basin));
+        AddItem("whisk", new Item());
         AddItem("iron_sheet", new Item());
         AddItem("golden_sheet", new Item());
         AddItem("wheat_flour", new Item());
@@ -80,6 +89,8 @@ public sealed class CreateMod : IModInitializer
         CreativeMotorType = AddType("motor", () => new CreativeMotorBlockEntity(), motor);
         MillstoneType = AddType("millstone", () => new MillstoneBlockEntity(), millstone);
         PressType = AddType("mechanical_press", () => new PressBlockEntity(), press);
+        MixerType = AddType("mechanical_mixer", () => new MixerBlockEntity(), mixer);
+        BasinType = AddType("basin", () => new BasinBlockEntity(), basin);
         ProcessingRecipes.Register();
         ArcItemGroupBuilder.Create(new Identifier(Id, "base")).Icon(() => new ItemInstance(wheelItem))
             .AppendItems(stacks =>
@@ -110,7 +121,7 @@ public sealed class CreateMod : IModInitializer
     }
 
     private static BlockEntityType<T> AddType<T>(string name, BlockEntityType<T>.Factory create, params Block[] blocks)
-        where T : KineticBlockEntity
+        where T : BlockEntity
     {
         return Registry.Register(Registry.BlockEntityTypes, Id + ":" + name,
             ArcBlockEntityTypeBuilder.Create(create, blocks).Build());

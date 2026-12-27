@@ -9,7 +9,7 @@ using ConsolesForever.Util;
 
 namespace ArcCreate.Machines;
 
-public sealed class MillstoneBlockEntity : KineticBlockEntity
+public sealed class MillstoneBlockEntity : KineticBlockEntity, IMachine
 {
     private const string TimerTag = "Timer";
     private const string InventoryTag = "Inventory";

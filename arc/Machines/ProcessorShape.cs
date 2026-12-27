@@ -3,6 +3,7 @@ using ConsolesForever.Blocks;
 using ConsolesForever.Core;
 using ConsolesForever.Entities;
 using ConsolesForever.Entities.Players;
+using ConsolesForever.Levels;
 
 namespace ArcCreate.Machines;
 
@@ -21,6 +22,11 @@ internal static class ProcessorShape
         AABB.NewPermanent(0.0, 0.0, Low, Low, 1.0, High),
         AABB.NewPermanent(High, 0.0, Low, 1.0, 1.0, High)
     };
+
+    internal static bool CanStand(Level level, BlockPos pos)
+    {
+        return level.GetBlockState(pos.Below()).GetBlock() is not BasinBlock;
+    }
 
     internal static void AddTo(Block block, BlockPos pos, AABB entityBox, List<AABB> boxes,
         Entity entity)

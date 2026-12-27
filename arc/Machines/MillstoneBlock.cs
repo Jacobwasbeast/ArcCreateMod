@@ -7,7 +7,6 @@ using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
 using ConsolesForever.Entities;
 using ConsolesForever.Entities.Players;
-using ConsolesForever.Items;
 using ConsolesForever.Levels;
 using ConsolesForever.Menus.Containers;
 
@@ -44,31 +43,21 @@ public sealed class MillstoneBlock : KineticBlock, IWorldlyContainerHolder
 
     public IWorldlyContainer GetContainer(BlockState state, Level level, BlockPos pos)
     {
-        return (level.GetBlockEntity(pos) as MillstoneBlockEntity)?.Inventory;
+        return MachineItems.Find(level, pos)?.Inventory;
     }
 
     public override void OnRemove(Level level, BlockPos pos, BlockState state)
     {
-        if (!level.IsClientSide && level.GetBlockEntity(pos) is MillstoneBlockEntity millstone)
-            Containers.DropContents(level, pos, millstone.Inventory);
+        MachineItems.DropContents(level, pos);
         base.OnRemove(level, pos, state);
     }
 
     public override void UpdateEntityAfterFallOn(Level level, Entity entity)
     {
         base.UpdateEntityAfterFallOn(level, entity);
-        if (level.IsClientSide || entity is not ItemEntity dropped || dropped.Removed)
-            return;
-        var pos = new BlockPos(entity.X, entity.Y, entity.Z);
-        var millstone = (level.GetBlockEntity(pos) ?? level.GetBlockEntity(pos.Below())) as MillstoneBlockEntity;
-        if (millstone == null)
-            return;
-        ItemInstance stack = dropped.GetItem().Copy();
-        millstone.Inventory.Insert(stack);
-        if (stack.IsEmpty())
-            dropped.Remove();
-        else if (stack.GetCount() < dropped.GetItem().GetCount())
-            dropped.SetItem(stack);
+        var pos = new BlockPos(entity);
+        if (!MachineItems.Catch(level, pos, entity))
+            MachineItems.Catch(level, pos.Below(), entity);
     }
 
     public override bool TestUse(Level level, BlockPos pos, BlockState state, Player player)
@@ -84,8 +73,8 @@ public sealed class MillstoneBlock : KineticBlock, IWorldlyContainerHolder
         if (level.IsClientSide || level.GetBlockEntity(pos) is not MillstoneBlockEntity millstone)
             return true;
         MachineInventory inventory = millstone.Inventory;
-        if (!inventory.TakeResults(stack => player.Inventory.PlaceItemBackInInventory(level, stack)))
-            inventory.TakeInputs(stack => player.Inventory.PlaceItemBackInInventory(level, stack));
+        if (!inventory.TakeResults(stack => MachineItems.Give(player, level, stack)))
+            inventory.TakeInputs(stack => MachineItems.Give(player, level, stack));
         return true;
     }
 }

@@ -6,9 +6,11 @@ using ConsolesForever.Nbt;
 
 namespace ArcCreate.Machines;
 
-public sealed class MachineInventory : SimpleContainer, IWorldlyContainer
+public class MachineInventory : SimpleContainer, IWorldlyContainer
 {
-    private readonly int _inputs;
+    private const int LowestSignal = 1;
+    private const int SignalRange = 14;
+
     private readonly int[] _slots;
     private readonly Predicate<ItemInstance> _accepts;
     private readonly Action _changed;
@@ -16,7 +18,7 @@ public sealed class MachineInventory : SimpleContainer, IWorldlyContainer
     internal MachineInventory(string id, int inputs, int outputs, Predicate<ItemInstance> accepts, Action changed)
         : base(id, "", false, inputs + outputs)
     {
-        _inputs = inputs;
+        InputCount = inputs;
         _slots = new int[inputs + outputs];
         for (int i = 0; i < _slots.Length; i++)
             _slots[i] = i;
@@ -24,46 +26,71 @@ public sealed class MachineInventory : SimpleContainer, IWorldlyContainer
         _changed = changed;
     }
 
+    internal int InputCount { get; }
+
     internal bool HasFullOutput
     {
         get
         {
-            for (int i = _inputs; i < Size; i++)
+            for (int i = InputCount; i < Size; i++)
                 if (Items[i].GetCount() == GetMaxStackSize())
                     return true;
             return false;
         }
     }
 
+    internal int InputSignal
+    {
+        get
+        {
+            float filled = 0.0f;
+            for (int i = 0; i < InputCount; i++)
+                if (!Items[i].IsEmpty())
+                    filled += (float)Items[i].GetCount() / Math.Min(GetMaxStackSize(), Items[i].GetMaxStackSize());
+            return filled == 0.0f ? 0 : (int)(filled / InputCount * SignalRange) + LowestSignal;
+        }
+    }
+
     public int[] GetSlotsForFace(Direction face) => _slots;
 
-    public override bool CanPlaceItem(int slot, ItemInstance item) => slot < _inputs && _accepts(item);
+    public override bool CanPlaceItem(int slot, ItemInstance item) => slot < InputCount && _accepts(item);
 
     public bool CanPlaceItemThroughFace(int slot, ItemInstance item, Direction face) => CanPlaceItem(slot, item);
 
-    public bool CanTakeItemThroughFace(int slot, ItemInstance item, Direction face) => slot >= _inputs;
+    public virtual bool CanTakeItemThroughFace(int slot, ItemInstance item, Direction face) => slot >= InputCount;
 
     public override void SetChanged() => _changed();
 
     internal void Insert(ItemInstance stack)
     {
-        for (int i = 0; i < _inputs && !stack.IsEmpty(); i++)
+        for (int i = 0; i < InputCount && !stack.IsEmpty(); i++)
             if (CanPlaceItem(i, stack))
                 Merge(i, stack);
     }
 
+    internal bool HasRoomForResult(ItemInstance stack)
+    {
+        int left = stack.GetCount();
+        for (int i = InputCount; i < Size && left > 0; i++)
+            if (Items[i].IsEmpty())
+                left = 0;
+            else if (IsSameItem(Items[i], stack))
+                left -= Items[i].GetMaxStackSize() - Items[i].GetCount();
+        return left <= 0;
+    }
+
     internal void AddResult(ItemInstance stack)
     {
-        for (int i = _inputs; i < Size && !stack.IsEmpty(); i++)
+        for (int i = InputCount; i < Size && !stack.IsEmpty(); i++)
             if (!Items[i].IsEmpty())
                 Merge(i, stack);
-        for (int i = _inputs; i < Size && !stack.IsEmpty(); i++)
+        for (int i = InputCount; i < Size && !stack.IsEmpty(); i++)
             Merge(i, stack);
     }
 
-    internal bool TakeResults(Action<ItemInstance> receive) => TakeAll(_inputs, Size, receive);
+    internal bool TakeResults(Action<ItemInstance> receive) => TakeAll(InputCount, Size, receive);
 
-    internal bool TakeInputs(Action<ItemInstance> receive) => TakeAll(0, _inputs, receive);
+    internal bool TakeInputs(Action<ItemInstance> receive) => TakeAll(0, InputCount, receive);
 
     internal void Load(CompoundTag tag)
     {

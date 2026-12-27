@@ -1,0 +1,256 @@
+using System;
+using System.Collections.Generic;
+using Arc.Api.BlockEntities;
+using Arc.Api.Util;
+using ArcCreate.Kinetics;
+using ArcCreate.Processing;
+using ConsolesForever.Blocks;
+using ConsolesForever.Blocks.BlockEntities;
+using ConsolesForever.Blocks.States;
+using ConsolesForever.Core;
+using ConsolesForever.Entities.Players;
+using ConsolesForever.Items;
+using ConsolesForever.Nbt;
+
+namespace ArcCreate.Machines;
+
+public sealed class BasinBlockEntity : BlockEntity, IBlockEntityClientSerializable, ITickable, IMachine
+{
+    private const string InventoryTag = "Inventory";
+    private const string SpillTag = "Spill";
+    private const int SpoutInterval = 10;
+    private const float StirSpeed = 20.0f;
+    private const float StirEase = 0.1f;
+    private const float FullTurn = 360.0f;
+
+    private readonly BasinInventory _inventory;
+    private readonly int[] _used;
+    private readonly List<ItemInstance> _spill = new();
+    private readonly List<ItemInstance> _made = new();
+    private bool _changed = true;
+    private int _untilSpout;
+    private float _turnSpeed;
+    private float _lastTurn;
+    private float _turn;
+
+    public BasinBlockEntity()
+    {
+        _inventory = new BasinInventory(() => _changed = true);
+        _used = new int[_inventory.Size];
+    }
+
+    public MachineInventory Inventory => _inventory;
+    internal bool IsClear => _spill.Count == 0;
+    internal bool Stirred { get; set; }
+
+    private BlockState State => Level.GetBlockState(Pos);
+    private BasinMachineBlockEntity Operator => Level.GetBlockEntity(Pos.Above(2)) as BasinMachineBlockEntity;
+
+    public override ulong GetType() => CreateMod.BasinType.GetGameType();
+
+    public override BlockEntity Clone()
+    {
+        var copy = new BasinBlockEntity();
+        Clone(copy);
+        return copy;
+    }
+
+    internal float GetTurn(float partialTicks) => _lastTurn + (_turn - _lastTurn) * partialTicks;
+
+    public override void Tick()
+    {
+        if (Level.IsClientSide)
+        {
+            Stir();
+            return;
+        }
+
+        if (_untilSpout-- <= 0)
+        {
+            _untilSpout = SpoutInterval;
+            AimSpout();
+        }
+
+        if (_spill.Count > 0)
+            Pour();
+        if (!_changed)
+            return;
+        _changed = false;
+        Operator?.ScheduleCheck();
+        Level.BlockEntityChanged(Pos, this);
+        Level.UpdateNeighbourForOutputSignal(Pos, State.GetBlock());
+        this.Sync();
+    }
+
+    internal bool CanMake(ProcessingRecipe recipe)
+    {
+        return Reserve(recipe) && HasRoom(recipe);
+    }
+
+    internal bool Make(ProcessingRecipe recipe)
+    {
+        if (!CanMake(recipe))
+            return false;
+        for (int slot = 0; slot < _used.Length; slot++)
+            for (int i = 0; i < _used[slot]; i++)
+            {
+                Item remainder = _inventory.RemoveItem((uint)slot, 1).GetItem().CraftingRemainingItem;
+                if (remainder != null)
+                    _made.Add(new ItemInstance(remainder));
+            }
+
+        foreach (ProcessingResult result in recipe.Results)
+            _made.Add(result.Roll(Level.Random));
+        bool pours = IsPouring();
+        foreach (ItemInstance stack in _made)
+        {
+            if (stack.IsEmpty())
+                continue;
+            if (!pours)
+                _inventory.AddResult(stack);
+            if (!stack.IsEmpty())
+                _spill.Add(stack);
+        }
+
+        _made.Clear();
+        _changed = true;
+        return true;
+    }
+
+    internal bool Empty(Player player)
+    {
+        Action<ItemInstance> give = stack => MachineItems.Give(player, Level, stack);
+        bool results = _inventory.TakeResults(give);
+        bool inputs = _inventory.TakeInputs(give);
+        Operator?.LoseBasin();
+        return results || inputs;
+    }
+
+    internal void Dismantle()
+    {
+        Operator?.LoseBasin();
+        MachineItems.DropContents(Level, Pos);
+        DropSpill();
+    }
+
+    private bool Reserve(ProcessingRecipe recipe)
+    {
+        Array.Clear(_used);
+        foreach (ItemIngredient ingredient in recipe.Ingredients)
+            if (!Reserve(ingredient))
+                return false;
+        return true;
+    }
+
+    private bool Reserve(ItemIngredient ingredient)
+    {
+        for (int slot = 0; slot < _used.Length; slot++)
+        {
+            ItemInstance stack = _inventory.GetItem((uint)slot);
+            if (stack.GetCount() <= _used[slot] || !ingredient.Matches(stack))
+                continue;
+            _used[slot]++;
+            return true;
+        }
+
+        return false;
+    }
+
+    private bool HasRoom(ProcessingRecipe recipe)
+    {
+        if (IsPouring())
+            return Target != null;
+        foreach (ProcessingResult result in recipe.Results)
+            if (!_inventory.HasRoomForResult(result.Largest))
+                return false;
+        return true;
+    }
+
+    private bool IsPouring() => State.GetValue(BasinBlock.Facing) != Direction.Down;
+
+    private IMachine Target => FindTarget(State.GetValue(BasinBlock.Facing));
+
+    private IMachine FindTarget(Direction side) => MachineItems.Find(Level, Pos.Relative(side).Below());
+
+    private void AimSpout()
+    {
+        Direction aimed = Direction.Down;
+        foreach (Direction side in Direction.Values)
+            if (side.Axis != DirectionAxis.Y && FindTarget(side) != null &&
+                !Collision.Exists(Level, Pos.Relative(side)))
+                aimed = side;
+        BlockState state = State;
+        if (state.GetValue(BasinBlock.Facing) == aimed)
+            return;
+        Level.SetBlock(Pos, state.SetValue(BasinBlock.Facing, aimed), Block.UpdateAll, false);
+        if (aimed != Direction.Down)
+            _inventory.TakeResults(_spill.Add);
+        _changed = true;
+    }
+
+    private void Pour()
+    {
+        if (!IsPouring())
+        {
+            DropSpill();
+            _changed = true;
+            return;
+        }
+
+        MachineInventory target = Target?.Inventory;
+        if (target == null)
+            return;
+        for (int i = _spill.Count - 1; i >= 0; i--)
+        {
+            int before = _spill[i].GetCount();
+            target.Insert(_spill[i]);
+            _changed |= before != _spill[i].GetCount();
+            if (_spill[i].IsEmpty())
+                _spill.RemoveAt(i);
+        }
+    }
+
+    private void DropSpill()
+    {
+        foreach (ItemInstance stack in _spill)
+            Block.PopResource(Level, Pos, stack);
+        _spill.Clear();
+    }
+
+    private void Stir()
+    {
+        _turnSpeed += ((Stirred ? StirSpeed : 0.0f) - _turnSpeed) * StirEase;
+        Stirred = false;
+        _lastTurn = _turn % FullTurn;
+        _turn = _lastTurn + _turnSpeed;
+    }
+
+    public void FromClientTag(CompoundTag tag) => _inventory.Load(tag.GetCompound(InventoryTag));
+
+    public CompoundTag ToClientTag(CompoundTag tag)
+    {
+        tag.Put(InventoryTag, _inventory.Save());
+        return tag;
+    }
+
+    public override void Load(CompoundTag tag)
+    {
+        base.Load(tag);
+        _inventory.Load(tag.GetCompound(InventoryTag));
+        _spill.Clear();
+        ListTag spill = tag.GetList(SpillTag, Tag.TagCompound);
+        for (int i = 0; i < spill.Size(); i++)
+            _spill.Add(new ItemInstance(spill.GetCompound(i)));
+    }
+
+    public override CompoundTag Save(CompoundTag tag)
+    {
+        base.Save(tag);
+        tag.Put(InventoryTag, _inventory.Save());
+        var spill = new ListTag();
+        foreach (ItemInstance stack in _spill)
+            spill.Add(stack.Save(new CompoundTag()));
+        tag.Put(SpillTag, spill);
+        return tag;
+    }
+}

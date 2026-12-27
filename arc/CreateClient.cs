@@ -24,5 +24,7 @@ public sealed class CreateClient : IClientModInitializer
         renderers.Register(CreateMod.WaterWheelType, dispatcher => new WaterWheelRenderer());
         renderers.Register(CreateMod.MillstoneType, dispatcher => new MillstoneRenderer());
         renderers.Register(CreateMod.PressType, dispatcher => new PressRenderer());
+        renderers.Register(CreateMod.MixerType, dispatcher => new MixerRenderer());
+        renderers.Register(CreateMod.BasinType, dispatcher => new BasinRenderer());
     }
 }

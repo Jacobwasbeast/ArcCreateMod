@@ -11,11 +11,12 @@ using ConsolesForever.Sounds;
 
 namespace ArcCreate.Machines;
 
-public sealed class PressBlockEntity : KineticBlockEntity
+public sealed class PressBlockEntity : BasinMachineBlockEntity
 {
     private const string RunningTag = "Running";
     private const string TicksTag = "Ticks";
     private const string PressedTag = "Pressed";
+    private const string OnBasinTag = "OnBasin";
     private const int Cycle = 240;
     private const int Bottom = Cycle / 2;
     private const int RiseStart = Cycle * 2 / 3;
@@ -25,6 +26,11 @@ public sealed class PressBlockEntity : KineticBlockEntity
     private const double ScanInset = 0.125;
     private const int Crumbs = 15;
     private const float CrumbReach = 0.125f;
+    private const int BasinCrumbs = 20;
+    private const float BasinCrumbReach = 0.175f;
+    private const float BasinCrumbLift = 0.25f;
+    private const double BasinDepth = 1.5;
+    private const float BasinReach = 22.0f / 16.0f;
     private const float ResultReach = 0.05f;
     private const float ClangVolume = 0.0625f;
     private const float RattleVolume = 0.25f;
@@ -33,14 +39,18 @@ public sealed class PressBlockEntity : KineticBlockEntity
     private const float SoundRange = 16.0f;
 
     private bool _running;
+    private bool _onBasin;
     private int _ticks;
     private int _lastTicks;
     private int _untilScan = ScanInterval;
-    private ItemInstance _pressed = ItemInstance.Empty;
+    private readonly List<ItemInstance> _pressed = new();
 
     private int Step => Speed == 0.0f
         ? 0
         : (int)(1.0f + Math.Min(Math.Abs(Speed) / FullSpeed, 1.0f) * (FastestStep - 1));
+
+    protected override RecipeBook Recipes => ProcessingRecipes.Compacting;
+    protected override bool IsRunning => _running;
 
     public override ulong GetType() => CreateMod.PressType.GetGameType();
 
@@ -55,10 +65,11 @@ public sealed class PressBlockEntity : KineticBlockEntity
     {
         if (!_running)
             return 0.0f;
+        float reach = _onBasin ? BasinReach : 1.0f;
         float ticks = _lastTicks + (Math.Abs(_ticks) - _lastTicks) * partialTicks;
         if (Math.Abs(_ticks) < RiseStart)
-            return Math.Clamp(MathF.Pow(ticks / Bottom, 3.0f), 0.0f, 1.0f);
-        return Math.Clamp((Cycle - ticks) / Cycle * 3.0f, 0.0f, 1.0f);
+            return Math.Clamp(MathF.Pow(ticks / Bottom, 3.0f), 0.0f, 1.0f) * reach;
+        return Math.Clamp((Cycle - ticks) / Cycle * 3.0f, 0.0f, 1.0f) * reach;
     }
 
     protected override void TickClient()
@@ -75,11 +86,12 @@ public sealed class PressBlockEntity : KineticBlockEntity
             _ticks = -Bottom;
     }
 
-    protected override void TickServer()
+    protected override void StartBasin() => Start(true);
+
+    protected override void StopBasin() => Stop();
+
+    protected override void Work()
     {
-        base.TickServer();
-        if (IsRemoved())
-            return;
         if (!_running)
         {
             if (Speed != 0.0f && _untilScan-- <= 0)
@@ -90,15 +102,42 @@ public sealed class PressBlockEntity : KineticBlockEntity
         if (_ticks == Bottom && Speed != 0.0f)
             Press();
         if (_ticks > Cycle)
+            Finish();
+        else
+            Advance();
+    }
+
+    private void Start(bool onBasin)
+    {
+        _running = true;
+        _onBasin = onBasin;
+        _ticks = 0;
+        _lastTicks = 0;
+        _pressed.Clear();
+        RequestSync();
+        MarkUnsaved();
+    }
+
+    private void Stop()
+    {
+        _running = false;
+        _ticks = 0;
+        _lastTicks = 0;
+        _pressed.Clear();
+        RequestSync();
+        MarkUnsaved();
+    }
+
+    private void Finish()
+    {
+        if (_onBasin && CanWork && CanRepeat())
         {
-            _running = false;
-            _pressed = ItemInstance.Empty;
-            RequestSync();
-            MarkUnsaved();
+            Start(true);
             return;
         }
 
-        Advance();
+        Stop();
+        ScheduleCheck();
     }
 
     private bool Advance()
@@ -114,14 +153,8 @@ public sealed class PressBlockEntity : KineticBlockEntity
     private void Scan()
     {
         _untilScan = ScanInterval;
-        if (FindItem(ScanInset) == null)
-            return;
-        _running = true;
-        _ticks = 0;
-        _lastTicks = 0;
-        _pressed = ItemInstance.Empty;
-        RequestSync();
-        MarkUnsaved();
+        if (Basin == null && FindItem(ScanInset) != null)
+            Start(false);
     }
 
     private ItemEntity FindItem(double inset)
@@ -141,12 +174,31 @@ public sealed class PressBlockEntity : KineticBlockEntity
     {
         PlaySounds();
         RequestSync();
+        if (_onBasin)
+            PressBasin();
+        else
+            PressItem();
+    }
+
+    private void PressBasin()
+    {
+        if (Basin is not { } basin)
+            return;
+        for (uint slot = 0; slot < basin.Inventory.InputCount; slot++)
+            if (!basin.Inventory.GetItem(slot).IsEmpty())
+                _pressed.Add(basin.Inventory.GetItem(slot).Copy());
+        if (!MakeRecipe())
+            _pressed.Clear();
+    }
+
+    private void PressItem()
+    {
         ItemEntity target = FindItem(0.0);
         if (target == null)
             return;
         _untilScan = 0;
         ItemInstance stack = target.GetItem().Copy();
-        _pressed = stack.Copy();
+        _pressed.Add(stack.Copy());
         foreach (ProcessingResult result in ProcessingRecipes.Pressing.Find(stack).Results)
             Drop(target, result.Roll(Level.Random));
         stack.Shrink(1);
@@ -177,50 +229,66 @@ public sealed class PressBlockEntity : KineticBlockEntity
         Level.PlaySound(null, Pos, SoundEvents.ItemBreak, SoundSource.Blocks, RattleVolume, pitch, SoundRange);
     }
 
-    private void ThrowCrumbs()
+    private void ThrowCrumbs(ItemInstance stack)
     {
-        var from = new Vec3(Pos.X + 0.5, Pos.Y - 1.0, Pos.Z + 0.5);
-        for (int i = 0; i < Crumbs; i++)
-            ItemCrumbs.Throw(Level, _pressed, from, new Vec3(ItemCrumbs.Scatter(Level, CrumbReach), CrumbReach,
-                ItemCrumbs.Scatter(Level, CrumbReach)));
+        float reach = _onBasin ? BasinCrumbReach : CrumbReach;
+        float lift = _onBasin ? BasinCrumbLift : CrumbReach;
+        var from = new Vec3(Pos.X + 0.5, Pos.Y - (_onBasin ? BasinDepth : 1.0), Pos.Z + 0.5);
+        for (int i = 0; i < (_onBasin ? BasinCrumbs : Crumbs); i++)
+            ItemCrumbs.Throw(Level, stack, from, new Vec3(ItemCrumbs.Scatter(Level, reach), lift,
+                ItemCrumbs.Scatter(Level, reach)));
     }
 
     public override void FromClientTag(CompoundTag tag)
     {
         base.FromClientTag(tag);
         bool waiting = _running && _ticks == -Bottom;
-        _running = tag.GetBoolean(RunningTag);
-        _ticks = tag.GetInt(TicksTag);
-        _lastTicks = _ticks;
-        if (!waiting || !tag.Contains(PressedTag))
+        ReadProgress(tag);
+        if (!waiting)
             return;
-        _pressed = new ItemInstance(tag.GetCompound(PressedTag));
-        ThrowCrumbs();
+        ListTag pressed = tag.GetList(PressedTag, Tag.TagCompound);
+        for (int i = 0; i < pressed.Size(); i++)
+            ThrowCrumbs(new ItemInstance(pressed.GetCompound(i)));
     }
 
     public override CompoundTag ToClientTag(CompoundTag tag)
     {
         base.ToClientTag(tag);
-        tag.PutBoolean(RunningTag, _running);
-        tag.PutInt(TicksTag, _ticks);
-        if (!_pressed.IsEmpty())
-            tag.Put(PressedTag, _pressed.Save(new CompoundTag()));
+        WriteProgress(tag);
+        if (_pressed.Count == 0)
+            return tag;
+        var pressed = new ListTag();
+        foreach (ItemInstance stack in _pressed)
+            pressed.Add(stack.Save(new CompoundTag()));
+        tag.Put(PressedTag, pressed);
         return tag;
     }
 
     public override void Load(CompoundTag tag)
     {
         base.Load(tag);
-        _running = tag.GetBoolean(RunningTag);
-        _ticks = tag.GetInt(TicksTag);
-        _lastTicks = _ticks;
+        ReadProgress(tag);
     }
 
     public override CompoundTag Save(CompoundTag tag)
     {
         base.Save(tag);
-        tag.PutBoolean(RunningTag, _running);
-        tag.PutInt(TicksTag, _ticks);
+        WriteProgress(tag);
         return tag;
+    }
+
+    private void ReadProgress(CompoundTag tag)
+    {
+        _running = tag.GetBoolean(RunningTag);
+        _onBasin = tag.GetBoolean(OnBasinTag);
+        _ticks = tag.GetInt(TicksTag);
+        _lastTicks = _ticks;
+    }
+
+    private void WriteProgress(CompoundTag tag)
+    {
+        tag.PutBoolean(RunningTag, _running);
+        tag.PutBoolean(OnBasinTag, _onBasin);
+        tag.PutInt(TicksTag, _ticks);
     }
 }

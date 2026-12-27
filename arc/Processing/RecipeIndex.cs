@@ -1,0 +1,35 @@
+using System.Collections.Generic;
+using ConsolesForever.Items;
+
+namespace ArcCreate.Processing;
+
+internal sealed class RecipeIndex
+{
+    private readonly List<ProcessingRecipe> _recipes;
+    private readonly Dictionary<Item, List<ProcessingRecipe>> _byItem = new();
+
+    internal RecipeIndex(List<ProcessingRecipe> recipes, object source, object craftingSource)
+    {
+        _recipes = recipes;
+        Source = source;
+        CraftingSource = craftingSource;
+    }
+
+    internal object Source { get; }
+    internal object CraftingSource { get; }
+
+    internal List<ProcessingRecipe> StartingWith(Item item)
+    {
+        lock (_byItem)
+        {
+            if (_byItem.TryGetValue(item, out List<ProcessingRecipe> found))
+                return found;
+            found = new List<ProcessingRecipe>();
+            foreach (ProcessingRecipe recipe in _recipes)
+                if (recipe.Ingredients[0].Accepts(item))
+                    found.Add(recipe);
+            _byItem.Add(item, found);
+            return found;
+        }
+    }
+}

@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using ArcCreate.Kinetics;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
@@ -51,12 +50,7 @@ public sealed class HandCrankBlock : FacingKineticBlock
 
     public override bool CanStand(Level level, BlockPos pos, BlockState state)
     {
-        BlockPos support = pos.Relative(FacingOf(state).GetOpposite());
-        BlockState held = level.GetBlockState(support);
-        var boxes = new List<AABB>();
-        held.GetBlock().AddCollisionAABBs(held, level, support, AABB.NewTemp(support.X, support.Y, support.Z,
-            support.X + 1.0, support.Y + 1.0, support.Z + 1.0), boxes, null, false);
-        return boxes.Count > 0;
+        return Collision.Exists(level, pos.Relative(FacingOf(state).GetOpposite()));
     }
 
     public override void NeighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos)
