@@ -14,7 +14,7 @@ public static class AmmoIconHooks
     private const float Size = 0.5f;
     private const int Drop = 8;
 
-    [Inject("RenderGuiItemDecorations", At.Tail)]
+    [Inject("RenderGuiItemDecorations", At.Tail, ExpectedMatches = 1)]
     public static void DrawAmmo(ItemRenderer self, Font font, ItemInstance item, int x, int y, string countText,
         int colour, float alpha, ref CallbackInfo ci)
     {
