@@ -28,6 +28,8 @@ internal static class ContraptionData
     internal static CompoundTag Save(Contraption contraption, bool forClients)
     {
         contraption.Storage.Write();
+        foreach (ActorContext actor in contraption.Actors)
+            actor.Behaviour.BeforeSave(actor);
         var tag = new CompoundTag();
         tag.PutString(TypeTag, contraption.TypeId);
         tag.PutLong(AnchorTag, contraption.Anchor.CompressBlockPos());

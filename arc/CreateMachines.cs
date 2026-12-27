@@ -3,6 +3,7 @@ using Arc.Api.Event.Player;
 using Arc.Api.ObjectBuilder;
 using Arc.Api.Tool;
 using ArcCreate.Arms;
+using ArcCreate.Contraptions.Actors;
 using ArcCreate.Contraptions.Movement;
 using ArcCreate.Crafters;
 using ArcCreate.Deployers;
@@ -26,6 +27,9 @@ internal static class CreateMachines
     private const float ArmImpact = 2.0f;
     private const float GoldHardness = 3.0f;
 
+    internal static DrillBlock Drill { get; private set; }
+    internal static SawBlock Saw { get; private set; }
+    internal static DeployerBlock Deployer { get; private set; }
     internal static BlockEntityType<DrillBlockEntity> DrillType { get; private set; }
     internal static BlockEntityType<SawBlockEntity> SawType { get; private set; }
     internal static BlockEntityType<DeployerBlockEntity> DeployerType { get; private set; }
@@ -34,25 +38,28 @@ internal static class CreateMachines
 
     internal static void Register()
     {
-        DrillBlock drill = AddMachine("mechanical_drill", SoundType.Stone,
+        Drill = AddMachine("mechanical_drill", SoundType.Stone,
             new DrillBlock { StressImpact = DrillImpact });
-        AddItem("mechanical_drill", new AlignedItem(drill));
-        SawBlock saw = AddMachine("mechanical_saw", SoundType.Stone, new SawBlock { StressImpact = SawImpact });
-        AddItem("mechanical_saw", new AlignedItem(saw));
-        DeployerBlock deployer = AddMachine("deployer", SoundType.Stone,
+        AddItem("mechanical_drill", new AlignedItem(Drill));
+        Saw = AddMachine("mechanical_saw", SoundType.Stone, new SawBlock { StressImpact = SawImpact });
+        AddItem("mechanical_saw", new AlignedItem(Saw));
+        Deployer = AddMachine("deployer", SoundType.Stone,
             new DeployerBlock { StressImpact = DeployerImpact });
-        BlockMovement.Register(drill, new FrontedMovement());
-        BlockMovement.Register(saw, new FrontedMovement());
-        AddItem("deployer", new DeployerItem(deployer));
+        BlockMovement.Register(Drill, new FrontedMovement());
+        BlockMovement.Register(Saw, new FrontedMovement());
+        ActorBehaviour.Register(Drill, new DrillActor());
+        ActorBehaviour.Register(Saw, new SawActor());
+        ActorBehaviour.Register(Deployer, new DeployerActor());
+        AddItem("deployer", new DeployerItem(Deployer));
         CrafterBlock crafter = AddMachine("mechanical_crafter", SoundType.Metal,
             new CrafterBlock { StressImpact = CrafterImpact }, GoldHardness);
         AddItem("mechanical_crafter", new KineticItem(crafter));
         ArmBlock arm = AddMachine("mechanical_arm", SoundType.Metal, new ArmBlock { StressImpact = ArmImpact },
             GoldHardness);
         AddItem("mechanical_arm", new ArmItem(arm));
-        DrillType = AddType("drill", () => new DrillBlockEntity(), drill);
-        SawType = AddType("saw", () => new SawBlockEntity(), saw);
-        DeployerType = AddType("deployer", () => new DeployerBlockEntity(), deployer);
+        DrillType = AddType("drill", () => new DrillBlockEntity(), Drill);
+        SawType = AddType("saw", () => new SawBlockEntity(), Saw);
+        DeployerType = AddType("deployer", () => new DeployerBlockEntity(), Deployer);
         CrafterType = AddType("mechanical_crafter", () => new CrafterBlockEntity(), crafter);
         ArmType = AddType("mechanical_arm", () => new ArmBlockEntity(), arm);
         CrafterRecipes.Register();

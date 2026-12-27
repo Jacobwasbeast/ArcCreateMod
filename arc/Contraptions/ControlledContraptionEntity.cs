@@ -13,7 +13,6 @@ public sealed class ControlledContraptionEntity : ContraptionEntity
     private const string ControllerTag = "ControllerRelative";
     private const string AxisTag = "Axis";
     private const string AngleTag = "Angle";
-    private const string StillTimerTag = "StationaryTimer";
     private const int StillInterval = 20;
     private const double FullTurn = 360.0;
 
@@ -102,8 +101,8 @@ public sealed class ControlledContraptionEntity : ContraptionEntity
             return false;
         actor.Motion = Vector3d.StepOf(bearing.Facing) * (_turned / FullTurn);
         actor.LocalMotion = actor.Motion;
-        int left = actor.Data.GetInt(StillTimerTag);
-        actor.Data.PutInt(StillTimerTag, left > 0 ? left - 1 : StillInterval);
+        int left = actor.Data.GetInt(ActorContext.StillTimerTag);
+        actor.Data.PutInt(ActorContext.StillTimerTag, left > 0 ? left - 1 : StillInterval);
         return left <= 0;
     }
 

@@ -17,13 +17,13 @@ namespace ArcCreate.Deployers;
 public sealed class DeployerBlockEntity : KineticBlockEntity, IBeltProcessor, IFiltered
 {
     private const string PhaseTag = "State";
-    private const string ModeTag = "Mode";
+    internal const string ModeTag = "Mode";
     private const string TimerTag = "Timer";
     private const string PoweredTag = "Powered";
-    private const string OwnerTag = "Owner";
-    private const string InventoryTag = "Inventory";
+    internal const string OwnerTag = "Owner";
+    internal const string InventoryTag = "Inventory";
     private const string HeldTag = "HeldItem";
-    private const string FilterTag = "Filter";
+    internal const string FilterTag = "Filter";
     private const string FistBumpTag = "Fistbump";
     private const string ReachTag = "Reach";
     private const string UsedTag = "Particle";
@@ -267,7 +267,8 @@ public sealed class DeployerBlockEntity : KineticBlockEntity, IBeltProcessor, IF
     {
         _hand.Held = Inventory.Held;
         Inventory.Held = ItemInstance.Empty;
-        DeployerActions.Activate(Level, _hand, Center, target, facing, _mode);
+        DeployerActions.Activate(Level, _hand, Center, target, facing,
+            facing.Axis == DirectionAxis.Y ? Direction.South : facing, _mode);
         Inventory.Held = _hand.Held;
         foreach (ItemInstance extra in _hand.Extra)
             AddOverflow(extra);

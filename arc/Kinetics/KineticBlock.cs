@@ -21,6 +21,8 @@ public abstract class KineticBlock : BaseEntityBlock, IWrenchable
     protected virtual bool IsNoisy => true;
     protected virtual bool HasCogs => Cog != CogSize.None;
 
+    internal static DirectionAxis AxisOf(BlockState state) => ((KineticBlock)state.GetBlock()).GetRotationAxis(state);
+
     public abstract DirectionAxis GetRotationAxis(BlockState state);
 
     public abstract bool HasShaftTowards(BlockState state, Direction face);

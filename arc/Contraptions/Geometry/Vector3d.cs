@@ -26,6 +26,18 @@ public readonly record struct Vector3d(double X, double Y, double Z)
 
     public BlockPos ToBlockPos() => new(Mth.Floor(X), Mth.Floor(Y), Mth.Floor(Z));
 
+    public Direction GetNearest()
+    {
+        double x = System.Math.Abs(X);
+        double y = System.Math.Abs(Y);
+        double z = System.Math.Abs(Z);
+        if (y > x && y > z)
+            return Y > 0.0 ? Direction.UP : Direction.Down;
+        if (x > z)
+            return X > 0.0 ? Direction.East : Direction.West;
+        return Z > 0.0 ? Direction.South : Direction.North;
+    }
+
     public double Dot(Vector3d other) => X * other.X + Y * other.Y + Z * other.Z;
 
     public Vector3d Cross(Vector3d other)

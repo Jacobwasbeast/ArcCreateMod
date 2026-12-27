@@ -10,6 +10,7 @@ using ArcCreate.Contraptions.Gantries;
 using ArcCreate.Contraptions.Geometry;
 using ArcCreate.Contraptions.Glue;
 using ArcCreate.Contraptions.Networking;
+using ArcCreate.Rendering.Contraptions.Actors;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Client.Players;
@@ -48,6 +49,7 @@ internal static class ClientContraptions
             dispatcher => new StickerRenderer());
         ChassisReachDisplay.Register();
         GlueOutlines.Register();
+        ActorPainters.Register();
         var world = new ContraptionWorld();
         MovedBlockAim.Register(world);
         ClientEntityEvents.EntityLoad.Register((entity, level) => world.Add(entity));

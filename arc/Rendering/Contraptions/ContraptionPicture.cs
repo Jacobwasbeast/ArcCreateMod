@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using ArcCreate.Contraptions;
 using ArcCreate.Contraptions.Actors;
 using ArcCreate.Contraptions.Geometry;
+using ArcCreate.Rendering.Contraptions.Actors;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Client.Renderer;
@@ -24,6 +25,7 @@ internal sealed class ContraptionPicture : IContraptionPicture
     {
         _contraption = contraption;
         Version = contraption.Version;
+        AddActors();
         AddEntities(level);
         level.ShownEntities = Entities;
         Record(level);
@@ -32,6 +34,7 @@ internal sealed class ContraptionPicture : IContraptionPicture
     internal int Version { get; }
     internal Dictionary<BlockPos, BlockEntity> Entities { get; } = new();
     internal IReadOnlyList<RecordedCell> Cells => _cells;
+    internal List<PaintedActor> Actors { get; } = new();
 
     public BlockEntity Find(BlockPos local)
     {
@@ -51,11 +54,19 @@ internal sealed class ContraptionPicture : IContraptionPicture
         _cells.Clear();
     }
 
+    private void AddActors()
+    {
+        foreach (ActorContext actor in _contraption.Actors)
+            if (ActorPainter.Of(actor.State) is { } painter)
+                Actors.Add(new PaintedActor(actor, painter));
+    }
+
     private void AddEntities(ContraptionLevel level)
     {
         foreach (MovedBlock block in _contraption.Blocks.Values)
         {
-            if (block.State.GetBlock() is not IEntityBlock kind || kind.NewBlockEntity(level, 0) is not { } entity)
+            if (ActorPainter.Of(block.State) != null || block.State.GetBlock() is not IEntityBlock kind ||
+                kind.NewBlockEntity(level, 0) is not { } entity)
                 continue;
             entity.SetLevel(level);
             entity.SetPosition(block.Pos);

@@ -54,11 +54,11 @@ internal sealed class DeployerPlayer : ServerPlayer
 
     internal static void Clear() => s_players.Clear();
 
-    internal void Take(DeployerHand hand, Vec3 at, Direction facing)
+    internal void Take(DeployerHand hand, Vec3 at, Direction facing, Direction front)
     {
         SetUUID(hand.Owner.Length == 0 ? DefaultName : hand.Owner);
         XRot = facing.StepY * Upwards;
-        YRot = facing.Axis == DirectionAxis.Y ? 0.0f : facing.ToYRot();
+        YRot = front.ToYRot();
         SetPos(at.X, at.Y, at.Z);
         AttackStrengthTicker = Rested;
         SetItemInHand(InteractionHand.MainHand, hand.Held);

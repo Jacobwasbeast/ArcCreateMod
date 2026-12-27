@@ -1,5 +1,6 @@
 using ArcCreate.Contraptions;
 using ArcCreate.Contraptions.Geometry;
+using ArcCreate.Rendering.Contraptions.Actors;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Client.Renderer.BlockEntities;
 using ConsolesForever.Client.Renderer.Entities;
@@ -70,6 +71,8 @@ internal sealed class ContraptionRenderer : EntityRenderer
             GlStateManager.DisableBlend();
         }
 
+        if (!translucent)
+            DrawActors(entity, picture, partialTick);
         foreach (BlockEntity shown in picture.Entities.Values)
         {
             BlockPos pos = shown.GetBlockPos();
@@ -80,6 +83,16 @@ internal sealed class ContraptionRenderer : EntityRenderer
         }
 
         GlStateManager.PopMatrix();
+    }
+
+    private static void DrawActors(ContraptionEntity entity, ContraptionPicture picture, float partialTick)
+    {
+        GlStateManager.Color4f(1.0f, 1.0f, 1.0f, 1.0f);
+        foreach (PaintedActor actor in picture.Actors)
+        {
+            UseLight(entity, Vector3d.CentreOf(actor.Context.Block.Pos), 0, partialTick);
+            actor.Painter.Draw(actor.Context, partialTick);
+        }
     }
 
     private static ContraptionPicture FindPicture(ContraptionLevel level, ContraptionEntity entity)

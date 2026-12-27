@@ -36,6 +36,8 @@ internal sealed class BlockBreaker
 
     internal void RetryNextTick() => _wait = 1;
 
+    internal void Restart() => _wait = 0;
+
     internal bool Advance(Level level, BlockPos machine, BlockPos target, float speed)
     {
         if (!target.Equals(_target))

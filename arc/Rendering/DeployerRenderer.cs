@@ -37,16 +37,22 @@ internal sealed class DeployerRenderer : KineticRenderer
         float handX = x + facing.StepX * offset;
         float handY = y + facing.StepY * offset;
         float handZ = z + facing.StepZ * offset;
-        bool isTurned = DeployerBlock.IsAlongFirst(state) != (facing.Axis == DirectionAxis.Z);
-        MachineParts.DeployerPole.Draw(handX, handY, handZ, facing, facing.Axis, isTurned ? QuarterTurn : 0.0f);
         ItemInstance held = deployer.Inventory.Held;
         SpinningPart hand = deployer.IsPunching ? MachineParts.PunchingHand :
             held.IsEmpty() ? MachineParts.PointingHand : MachineParts.HoldingHand;
-        hand.Draw(handX, handY, handZ, facing, facing.Axis, 0.0f);
+        DrawArm(state, hand, handX, handY, handZ);
         if (!held.IsEmpty())
             DrawItem(deployer, held, facing, handX, handY, handZ, partialTicks);
         if (!deployer.Filter.Item.IsEmpty() && FilterPainter.IsSeen(x, y, z))
             DrawFilters(deployer.Filter.Item, facing, axis, x, y, z);
+    }
+
+    internal static void DrawArm(BlockState state, SpinningPart hand, float x, float y, float z)
+    {
+        Direction facing = FacingKineticBlock.FacingOf(state);
+        bool isTurned = DeployerBlock.IsAlongFirst(state) != (facing.Axis == DirectionAxis.Z);
+        MachineParts.DeployerPole.Draw(x, y, z, facing, facing.Axis, isTurned ? QuarterTurn : 0.0f);
+        hand.Draw(x, y, z, facing, facing.Axis, 0.0f);
     }
 
     private static void DrawItem(DeployerBlockEntity deployer, ItemInstance held, Direction facing, float x, float y,

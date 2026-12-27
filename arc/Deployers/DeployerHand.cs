@@ -15,6 +15,7 @@ internal sealed class DeployerHand
     private BlockPos? _target;
     private float _progress;
 
+    internal BlockPos? Target => _target;
     internal ItemInstance Held { get; set; } = ItemInstance.Empty;
     internal List<ItemInstance> Extra { get; } = new();
     internal ItemInstance Used { get; set; } = ItemInstance.Empty;

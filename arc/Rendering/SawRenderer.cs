@@ -28,16 +28,9 @@ internal sealed class SawRenderer : KineticRenderer
     {
         var saw = (SawBlockEntity)entity;
         Direction facing = FacingKineticBlock.FacingOf(state);
-        bool isHorizontal = SawBlock.IsHorizontal(state);
-        int blade = (isHorizontal ? 0 : VerticalBlades) + (saw.Speed == 0.0f ? 0 : saw.Speed > 0.0f ? 1 : 2);
-        MachineParts.SawBlades[blade].Draw(x, y, z, facing, DirectionAxis.Y,
-            !isHorizontal && SawBlock.IsAlongFirst(state) ? QuarterTurn : 0.0f);
+        DrawBlade(state, saw.Speed, x, y, z);
         DirectionAxis axis = block.GetRotationAxis(state);
-        float angle = Turned(saw.Speed, partialTicks) + GetOffset(axis, saw.Pos);
-        if (isHorizontal)
-            SpinningParts.ShaftHalf.Draw(x, y, z, facing.GetOpposite(), axis, angle);
-        else
-            SpinningParts.Shaft.Draw(x, y, z, AxisMath.Positive(axis), axis, angle);
+        DrawShaft(state, axis, Turned(saw.Speed, partialTicks) + GetOffset(axis, saw.Pos), x, y, z);
         if (facing != Direction.UP)
             return;
         if (!saw.Table.Inventory.IsEmpty())
@@ -45,6 +38,22 @@ internal sealed class SawRenderer : KineticRenderer
         if (!saw.Filter.Item.IsEmpty() && FilterPainter.IsSeen(x, y, z) &&
             SawFilterSlots.Find(state, Direction.UP) is { } slot)
             FilterPainter.Draw(saw.Filter.Item, slot, x, y, z);
+    }
+
+    internal static void DrawBlade(BlockState state, float speed, float x, float y, float z)
+    {
+        bool isHorizontal = SawBlock.IsHorizontal(state);
+        int blade = (isHorizontal ? 0 : VerticalBlades) + (speed == 0.0f ? 0 : speed > 0.0f ? 1 : 2);
+        MachineParts.SawBlades[blade].Draw(x, y, z, FacingKineticBlock.FacingOf(state), DirectionAxis.Y,
+            !isHorizontal && SawBlock.IsAlongFirst(state) ? QuarterTurn : 0.0f);
+    }
+
+    internal static void DrawShaft(BlockState state, DirectionAxis axis, float angle, float x, float y, float z)
+    {
+        if (SawBlock.IsHorizontal(state))
+            SpinningParts.ShaftHalf.Draw(x, y, z, FacingKineticBlock.FacingOf(state).GetOpposite(), axis, angle);
+        else
+            SpinningParts.Shaft.Draw(x, y, z, AxisMath.Positive(axis), axis, angle);
     }
 
     private static void DrawItems(SawBlockEntity saw, bool alongZ, float x, float y, float z, float partialTicks)

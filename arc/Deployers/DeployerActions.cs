@@ -24,11 +24,11 @@ internal static class DeployerActions
     internal static bool IsCarrier(Level level, BlockPos pos) => level.GetBlockEntity(pos) is IItemCarrier;
 
     internal static void Activate(Level level, DeployerHand hand, Vec3 center, BlockPos target, Direction facing,
-        DeployerMode mode)
+        Direction front, DeployerMode mode)
     {
         var click = new DeployerClick(level, center, target, facing);
         DeployerPlayer player = DeployerPlayer.For(level);
-        player.Take(hand, click.Origin, facing);
+        player.Take(hand, click.Origin, facing, front);
         try
         {
             if (DeployerEntityUse.TryActivate(player, hand, target, mode))
