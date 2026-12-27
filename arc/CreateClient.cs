@@ -24,6 +24,7 @@ using ArcCreate.Rendering.Stock;
 using ArcCreate.Rendering.Tracks;
 using ArcCreate.Rendering.Trains;
 using ArcCreate.Screens;
+using ArcCreate.Screens.Stock;
 using ArcCreate.Soundscapes;
 using ArcCreate.Steam;
 using ArcCreate.Steam.Whistles;
@@ -64,6 +65,8 @@ public sealed class CreateClient : IClientModInitializer
         SoundscapeMixer.Start();
         ClientTickEvents.EndClientTick.Register(TurntableView.Tick);
         CreateScreens.Register();
+        StockScreens.Register();
+        StockPrompts.Register();
         WhistleBlockEntity.Blowing += WhistleVoices.Sustain;
         ClientTickEvents.EndWorldTick.Register(SoulPulses.Tick);
         ClientPlayConnectionEvents.Disconnect.Register((handler, client) => SoulPulses.Clear());

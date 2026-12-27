@@ -26,5 +26,7 @@ internal sealed class SummaryCache
         return summary;
     }
 
+    internal void Forget(long network) => _summaries.Remove(network);
+
     internal void Clear() => _summaries.Clear();
 }

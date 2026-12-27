@@ -34,6 +34,8 @@ internal static class StockSummaries
             summary.Add(stack, -Math.Min(summary.CountOf(stack), stack.GetCount()));
     }
 
+    internal static void Renew(long network) => s_recent.Forget(network);
+
     internal static void Tick() => s_now++;
 
     internal static void Clear()

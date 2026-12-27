@@ -5,6 +5,7 @@ namespace ArcCreate.Packages;
 
 internal static class PackageAddress
 {
+    internal const int Longest = 25;
     internal const string Anything = "*";
     private const string AddressTag = "Address";
 

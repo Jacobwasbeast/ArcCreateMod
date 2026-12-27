@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using ArcCreate.Fans.Treatments;
 using ArcCreate.Machines;
 using ArcCreate.Steam;
+using ArcCreate.Stock.Tickers;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
@@ -102,6 +103,8 @@ public sealed class BurnerBlock : CageBlock, IEntityBlock, IAirCatalyst, IBoiler
 
     public override bool TestUse(Level level, BlockPos pos, BlockState state, Player player)
     {
+        if (StockKeepers.FindTicker(level, pos) != null)
+            return true;
         ItemInstance held = player.GetMainHandItem();
         if (held.IsEmpty())
             return false;
@@ -113,6 +116,12 @@ public sealed class BurnerBlock : CageBlock, IEntityBlock, IAirCatalyst, IBoiler
     public override bool Use(Level level, BlockPos pos, BlockState state, Player player, InteractionHand hand,
         Direction direction, float hitX, float hitY, float hitZ, bool clientSide)
     {
+        if (StockKeepers.FindTicker(level, pos) is { } ticker)
+        {
+            StockKeepers.Serve(player, level, ticker);
+            return true;
+        }
+
         ItemInstance held = player.GetItemInHand(hand);
         if (held.IsEmpty())
             return false;

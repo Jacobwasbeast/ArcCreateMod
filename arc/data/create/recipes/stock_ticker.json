@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "C",
+    "A",
+    "B"
+  ],
+  "key": {
+    "A": {
+      "item": "create:stock_link"
+    },
+    "B": {
+      "tag": "c:ingots/gold"
+    },
+    "C": {
+      "tag": "c:glass_blocks"
+    }
+  },
+  "result": {
+    "item": "create:stock_ticker"
+  }
+}

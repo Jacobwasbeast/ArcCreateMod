@@ -14,6 +14,7 @@ namespace ArcCreate.Stock.Links;
 
 public class LinkedItem : BlockItem
 {
+    internal const string ProtectedKey = KeyPrefix + "protected";
     private const string KeyPrefix = "create.logistically_linked.";
     private const float ClearVolume = 0.75f;
     private const float SoundRange = 16.0f;
@@ -56,7 +57,7 @@ public class LinkedItem : BlockItem
         }
         else
         {
-            NetworkTag.Clear(held);
+            Clear(held);
             PlayerNotice.Tell(player, KeyPrefix + "cleared");
         }
 
@@ -75,6 +76,8 @@ public class LinkedItem : BlockItem
             0));
     }
 
+    protected virtual void Clear(ItemInstance stack) => NetworkTag.Clear(stack);
+
     protected virtual void AppendContents(ItemInstance stack, List<HtmlString> lines)
     {
     }
@@ -89,7 +92,7 @@ public class LinkedItem : BlockItem
     {
         if (!StockNetworks.MayUse(network, player))
         {
-            PlayerNotice.Tell(player, KeyPrefix + "protected");
+            PlayerNotice.Tell(player, ProtectedKey);
             return;
         }
 
