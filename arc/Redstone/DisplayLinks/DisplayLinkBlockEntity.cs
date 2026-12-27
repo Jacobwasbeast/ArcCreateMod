@@ -5,6 +5,7 @@ using Arc.Api.Util;
 using ArcCreate.Contraptions;
 using ArcCreate.Redstone.DisplayLinks.Sources;
 using ArcCreate.Redstone.Links;
+using ArcCreate.Stock.Gauges;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
@@ -12,7 +13,8 @@ using ConsolesForever.Nbt;
 
 namespace ArcCreate.Redstone.DisplayLinks;
 
-public sealed class DisplayLinkBlockEntity : BlockEntity, ITickable, IBlockEntityClientSerializable, IMovedBlockEntity
+public sealed class DisplayLinkBlockEntity : BlockEntity, ITickable, IBlockEntityClientSerializable, IMovedBlockEntity,
+    IGaugeLink
 {
     private const string OffsetTag = "TargetOffset";
     private const string LineTag = "TargetLine";
@@ -24,6 +26,12 @@ public sealed class DisplayLinkBlockEntity : BlockEntity, ITickable, IBlockEntit
     private int _refreshTicks;
     private bool _isPulsing;
 
+    public DisplayLinkBlockEntity()
+    {
+        Gauges = new GaugeLinks(this, this);
+    }
+
+    internal GaugeLinks Gauges { get; }
     internal LinkGlow Glow { get; } = new();
     internal DisplaySource Source { get; private set; }
     internal CompoundTag Config { get; private set; } = new();
@@ -35,12 +43,22 @@ public sealed class DisplayLinkBlockEntity : BlockEntity, ITickable, IBlockEntit
     {
         get
         {
+            if (Gauges.Places.Count > 0)
+                return Gauges.Places[0].Pos;
             BlockState state = Level.GetBlockState(Pos);
             return state.GetBlock() is DisplayLinkBlock
                 ? Pos.Relative(DisplayLinkBlock.FacingOf(state).GetOpposite())
                 : Pos;
         }
     }
+
+    GaugeLinks IGaugeLink.Gauges => Gauges;
+
+    bool IGaugeLink.FeedsGauges => false;
+
+    bool IGaugeLink.PausesGauges => false;
+
+    bool IGaugeLink.IsRedstone => false;
 
     public override ulong GetType() => CreateDisplayLinks.LinkType.GetGameType();
 
@@ -53,6 +71,8 @@ public sealed class DisplayLinkBlockEntity : BlockEntity, ITickable, IBlockEntit
         Clone(copy);
         return copy;
     }
+
+    void IGaugeLink.OnGaugesChanged() => Transfer();
 
     void IMovedBlockEntity.OnPlacedByContraption(StructureTransform transform)
     {
@@ -89,8 +109,12 @@ public sealed class DisplayLinkBlockEntity : BlockEntity, ITickable, IBlockEntit
         {
             Glow.Tick();
         }
-        else if (Source != null && ++_refreshTicks >= Source.RefreshTicks)
-            Refresh();
+        else
+        {
+            Gauges.Tick();
+            if (Source != null && ++_refreshTicks >= Source.RefreshTicks)
+                Refresh();
+        }
     }
 
     internal void Refresh()
@@ -185,6 +209,7 @@ public sealed class DisplayLinkBlockEntity : BlockEntity, ITickable, IBlockEntit
     {
         _offset = BlockPos.DecompressBlockPos(tag.GetLong(OffsetTag));
         TargetLine = tag.GetInt(LineTag);
+        Gauges.Load(tag);
         Config = tag.GetCompound(SourceTag).Copy();
         Source = DisplaySources.Find(Config.GetString(NameTag));
     }
@@ -193,6 +218,7 @@ public sealed class DisplayLinkBlockEntity : BlockEntity, ITickable, IBlockEntit
     {
         tag.PutLong(OffsetTag, _offset.CompressBlockPos());
         tag.PutInt(LineTag, TargetLine);
+        Gauges.Save(tag);
         if (Source == null)
             return;
         CompoundTag config = Config.Copy();

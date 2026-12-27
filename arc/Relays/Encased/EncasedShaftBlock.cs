@@ -31,7 +31,8 @@ public sealed class EncasedShaftBlock : AxisKineticBlock, IEncased, IStrippable
         return DefaultBlockState.SetValue(Axis, bare.GetValue(Axis));
     }
 
-    public bool Strip(Level level, BlockPos pos, BlockState state, Player player, float hitY)
+    public bool Strip(Level level, BlockPos pos, BlockState state, Player player, float hitX, float hitY,
+        float hitZ)
     {
         Encasings.Strip(level, pos, state, _shaft.GetState(state.GetValue(Axis)));
         return true;

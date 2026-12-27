@@ -37,7 +37,7 @@ public sealed class WrenchItem : Item
             return base.UseOn(player, level, pos, hand, direction, hitX, hitY, hitZ, simulate);
         if (simulate || level.IsClientSide)
             return InteractionResult.Success;
-        if (removes && wrenchable is IStrippable covered && covered.Strip(level, pos, state, player, hitY))
+        if (removes && wrenchable is IStrippable covered && covered.Strip(level, pos, state, player, hitX, hitY, hitZ))
             return InteractionResult.Success;
 
         if (removes && wrenchable is IWrenchTarget target)

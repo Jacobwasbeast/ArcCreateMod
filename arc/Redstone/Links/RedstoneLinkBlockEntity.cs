@@ -1,5 +1,6 @@
 using Arc.Api.BlockEntities;
 using Arc.Api.Util;
+using ArcCreate.Stock.Gauges;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
@@ -7,7 +8,8 @@ using ConsolesForever.Nbt;
 
 namespace ArcCreate.Redstone.Links;
 
-public sealed class RedstoneLinkBlockEntity : BlockEntity, ITickable, IBlockEntityClientSerializable, ILinked
+public sealed class RedstoneLinkBlockEntity : BlockEntity, ITickable, IBlockEntityClientSerializable, ILinked,
+    IGaugeLink
 {
     private const string FirstTag = "FrequencyFirst";
     private const string SecondTag = "FrequencyLast";
@@ -22,6 +24,12 @@ public sealed class RedstoneLinkBlockEntity : BlockEntity, ITickable, IBlockEnti
     private bool _isReceptionNew;
     private int _sentPower;
 
+    public RedstoneLinkBlockEntity()
+    {
+        Gauges = new GaugeLinks(this, this);
+    }
+
+    internal GaugeLinks Gauges { get; }
     internal FrequencyPair Frequencies { get; private set; }
     internal int ReceivedPower { get; private set; }
 
@@ -35,7 +43,17 @@ public sealed class RedstoneLinkBlockEntity : BlockEntity, ITickable, IBlockEnti
 
     int ILinked.SentPower => _isTransmitter ? _sentPower : 0;
 
+    GaugeLinks IGaugeLink.Gauges => Gauges;
+
+    bool IGaugeLink.FeedsGauges => RedstoneLinkBlock.IsReceiver(Level.GetBlockState(Pos));
+
+    bool IGaugeLink.PausesGauges => ReceivedPower > 0 && RedstoneLinkBlock.IsReceiver(Level.GetBlockState(Pos));
+
+    bool IGaugeLink.IsRedstone => true;
+
     public override ulong GetType() => CreateLinks.LinkType.GetGameType();
+
+    void IGaugeLink.OnGaugesChanged() => RedstoneLinkBlock.Transmit(Level, Pos, Level.GetBlockState(Pos));
 
     void ILinked.Receive(int power)
     {
@@ -78,6 +96,7 @@ public sealed class RedstoneLinkBlockEntity : BlockEntity, ITickable, IBlockEnti
             LinkNetworks.Add(Level, this);
         }
 
+        Gauges.Tick();
         if (isTransmitter)
             return;
         if (RedstoneLinkBlock.MatchPower(Level, Pos, state, ReceivedPower > 0))
@@ -86,6 +105,7 @@ public sealed class RedstoneLinkBlockEntity : BlockEntity, ITickable, IBlockEnti
             return;
         _isReceptionNew = false;
         RedstoneLinkBlock.UpdateNeighbours(Level, Pos, state);
+        Gauges.NotifyPanels();
     }
 
     public override void SetRemoved()
@@ -125,6 +145,7 @@ public sealed class RedstoneLinkBlockEntity : BlockEntity, ITickable, IBlockEnti
     {
         base.Load(tag);
         ReadFrequencies(tag);
+        Gauges.Load(tag);
         _isTransmitter = tag.GetBoolean(TransmitterTag);
         ReceivedPower = tag.GetInt(ReceivedTag);
         _isReceptionNew = tag.GetBoolean(ChangedTag);
@@ -135,6 +156,7 @@ public sealed class RedstoneLinkBlockEntity : BlockEntity, ITickable, IBlockEnti
     public override CompoundTag Save(CompoundTag tag)
     {
         WriteFrequencies(tag);
+        Gauges.Save(tag);
         tag.PutLong(PositionTag, Pos.CompressBlockPos());
         tag.PutBoolean(TransmitterTag, _isTransmitter);
         tag.PutInt(ReceivedTag, ReceivedPower);

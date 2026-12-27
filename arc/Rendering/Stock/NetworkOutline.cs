@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using Arc.Api.Client.Event.Lifecycle;
 using Arc.Api.Client.Rendering;
 using ArcCreate.Stock.Networks;
-using ConsolesForever.Blocks.States;
+using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Client.Players;
 using ConsolesForever.Core;
 using ConsolesForever.Items;
@@ -18,20 +18,20 @@ internal static class NetworkOutline
     private const double Inset = 1.0 / 128.0;
     private const double Range = 64.0;
 
-    private static readonly HashSet<StockNodeBlockEntity> s_nodes = new();
+    private static readonly HashSet<BlockEntity> s_nodes = new();
     private static readonly List<AABB> s_boxes = new();
 
     internal static void Register()
     {
         ClientBlockEntityEvents.BlockEntityLoad.Register((entity, level) =>
         {
-            if (entity is StockNodeBlockEntity node)
-                s_nodes.Add(node);
+            if (entity is IStockNode)
+                s_nodes.Add(entity);
         });
         ClientBlockEntityEvents.BlockEntityUnload.Register((entity, level) =>
         {
-            if (entity is StockNodeBlockEntity node)
-                s_nodes.Remove(node);
+            if (entity is IStockNode)
+                s_nodes.Remove(entity);
         });
         WorldRenderEvents.AfterEntities.Register(Draw);
     }
@@ -53,14 +53,13 @@ internal static class NetworkOutline
             FindHeld(player) is not (not NetworkTag.None and var network))
             return;
         int colour = GetColour(player);
-        foreach (StockNodeBlockEntity node in s_nodes)
+        foreach (BlockEntity node in s_nodes)
         {
-            if (node.Network != network || node.Removed || node.Level != player.Level ||
+            if (node.Removed || node.Level != player.Level ||
                 node.Pos.DistSqr(player.X, player.Y, player.Z) > Range * Range)
                 continue;
-            BlockState state = node.Level.GetBlockState(node.Pos);
             s_boxes.Clear();
-            state.GetBlock().GetOutlineAABBs(state, node.Level, node.Pos, s_boxes);
+            ((IStockNode)node).AddOutlines(network, s_boxes);
             foreach (AABB box in s_boxes)
                 BoxOutline.Draw(context, box.Grow(-Inset, -Inset, -Inset), colour, Width);
         }

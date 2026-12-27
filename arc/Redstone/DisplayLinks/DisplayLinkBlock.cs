@@ -76,6 +76,8 @@ public sealed class DisplayLinkBlock : DirectionalBlock, IEntityBlock
 
     public override void OnRemove(Level level, BlockPos pos, BlockState state)
     {
+        if (!level.IsClientSide)
+            (level.GetBlockEntity(pos) as DisplayLinkBlockEntity)?.Gauges.DisconnectAll();
         base.OnRemove(level, pos, state);
         level.RemoveBlockEntity(pos);
     }

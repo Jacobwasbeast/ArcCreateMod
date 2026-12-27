@@ -24,6 +24,7 @@ internal abstract class ListSource : DisplaySource
     }
 
     protected virtual bool IsValueFirst => true;
+    protected virtual bool IsSorted => true;
 
     internal override IReadOnlyList<DisplayOption> GetOptions(DisplayContext context) => s_options;
 
@@ -31,12 +32,13 @@ internal abstract class ListSource : DisplaySource
     {
         var entries = new List<ListEntry>();
         Collect(context, entries);
-        entries.Sort(Compare);
+        if (IsSorted)
+            entries.Sort(Compare);
         int count = Math.Min(entries.Count, space.Rows * space.EntriesPerRow);
         var rows = new List<DisplayRow>(count);
         if (count == 0)
             return rows;
-        BoardLayout layout = Lay(context, space, entries[0].Number);
+        BoardLayout layout = Lay(context, space, FindHighest(entries));
         for (int i = 0; i < count; i++)
             rows.Add(new DisplayRow(layout, Describe(context, entries[i])));
         return rows;
@@ -90,6 +92,14 @@ internal abstract class ListSource : DisplaySource
     }
 
     protected static string Print(long number) => number.ToString(CultureInfo.InvariantCulture);
+
+    private static long FindHighest(List<ListEntry> entries)
+    {
+        long highest = 0L;
+        foreach (ListEntry entry in entries)
+            highest = Math.Max(highest, entry.Number);
+        return highest;
+    }
 
     private static int Compare(ListEntry first, ListEntry second)
     {

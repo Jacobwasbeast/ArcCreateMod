@@ -35,6 +35,11 @@ internal readonly struct FilterSlot
     internal float Reach { get; init; } = DefaultReach;
     internal float AimDrop { get; init; }
 
+    internal static FilterSlot At((float X, float Y, float Z) place, float yaw, float pitch)
+    {
+        return new FilterSlot(place.X, place.Y, place.Z, yaw, pitch);
+    }
+
     internal static FilterSlot Centred(Direction side, float depth, Direction bottom)
     {
         if (side.Axis != DirectionAxis.Y)

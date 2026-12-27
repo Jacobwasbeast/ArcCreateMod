@@ -10,10 +10,6 @@ namespace ArcCreate.Rendering;
 
 internal static class NumberPainter
 {
-    private const float Scale = 1.0f / 32.0f;
-    private const float Raise = 3.0f / 64.0f;
-    private const float HalfTurn = 180.0f;
-    private const float ItemRaise = 1.0f / 8.0f;
     private const int HalfLine = 4;
     private const float ItemTextScale = 0.75f;
     private const float CornerX = 5.25f;
@@ -34,22 +30,13 @@ internal static class NumberPainter
             numbered.FindNumberSlot(hit.Direction) is not { } slot)
             return;
         BlockLight.Use(dispatcher.Level, entity.GetBlockPos().Relative(hit.Direction));
-        GlStateManager.PushMatrix();
-        GlStateManager.Translatef(x + slot.X, y + slot.Y, z + slot.Z);
-        GlStateManager.Rotatef(slot.Yaw, 0.0f, 1.0f, 0.0f);
-        GlStateManager.Rotatef(slot.Pitch, 1.0f, 0.0f, 0.0f);
-        GlStateManager.Rotatef(HalfTurn, 0.0f, 1.0f, 0.0f);
-        GlStateManager.Translatef(0.0f, 0.0f, Raise);
-        GlStateManager.Scalef(Scale, -Scale, Scale);
-        GlStateManager.DisableLighting();
+        SlotCanvas.Open(slot, x, y, z);
         if (numbered.Number.Option is { } option)
             DrawIcon(option);
         else
             DrawText(dispatcher.Font, numbered.Number.Text,
                 numbered is INumberedFilter filtered && !filtered.FindFilter(hit.Direction).Item.IsEmpty());
-        GlStateManager.EnableLighting();
-        GlStateManager.Color4f(1.0f, 1.0f, 1.0f, 1.0f);
-        GlStateManager.PopMatrix();
+        SlotCanvas.Close();
         BlockLight.Use(dispatcher.Level, entity.GetBlockPos());
     }
 
@@ -57,7 +44,7 @@ internal static class NumberPainter
     {
         if (isOnItem)
         {
-            GlStateManager.Translatef(CornerX - font.Width(text) / 2.0f, CornerY, ItemRaise / Scale);
+            GlStateManager.Translatef(CornerX - font.Width(text) / 2.0f, CornerY, SlotCanvas.AboveItem);
             GlStateManager.Scalef(ItemTextScale, ItemTextScale, ItemTextScale);
             font.DrawShadow(text, 0, 0, Colour);
             return;

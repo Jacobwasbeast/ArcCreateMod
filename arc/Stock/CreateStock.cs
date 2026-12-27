@@ -6,6 +6,7 @@ using Arc.Api.Registries;
 using Arc.Api.Tool;
 using Arc.Api.Transfer;
 using ArcCreate.Packages.Packagers;
+using ArcCreate.Stock.Gauges;
 using ArcCreate.Stock.Links;
 using ArcCreate.Stock.Networks;
 using ArcCreate.Stock.Requesters;
@@ -42,6 +43,7 @@ internal static class CreateStock
         AddRequester();
         StockSounds.Register();
         CreateShops.Register();
+        CreateGauges.Register();
         StockNetworks.Register();
         ServerBlockEntityEvents.BlockEntityUnload.Register((entity, world) =>
         {

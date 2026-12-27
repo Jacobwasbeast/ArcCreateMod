@@ -15,6 +15,7 @@ namespace ArcCreate.Stock.Links;
 public class LinkedItem : BlockItem
 {
     internal const string ProtectedKey = KeyPrefix + "protected";
+    internal const string ConnectedKey = KeyPrefix + "connected";
     private const string KeyPrefix = "create.logistically_linked.";
     private const float ClearVolume = 0.75f;
     private const float SoundRange = 16.0f;
@@ -26,6 +27,12 @@ public class LinkedItem : BlockItem
     internal static bool IsTuned(ItemInstance stack) => NetworkTag.Read(stack) != NetworkTag.None;
 
     public override bool IsFoil(ItemInstance itemInstance) => IsTuned(itemInstance);
+
+    public override bool MayPlace(Level level, BlockPos pos, Direction direction, Player player,
+        ItemInstance itemInstance)
+    {
+        return level.GetBlockEntity(pos) is IStockNode || base.MayPlace(level, pos, direction, player, itemInstance);
+    }
 
     public override InteractionResult UseOn(Player player, Level level, BlockPos pos, InteractionHand hand,
         Direction direction, float hitX, float hitY, float hitZ, bool simulate)
@@ -41,7 +48,7 @@ public class LinkedItem : BlockItem
         bool wasTuned = IsTuned(held);
         InteractionResult result = base.UseOn(player, level, pos, hand, direction, hitX, hitY, hitZ, simulate);
         if (result == InteractionResult.Success && !simulate)
-            PlayerNotice.Tell(player, KeyPrefix + (wasTuned ? "connected" : "new_network_started"));
+            PlayerNotice.Tell(player, wasTuned ? ConnectedKey : KeyPrefix + "new_network_started");
         return result;
     }
 
@@ -85,7 +92,7 @@ public class LinkedItem : BlockItem
     private protected virtual long? FindNetwork(Level level, BlockPos pos, Direction side, float hitX, float hitY,
         float hitZ)
     {
-        return (level.GetBlockEntity(pos) as IStockNode)?.Network;
+        return (level.GetBlockEntity(pos) as IStockNode)?.FindNetwork(hitX, hitY, hitZ);
     }
 
     private static void Tune(Player player, ItemInstance held, long network)

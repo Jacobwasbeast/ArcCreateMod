@@ -17,6 +17,7 @@ namespace ArcCreate.Redstone.Links;
 
 public sealed class RedstoneLinkBlock : DirectionalBlock, IWrenchable, IEntityBlock, IDustFixture
 {
+    private const int FullSignal = 15;
     private const float SetVolume = 0.25f;
     private const float SetPitch = 0.1f;
     private const float SoundRange = 16.0f;
@@ -89,6 +90,8 @@ public sealed class RedstoneLinkBlock : DirectionalBlock, IWrenchable, IEntityBl
 
     public override void OnRemove(Level level, BlockPos pos, BlockState state)
     {
+        if (!level.IsClientSide)
+            (level.GetBlockEntity(pos) as RedstoneLinkBlockEntity)?.Gauges.DisconnectAll();
         base.OnRemove(level, pos, state);
         level.RemoveBlockEntity(pos);
         UpdateNeighbours(level, pos, state);
@@ -153,15 +156,17 @@ public sealed class RedstoneLinkBlock : DirectionalBlock, IWrenchable, IEntityBl
         return (facing.Axis == DirectionAxis.Y ? s_floors : s_walls).Get(facing);
     }
 
-    private static void Transmit(Level level, BlockPos pos, BlockState state)
+    internal static void Transmit(Level level, BlockPos pos, BlockState state)
     {
         if (level.IsClientSide || IsReceiver(state))
             return;
-        int power = level.GetBestNeighborSignal(pos);
+        var link = level.GetBlockEntity(pos) as RedstoneLinkBlockEntity;
+        if ((link == null ? false : link.Gauges.IsAnySatisfied()) is not { } isSatisfied)
+            return;
+        int power = isSatisfied ? FullSignal : level.GetBestNeighborSignal(pos);
         if (state.GetValue(Powered) != power > 0)
             level.SetBlock(pos, state.SetValue(Powered, power > 0), UpdateClients, false);
-        if (level.GetBlockEntity(pos) is RedstoneLinkBlockEntity link)
-            link.Transmit(power);
+        link?.Transmit(power);
     }
 
     private void Switch(Level level, BlockPos pos, BlockState state)

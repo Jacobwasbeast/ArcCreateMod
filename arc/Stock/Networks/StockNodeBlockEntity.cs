@@ -1,5 +1,8 @@
+using System.Collections.Generic;
 using Arc.Api.BlockEntities;
 using ConsolesForever.Blocks.BlockEntities;
+using ConsolesForever.Blocks.States;
+using ConsolesForever.Core;
 using ConsolesForever.Nbt;
 
 namespace ArcCreate.Stock.Networks;
@@ -7,8 +10,6 @@ namespace ArcCreate.Stock.Networks;
 public abstract class StockNodeBlockEntity : BlockEntity, IBlockEntityClientSerializable, IStockNode
 {
     private long _network;
-
-    long IStockNode.Network => Network;
 
     internal long Network
     {
@@ -22,6 +23,16 @@ public abstract class StockNodeBlockEntity : BlockEntity, IBlockEntityClientSeri
             MarkChanged();
             return _network;
         }
+    }
+
+    long? IStockNode.FindNetwork(float hitX, float hitY, float hitZ) => Network;
+
+    void IStockNode.AddOutlines(long network, List<AABB> boxes)
+    {
+        if (network != Network)
+            return;
+        BlockState state = Level.GetBlockState(Pos);
+        state.GetBlock().GetOutlineAABBs(state, Level, Pos, boxes);
     }
 
     public override void Load(CompoundTag tag)

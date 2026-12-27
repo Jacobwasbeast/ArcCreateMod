@@ -48,7 +48,6 @@ internal abstract class BoardScene : UILegacyScene
     protected float Left => PanelX + Inset;
     protected float Right => PanelX + PanelWidth - Inset;
     protected bool IsSmall => Frame.Compact();
-    protected bool OnTouch => C4JInput.Instance.UsesTouch(PlayerId);
     protected float RoomHeight => Frame.Bottom - 2.0f * CompactMargin;
     protected int Step => _repeats > FastRepeats ? FastStep : 1;
     protected LocalPlayer Player => Minecraft.GetInstance().LocalPlayers[PlayerId];
@@ -126,11 +125,14 @@ internal abstract class BoardScene : UILegacyScene
         if (cell == BoardCells.None)
             return;
         SetFocus(Cells[cell]);
+        SlideTo(_focus, (x - _focus.X) / _focus.Width);
         Press(_focus, BoardPress.Use, false);
     }
 
     public override void PointerHeld(float x, float y)
     {
+        if (!InputBlocked() && _focus.Y <= y && y < _focus.Bottom)
+            SlideTo(_focus, (x - _focus.X) / _focus.Width);
         if (InputBlocked() || !_focus.Contains(x, y) || ++_held <= HoldDelay || _held % 2 != 0)
             return;
         _repeats++;
@@ -172,6 +174,12 @@ internal abstract class BoardScene : UILegacyScene
     }
 
     protected virtual void Turn(int pages)
+    {
+    }
+
+    protected virtual bool Nudge(BoardCell cell, int steps) => false;
+
+    protected virtual void SlideTo(BoardCell cell, float share)
     {
     }
 
@@ -217,6 +225,11 @@ internal abstract class BoardScene : UILegacyScene
     protected void DrawButton(MenuPainter painter, BoardCell cell, string label, bool isEnabled = true)
     {
         List.Art.Button(painter, cell.X, cell.Y, cell.Right, cell.Bottom, IsFocused(cell), isEnabled, label, 1.0f);
+    }
+
+    protected void DrawSlider(MenuPainter painter, BoardCell cell, string label, float share)
+    {
+        List.Art.Slider(painter, cell.X, cell.Y, cell.Width, cell.Height, share, IsFocused(cell), true, label, 1.0f);
     }
 
     protected void DrawField(MenuPainter painter, BoardCell cell, string text, string hint)
@@ -281,6 +294,8 @@ internal abstract class BoardScene : UILegacyScene
 
     private void Move(int across, int down)
     {
+        if (across != 0 && Nudge(_focus, across * Step))
+            return;
         if (down != 0 && ScrollPast(_focus, down))
         {
             Cells.Clear();

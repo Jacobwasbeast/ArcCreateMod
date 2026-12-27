@@ -82,7 +82,8 @@ public sealed class EncasedCogwheelBlock : AxisKineticBlock, IEncased, IStrippab
             .SetValue(BottomShaft, MeetsShaft(level, pos, top.GetOpposite()));
     }
 
-    public bool Strip(Level level, BlockPos pos, BlockState state, Player player, float hitY)
+    public bool Strip(Level level, BlockPos pos, BlockState state, Player player, float hitX, float hitY,
+        float hitZ)
     {
         Encasings.Strip(level, pos, state, _cogwheel.GetState(state.GetValue(Axis)));
         return true;

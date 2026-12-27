@@ -134,7 +134,8 @@ public sealed class CartAssemblerBlock : BaseRailBlock, IEntityBlock, ICartRail,
         return true;
     }
 
-    public bool Strip(Level level, BlockPos pos, BlockState state, Player player, float hitY)
+    public bool Strip(Level level, BlockPos pos, BlockState state, Player player, float hitX, float hitY,
+        float hitZ)
     {
         if (!player.Abilities.Instabuild)
             player.Inventory.PlaceItemBackInInventory(level, new ItemInstance(this));
