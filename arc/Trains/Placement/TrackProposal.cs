@@ -41,9 +41,9 @@ internal static class TrackProposal
         Block pavement = FindPavement(level, start.Pos, offhand);
         plan.Pavement = pavement == null ? 0 : TrackPaver.Pave(level, plan, pavement, false);
         if (!PlayerSupply.Has(player, CreateTracks.TrackItem, plan.Tracks))
-            plan.Refuse("not_enough_tracks");
+            plan.Refuse(TrackPlan.NotEnoughTracks);
         else if (plan.Pavement > 0 && !PlayerSupply.Has(player, offhand.GetItem(), plan.Pavement))
-            plan.Refuse("not_enough_pavement");
+            plan.Refuse(TrackPlan.NotEnoughPavement);
         return plan;
     }
 

@@ -9,6 +9,7 @@ internal static class ChainRules
 {
     internal const int LongestLink = 32;
     internal const string FullKey = KeyStart + "cannot_add_more_connections";
+    internal const string NotEnoughKey = KeyStart + "not_enough_chains";
     internal const string ClearedKey = KeyStart + "selection_cleared";
     internal const string SelectSecondKey = KeyStart + "select_second";
 
@@ -36,6 +37,6 @@ internal static class ChainRules
             return FullKey;
         if (target.IsLinkedTo(first - second))
             return KeyStart + "already_connected";
-        return ChainSupply.Has(player, ChainLink.GetCost(offset)) ? null : KeyStart + "not_enough_chains";
+        return ChainSupply.Has(player, ChainLink.GetCost(offset)) ? null : NotEnoughKey;
     }
 }

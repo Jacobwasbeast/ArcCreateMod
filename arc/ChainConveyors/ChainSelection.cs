@@ -19,11 +19,13 @@ internal sealed class ChainSelection
     internal BlockPos? First { get; private set; }
     internal BlockPos? Second { get; private set; }
     internal bool Fits { get; private set; }
+    internal int Cost { get; private set; }
 
     internal void Update(MultiplayerLocalPlayer player, BlockPos? aimed)
     {
         Second = null;
         Fits = false;
+        Cost = 0;
         if (First is not { } first)
             return;
         if (_level != player.Level || _level.GetBlockEntity(first) is not ChainConveyorBlockEntity)
@@ -35,7 +37,10 @@ internal sealed class ChainSelection
         if (aimed is not { } second || second == first)
             return;
         Second = second;
-        Fits = ChainRules.FindProblem(_level, player, first, second) == null;
+        string problem = ChainRules.FindProblem(_level, player, first, second);
+        Fits = problem == null;
+        if (problem is null or ChainRules.NotEnoughKey)
+            Cost = ChainLink.GetCost(second - first);
     }
 
     internal void Clear(MultiplayerLocalPlayer player)

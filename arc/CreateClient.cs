@@ -22,6 +22,7 @@ using ArcCreate.Rendering;
 using ArcCreate.Rendering.Carts;
 using ArcCreate.Rendering.Contraptions;
 using ArcCreate.Rendering.Equipment;
+using ArcCreate.Rendering.Hud;
 using ArcCreate.Rendering.Packages;
 using ArcCreate.Rendering.Souls;
 using ArcCreate.Rendering.Stock;
@@ -144,6 +145,7 @@ public sealed class CreateClient : IClientModInitializer
         ClientRailway.Register();
         ClientContraptions.Register();
         RelocationPrompts.Register();
+        PlacementCosts.Register();
         CouplingPainter.Register();
         CouplingSelection.Register();
         ParticleFactoryRegistry.Instance.Register(CreateMod.AirFlow, sprites => new AirFlowProvider(sprites));
