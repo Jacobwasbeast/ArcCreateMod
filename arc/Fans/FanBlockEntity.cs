@@ -19,6 +19,8 @@ public sealed class FanBlockEntity : KineticBlockEntity
         Current = new AirCurrent(this);
     }
 
+    internal static int LongestPush => KineticSettings.FanPush.Value;
+
     internal AirCurrent Current { get; }
     internal Direction Facing => FacingKineticBlock.FacingOf(GetState());
     internal bool IsPushing => Speed > 0.0f == (Facing.AxisDirection == AxisDirection.Positive);

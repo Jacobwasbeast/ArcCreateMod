@@ -23,6 +23,7 @@ using ArcCreate.Decoration.Metalwork;
 using ArcCreate.Deployers;
 using ArcCreate.Equipment;
 using ArcCreate.Fans;
+using ArcCreate.Fans.Nozzles;
 using ArcCreate.Fluids.Drains;
 using ArcCreate.Fluids.Hoses;
 using ArcCreate.Fluids.Liquids;
@@ -236,6 +237,7 @@ public sealed class CreateMod : IModInitializer
         RedSandpaper = AddItem("red_sand_paper", new SandpaperItem());
         RegisterMovements(crank, andesiteFunnel, brassFunnel, tank, creativeTank, vault);
         RegisterActors(basin, andesiteFunnel, brassFunnel);
+        CreateNozzles.Register();
         CreateRotation.Register();
         CreateMachines.Register();
         CreateActors.Register();

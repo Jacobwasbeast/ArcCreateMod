@@ -2,6 +2,7 @@
   "replace": false,
   "values": [
     "create:hand_crank",
+    "create:nozzle",
     "minecraft:bell",
     "minecraft:cocoa",
     "minecraft:flower_pot",
