@@ -39,7 +39,7 @@ public abstract class StationBlock : BoxedBlock, IEntityBlock, ITakesBlueprints
     public override void OnRemove(Level level, BlockPos pos, BlockState state)
     {
         if (!level.IsClientSide && level.GetBlockEntity(pos) is StationBlockEntity station)
-            Containers.DropContents(level, pos, station);
+            Containers.DropContents(level, pos, station.Items);
         base.OnRemove(level, pos, state);
         level.RemoveBlockEntity(pos);
     }

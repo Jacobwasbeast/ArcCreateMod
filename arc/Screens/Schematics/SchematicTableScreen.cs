@@ -44,8 +44,9 @@ public sealed class SchematicTableScreen : StationScreen<SchematicTableMenu>
     protected override float BodyHeight => SlotDrop + StageSlot;
     protected override SceneSection EndSection => FirstRow + Rows;
 
-    protected override string PanelTitle => L10N.GetString(Prefix + (handler.Table.IsUploading ? "uploading" :
-        IsFinished ? "finished" : "title"));
+    protected override string PanelTitle => L10N.GetString(handler.Table.IsUploading ? Prefix + "uploading" :
+        handler.Table.Refusal.Length > 0 ? handler.Table.Refusal :
+        IsFinished ? Prefix + "finished" : Prefix + "title");
 
     private float SlotDrop => _list.Height + RowGap;
     private float ButtonX => ListX + StageSlot + SlotGap;

@@ -21,7 +21,7 @@ internal sealed class StationOpening : IExtendedScreenHandlerFactory
         return _station.MakeMenu(inventory);
     }
 
-    public string GetDisplayName() => L10N.GetString(_station.GetName());
+    public string GetDisplayName() => L10N.GetString(_station.TitleKey);
 
     public void WriteScreenOpeningData(ServerPlayer player, PacketByteBuf buf) => buf.WriteBlockPos(_station.Pos);
 }

@@ -132,8 +132,8 @@
   "arccreate.schematic.too_large": "This area is too large to save.",
   "arccreate.schematic.save_failed": "The schematic could not be saved.",
   "arccreate.schematic.load_failed": "This schematic could not be loaded.",
-  "arccreate.schematic.file_too_large": "This schematic file is larger than 256 KB.",
-  "arccreate.schematic.broken_file": "This file is not a readable schematic.",
+  "arccreate.schematic.file_too_large": "File is larger than 256 KB",
+  "arccreate.schematic.broken_file": "Not a readable schematic",
   "arccreate.schematic.upload": "Write Schematic",
   "tooltip.arccreate.train_drive": "Drive",
   "tooltip.arccreate.train_stop": "Stop Driving",
@@ -199,5 +199,16 @@
   "arccreate.schedule.train_holds": "Train Holds",
   "arccreate.schedule.amount": "Amount",
   "arccreate.schedule.frequency": "Frequency",
-  "arccreate.schedule.too_large": "This schedule is too large to save"
+  "arccreate.schedule.too_large": "This schedule is too large to save",
+  "arccreate.cannon.schematic": "Schematic",
+  "arccreate.cannon.checklist": "Checklist",
+  "arccreate.cannon.fuel": "Gunpowder",
+  "arccreate.cannon.creative": "Creative",
+  "arccreate.cannon.start": "Start",
+  "arccreate.cannon.pause": "Pause",
+  "arccreate.cannon.stop": "Stop",
+  "arccreate.cannon.on": "On",
+  "arccreate.cannon.off": "Off",
+  "arccreate.checklist.needed": "Still needed:",
+  "arccreate.checklist.ready": "In storage:"
 }

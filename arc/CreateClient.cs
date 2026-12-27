@@ -118,7 +118,7 @@ public sealed class CreateClient : IClientModInitializer
         TrainRenderers.Register(renderers);
         PackageRenderers.Register(renderers);
         StockRenderers.Register(renderers);
-        SchematicRenderers.Register();
+        SchematicRenderers.Register(renderers);
         AssemblyTooltip.Register();
         CrafterEdgeOutline.Register();
         ArmOutlines.Register();

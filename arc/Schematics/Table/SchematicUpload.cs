@@ -1,5 +1,4 @@
 using System;
-using ArcCreate.Notices;
 using ArcCreate.Schematics.Blueprints;
 using ArcCreate.Schematics.Files;
 using ArcCreate.Schematics.Templates;
@@ -12,7 +11,6 @@ internal sealed class SchematicUpload
 {
     private const int MostIdleTicks = 600;
     private const int SyncTicks = 5;
-    private const string BrokenKey = "arccreate.schematic.broken_file";
 
     private readonly SchematicTableBlockEntity _table;
     private readonly string _name;
@@ -73,8 +71,7 @@ internal sealed class SchematicUpload
     {
         if (template == null)
         {
-            PlayerNotice.Tell(Player, BrokenKey);
-            _table.Finish(ItemInstance.Empty);
+            _table.Refuse(SchematicUploads.BrokenKey);
             return;
         }
 

@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using Arc.Api.Networking;
 using Arc.Api.Util;
-using ArcCreate.Notices;
 using ArcCreate.Schematics.Files;
 using ConsolesForever.Server.Players;
 
@@ -9,6 +8,7 @@ namespace ArcCreate.Schematics.Table;
 
 internal static class SchematicUploads
 {
+    internal const string BrokenKey = "arccreate.schematic.broken_file";
     private const string TooLargeKey = "arccreate.schematic.file_too_large";
 
     private static readonly List<SchematicUpload> s_uploads = new();
@@ -48,7 +48,7 @@ internal static class SchematicUploads
                 return;
         if (size is <= 0 or > SchematicLimits.LargestFile)
         {
-            PlayerNotice.Tell(player, TooLargeKey);
+            table.Refuse(size > 0 ? TooLargeKey : BrokenKey);
             return;
         }
 

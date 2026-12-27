@@ -36,17 +36,11 @@ internal sealed class SchematicSender
     private void Start(int pad, string name)
     {
         byte[] file = SchematicFolder.Local.Read(name);
-        if (file == null || file.Length == 0)
-            PadMessages.Show(pad, "arccreate.schematic.broken_file");
-        else if (file.Length > SchematicLimits.LargestFile)
-            PadMessages.Show(pad, "arccreate.schematic.file_too_large");
-        else
-        {
-            ClientPlayNetworking.Send(Minecraft.GetInstance().LocalPlayers[pad].PacketListener,
-                SchematicUploads.Begin, PacketByteBufs.Create().WriteString(name).WriteVarInt(file.Length));
-            _file = file;
-            _sent = 0;
-        }
+        int size = file?.Length ?? 0;
+        ClientPlayNetworking.Send(Minecraft.GetInstance().LocalPlayers[pad].PacketListener, SchematicUploads.Begin,
+            PacketByteBufs.Create().WriteString(name).WriteVarInt(size));
+        _file = size is > 0 and <= SchematicLimits.LargestFile ? file : null;
+        _sent = 0;
     }
 
     private void Tick(LocalPlayer player)

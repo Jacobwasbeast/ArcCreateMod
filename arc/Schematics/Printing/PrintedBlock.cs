@@ -1,4 +1,3 @@
-using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
 using ConsolesForever.Levels;
@@ -15,7 +14,7 @@ internal sealed class PrintedBlock : PrintedPart
 
     internal PrintedBlock(BlockPos target, BlockState state, CompoundTag data) : base(target)
     {
-        State = state;
+        Shown = state;
         _data = data;
     }
 
@@ -25,15 +24,14 @@ internal sealed class PrintedBlock : PrintedPart
     {
     }
 
-    internal BlockState State { get; }
-    internal override bool IsClearing => State.GetBlock() == Blocks.Air;
+    internal override BlockState Shown { get; }
     protected override string Kind => BlockKind;
 
-    internal override void Place(Level level) => SchematicPlacer.Place(level, Target, State, _data);
+    internal override void Place(Level level) => SchematicPlacer.Place(level, Target, Shown, _data);
 
     protected override void Write(CompoundTag tag)
     {
-        tag.Put(StateTag, NbtUtils.WriteBlockState(State));
+        tag.Put(StateTag, NbtUtils.WriteBlockState(Shown));
         if (_data != null)
             tag.Put(DataTag, _data);
     }

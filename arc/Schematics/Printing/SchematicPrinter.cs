@@ -5,6 +5,7 @@ using ArcCreate.Contraptions.Movement;
 using ArcCreate.Schematics.Requirements;
 using ArcCreate.Schematics.Templates;
 using ConsolesForever.Blocks;
+using ConsolesForever.Blocks.Building;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
 using ConsolesForever.Entities;
@@ -114,6 +115,8 @@ internal sealed class SchematicPrinter
         if (IsEntity)
             return MakeEntity(world) is { } entity ? new PrintedEntity(Target, entity) : null;
         BlockState state = GetPrinted(Target);
+        if (state.GetBlock() is DoorBlock)
+            state = state.FillVirtualBlockStateProperties(_level, Target);
         return BeltBlock.IsBelt(state)
             ? PrintedBelt.Make(_level, Target, state)
             : new PrintedBlock(Target, state, _level.FindData(Target));

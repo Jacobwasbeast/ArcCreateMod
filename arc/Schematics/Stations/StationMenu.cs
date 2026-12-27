@@ -12,27 +12,25 @@ public abstract class StationMenu : AbstractContainerMenu, ITypedScreenHandler
     private const int HotbarSize = 9;
     private const int InventorySize = 27;
 
-    private readonly StationBlockEntity _station;
+    private readonly IContainer _items;
 
     private protected StationMenu(Inventory inventory, StationBlockEntity station)
     {
-        _station = station;
-        IContainer items = station.Level is { IsClientSide: false }
-            ? station
-            : new SimpleContainer("", station.SlotCount);
-        for (int slot = 0; slot < station.SlotCount; slot++)
-            AddSlot(new StationSlot(station, items, slot));
+        int slots = (int)station.Items.GetContainerSize();
+        _items = station.Level is { IsClientSide: false } ? station.Items : new SimpleContainer("", slots);
+        for (int slot = 0; slot < slots; slot++)
+            AddSlot(new StationSlot(station, _items, slot));
         for (int slot = 0; slot < InventorySize; slot++)
             AddSlot(new Slot(inventory, HotbarSize + slot, 0, 0));
         for (int slot = 0; slot < HotbarSize; slot++)
             AddSlot(new Slot(inventory, slot, 0, 0));
     }
 
-    internal int StationSlots => _station.SlotCount;
+    internal int StationSlots => (int)_items.GetContainerSize();
 
     public abstract ScreenHandlerTypeBase GetHandlerType();
 
-    public override bool StillValid(Player player) => player.Level.IsClientSide || _station.StillValid(player);
+    public override bool StillValid(Player player) => _items.StillValid(player);
 
     public override ItemInstance QuickMoveStack(Player player, int index)
     {

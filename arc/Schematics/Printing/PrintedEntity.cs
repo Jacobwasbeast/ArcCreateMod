@@ -1,3 +1,4 @@
+using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
 using ConsolesForever.Entities;
 using ConsolesForever.Levels;
@@ -22,6 +23,7 @@ internal sealed class PrintedEntity : PrintedPart
         _data = tag.GetCompound(DataTag);
     }
 
+    internal override BlockState Shown => null;
     protected override string Kind => EntityKind;
 
     internal override void Place(Level level)

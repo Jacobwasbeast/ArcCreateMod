@@ -41,7 +41,7 @@ internal sealed class PrintedBelt : PrintedPart
         _casings = tag.GetByteArray(CasingsTag);
     }
 
-    internal int Length => _casings.Length;
+    internal override BlockState Shown => GetShaft(_axis);
     protected override string Kind => BeltKind;
 
     internal static PrintedPart Make(SchematicLevel level, BlockPos pos, BlockState state)
@@ -71,7 +71,7 @@ internal sealed class PrintedBelt : PrintedPart
 
     internal override void Place(Level level)
     {
-        SchematicPlacer.Place(level, Target, GetShaft(_axis), null);
+        SchematicPlacer.Place(level, Target, Shown, null);
         if (_casings.Length == 0 || !BeltChain.CanBuild(level, _start, _end))
             return;
         BeltChain.Build(level, _start, _end);

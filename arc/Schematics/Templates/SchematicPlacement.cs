@@ -1,5 +1,6 @@
 using ArcCreate.Contraptions.Geometry;
 using ArcCreate.Trains.Curves;
+using ConsolesForever.Blocks.Building;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
 using ConsolesForever.Levels.Generation.Structures.Templates;
@@ -48,8 +49,17 @@ internal readonly record struct SchematicPlacement(BlockPos Anchor, Rotation Rot
     internal BlockState Apply(BlockState state)
     {
         if (Mirror != Mirror.None)
-            state = state.GetBlock().Mirror(state, Mirror);
+            state = SwapHinge(state.GetBlock().Mirror(state, Mirror));
         return Rotation == Rotation.None ? state : state.GetBlock().Rotate(state, Rotation);
+    }
+
+    private static BlockState SwapHinge(BlockState state)
+    {
+        if (state.GetBlock() is not DoorBlock door ||
+            !door.StoresAllStates && state.GetValue(DoorBlock.Half) == DoorBlock.Lower)
+            return state;
+        return state.SetValue(DoorBlock.Hinge,
+            state.GetValue(DoorBlock.Hinge) == DoorBlock.Left ? DoorBlock.Right : DoorBlock.Left);
     }
 
     internal Direction Apply(Direction side)

@@ -1,3 +1,4 @@
+using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
 using ConsolesForever.Levels;
 using ConsolesForever.Nbt;
@@ -18,7 +19,7 @@ internal abstract class PrintedPart
     }
 
     internal BlockPos Target { get; }
-    internal virtual bool IsClearing => false;
+    internal abstract BlockState Shown { get; }
     protected abstract string Kind { get; }
 
     internal static PrintedPart Load(CompoundTag tag)
