@@ -1,5 +1,6 @@
 using Arc.Api.Client.Rendering;
 using ArcCreate.Equipment.Backtanks;
+using ArcCreate.Equipment.Toolboxes;
 using ConsolesForever.Client.Models;
 
 namespace ArcCreate.Rendering.Equipment;
@@ -10,6 +11,8 @@ internal static class EquipmentRenderers
     {
         BlockEntityRendererRegistry.Instance.Register(CreateBacktanks.BacktankType,
             dispatcher => new BacktankRenderer());
+        BlockEntityRendererRegistry.Instance.Register(CreateToolboxes.ToolboxType,
+            dispatcher => new ToolboxRenderer());
         LivingEntityFeatureRendererRegistrationCallback.Event.Register((entityType, renderer, helper) =>
         {
             if (renderer.GetModel() is HumanoidModel)
@@ -29,5 +32,6 @@ internal static class EquipmentRenderers
         WorldshaperRenderer.Register();
         ShaperOutline.Register();
         ShaperBeam.Register();
+        ToolbeltMarkers.Register();
     }
 }

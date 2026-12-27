@@ -5,6 +5,7 @@ using ArcCreate.Equipment.Diving;
 using ArcCreate.Equipment.Grips;
 using ArcCreate.Equipment.Growing;
 using ArcCreate.Equipment.Symmetry;
+using ArcCreate.Equipment.Toolboxes;
 using ArcCreate.Equipment.Worldshaping;
 
 namespace ArcCreate.Equipment;
@@ -21,5 +22,6 @@ internal static class CreateEquipment
         CreateCardboardGear.Register();
         SymmetryWandItem.Register();
         WorldshaperItem.Register();
+        CreateToolboxes.Register();
     }
 }

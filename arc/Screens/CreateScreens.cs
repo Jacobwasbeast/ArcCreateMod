@@ -38,6 +38,7 @@ internal static class CreateScreens
     private static ClientScreenType s_displayLink;
     private static ClientScreenType s_symmetry;
     private static ClientScreenType s_worldshaper;
+    private static ClientScreenType s_toolbelt;
 
     internal static int NumberId => s_number.SceneId;
     internal static int SequenceId => s_sequence.SceneId;
@@ -48,6 +49,7 @@ internal static class CreateScreens
     internal static int DisplayLinkId => s_displayLink.SceneId;
     internal static int SymmetryId => s_symmetry.SceneId;
     internal static int WorldshaperId => s_worldshaper.SceneId;
+    internal static int ToolbeltId => s_toolbelt.SceneId;
 
     internal static void Register()
     {
@@ -71,6 +73,10 @@ internal static class CreateScreens
             (pad, data, layer) => new SymmetryScene(pad, layer, (SymmetryRequest)data));
         s_worldshaper = ClientScreenType.Register(new Identifier(CreateMod.Id, "worldshaper"),
             (pad, data, layer) => new WorldshaperScene(pad, layer, (WorldshaperRequest)data));
+        s_toolbelt = ClientScreenType.Register(new Identifier(CreateMod.Id, "toolbelt"),
+            (pad, data, layer) => new ToolbeltScene(pad, layer, (ToolbeltRequest)data));
+        ToolbeltKey.Register();
+        ToolbeltButton.Register();
         BlockNumbers.Opening += OpenNumber;
         SequencedGearshiftBlock.Opening += OpenSequence;
         ThresholdChannel.Opening += OpenThreshold;
@@ -91,6 +97,8 @@ internal static class CreateScreens
             s_number.Open(local.UserIndex, new NumberRequest(pos, numbered.Number.Range, numbered.Number.Value,
                 numbered is INumberedGroup));
     }
+
+    internal static void OpenToolbelt(int pad, ToolbeltRequest request) => s_toolbelt.Open(pad, request);
 
     internal static void OpenStep(int pad, StepRequest request) => s_step.Open(pad, request);
 

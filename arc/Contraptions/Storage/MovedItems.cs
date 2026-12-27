@@ -1,4 +1,5 @@
 using ArcCreate.Logistics;
+using ConsolesForever.Items;
 
 namespace ArcCreate.Contraptions.Storage;
 
@@ -17,6 +18,8 @@ internal sealed class MovedItems : CountedInventory, IMovedPart
     public MovedBlock Block { get; }
     public bool IsShown => _mount.IsShown;
     public bool IsChanged { get; private set; }
+
+    public override bool CanPlaceItem(int slot, ItemInstance item) => _mount.CanPlace(Block.Data, this, slot, item);
 
     public override void SetChanged()
     {

@@ -92,5 +92,9 @@
   "tooltip.arccreate.pick_material": "Pick Block",
   "arccreate.worldshaper.needs_shape": "Sneak and use to choose a shape",
   "arccreate.worldshaper.needs_material": "Hit a block to set the material",
-  "arccreate.worldshaper.no_material": "No material"
+  "arccreate.worldshaper.no_material": "No material",
+  "category.arccreate": "Create",
+  "tooltip.arccreate.return_items": "Return Items",
+  "tooltip.arccreate.unequip": "Unequip",
+  "tooltip.arccreate.detach": "Stop Tracking"
 }

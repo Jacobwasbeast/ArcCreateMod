@@ -37,6 +37,7 @@ internal class ItemMount
     internal virtual void OnChanged(CompoundTag data, NonNullList<ItemInstance> items)
     {
     }
+    internal virtual bool CanPlace(CompoundTag data, IContainer items, int slot, ItemInstance stack) => true;
 
     internal virtual void Save(CompoundTag data, NonNullList<ItemInstance> items)
     {
