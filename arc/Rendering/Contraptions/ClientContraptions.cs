@@ -9,6 +9,7 @@ using ArcCreate.Contraptions.Collisions;
 using ArcCreate.Contraptions.Gantries;
 using ArcCreate.Contraptions.Geometry;
 using ArcCreate.Contraptions.Glue;
+using ArcCreate.Contraptions.Mounted;
 using ArcCreate.Contraptions.Networking;
 using ArcCreate.Rendering.Contraptions.Actors;
 using ConsolesForever.Blocks;
@@ -27,6 +28,10 @@ internal static class ClientContraptions
             (dispatcher, context) => new ContraptionRenderer(dispatcher));
         EntityRendererRegistry.Instance.Register(CreateContraptions.GantryType,
             (dispatcher, context) => new ContraptionRenderer(dispatcher));
+        EntityRendererRegistry.Instance.Register(CreateMounted.EntityType,
+            (dispatcher, context) => new CartContraptionRenderer(dispatcher));
+        BlockEntityRendererRegistry.Instance.Register(CreateMounted.AssemblerType,
+            dispatcher => new NumberedRenderer());
         BlockEntityRendererRegistry.Instance.Register(CreateContraptions.MechanicalBearingType,
             dispatcher => new BearingRenderer(SpinningParts.BearingTop));
         BlockEntityRendererRegistry.Instance.Register(CreateContraptions.WindmillBearingType,
@@ -41,8 +46,8 @@ internal static class ClientContraptions
             dispatcher => new GantryShaftRenderer());
         BlockEntityRendererRegistry.Instance.Register(CreateContraptions.GantryCarriageType,
             dispatcher => new GantryCarriageRenderer());
-        BlockEntityRendererRegistry.Instance.Register(CreateChassis.LinearType, dispatcher => new ChassisRenderer());
-        BlockEntityRendererRegistry.Instance.Register(CreateChassis.RadialType, dispatcher => new ChassisRenderer());
+        BlockEntityRendererRegistry.Instance.Register(CreateChassis.LinearType, dispatcher => new NumberedRenderer());
+        BlockEntityRendererRegistry.Instance.Register(CreateChassis.RadialType, dispatcher => new NumberedRenderer());
         EntityRendererRegistry.Instance.Register(CreateGlue.EntityType,
             (dispatcher, context) => new HiddenRenderer(dispatcher));
         BlockEntityRendererRegistry.Instance.Register(CreateContraptions.StickerType,

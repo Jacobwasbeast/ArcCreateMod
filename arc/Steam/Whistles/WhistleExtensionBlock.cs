@@ -103,7 +103,7 @@ public sealed class WhistleExtensionBlock : Block, IWrenchable, IStrippable
         return whistle.GetBlock() is WhistleBlock block && block.Turn(level, root, whistle, face, player);
     }
 
-    public bool Strip(Level level, BlockPos pos, BlockState state, float hitY)
+    public bool Strip(Level level, BlockPos pos, BlockState state, Player player, float hitY)
     {
         if (hitY < UpperHalf || state.GetValue(Shape) == ExtensionShape.Single)
             return false;

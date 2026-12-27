@@ -58,6 +58,8 @@ public class BlockMovement
 
     public virtual bool IsSticky(BlockState state, Direction side) => false;
 
+    public virtual bool HoldsBlockAbove(BlockState state) => false;
+
     internal bool CanGlue(Level level, BlockPos pos, BlockState state, Direction side)
     {
         return IsAttachedTowards(level, pos, state, side) ||

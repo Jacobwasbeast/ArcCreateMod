@@ -3,6 +3,7 @@ using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Blocks;
 using ConsolesForever.Core;
+using ConsolesForever.Entities.Players;
 using ConsolesForever.Items;
 using ConsolesForever.Levels;
 using ConsolesForever.Util.Math;
@@ -29,7 +30,7 @@ public sealed class EncasedShaftBlock : AxisKineticBlock, IEncased
         return DefaultBlockState.SetValue(Axis, bare.GetValue(Axis));
     }
 
-    public bool Strip(Level level, BlockPos pos, BlockState state, float hitY)
+    public bool Strip(Level level, BlockPos pos, BlockState state, Player player, float hitY)
     {
         Encasings.Strip(level, pos, state, _shaft.GetState(state.GetValue(Axis)));
         return true;

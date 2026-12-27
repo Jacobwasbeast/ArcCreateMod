@@ -20,6 +20,7 @@ internal class ItemMount
     internal int Slots { get; }
     internal bool IsShared { get; init; } = true;
     internal bool IsShown { get; init; }
+    internal bool HoldsFuel { get; init; } = true;
 
     internal static void Register(Block block, ItemMount mount) => s_mounts[block] = mount;
 

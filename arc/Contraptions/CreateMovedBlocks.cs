@@ -24,7 +24,7 @@ internal static class CreateMovedBlocks
 
     internal static void RegisterStorage(VaultBlock vault, DepotBlock depot, TankBlock tank, TankBlock creativeTank)
     {
-        ItemMount.Register(vault, new ItemMount(VaultBlock.Slots));
+        ItemMount.Register(vault, new ItemMount(VaultBlock.Slots) { HoldsFuel = false });
         ItemMount.Register(depot, new DepotMount());
         MovedInteraction.Register(depot, new DepotInteraction());
         var tanks = new TankActor();

@@ -9,6 +9,7 @@ using ArcCreate.Contraptions.Bearings;
 using ArcCreate.Contraptions.Chassis;
 using ArcCreate.Contraptions.Gantries;
 using ArcCreate.Contraptions.Glue;
+using ArcCreate.Contraptions.Mounted;
 using ArcCreate.Contraptions.Movement;
 using ArcCreate.Contraptions.Networking;
 using ArcCreate.Contraptions.Pistons;
@@ -73,6 +74,7 @@ internal static class CreateContraptions
         RegisterPulley();
         RegisterGantry();
         RegisterSails();
+        CreateMounted.Register();
         CreateChassis.Register();
         CreateGlue.Register();
         RegisterSticker();
@@ -93,7 +95,7 @@ internal static class CreateContraptions
         return s_sails[color == null ? s_sails.Length - 1 : Array.IndexOf(DyeColor.ByBlockData, color)];
     }
 
-    private static EntityType<T> AddMover<T>(string name, Func<Level, T> create) where T : ContraptionEntity
+    internal static EntityType<T> AddMover<T>(string name, Func<Level, T> create) where T : ContraptionEntity
     {
         return Registry.Register(Registry.EntityTypes, CreateMod.Id + ":" + name,
             ArcEntityTypeBuilder.Create<T>(SpawnGroup.Misc, (type, level) => create(level))

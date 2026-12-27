@@ -18,13 +18,14 @@ internal sealed class MovedStorage
     private readonly Dictionary<BlockPos, MovedItems> _items = new();
     private readonly List<IMovedPart> _parts = new();
     private readonly List<IMovedPart> _shown = new();
+    private readonly List<CountedInventory> _reachable = new();
     private int _untilSync;
 
     internal MovedStorage(Contraption contraption)
     {
         _contraption = contraption;
         var shared = new List<CountedInventory>();
-        var all = new List<CountedInventory>();
+        var fuel = new List<CountedInventory>();
         var fluids = new List<IStorage<FluidVariant>>();
         foreach (MovedBlock block in contraption.Blocks.Values)
         {
@@ -34,9 +35,10 @@ internal sealed class MovedStorage
             {
                 var items = new MovedItems(block, mount);
                 _items.Add(block.Pos, items);
-                all.Add(items);
                 if (mount.IsShared)
                     shared.Add(items);
+                if (mount.IsShared && mount.HoldsFuel)
+                    fuel.Add(items);
                 Add(items);
             }
 
@@ -48,12 +50,15 @@ internal sealed class MovedStorage
         }
 
         Items = new CountedStorage(shared);
-        AllItems = new CountedStorage(all);
+        Fuel = new CountedStorage(fuel);
+        _reachable.AddRange(shared);
+        AllItems = new CountedStorage(_reachable);
         Fluids = new JoinedFluids(fluids);
     }
 
     internal ICombinedStorage Items { get; }
     internal ICombinedStorage AllItems { get; }
+    internal ICombinedStorage Fuel { get; }
     internal IStorage<FluidVariant> Fluids { get; }
 
     internal static void Prepare(BlockEntity entity)
@@ -62,6 +67,8 @@ internal sealed class MovedStorage
     }
 
     internal MovedItems Find(BlockPos local) => _items.TryGetValue(local, out MovedItems items) ? items : null;
+
+    internal void Borrow(IContainer owner) => _reachable.Add(new BorrowedInventory(owner));
 
     internal void Tick()
     {

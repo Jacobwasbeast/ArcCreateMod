@@ -11,7 +11,7 @@ using ConsolesForever.Entities;
 
 namespace ArcCreate.Rendering.Contraptions;
 
-internal sealed class ContraptionRenderer : EntityRenderer
+internal class ContraptionRenderer : EntityRenderer
 {
     private const int GreaterTest = 4;
     private const int SourceAlpha = 4;
@@ -105,7 +105,7 @@ internal sealed class ContraptionRenderer : EntityRenderer
         return picture;
     }
 
-    private static void Turn(ContraptionEntity entity, float partialTick)
+    protected virtual void Turn(ContraptionEntity entity, float partialTick)
     {
         if (entity is not ControlledContraptionEntity { Axis: { } axis } controlled)
             return;

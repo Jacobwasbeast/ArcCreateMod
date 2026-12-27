@@ -20,6 +20,8 @@ internal class CountedInventory : SimpleContainer
 
     internal IStorage<ItemVariant> Storage { get; }
 
+    protected virtual bool ChangesElsewhere => false;
+
     internal bool HasEmptySlot
     {
         get
@@ -67,7 +69,7 @@ internal class CountedInventory : SimpleContainer
 
     private void Count()
     {
-        if (_isCounted)
+        if (_isCounted && !ChangesElsewhere)
             return;
         _isCounted = true;
         _occupied = 0;

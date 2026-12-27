@@ -64,6 +64,9 @@ public sealed class StructureSearch
         if (!movement.IsAllowed(Level, pos, state))
             throw AssemblyException.Unmovable(pos, state.GetBlock().GetName());
         movement.AddLinked(this, pos, state);
+        BlockState below = Level.GetBlockState(pos.Below());
+        if (BlockMovement.Of(below).HoldsBlockAbove(below))
+            Add(pos.Below());
         foreach (Direction side in Direction.Values)
             VisitNeighbour(pos, state, movement, side);
         _contraption.AddBlock(Level, pos);

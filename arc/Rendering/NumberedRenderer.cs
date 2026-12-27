@@ -1,9 +1,9 @@
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Client.Renderer.BlockEntities;
 
-namespace ArcCreate.Rendering.Contraptions;
+namespace ArcCreate.Rendering;
 
-internal sealed class ChassisRenderer : BlockEntityRenderer
+internal sealed class NumberedRenderer : BlockEntityRenderer
 {
     public override void Render(BlockEntity blockEntity, double x, double y, double z, float a, int breakProgress,
         bool translucent, float alpha, bool useDisplayList)

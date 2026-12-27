@@ -54,6 +54,8 @@ public abstract class Contraption
         BlockEntity entity = level.GetBlockEntity(pos);
         MovedStorage.Prepare(entity);
         state = BlockMovement.Of(state).Capture(level, pos, state);
+        if (!state.GetBlock().BlockEntity)
+            entity = null;
         if (!Add(new MovedBlock(local, state, SaveEntity(entity), SaveForClients(entity))))
             return;
         var cell = new AABB(local.X, local.Y, local.Z, local.X + 1.0, local.Y + 1.0, local.Z + 1.0);
