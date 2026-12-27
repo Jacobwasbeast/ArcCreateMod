@@ -20,7 +20,7 @@ public sealed class FunnelBlockEntity : BlockEntity, ITickable, IBeltTarget, IFi
     IBlockEntityClientSerializable
 {
     private const string WaitTag = "TransferCooldown";
-    private const string FilterTag = "Filter";
+    internal const string FilterTag = "Filter";
     private const int FullStack = 64;
     private const int FlapEvent = 1;
     private const int MoveInterval = 8;

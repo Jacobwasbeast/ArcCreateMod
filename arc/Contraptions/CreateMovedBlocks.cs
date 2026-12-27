@@ -1,4 +1,6 @@
 using ArcCreate.Contraptions.Actors;
+using ArcCreate.Contraptions.Dispensing;
+using ArcCreate.Contraptions.GameActors;
 using ArcCreate.Contraptions.Interactions;
 using ArcCreate.Contraptions.Storage;
 using ArcCreate.Fluids.Tanks;
@@ -21,6 +23,18 @@ internal static class CreateMovedBlocks
         InteractionPackets.Register();
         RegisterContainers();
         GameInteractions.Register();
+        RegisterGameActors();
+    }
+
+    private static void RegisterGameActors()
+    {
+        MovedDispenses.Register();
+        ActorBehaviour.Register(Blocks.Bell, new BellActor());
+        ActorBehaviour.Register(Blocks.Dropper, new DropperActor());
+        ActorBehaviour.Register(Blocks.Dispenser, new DispenserActor());
+        var campfires = new CampfireActor();
+        ActorBehaviour.Register(Blocks.Campfire, campfires);
+        ActorBehaviour.Register(Blocks.SoulCampfire, campfires);
     }
 
     internal static void RegisterStorage(VaultBlock vault, DepotBlock depot, TankBlock tank, TankBlock creativeTank)

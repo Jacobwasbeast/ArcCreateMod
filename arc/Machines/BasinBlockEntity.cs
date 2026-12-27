@@ -21,7 +21,7 @@ namespace ArcCreate.Machines;
 public sealed class BasinBlockEntity : BlockEntity, IBlockEntityClientSerializable, ITickable, IMachine, IBeltTarget,
     IHeatUser
 {
-    private const string InventoryTag = "Inventory";
+    internal const string InventoryTag = "Inventory";
     private const string FluidsTag = "Fluids";
     private const string SpillTag = "Spill";
     private const int SpoutInterval = 10;

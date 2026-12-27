@@ -11,6 +11,7 @@ using Arc.Api.Util;
 using ArcCreate.Belts;
 using ArcCreate.Burners;
 using ArcCreate.ChainConveyors;
+using ArcCreate.Contraptions.Actors;
 using ArcCreate.Contraptions;
 using ArcCreate.Contraptions.Movement;
 using ArcCreate.Crushing;
@@ -211,6 +212,7 @@ public sealed class CreateMod : IModInitializer
         Sandpaper = AddItem("sand_paper", new SandpaperItem());
         RedSandpaper = AddItem("red_sand_paper", new SandpaperItem());
         RegisterMovements(crank, andesiteFunnel, brassFunnel, tank, creativeTank, vault);
+        RegisterActors(basin, andesiteFunnel, brassFunnel);
         CreateRotation.Register();
         CreateMachines.Register();
         CreateActors.Register();
@@ -309,6 +311,15 @@ public sealed class CreateMod : IModInitializer
             KineticNetworks.Clear();
             DeployerPlayer.Clear();
         });
+    }
+
+    private static void RegisterActors(BasinBlock basin, FunnelBlock andesiteFunnel, FunnelBlock brassFunnel)
+    {
+        var funnels = new FunnelActor();
+        ActorBehaviour.Register(andesiteFunnel, funnels);
+        ActorBehaviour.Register(brassFunnel, funnels);
+        ActorBehaviour.Register(basin, new BasinActor());
+        ActorBehaviour.Register(BurnerBlock, new BurnerActor());
     }
 
     private static void RegisterMovements(HandCrankBlock crank, FunnelBlock andesiteFunnel, FunnelBlock brassFunnel,

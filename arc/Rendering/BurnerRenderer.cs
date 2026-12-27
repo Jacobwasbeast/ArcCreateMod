@@ -32,16 +32,19 @@ internal sealed class BurnerRenderer : BlockEntityRenderer
         if (breakProgress >= 0 || heat == HeatLevel.None)
             return;
         BindTexture(Textures.BlocksLocation);
+        Draw(heat, burner.Head, burner.Pos, (float)x, (float)y, (float)z, a);
+    }
+
+    internal static void Draw(HeatLevel heat, BurnerHead head, BlockPos pos, float left, float bottom, float front,
+        float partialTicks)
+    {
         GlStateManager.MultiTexCoord2f(FullBright, FullBright);
-        float lift = burner.Head.GetLift(a) * LiftScale;
-        float angle = burner.Head.GetAngle(a);
-        double time = RotationClock.GetTime(a);
-        double bob = time / BobTicks + (burner.Pos.GetHashCode() & int.MaxValue) % BobSteps;
+        float lift = head.GetLift(partialTicks) * LiftScale;
+        float angle = head.GetAngle(partialTicks);
+        double time = RotationClock.GetTime(partialTicks);
+        double bob = time / BobTicks + (pos.GetHashCode() & int.MaxValue) % BobSteps;
         bool isHot = heat.IsAtLeast(HeatLevel.Fading);
         float bobHeight = isHot ? HotBob : ColdBob;
-        float left = (float)x;
-        float bottom = (float)y;
-        float front = (float)z;
         BurnerParts.Blaze(heat, lift > LiftedAbove).Draw(left, bottom + Bob(bob, bobHeight) - lift * HeadDrop, front,
             Direction.UP, DirectionAxis.Y, angle);
         if (!isHot)
