@@ -21,6 +21,8 @@
 
   <ItemGroup>
     <CreateArt Include="$(Art)models/**/*;$(Art)textures/**/*;$(Art)particles/**/*;$(Art)sounds/**/*;$(Art)ponder/**/*" Base="$(Art)" />
+    <Language Include="cs_cz;da_dk;de_de;el_gr;en_gb;es_es;es_mx;fi_fi;fr_ca;fr_fr;it_it;ja_jp;ko_kr;nl_nl;no_no;pl_pl;pt_br;pt_pt;ru_ru;sv_se;tr_tr;zh_cn;zh_tw" />
+    <CreateArt Include="@(Language->'$(Art)lang/%(Identity).json')" Base="$(Art)" />
     <CreateArt Include="$(Generated)blockstates/**/*;$(Generated)models/**/*;$(Generated)lang/en_us.json" Base="$(Generated)" />
     <None Include="$(Generated)../minecraft/train_hat_info/*.json" LinkBase="assets/minecraft/train_hat_info" CopyToOutputDirectory="PreserveNewest" />
     <None Include="assets/create/textures/block/copper_block.png" Link="assets/minecraft/textures/block/copper_block.png" CopyToOutputDirectory="PreserveNewest" />

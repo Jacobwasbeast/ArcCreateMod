@@ -57,6 +57,8 @@ Create's menus were redrawn so they work with a mouse, a controller, touch and s
 Server settings are in `config/create/server.properties` and most are also in the world's options. Operators can use
 `/create` (or `/c`).
 
+Create's translations are used when the game runs in one of its languages. Words only this port has are in English.
+
 ## What is missing
 
 - Things made from blocks Minecraft 1.16.5 doesn't have: deepslate zinc ore, the calcite, deepslate, dripstone and tuff
