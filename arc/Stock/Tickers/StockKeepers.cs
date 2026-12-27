@@ -44,7 +44,7 @@ internal static class StockKeepers
     {
         if (keeper is not LivingEntity || keeper is PackageEntity || keeper.GetVehicle() is not SeatEntity)
             return null;
-        BlockPos pos = keeper.GetCommandSenderBlockPosition();
+        var pos = new BlockPos(keeper);
         BlockPos? found = null;
         foreach (Direction side in DirectionPlane.Horizontal.Iterator())
         {
