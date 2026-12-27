@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "tag": "c:dyes/magenta"
+    },
+    {
+      "tag": "create:postboxes"
+    }
+  ],
+  "result": {
+    "item": "create:magenta_postbox"
+  }
+}

@@ -29,7 +29,7 @@ internal static class LoopAngle
         return new Vec3(conveyor.X + 0.5 + sin * radius, conveyor.Y + height, conveyor.Z + 0.5 + cos * radius);
     }
 
-    private static float GetDifference(float from, float to)
+    internal static float GetDifference(float from, float to)
     {
         return ((to - from) % FullTurn + FullTurn + HalfTurn) % FullTurn - HalfTurn;
     }

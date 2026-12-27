@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "tag": "c:dyes/pink"
+    },
+    {
+      "tag": "create:postboxes"
+    }
+  ],
+  "result": {
+    "item": "create:pink_postbox"
+  }
+}

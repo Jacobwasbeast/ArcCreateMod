@@ -54,6 +54,13 @@ internal static class Beams
         GlStateManager.DisableBlend();
     }
 
+    internal static void AddPoint(BufferBuilder buffer, Vector3d point, float size)
+    {
+        double reach = size / 2.0;
+        Add(buffer, Vec3.NewTemp(point.X, point.Y - reach, point.Z),
+            Vec3.NewTemp(point.X, point.Y + reach, point.Z), size);
+    }
+
     internal static void Add(BufferBuilder buffer, Vec3 from, Vec3 to, float width)
     {
         float x = (float)(to.X - from.X);

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "tag": "c:dyes/orange"
+    },
+    {
+      "tag": "create:postboxes"
+    }
+  ],
+  "result": {
+    "item": "create:orange_postbox"
+  }
+}

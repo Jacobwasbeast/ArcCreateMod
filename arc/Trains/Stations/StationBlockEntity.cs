@@ -70,7 +70,8 @@ public sealed class StationBlockEntity : BlockEntity, ITickable, IBlockEntityCli
     internal DoorControl Doors { get; private set; }
     internal AssemblyException Error { get; private set; }
     internal int FailedCarriage { get; private set; }
-    internal StationFlag Flag { get; } = new();
+    internal StationFlag Flag { get; } =
+        new(ContraptionSounds.ShowDisassembled, ContraptionSounds.ShowAssembled);
     internal bool IsAssembling => StationBlock.IsAssembling(Level.GetBlockState(Pos));
 
     public override double GetViewDistance() => ViewDistance * ViewDistance;

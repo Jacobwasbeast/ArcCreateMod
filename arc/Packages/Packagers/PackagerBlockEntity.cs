@@ -3,6 +3,7 @@ using Arc.Api.BlockEntities;
 using Arc.Api.Transfer;
 using Arc.Api.Util;
 using ArcCreate.Packages.Orders;
+using ArcCreate.Packages.Ports;
 using ArcCreate.Stock.Links;
 using ArcCreate.Stock.Networks;
 using ConsolesForever.Blocks;
@@ -314,6 +315,8 @@ public class PackagerBlockEntity : BlockEntity, IBlockEntityClientSerializable, 
         _unpacked = ItemInstance.Empty;
         Level.UpdateNeighbourForOutputSignal(Pos, Level.GetBlockState(Pos).GetBlock());
         SetChanged();
+        if (!_isInward && Level.GetBlockEntity(Pos.Above()) is FrogportBlockEntity frogport)
+            frogport.Collect();
     }
 
     private void Animate()

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "tag": "c:dyes/brown"
+    },
+    {
+      "tag": "create:postboxes"
+    }
+  ],
+  "result": {
+    "item": "create:brown_postbox"
+  }
+}

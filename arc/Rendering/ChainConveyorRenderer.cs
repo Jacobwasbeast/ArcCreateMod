@@ -1,6 +1,7 @@
 using System;
 using ArcCreate.ChainConveyors;
 using ArcCreate.Kinetics;
+using ArcCreate.Rendering.Packages;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Client.Renderer.State;
 using ConsolesForever.Client.Renderer.Vertex;
@@ -29,6 +30,7 @@ internal sealed class ChainConveyorRenderer : KineticRenderer
         RotationParts.ConveyorShaft.Draw(x, y, z, Direction.UP, DirectionAxis.Y,
             Turned(entity.Speed, partialTicks) + GetOffset(DirectionAxis.Y, entity.Pos));
         RotationParts.ConveyorWheel.Draw(x, y, z, Direction.UP, DirectionAxis.Y, 0.0f);
+        ChainBoxPainter.Draw(conveyor, x, y, z, partialTicks);
         if (links.Length == 0)
             return;
         foreach (ChainLink link in links)

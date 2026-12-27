@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "D",
+    "B",
+    "A"
+  ],
+  "key": {
+    "A": {
+      "item": "create:andesite_alloy"
+    },
+    "B": {
+      "item": "minecraft:barrel"
+    },
+    "D": {
+      "tag": "c:dyes/lime"
+    }
+  },
+  "result": {
+    "item": "create:lime_postbox"
+  }
+}

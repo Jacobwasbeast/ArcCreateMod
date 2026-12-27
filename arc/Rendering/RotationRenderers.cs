@@ -1,5 +1,6 @@
 using Arc.Api.Client.Rendering;
 using ArcCreate.ChainConveyors;
+using ArcCreate.ChainConveyors.Packages;
 using ArcCreate.Relays;
 using ArcCreate.Rendering.Connected;
 using ArcCreate.Steam;
@@ -30,5 +31,6 @@ internal static class RotationRenderers
         RotationJoinings.Register();
         ChainOutlines.Register();
         ChainControls.Register();
+        ChainBoxMotions.Register();
     }
 }

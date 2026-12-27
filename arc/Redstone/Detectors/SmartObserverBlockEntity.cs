@@ -1,5 +1,6 @@
 using System;
 using ArcCreate.Belts;
+using ArcCreate.ChainConveyors;
 using ArcCreate.Fluids.Pipes;
 using ArcCreate.Packages;
 using ConsolesForever.Blocks;
@@ -44,6 +45,8 @@ public sealed class SmartObserverBlockEntity : DetectorBlockEntity
 
     internal ItemInstance FindPackage()
     {
+        if (Level.GetBlockEntity(Watched) is ChainConveyorBlockEntity conveyor)
+            return conveyor.Boxes.FindLooping(_accepts);
         return FindItems()?.FindFirst(stack => PackageItem.IsPackage(stack) && Filter.Accepts(stack)) ??
                ItemInstance.Empty;
     }
@@ -116,6 +119,8 @@ public sealed class SmartObserverBlockEntity : DetectorBlockEntity
         BlockEntity watched = Level.GetBlockEntity(target);
         if (watched is IItemCarrier carrier)
             return _ticksLeft != ContentTicks && carrier.HasCentred(CentreReach, _accepts);
+        if (watched is ChainConveyorBlockEntity conveyor)
+            return !conveyor.Boxes.FindLooping(_accepts).IsEmpty();
         if (watched is IPipe pipe)
             return SeesFlow(pipe.Flow);
         return SeesItems(target) || SeesFluids(target);

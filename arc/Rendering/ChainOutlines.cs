@@ -1,6 +1,7 @@
 using System;
 using Arc.Api.Client.Rendering;
 using ArcCreate.ChainConveyors;
+using ArcCreate.Contraptions.Geometry;
 using ConsolesForever.Client.Players;
 using ConsolesForever.Client.Renderer.Vertex;
 using ConsolesForever.Core;
@@ -17,6 +18,7 @@ internal static class ChainOutlines
     private const int Solid = 255;
     private const float ThinWidth = 1.0f / 64.0f;
     private const float Width = 1.0f / 16.0f;
+    private const float PointSize = 1.0f / 6.0f;
     private const int Corners = 8;
     private const float CornerAngle = 45.0f;
     private const double WheelRadius = 1.25;
@@ -39,6 +41,9 @@ internal static class ChainOutlines
         ChainHands hands = ChainHands.Of(player);
         if (hands.Aim.Conveyor is { } conveyor && (hands.Selection.Second == null || hands.Aim.Link != null))
             DrawAimed(context, conveyor.Pos, hands.Aim.Link);
+        if (hands.ShowsPoint(player) &&
+            hands.Aim.Conveyor.Boxes.FindPoint(hands.Aim.Position, hands.Aim.Link?.Offset) is { } point)
+            DrawPoint(context, point);
         if (hands.Selection.First is { } first)
             DrawSelection(context, first, hands.Selection);
     }
@@ -50,6 +55,13 @@ internal static class ChainOutlines
             AddWheel(buffer, conveyor, ThinWidth);
         else
             AddLink(buffer, link);
+        Beams.End();
+    }
+
+    private static void DrawPoint(WorldRenderContext context, Vector3d point)
+    {
+        BufferBuilder buffer = Beams.Begin(context, Selected, Solid);
+        Beams.AddPoint(buffer, point, PointSize);
         Beams.End();
     }
 

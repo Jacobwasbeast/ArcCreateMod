@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using ArcCreate.Contraptions.Geometry;
 using ArcCreate.Logistics.Depots;
@@ -77,20 +76,12 @@ internal sealed class StationRenderer : BlockEntityRenderer
         GlStateManager.Rotatef(-rear.ToYRot() - QuarterTurn, 0.0f, 1.0f, 0.0f);
         GlStateManager.Translatef(Nudge, FlagHeight, isFlipped ? FlagFar - Nudge : FlagNear + Nudge);
         GlStateManager.Translatef(-0.5f, -0.5f, -0.5f);
-        GlStateManager.Rotatef(side * (GetProgress(station.Flag, height) * QuarterTurn + RaisedTurn), 1.0f, 0.0f, 0.0f);
+        float turn = station.Flag.GetTurn(partialTicks) * QuarterTurn + RaisedTurn;
+        GlStateManager.Rotatef(side * turn, 1.0f, 0.0f, 0.0f);
         GlStateManager.Translatef(FlagPivot, 0.0f, 0.0f);
         GlStateManager.Rotatef(isFlipped ? 0.0f : HalfTurn, 0.0f, 1.0f, 0.0f);
         GlStateManager.Translatef(-FlagPivot, 0.0f, 0.0f);
         flag.DrawCentred();
-    }
-
-    private static float GetProgress(StationFlag flag, float height)
-    {
-        float progress = MathF.Pow(Math.Min(height * 5.0f, 1.0f), 2.0f);
-        if (!flag.IsRising || progress < 1.0f)
-            return progress;
-        float wiggle = (height - 0.2f) / 0.8f;
-        return progress + MathF.Sin(wiggle * 2.0f * MathF.PI * 4.0f) / 8.0f / Math.Max(1.0f, 8.0f * wiggle);
     }
 
     private static void DrawArea(StationBlockEntity station, float x, float y, float z)

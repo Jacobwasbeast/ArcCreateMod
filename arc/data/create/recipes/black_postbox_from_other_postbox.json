@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "tag": "c:dyes/black"
+    },
+    {
+      "tag": "create:postboxes"
+    }
+  ],
+  "result": {
+    "item": "create:black_postbox"
+  }
+}

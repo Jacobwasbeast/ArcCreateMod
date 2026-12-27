@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using ArcCreate.ChainConveyors.Packages;
 using ArcCreate.Kinetics;
 using ArcCreate.Relays;
 using ConsolesForever.Blocks.BlockEntities;
@@ -24,6 +25,12 @@ public sealed class ChainConveyorBlockEntity : KineticBlockEntity
     private bool _isReversed;
     private bool _checkNeeded = true;
 
+    public ChainConveyorBlockEntity()
+    {
+        Boxes = new ChainBoxes(this);
+    }
+
+    internal ChainBoxes Boxes { get; }
     internal bool KeepsChains { get; set; }
     internal bool IsFull => _offsets.Count >= MostLinks;
     internal float BlocksPerTick => Math.Abs(Speed) / SpeedPerBlock;
@@ -95,6 +102,7 @@ public sealed class ChainConveyorBlockEntity : KineticBlockEntity
 
     internal void BreakAll()
     {
+        Boxes.DropAll();
         foreach (ChainLink link in Links)
         {
             if (!KeepsChains)
@@ -102,6 +110,14 @@ public sealed class ChainConveyorBlockEntity : KineticBlockEntity
             ChainPackets.SendBreak(Level, Pos, link);
             FindOther(link.Offset)?.Remove(BlockPos.Zero - link.Offset);
         }
+    }
+
+    internal void OnBoxesChanged()
+    {
+        if (Level.IsClientSide)
+            return;
+        MarkUnsaved();
+        RequestSync();
     }
 
     internal int CountChains()
@@ -123,8 +139,15 @@ public sealed class ChainConveyorBlockEntity : KineticBlockEntity
         return other is ChainConveyorBlockEntity && IsLinkedTo(other.Pos - Pos) ? 1.0f : 0.0f;
     }
 
+    protected override void TickClient()
+    {
+        Boxes.Tick();
+        ChainBoxMotions.Follow(this);
+    }
+
     protected override void TickServer()
     {
+        Boxes.Tick();
         if (_checkNeeded)
         {
             _checkNeeded = false;
@@ -138,17 +161,19 @@ public sealed class ChainConveyorBlockEntity : KineticBlockEntity
     {
         base.Load(tag);
         LoadLinks(tag);
+        Boxes.Load(tag);
     }
 
-    public override CompoundTag Save(CompoundTag tag) => SaveLinks(base.Save(tag));
+    public override CompoundTag Save(CompoundTag tag) => SaveAll(base.Save(tag), false);
 
     public override void FromClientTag(CompoundTag tag)
     {
         base.FromClientTag(tag);
         LoadLinks(tag);
+        Boxes.Load(tag);
     }
 
-    public override CompoundTag ToClientTag(CompoundTag tag) => SaveLinks(base.ToClientTag(tag));
+    public override CompoundTag ToClientTag(CompoundTag tag) => SaveAll(base.ToClientTag(tag), true);
 
     private void Add(BlockPos offset)
     {
@@ -160,6 +185,7 @@ public sealed class ChainConveyorBlockEntity : KineticBlockEntity
     private void Remove(BlockPos offset)
     {
         DetachNeighbours();
+        Boxes.Drop(offset);
         _offsets.Remove(offset);
         Refresh();
     }
@@ -202,12 +228,13 @@ public sealed class ChainConveyorBlockEntity : KineticBlockEntity
         _links = null;
     }
 
-    private CompoundTag SaveLinks(CompoundTag tag)
+    private CompoundTag SaveAll(CompoundTag tag, bool isForClient)
     {
         var offsets = new ListTag();
         foreach (BlockPos offset in _offsets)
             offsets.Add(NbtUtils.WriteBlockPos(offset));
         tag.Put(LinksTag, offsets);
+        Boxes.Save(tag, isForClient);
         return tag;
     }
 }

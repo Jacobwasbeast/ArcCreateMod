@@ -1,8 +1,12 @@
+using System;
 using Arc.Api.Networking;
 using Arc.Api.Util;
+using ArcCreate.ChainConveyors.Packages;
+using ArcCreate.Packages;
 using ArcCreate.Settings;
 using ConsolesForever.Blocks;
 using ConsolesForever.Core;
+using ConsolesForever.Items;
 using ConsolesForever.Levels;
 using ConsolesForever.Server.Levels;
 using ConsolesForever.Server.Players;
@@ -17,6 +21,8 @@ internal static class ChainPackets
 
     internal static Identifier Link { get; } = new(CreateMod.Id, "chain_link");
     internal static Identifier Ride { get; } = new(CreateMod.Id, "chain_ride");
+    internal static Identifier Hang { get; } = new(CreateMod.Id, "chain_hang");
+    internal static Identifier Take { get; } = new(CreateMod.Id, "chain_take");
     internal static Identifier Break { get; } = new(CreateMod.Id, "chain_break");
 
     internal static void Register()
@@ -30,6 +36,8 @@ internal static class ChainPackets
             if (FindNear(player, pos, 2 * ChainRules.LongestLink) != null)
                 ChainRiders.Hold(player, holds);
         });
+        ListenForBoxes(Hang, HangBox);
+        ListenForBoxes(Take, TakeBox);
     }
 
     internal static PacketByteBuf WriteLink(BlockPos first, BlockPos second, bool connect)
@@ -40,6 +48,12 @@ internal static class ChainPackets
     internal static PacketByteBuf WriteRide(BlockPos pos, bool holds)
     {
         return PacketByteBufs.Create().WriteBlockPos(pos).WriteBoolean(holds);
+    }
+
+    internal static PacketByteBuf WriteBox(BlockPos conveyor, BlockPos? link, float position)
+    {
+        return PacketByteBufs.Create().WriteBlockPos(conveyor).WriteBlockPos(link ?? BlockPos.Zero)
+            .WriteFloat(position);
     }
 
     internal static void SendBreak(Level level, BlockPos conveyor, ChainLink link)
@@ -69,6 +83,41 @@ internal static class ChainPackets
             player.Level.PlaySound(null, new BlockPos(player), SoundType.Chain.BreakSound, SoundSource.Blocks, 1.0f,
                 1.0f, SoundRange);
         }
+    }
+
+    private static void ListenForBoxes(Identifier channel, Action<ServerPlayer, ChainBoxes, BlockPos?, float> handle)
+    {
+        ServerPlayNetworking.RegisterGlobalReceiver(channel, (server, player, handler, buffer, sender) =>
+        {
+            BlockPos pos = buffer.ReadBlockPos();
+            BlockPos link = buffer.ReadBlockPos();
+            float position = buffer.ReadFloat();
+            if (float.IsFinite(position) && SettingRights.MayChange(player) &&
+                FindNear(player, pos, ChainRules.LongestLink + Leeway) is { } conveyor)
+                handle(player, conveyor.Boxes, link == BlockPos.Zero ? null : link, position);
+        });
+    }
+
+    private static void HangBox(ServerPlayer player, ChainBoxes boxes, BlockPos? link, float position)
+    {
+        ItemInstance held = player.GetMainHandItem();
+        if (!PackageItem.IsPackage(held) || !boxes.HasRoomFor(link))
+            return;
+        ItemInstance box = held.Copy();
+        box.SetCount(1);
+        if (boxes.Add(new ChainBox(boxes.Clamp(position, link), box), link) && !player.Abilities.Instabuild)
+            held.Shrink(1);
+    }
+
+    private static void TakeBox(ServerPlayer player, ChainBoxes boxes, BlockPos? link, float position)
+    {
+        ItemInstance box = boxes.Take(link, position);
+        if (box.IsEmpty())
+            return;
+        if (player.GetMainHandItem().IsEmpty())
+            player.SetItemInHand(InteractionHand.MainHand, box);
+        else
+            player.Inventory.PlaceItemBackInInventory(player.Level, box);
     }
 
     private static ChainConveyorBlockEntity FindNear(ServerPlayer player, BlockPos pos, double reach)

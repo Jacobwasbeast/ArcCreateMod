@@ -1,4 +1,17 @@
 {
+  "frogport_catch": {
+    "sounds": [
+      "create:frogport_catch",
+      "create:frogport_catch_1",
+      "create:frogport_catch_2",
+      "create:frogport_catch_3"
+    ]
+  },
+  "frogport_close": {
+    "sounds": [
+      "create:frogport_close"
+    ]
+  },
   "spout": {
     "sounds": [
       "create:spout",

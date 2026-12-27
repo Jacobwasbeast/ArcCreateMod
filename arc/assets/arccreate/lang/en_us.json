@@ -1,4 +1,6 @@
 {
+  "arccreate.port.address": "Address: %1$s",
+  "arccreate.port.no_address": "Address: none",
   "block.create.copper_ore": "Copper Ore",
   "block.create.copper_block": "Block of Copper",
   "item.create.copper_ingot": "Copper Ingot",
@@ -62,6 +64,8 @@
   "tooltip.arccreate.let_go": "Sneak to let go",
   "tooltip.arccreate.take_track": "Take Track",
   "tooltip.arccreate.take_chain": "Take Chain",
+  "tooltip.arccreate.hang_box": "Hang Package",
+  "tooltip.arccreate.take_box": "Take Package",
   "tooltip.arccreate.select": "Select",
   "tooltip.arccreate.connect": "Connect",
   "tooltip.arccreate.stock_add": "Add",

@@ -8,6 +8,7 @@ namespace ArcCreate.Rendering.Packages;
 internal static class PackageParts
 {
     private static readonly Dictionary<PackageItem, SpinningPart> s_boxes = new();
+    private static readonly Dictionary<PackageItem, SpinningPart> s_riggings = new();
 
     internal static SpinningPart PackagerTray { get; } = new("block/packager/tray", Direction.North);
     internal static SpinningPart RepackagerTray { get; } = new("block/repackager/tray", Direction.North);
@@ -17,6 +18,7 @@ internal static class PackageParts
     internal static void Load(ModelLoadingContext context)
     {
         s_boxes.Clear();
+        s_riggings.Clear();
         PackagerTray.Request(context);
         RepackagerTray.Request(context);
         OpenHatch.Request(context);
@@ -27,13 +29,21 @@ internal static class PackageParts
 
     internal static SpinningPart FindBox(PackageItem item) => s_boxes.GetValueOrDefault(item);
 
+    internal static SpinningPart FindRigging(PackageItem item) => s_riggings.GetValueOrDefault(item);
+
     private static void Add(ModelLoadingContext context, IReadOnlyList<PackageItem> items)
     {
         foreach (PackageItem item in items)
         {
-            var part = new SpinningPart("item/" + item.Style.Name, Direction.North);
-            part.Request(context);
-            s_boxes[item] = part;
+            s_boxes[item] = Request(context, "item/" + item.Style.Name);
+            s_riggings[item] = Request(context, item.Style.RiggingModel);
         }
+    }
+
+    private static SpinningPart Request(ModelLoadingContext context, string model)
+    {
+        var part = new SpinningPart(model, Direction.North);
+        part.Request(context);
+        return part;
     }
 }

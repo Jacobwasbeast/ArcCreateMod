@@ -39,6 +39,7 @@ internal static class CreateRotation
     internal static BlockEntityType<ChainDriveBlockEntity> ChainDriveType { get; private set; }
     internal static BlockEntityType<ChainGearshiftBlockEntity> ChainGearshiftType { get; private set; }
     internal static BlockEntityType<ChainConveyorBlockEntity> ChainConveyorType { get; private set; }
+    internal static ChainConveyorBlock ChainConveyor { get; private set; }
 
     internal static BlockEntityType<SpeedControllerBlockEntity> SpeedControllerType { get; private set; }
     internal static BlockEntityType<SpeedometerBlockEntity> SpeedometerType { get; private set; }
@@ -73,9 +74,9 @@ internal static class CreateRotation
             AddKinetic("adjustable_chain_gearshift", new ChainGearshiftBlock(), Stone());
         ChainGearshiftType = AddType("adjustable_chain_gearshift", () => new ChainGearshiftBlockEntity(),
             chainGearshift);
-        ChainConveyorBlock chainConveyor =
+        ChainConveyor =
             AddKinetic("chain_conveyor", new ChainConveyorBlock { StressImpact = ChainConveyorImpact }, Stone());
-        ChainConveyorType = AddType("chain_conveyor", () => new ChainConveyorBlockEntity(), chainConveyor);
+        ChainConveyorType = AddType("chain_conveyor", () => new ChainConveyorBlockEntity(), ChainConveyor);
         RegisterBrackets();
         RegisterGenerators();
         RegisterRegulators();

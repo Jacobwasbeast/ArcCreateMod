@@ -44,6 +44,7 @@ using ArcCreate.Machines;
 using ArcCreate.Materials;
 using ArcCreate.Multiblocks;
 using ArcCreate.Packages;
+using ArcCreate.Packages.Ports;
 using ArcCreate.Processing;
 using ArcCreate.Rails;
 using ArcCreate.Redstone;
@@ -298,6 +299,7 @@ public sealed class CreateMod : IModInitializer
         CreateRedstone.Register();
         CreateEquipment.Register();
         CreatePackages.Register();
+        CreatePorts.Register();
         CreateStock.Register();
         CreateSchematics.Register();
         DroppedItemAir.Register();

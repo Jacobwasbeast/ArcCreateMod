@@ -9,12 +9,13 @@ using Arc.Api.Client.Rendering;
 using Arc.Api.Client.Screen;
 using Arc.Api.Util;
 using ArcCreate.Decoration.Bells;
+using ArcCreate.Equipment.Toolboxes;
 using ArcCreate.Fluids.Liquids;
 using ArcCreate.Fluids.Tanks;
 using ArcCreate.Kinetics;
 using ArcCreate.Notices;
+using ArcCreate.Packages.Ports;
 using ArcCreate.Redstone.Controllers;
-using ArcCreate.Equipment.Toolboxes;
 using ArcCreate.Rendering;
 using ArcCreate.Rendering.Carts;
 using ArcCreate.Rendering.Contraptions;
@@ -26,6 +27,7 @@ using ArcCreate.Rendering.Tracks;
 using ArcCreate.Rendering.Trains;
 using ArcCreate.Screens;
 using ArcCreate.Screens.Gauges;
+using ArcCreate.Screens.Packages;
 using ArcCreate.Screens.Schedules;
 using ArcCreate.Screens.Stock;
 using ArcCreate.Screens.Trains;
@@ -56,6 +58,8 @@ public sealed class CreateClient : IClientModInitializer
             (handler, inventory, title) => new ControllerScreen(handler, inventory, title));
         ScreenRegistry.Register(CreateToolboxes.MenuType,
             (handler, inventory, title) => new ToolboxScreen(handler, inventory, title));
+        ScreenRegistry.Register(CreatePorts.MenuType,
+            (handler, inventory, title) => new PortScreen(handler, inventory, title));
         LinkModels(CreateRegistry.Items);
         LinkModels(CreateRegistry.BuildingItems);
         LinkModels(CreateRegistry.UnlistedItems);
