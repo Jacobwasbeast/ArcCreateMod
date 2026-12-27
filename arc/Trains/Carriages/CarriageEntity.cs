@@ -7,11 +7,13 @@ using ArcCreate.Contraptions.Geometry;
 using ArcCreate.Trains.Driving;
 using ArcCreate.Trains.Graph;
 using ArcCreate.Trains.Running;
+using ConsolesForever.Blocks.Building;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
 using ConsolesForever.Entities;
 using ConsolesForever.Entities.Decoration;
 using ConsolesForever.Entities.Players;
+using ConsolesForever.Items;
 using ConsolesForever.Levels;
 using ConsolesForever.Nbt;
 using ConsolesForever.Server.Levels;
@@ -137,6 +139,15 @@ public sealed class CarriageEntity : OrientedContraptionEntity
         for (int i = 0; i < riders.Count; i++)
             if (riders[i].LockRef() is Player player && !TrainDrivers.IsDriving(player))
                 TrainAdvancements.Crash.AwardTo(player);
+    }
+
+    internal override void ShareSwitch(ItemInstance filter, bool isOn)
+    {
+        if (Carriage == null || filter.GetItem() is not BlockItem item || item.Block is not DoorBlock)
+            return;
+        foreach (Carriage carriage in Carriage.Train.Carriages)
+            if (carriage != Carriage)
+                carriage.Body?.Contraption.Switches.Follow(filter, isOn);
     }
 
     internal int CountPlayers()

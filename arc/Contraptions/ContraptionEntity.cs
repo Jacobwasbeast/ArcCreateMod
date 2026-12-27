@@ -11,6 +11,7 @@ using ConsolesForever.Entities.Damage;
 using ConsolesForever.Entities.Decoration;
 using ConsolesForever.Entities.Players;
 using ConsolesForever.Entities.Projectiles;
+using ConsolesForever.Items;
 using ConsolesForever.Levels;
 using ConsolesForever.Nbt;
 
@@ -86,6 +87,10 @@ public abstract class ContraptionEntity : Entity
     internal virtual MovedInteraction FindInteraction(MovedBlock block, Player player)
     {
         return MovedInteraction.Of(block.State);
+    }
+
+    internal virtual void ShareSwitch(ItemInstance filter, bool isOn)
+    {
     }
 
     internal void MarkTouching(Entity entity) => _touching[entity] = 0;

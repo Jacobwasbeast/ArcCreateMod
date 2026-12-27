@@ -57,6 +57,16 @@ internal sealed class SwitchedActors
         return turnsOn;
     }
 
+    internal void Follow(ItemInstance filter, bool isOn)
+    {
+        if (isOn)
+            Remove(filter);
+        else
+            Add(filter);
+        Apply();
+        ContraptionPackets.SendSwitches(_contraption.Entity);
+    }
+
     internal void Save(CompoundTag tag)
     {
         if (!_isKnown)

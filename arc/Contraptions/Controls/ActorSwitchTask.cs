@@ -30,6 +30,7 @@ internal sealed class ActorSwitchTask : ControlsTask
 
         ItemInstance filter = ControlsActor.GetFilter(context);
         bool isOn = context.Contraption.Switches.Toggle(filter);
+        context.Contraption.Entity.ShareSwitch(filter, isOn);
         ControlsStatus.Report(player, context.Position.GetValueOrDefault().ToBlockPos(), filter, isOn);
     }
 
