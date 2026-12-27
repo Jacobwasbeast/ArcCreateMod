@@ -31,7 +31,7 @@ internal static class InteractionPackets
         if (player.IsSpectator() || !player.IsAlive() ||
             player.Level.GetEntity(id) is not ContraptionEntity { Contraption: not null, Removed: false } entity ||
             !entity.Contraption.Blocks.TryGetValue(local, out MovedBlock block) ||
-            MovedInteraction.Of(block.State) is not { } interaction ||
+            entity.FindInteraction(block, player) is not { } interaction ||
             PlayerPermissions.IsAllowedToUse(player, block.State.GetBlock()) == 0)
             return;
         Vector3d centre = entity.ToWorld(Vector3d.CentreOf(local), 1.0f);

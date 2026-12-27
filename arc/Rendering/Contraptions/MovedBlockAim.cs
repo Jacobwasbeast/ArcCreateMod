@@ -3,8 +3,10 @@ using Arc.Api.Client.Networking;
 using ArcCreate.Contraptions;
 using ArcCreate.Contraptions.Geometry;
 using ArcCreate.Contraptions.Interactions;
+using ArcCreate.Contraptions.Mounted;
 using ConsolesForever.Client.Players;
 using ConsolesForever.Core;
+using ConsolesForever.Entities.Vehicles;
 
 namespace ArcCreate.Rendering.Contraptions;
 
@@ -22,7 +24,7 @@ internal static class MovedBlockAim
     {
         if (player.IsSpectator() || !Find(player, out ContraptionEntity entity, out MovedBlock block))
             return false;
-        if (MovedInteraction.Of(block.State) is not { } interaction ||
+        if (entity.FindInteraction(block, player) is not { } interaction ||
             !interaction.Use(entity, block, player, InteractionHand.MainHand))
             return true;
         ClientPlayNetworking.Send(player.PacketListener, InteractionPackets.Use,
@@ -33,10 +35,17 @@ internal static class MovedBlockAim
 
     private static void ShowPrompt(ButtonPrompts prompts)
     {
-        if (prompts.GetPlayer() is not LocalPlayer player ||
-            !Find(player, out ContraptionEntity entity, out MovedBlock block))
+        if (prompts.GetPlayer() is not LocalPlayer player)
             return;
-        if (MovedInteraction.Of(block.State) is { } interaction)
+        if (!Find(player, out ContraptionEntity entity, out MovedBlock block))
+        {
+            if (player.Minecraft.HitResult is { Type: HitResultType.Entity, Entity: Minecart cart } &&
+                CartPickup.Find(cart, player) is { } pickup)
+                prompts.SetUse(pickup.GetPrompt(null, null, player));
+            return;
+        }
+
+        if (entity.FindInteraction(block, player) is { } interaction)
             prompts.SetUse(interaction.GetPrompt(entity, block, player));
         else
             prompts.ClearUse();

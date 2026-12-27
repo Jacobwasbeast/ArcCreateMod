@@ -3,6 +3,7 @@ using ArcCreate.Kinetics;
 using Arc.Api.Tags;
 using Arc.Api.Util;
 using ConsolesForever.Blocks;
+using ConsolesForever.Blocks.Decoration;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
 using ConsolesForever.Levels;
@@ -49,6 +50,8 @@ public class BlockMovement
             return false;
         return block is BaseEntityBlock || block.GetPistonPushReaction(state) != PistonPushReaction.Block;
     }
+
+    public virtual bool AllowsPickup(BlockState state) => state.GetBlock() is not MobSpawnerBlock;
 
     public virtual bool IsBrittle(BlockState state) => s_brittle.Contains(state.GetBlock());
 

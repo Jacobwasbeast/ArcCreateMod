@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using ArcCreate.Contraptions.Actors;
 using ArcCreate.Contraptions.Geometry;
+using ArcCreate.Contraptions.Interactions;
 using ArcCreate.Contraptions.Networking;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
@@ -75,6 +76,11 @@ public abstract class ContraptionEntity : Entity
     internal virtual Vector3d GetMotionAt(Vector3d world)
     {
         return ToWorld(ToLocal(world, 0.0f, true), 1.0f, true) - world + Moved;
+    }
+
+    internal virtual MovedInteraction FindInteraction(MovedBlock block, Player player)
+    {
+        return MovedInteraction.Of(block.State);
     }
 
     internal void MarkTouching(Entity entity) => _touching[entity] = 0;

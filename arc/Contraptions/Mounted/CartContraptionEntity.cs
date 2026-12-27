@@ -3,8 +3,10 @@ using System.Collections.Generic;
 using ArcCreate.Carts;
 using ArcCreate.Carts.Couplings;
 using ArcCreate.Contraptions.Geometry;
+using ArcCreate.Contraptions.Interactions;
 using ConsolesForever.Core;
 using ConsolesForever.Entities;
+using ConsolesForever.Entities.Players;
 using ConsolesForever.Entities.Vehicles;
 using ConsolesForever.Levels;
 using ConsolesForever.Menus.Containers;
@@ -47,6 +49,7 @@ public sealed class CartContraptionEntity : ContraptionEntity
     internal override Vector3d Anchor => base.Anchor - s_anchorOffset;
     internal override Vector3d PreviousAnchor => base.PreviousAnchor - s_anchorOffset;
     internal override float StalledAngle => _yaw;
+    internal Direction Facing => _facing;
     internal string FarCartId { get; private set; }
     internal float InitialYaw => _facing.ToYRot();
 
@@ -102,6 +105,11 @@ public sealed class CartContraptionEntity : ContraptionEntity
     {
         return world.Rotate(-GetTurn(partialTicks), DirectionAxis.Y)
             .Rotate(-GetPitch(partialTicks), DirectionAxis.Z).Rotate(-InitialYaw, DirectionAxis.Y);
+    }
+
+    internal override MovedInteraction FindInteraction(MovedBlock block, Player player)
+    {
+        return base.FindInteraction(block, player) ?? CartPickup.Find(this, player);
     }
 
     internal override void FollowServer(Vector3d position, float angle) => _yaw = angle;
