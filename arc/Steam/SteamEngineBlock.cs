@@ -57,8 +57,10 @@ public sealed class SteamEngineBlock : BaseEntityBlock, IWrenchable, IBoilerPart
     internal static bool CanTurn(BlockState engine, BlockState shaft)
     {
         return shaft.GetBlock() is ShaftBlock { Cog: CogSize.None } or PoweredShaftBlock &&
-               ((KineticBlock)shaft.GetBlock()).GetRotationAxis(shaft) != GetUp(engine).Axis;
+               CanTurn(engine, ((KineticBlock)shaft.GetBlock()).GetRotationAxis(shaft));
     }
+
+    internal static bool CanTurn(BlockState engine, DirectionAxis shaft) => shaft != GetUp(engine).Axis;
 
     public Direction GetTankSide(BlockState state) => GetUp(state).GetOpposite();
 

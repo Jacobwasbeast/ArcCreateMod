@@ -40,7 +40,7 @@ public sealed class PoweredShaftBlock : AxisKineticBlock
 
     public override void Tick(Level level, BlockPos pos, BlockState state, Random random)
     {
-        if (!HasEngine(level, pos, state))
+        if (!IsPowered(level, pos, state.GetValue(Axis)))
             level.SetBlock(pos, CreateMod.Shaft.GetState(state.GetValue(Axis)), UpdateAll, false);
     }
 
@@ -51,14 +51,14 @@ public sealed class PoweredShaftBlock : AxisKineticBlock
         return new ItemInstance(CreateMod.Shaft);
     }
 
-    private static bool HasEngine(Level level, BlockPos pos, BlockState state)
+    internal static bool IsPowered(Level level, BlockPos pos, DirectionAxis axis)
     {
         foreach (Direction side in Direction.Values)
         {
             BlockPos enginePos = pos.Relative(side, SteamEngineBlock.ShaftDistance);
             BlockState engine = level.GetBlockState(enginePos);
             if (engine.GetBlock() is SteamEngineBlock && SteamEngineBlock.GetShaftPos(engine, enginePos) == pos &&
-                SteamEngineBlock.CanTurn(engine, state))
+                SteamEngineBlock.CanTurn(engine, axis))
                 return true;
         }
 

@@ -48,6 +48,8 @@ public sealed class CogwheelBlock : ShaftBlock
         return DefaultBlockState.SetValue(Axis, ChooseAxis(level, pos, direction, placer.IsSneaking()));
     }
 
+    internal override BlockState GetPlaced(Level level, BlockPos pos, DirectionAxis axis) => GetState(axis);
+
     public override bool CanStand(Level level, BlockPos pos, BlockState state)
     {
         return Fits(level, pos, state.GetValue(Axis), Cog);

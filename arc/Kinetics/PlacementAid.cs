@@ -18,10 +18,15 @@ internal static class PlacementAid
         return level.GetBlockState(pos).GetBlock().MayReplaceWithPlace(level, pos);
     }
 
+    internal static bool MayPlace(Player player, Level level, BlockPos pos, BlockState state)
+    {
+        return SettingRights.MayChange(player) && IsFree(level, pos) &&
+               level.MayPlace(state.GetBlock(), pos, false, Direction.UP, null);
+    }
+
     internal static bool Place(Player player, Level level, InteractionHand hand, BlockPos pos, BlockState state)
     {
-        if (!SettingRights.MayChange(player) || !IsFree(level, pos) ||
-            !level.MayPlace(state.GetBlock(), pos, false, Direction.UP, null))
+        if (!MayPlace(player, level, pos, state))
             return false;
         if (level.IsClientSide)
             return true;

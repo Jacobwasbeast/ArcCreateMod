@@ -1,9 +1,11 @@
 using ArcCreate.Brackets;
 using ArcCreate.Kinetics;
+using ArcCreate.Steam;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
+using ConsolesForever.Entities;
 using ConsolesForever.Entities.Players;
 using ConsolesForever.Levels;
 
@@ -32,6 +34,21 @@ public class ShaftBlock : AxisKineticBlock, IBracketable
     DirectionAxis IBracketable.FindBracketAxis(BlockState state) => state.GetValue(Axis);
 
     internal BlockState GetState(DirectionAxis axis) => DefaultBlockState.SetValue(Axis, axis);
+
+    internal virtual BlockState GetPlaced(Level level, BlockPos pos, DirectionAxis axis)
+    {
+        return PoweredShaftBlock.IsPowered(level, pos, axis)
+            ? CreateSteam.PoweredShaft.GetState(axis)
+            : GetState(axis);
+    }
+
+    public override BlockState GetStateForPlacement(Level level, BlockPos pos, Direction direction, float hitX,
+        float hitY, float hitZ, int auxValue, LivingEntity placer)
+    {
+        BlockState state =
+            base.GetStateForPlacement(level, pos, direction, hitX, hitY, hitZ, auxValue, placer);
+        return GetPlaced(level, pos, state.GetValue(Axis));
+    }
 
     public override bool HasShaftTowards(BlockState state, Direction face) => face.Axis == state.GetValue(Axis);
 

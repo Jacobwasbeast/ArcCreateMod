@@ -38,6 +38,7 @@ using ArcCreate.Materials;
 using ArcCreate.Multiblocks;
 using ArcCreate.Processing;
 using ArcCreate.Relays;
+using ArcCreate.Relays.Placing;
 using ArcCreate.Steam;
 using ArcCreate.Relays.Encased;
 using ArcCreate.Sandpaper;
@@ -128,11 +129,14 @@ public sealed class CreateMod : IModInitializer
     {
         CreateMaterials.Register();
         Shaft = AddBlock("shaft", SoundType.Stone, new ShaftBlock());
-        AddItem("shaft", new PoleItem(Shaft, Shaft.GetRotationAxis));
+        AddItem("shaft", new GuidedItem(Shaft,
+            (level, pos, hit) => ShaftPlacement.Find(level, pos, hit, Shaft)));
         Cogwheel = AddBlock("cogwheel", SoundType.Wood, new CogwheelBlock(CogSize.Small));
-        AddItem("cogwheel", new KineticItem(Cogwheel));
+        AddItem("cogwheel", new GuidedItem(Cogwheel,
+            (level, pos, hit) => CogwheelPlacement.Find(level, pos, hit, Cogwheel)));
         LargeCogwheel = AddBlock("large_cogwheel", SoundType.Wood, new CogwheelBlock(CogSize.Large));
-        AddItem("large_cogwheel", new KineticItem(LargeCogwheel));
+        AddItem("large_cogwheel", new GuidedItem(LargeCogwheel,
+            (level, pos, hit) => CogwheelPlacement.Find(level, pos, hit, LargeCogwheel)));
         Gearbox = AddBlock("gearbox", SoundType.Wood, new GearboxBlock());
         AddItem("gearbox", new KineticItem(Gearbox));
         VerticalGearbox = AddItem("vertical_gearbox", new VerticalGearboxItem(Gearbox));
