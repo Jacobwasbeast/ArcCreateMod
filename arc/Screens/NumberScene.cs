@@ -27,11 +27,11 @@ internal sealed class NumberScene : PanelScene
             List.AddButton(DirectionRow, DirectionLabel);
     }
 
+    protected override string Title => L10N.GetString(_request.Range.NameKey);
+
     private string SizeLabel => _request.Range.Options is { } options
         ? L10N.GetString(options[_size].NameKey)
         : _size + " " + L10N.GetString(_request.Range.UnitKey);
-    protected override string Title => L10N.GetString(_request.Range.NameKey);
-
 
     private string DirectionLabel =>
         L10N.GetString(_isNegative ? "create.generic.clockwise" : "create.generic.counter_clockwise");
