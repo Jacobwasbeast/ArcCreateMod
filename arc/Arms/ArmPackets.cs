@@ -1,5 +1,6 @@
 using Arc.Api.Networking;
 using Arc.Api.Util;
+using ArcCreate.Settings;
 using ConsolesForever.Core;
 using ConsolesForever.Nbt;
 using ConsolesForever.Server.Players;
@@ -35,7 +36,7 @@ internal static class ArmPackets
 
     private static void Receive(ServerPlayer player, BlockPos pos, CompoundTag tag)
     {
-        if (tag == null || player.IsSpectator() ||
+        if (tag == null || !SettingRights.MayChange(player) ||
             player.DistanceToSqr(pos.X + 0.5, pos.Y + 0.5, pos.Z + 0.5) > FarthestPlayer * FarthestPlayer ||
             !player.Level.HasChunkAt(pos) || player.Level.GetBlockEntity(pos) is not ArmBlockEntity arm ||
             arm.Points.IsAssigned)

@@ -23,6 +23,7 @@ internal sealed class MovedDeployer
         _filter.Load(block.Data);
         _inventory.Load(block.Data.GetCompound(DeployerBlockEntity.InventoryTag));
         Hand.Held = _inventory.Held;
+        _inventory.Held = ItemInstance.Empty;
         Hand.Owner = block.Data.GetString(DeployerBlockEntity.OwnerTag);
         if (Blueprint.Read(_filter.Item) is { IsDeployed: true } blueprint)
             Printer = new MovedPrinter(blueprint);
@@ -67,8 +68,7 @@ internal sealed class MovedDeployer
             if (stack.IsEmpty())
                 continue;
             _inventory.SetItem(slot, ItemInstance.Empty);
-            if (stack != Hand.Held)
-                ActorItems.Collect(context, stack);
+            ActorItems.Collect(context, stack);
         }
 
         if (Hand.Held.IsEmpty() || _filter.Accepts(Hand.Held))
@@ -82,5 +82,6 @@ internal sealed class MovedDeployer
     {
         _inventory.Held = Hand.Held;
         _block.Data.Put(DeployerBlockEntity.InventoryTag, _inventory.Save());
+        _inventory.Held = ItemInstance.Empty;
     }
 }
