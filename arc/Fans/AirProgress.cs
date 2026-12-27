@@ -1,10 +1,5 @@
-using System.Collections.Generic;
-using Arc.Api.Attachments;
-using Arc.Api.Util;
 using ArcCreate.Fans.Treatments;
-using ConsolesForever.Entities;
 using ConsolesForever.Items;
-using ConsolesForever.Levels;
 using ConsolesForever.Nbt;
 
 namespace ArcCreate.Fans;
@@ -17,8 +12,6 @@ internal sealed class AirProgress
     private const int ItemsPerStage = 16;
     private const int Done = -1;
 
-    private static AttachmentType<AirProgress> s_type;
-
     private readonly AirTreatment _treatment;
     private int _time;
 
@@ -28,63 +21,30 @@ internal sealed class AirProgress
         _time = time;
     }
 
-    internal static void Register()
+    internal static AirProgress Start(AirTreatment treatment, ItemInstance stack)
     {
-        s_type = AttachmentRegistry.Create<AirProgress>(new Identifier(CreateMod.Id, "processing"))
-            .Persistent((tag, progress) => progress.Save(tag), Load).Register();
+        return new AirProgress(treatment,
+            treatment.Accepts(stack) ? TicksPerStage * ((stack.GetCount() - 1) / ItemsPerStage + 1) : Done);
     }
 
-    internal static void Advance(Level level, ItemEntity dropped, AirTreatment treatment)
-    {
-        AttachmentHolder attachments = dropped.Attachments();
-        AirProgress progress = attachments.Get(s_type);
-        if (progress == null || progress._treatment != treatment)
-        {
-            ItemInstance stack = dropped.GetItem();
-            int time = treatment.Accepts(stack)
-                ? TicksPerStage * ((stack.GetCount() - 1) / ItemsPerStage + 1)
-                : Done;
-            progress = new AirProgress(treatment, time);
-            attachments.Set(s_type, progress);
-        }
+    internal static AirProgress Finished(AirTreatment treatment) => new(treatment, Done);
 
-        if (progress._time == Done || progress._time-- > 0)
-            return;
-        progress._time = Done;
-        Finish(level, dropped, treatment);
+    internal static AirProgress Load(CompoundTag tag)
+    {
+        return new AirProgress(AirTreatments.Find(tag.GetString(TypeTag)), tag.GetInt(TimeTag));
     }
 
-    private static void Finish(Level level, ItemEntity dropped, AirTreatment treatment)
-    {
-        var results = new List<ItemInstance>();
-        treatment.Treat(level, dropped.GetItem(), results);
-        if (results.Count == 0)
-        {
-            dropped.Remove();
-            return;
-        }
+    internal bool IsFrom(AirTreatment treatment) => _treatment == treatment;
 
-        dropped.SetItem(results[0]);
-        for (int i = 1; i < results.Count; i++)
-        {
-            var extra = new ItemEntity(level, dropped.X, dropped.Y, dropped.Z, results[i])
-            {
-                Xd = dropped.Xd,
-                Yd = dropped.Yd,
-                Zd = dropped.Zd
-            };
-            extra.Attachments().Set(s_type, new AirProgress(treatment, Done));
-            level.AddEntity(extra);
-        }
+    internal bool Advance()
+    {
+        if (_time == Done || _time-- > 0)
+            return false;
+        _time = Done;
+        return true;
     }
 
-    private static AirProgress Load(CompoundTag tag)
-    {
-        AirTreatment treatment = AirTreatments.Find(tag.GetString(TypeTag));
-        return new AirProgress(treatment, tag.GetInt(TimeTag));
-    }
-
-    private void Save(CompoundTag tag)
+    internal void Save(CompoundTag tag)
     {
         tag.PutString(TypeTag, _treatment?.Name ?? "");
         tag.PutInt(TimeTag, _time);

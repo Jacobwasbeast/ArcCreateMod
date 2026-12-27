@@ -2,7 +2,7 @@
 
 An unofficial port of Create to ArcLoader, built from this fork. It is not made or supported by the Create team.
 
-So far it has shafts, cogwheels, gearboxes, the hand crank, the water wheel, the creative motor, andesite
+So far it has shafts, cogwheels, gearboxes, belts, the hand crank, the water wheel, the creative motor, andesite
 casing, the millstone, the mechanical press, the mechanical mixer, the basin and the encased fan. Recipes that need
 fluids or heat are not in yet.
 

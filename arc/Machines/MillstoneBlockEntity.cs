@@ -1,4 +1,5 @@
 using System;
+using ArcCreate.Belts;
 using ArcCreate.Kinetics;
 using ArcCreate.Processing;
 using ConsolesForever.Blocks.BlockEntities;
@@ -9,7 +10,7 @@ using ConsolesForever.Util;
 
 namespace ArcCreate.Machines;
 
-public sealed class MillstoneBlockEntity : KineticBlockEntity, IMachine
+public sealed class MillstoneBlockEntity : KineticBlockEntity, IMachine, IBeltTarget
 {
     private const string TimerTag = "Timer";
     private const string InventoryTag = "Inventory";
@@ -43,6 +44,10 @@ public sealed class MillstoneBlockEntity : KineticBlockEntity, IMachine
         Clone(copy);
         return copy;
     }
+
+    public bool CanReceive(Direction movement) => true;
+
+    public void Receive(BeltItem item, Direction movement) => Inventory.Insert(item.Stack);
 
     protected override void TickClient()
     {

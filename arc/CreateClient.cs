@@ -28,6 +28,7 @@ public sealed class CreateClient : IClientModInitializer
         renderers.Register(CreateMod.MixerType, dispatcher => new MixerRenderer());
         renderers.Register(CreateMod.BasinType, dispatcher => new BasinRenderer());
         renderers.Register(CreateMod.FanType, dispatcher => new FanRenderer());
+        renderers.Register(CreateMod.BeltType, dispatcher => new BeltRenderer());
         ParticleFactoryRegistry.Instance.Register(CreateMod.AirFlow, sprites => new AirFlowProvider(sprites));
     }
 }

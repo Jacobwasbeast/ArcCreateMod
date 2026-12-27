@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Arc.Api.BlockEntities;
 using Arc.Api.Util;
 using ConsolesForever.Blocks.BlockEntities;
@@ -62,6 +63,14 @@ public abstract class KineticBlockEntity : BlockEntity, IBlockEntityClientSerial
     internal BlockState GetState() => Level.GetBlockState(Pos);
 
     internal virtual float GetShaftRatio(Direction side) => 1.0f;
+
+    internal virtual bool IsLinkedTo(KineticBlockEntity other) => false;
+
+    internal virtual void AddFarNeighbours(List<BlockPos> neighbours)
+    {
+    }
+
+    internal void ScheduleConnect() => _connectNeeded = true;
 
     public override void Tick()
     {

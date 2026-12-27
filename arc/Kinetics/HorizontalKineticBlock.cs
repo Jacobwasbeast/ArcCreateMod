@@ -11,12 +11,12 @@ public abstract class HorizontalKineticBlock : KineticBlock
     protected HorizontalKineticBlock(Material material) : base(material)
     {
         DerivedInit();
-        RegisterDefaultState(StateDefinition.Any().SetValue(Facing, Direction.North));
+        RegisterDefaultState(StateDefinition.Any().SetValue(FacingProperty, Direction.North));
     }
 
-    private static DirectionProperty Facing => HorizontalDirectionalBlock.FacingProperty;
+    internal static DirectionProperty FacingProperty => HorizontalDirectionalBlock.FacingProperty;
 
-    internal static Direction FacingOf(BlockState state) => state.GetValue(Facing);
+    internal static Direction FacingOf(BlockState state) => state.GetValue(FacingProperty);
 
     public override DirectionAxis GetRotationAxis(BlockState state) => FacingOf(state).Axis;
 
@@ -26,28 +26,28 @@ public abstract class HorizontalKineticBlock : KineticBlock
         float hitY, float hitZ, int auxValue, LivingEntity placer)
     {
         Direction shaft = FindShaft(level, pos, false);
-        return DefaultBlockState.SetValue(Facing, shaft ?? placer.GetDirection().GetOpposite());
+        return DefaultBlockState.SetValue(FacingProperty, shaft ?? placer.GetDirection().GetOpposite());
     }
 
     public override BlockState Rotate(BlockState state, Rotation rotation)
     {
-        return state.SetValue(Facing, rotation.Rotate(FacingOf(state)));
+        return state.SetValue(FacingProperty, rotation.Rotate(FacingOf(state)));
     }
 
     public override BlockState Mirror(BlockState state, Mirror mirror)
     {
-        return state.SetValue(Facing, mirror.Apply(FacingOf(state)));
+        return state.SetValue(FacingProperty, mirror.Apply(FacingOf(state)));
     }
 
     public override BlockState GetBlockState(int data)
     {
-        return DefaultBlockState.SetValue(Facing, Direction.From2DDataValue(data));
+        return DefaultBlockState.SetValue(FacingProperty, Direction.From2DDataValue(data));
     }
 
     public override int ConvertBlockStateToLegacyData(BlockState state) => FacingOf(state).Data2D;
 
     public override BlockStateDefinition CreateBlockStateDefinition()
     {
-        return new BlockStateDefinition(this, new Property[] { Facing }, 1);
+        return new BlockStateDefinition(this, new Property[] { FacingProperty }, 1);
     }
 }

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using ArcCreate.Belts;
 using ArcCreate.Kinetics;
 using ArcCreate.Processing;
 using ConsolesForever.Blocks.BlockEntities;
@@ -11,12 +12,12 @@ using ConsolesForever.Sounds;
 
 namespace ArcCreate.Machines;
 
-public sealed class PressBlockEntity : BasinMachineBlockEntity
+public sealed class PressBlockEntity : BasinMachineBlockEntity, IBeltProcessor
 {
     private const string RunningTag = "Running";
     private const string TicksTag = "Ticks";
     private const string PressedTag = "Pressed";
-    private const string OnBasinTag = "OnBasin";
+    private const string ModeTag = "Mode";
     private const int Cycle = 240;
     private const int Bottom = Cycle / 2;
     private const int RiseStart = Cycle * 2 / 3;
@@ -29,8 +30,6 @@ public sealed class PressBlockEntity : BasinMachineBlockEntity
     private const int BasinCrumbs = 20;
     private const float BasinCrumbReach = 0.175f;
     private const float BasinCrumbLift = 0.25f;
-    private const double BasinDepth = 1.5;
-    private const float BasinReach = 22.0f / 16.0f;
     private const float ResultReach = 0.05f;
     private const float ClangVolume = 0.0625f;
     private const float RattleVolume = 0.25f;
@@ -39,7 +38,7 @@ public sealed class PressBlockEntity : BasinMachineBlockEntity
     private const float SoundRange = 16.0f;
 
     private bool _running;
-    private bool _onBasin;
+    private PressMode _mode = PressMode.Ground;
     private int _ticks;
     private int _lastTicks;
     private int _untilScan = ScanInterval;
@@ -65,11 +64,39 @@ public sealed class PressBlockEntity : BasinMachineBlockEntity
     {
         if (!_running)
             return 0.0f;
-        float reach = _onBasin ? BasinReach : 1.0f;
+        float reach = _mode.Reach;
         float ticks = _lastTicks + (Math.Abs(_ticks) - _lastTicks) * partialTicks;
         if (Math.Abs(_ticks) < RiseStart)
             return Math.Clamp(MathF.Pow(ticks / Bottom, 3.0f), 0.0f, 1.0f) * reach;
         return Math.Clamp((Cycle - ticks) / Cycle * 3.0f, 0.0f, 1.0f) * reach;
+    }
+
+    public bool Catch(ItemInstance stack)
+    {
+        if (Speed == 0.0f)
+            return false;
+        if (_running)
+            return true;
+        if (ProcessingRecipes.Pressing.Find(stack) == null)
+            return false;
+        Start(PressMode.Belt);
+        return true;
+    }
+
+    public bool Hold(ItemInstance stack, List<ItemInstance> results)
+    {
+        if (Speed == 0.0f || !_running)
+            return false;
+        if (_ticks != Bottom)
+            return true;
+        ProcessingRecipe recipe = ProcessingRecipes.Pressing.Find(stack);
+        if (recipe == null)
+            return false;
+        _pressed.Add(stack.Copy());
+        recipe.Apply(1, Level.Random, results);
+        stack.Shrink(1);
+        RequestSync();
+        return true;
     }
 
     protected override void TickClient()
@@ -86,7 +113,7 @@ public sealed class PressBlockEntity : BasinMachineBlockEntity
             _ticks = -Bottom;
     }
 
-    protected override void StartBasin() => Start(true);
+    protected override void StartBasin() => Start(PressMode.Basin);
 
     protected override void StopBasin() => Stop();
 
@@ -107,10 +134,10 @@ public sealed class PressBlockEntity : BasinMachineBlockEntity
             Advance();
     }
 
-    private void Start(bool onBasin)
+    private void Start(PressMode mode)
     {
         _running = true;
-        _onBasin = onBasin;
+        _mode = mode;
         _ticks = 0;
         _lastTicks = 0;
         _pressed.Clear();
@@ -130,9 +157,9 @@ public sealed class PressBlockEntity : BasinMachineBlockEntity
 
     private void Finish()
     {
-        if (_onBasin && CanWork && CanRepeat())
+        if (_mode == PressMode.Basin && CanWork && CanRepeat())
         {
-            Start(true);
+            Start(PressMode.Basin);
             return;
         }
 
@@ -153,8 +180,8 @@ public sealed class PressBlockEntity : BasinMachineBlockEntity
     private void Scan()
     {
         _untilScan = ScanInterval;
-        if (Basin == null && FindItem(ScanInset) != null)
-            Start(false);
+        if (Basin == null && Level.GetBlockEntity(Pos.Below(2)) is not BeltBlockEntity && FindItem(ScanInset) != null)
+            Start(PressMode.Ground);
     }
 
     private ItemEntity FindItem(double inset)
@@ -174,9 +201,9 @@ public sealed class PressBlockEntity : BasinMachineBlockEntity
     {
         PlaySounds();
         RequestSync();
-        if (_onBasin)
+        if (_mode == PressMode.Basin)
             PressBasin();
-        else
+        else if (_mode == PressMode.Ground)
             PressItem();
     }
 
@@ -231,10 +258,11 @@ public sealed class PressBlockEntity : BasinMachineBlockEntity
 
     private void ThrowCrumbs(ItemInstance stack)
     {
-        float reach = _onBasin ? BasinCrumbReach : CrumbReach;
-        float lift = _onBasin ? BasinCrumbLift : CrumbReach;
-        var from = new Vec3(Pos.X + 0.5, Pos.Y - (_onBasin ? BasinDepth : 1.0), Pos.Z + 0.5);
-        for (int i = 0; i < (_onBasin ? BasinCrumbs : Crumbs); i++)
+        bool compacting = _mode == PressMode.Basin;
+        float reach = compacting ? BasinCrumbReach : CrumbReach;
+        float lift = compacting ? BasinCrumbLift : CrumbReach;
+        var from = new Vec3(Pos.X + 0.5, Pos.Y - _mode.CrumbDepth, Pos.Z + 0.5);
+        for (int i = 0; i < (compacting ? BasinCrumbs : Crumbs); i++)
             ItemCrumbs.Throw(Level, stack, from, new Vec3(ItemCrumbs.Scatter(Level, reach), lift,
                 ItemCrumbs.Scatter(Level, reach)));
     }
@@ -280,7 +308,7 @@ public sealed class PressBlockEntity : BasinMachineBlockEntity
     private void ReadProgress(CompoundTag tag)
     {
         _running = tag.GetBoolean(RunningTag);
-        _onBasin = tag.GetBoolean(OnBasinTag);
+        _mode = PressMode.ById(tag.GetInt(ModeTag));
         _ticks = tag.GetInt(TicksTag);
         _lastTicks = _ticks;
     }
@@ -288,7 +316,7 @@ public sealed class PressBlockEntity : BasinMachineBlockEntity
     private void WriteProgress(CompoundTag tag)
     {
         tag.PutBoolean(RunningTag, _running);
-        tag.PutBoolean(OnBasinTag, _onBasin);
+        tag.PutInt(ModeTag, _mode.Id);
         tag.PutInt(TicksTag, _ticks);
     }
 }

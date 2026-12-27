@@ -17,7 +17,7 @@ internal sealed class BasinRenderer : BlockEntityRenderer
     private const float Yaw = 35.0f;
     private const float Tilt = 65.0f;
     private const int PerCopy = 8;
-    private const float Jitter = 1.0f / 16.0f;
+    private const float Spread = 1.0f / 16.0f;
     private const float ItemScale = 0.5f;
 
     public override void Render(BlockEntity blockEntity, double x, double y, double z, float a, int breakProgress,
@@ -65,7 +65,6 @@ internal sealed class BasinRenderer : BlockEntityRenderer
 
     private static float NextJitter(ref uint seed)
     {
-        seed = seed * 1664525u + 1013904223u;
-        return ((seed >> 16) / 65535.0f - 0.5f) * 2.0f * Jitter;
+        return (Jitter.Next(ref seed) - 0.5f) * 2.0f * Spread;
     }
 }

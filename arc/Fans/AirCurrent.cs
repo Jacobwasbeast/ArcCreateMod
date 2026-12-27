@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using ArcCreate.Belts;
 using ArcCreate.Fans.Treatments;
 using ConsolesForever.Core;
 using ConsolesForever.Entities;
@@ -22,6 +23,7 @@ internal sealed class AirCurrent
     private readonly FanBlockEntity _fan;
     private readonly List<AirTreatment> _treatments = new();
     private readonly List<Entity> _caught = new();
+    private readonly List<(BeltBlockEntity Belt, AirTreatment Treatment)> _belts = new();
     private AABB _bounds;
     private int _untilSearch;
 
@@ -39,6 +41,7 @@ internal sealed class AirCurrent
     {
         _treatments.Clear();
         _caught.Clear();
+        _belts.Clear();
         _untilSearch = 0;
         _bounds = null;
         Reach = 0.0f;
@@ -48,6 +51,7 @@ internal sealed class AirCurrent
         IsPushing = _fan.IsPushing;
         Reach = AirReach.Measure(_fan.Level, _fan.Pos, Direction, _fan.FreeReach);
         FindTreatments((int)MathF.Ceiling(Reach));
+        FindBelts();
         if (Reach >= ShortestReach)
             _bounds = MakeBounds(Reach);
     }
@@ -59,6 +63,9 @@ internal sealed class AirCurrent
         Level level = _fan.Level;
         if (level.IsClientSide && level.Random.NextFloat() < ParticleChance)
             Show(level);
+        foreach ((BeltBlockEntity belt, AirTreatment treatment) in _belts)
+            if (!belt.IsRemoved())
+                belt.Treat(treatment);
         if (_untilSearch-- <= 0)
         {
             _untilSearch = SearchInterval;
@@ -102,6 +109,25 @@ internal sealed class AirCurrent
             carried = AirTreatments.At(_fan.Level, _fan.Pos.Relative(Direction, index + 1)) ?? carried;
             _treatments[index] = carried;
         }
+    }
+
+    private void FindBelts()
+    {
+        for (int i = 0; i < _treatments.Count; i++)
+        {
+            if (_treatments[i] == null)
+                continue;
+            BlockPos pos = _fan.Pos.Relative(Direction, i + 1);
+            AddBelt(pos, _treatments[i]);
+            if (Direction.Axis != DirectionAxis.Y)
+                AddBelt(pos.Below(), _treatments[i]);
+        }
+    }
+
+    private void AddBelt(BlockPos pos, AirTreatment treatment)
+    {
+        if (_fan.Level.GetBlockEntity(pos) is BeltBlockEntity belt)
+            _belts.Add((belt, treatment));
     }
 
     private AABB MakeBounds(float reach)
@@ -163,6 +189,6 @@ internal sealed class AirCurrent
         else if (level.IsClientSide)
             treatment.ShowOnItem(level, entity.X, entity.Y, entity.Z);
         else
-            AirProgress.Advance(level, dropped, treatment);
+            DroppedItemAir.Advance(level, dropped, treatment);
     }
 }

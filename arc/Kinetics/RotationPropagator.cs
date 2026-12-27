@@ -136,6 +136,10 @@ internal static class RotationPropagator
             return found;
         foreach (Direction side in Direction.Values)
             AddAt(entity.Pos.Relative(side));
+        var far = new List<BlockPos>();
+        entity.AddFarNeighbours(far);
+        foreach (BlockPos pos in far)
+            AddAt(pos);
         if (state.GetBlock() is not KineticBlock block || block.Cog == CogSize.None)
             return found;
         DirectionAxis axis = block.GetRotationAxis(state);

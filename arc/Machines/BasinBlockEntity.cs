@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Arc.Api.BlockEntities;
 using Arc.Api.Util;
+using ArcCreate.Belts;
 using ArcCreate.Kinetics;
 using ArcCreate.Processing;
 using ConsolesForever.Blocks;
@@ -14,7 +15,7 @@ using ConsolesForever.Nbt;
 
 namespace ArcCreate.Machines;
 
-public sealed class BasinBlockEntity : BlockEntity, IBlockEntityClientSerializable, ITickable, IMachine
+public sealed class BasinBlockEntity : BlockEntity, IBlockEntityClientSerializable, ITickable, IMachine, IBeltTarget
 {
     private const string InventoryTag = "Inventory";
     private const string SpillTag = "Spill";
@@ -81,6 +82,10 @@ public sealed class BasinBlockEntity : BlockEntity, IBlockEntityClientSerializab
         Level.UpdateNeighbourForOutputSignal(Pos, State.GetBlock());
         this.Sync();
     }
+
+    public bool CanReceive(Direction movement) => true;
+
+    public void Receive(BeltItem item, Direction movement) => _inventory.Insert(item.Stack);
 
     internal bool CanMake(ProcessingRecipe recipe)
     {
@@ -168,9 +173,9 @@ public sealed class BasinBlockEntity : BlockEntity, IBlockEntityClientSerializab
 
     private bool IsPouring() => State.GetValue(BasinBlock.Facing) != Direction.Down;
 
-    private IMachine Target => FindTarget(State.GetValue(BasinBlock.Facing));
+    private IBeltTarget Target => FindTarget(State.GetValue(BasinBlock.Facing));
 
-    private IMachine FindTarget(Direction side) => MachineItems.Find(Level, Pos.Relative(side).Below());
+    private IBeltTarget FindTarget(Direction side) => Level.GetBlockEntity(Pos.Relative(side).Below()) as IBeltTarget;
 
     private void AimSpout()
     {
@@ -197,13 +202,17 @@ public sealed class BasinBlockEntity : BlockEntity, IBlockEntityClientSerializab
             return;
         }
 
-        MachineInventory target = Target?.Inventory;
-        if (target == null)
+        Direction side = State.GetValue(BasinBlock.Facing);
+        if (Target is not { } target)
             return;
         for (int i = _spill.Count - 1; i >= 0; i--)
         {
+            if (!target.CanReceive(side))
+                return;
             int before = _spill[i].GetCount();
-            target.Insert(_spill[i]);
+            var poured = new BeltItem(_spill[i], Level.Random);
+            target.Receive(poured, side);
+            _spill[i] = poured.Stack;
             _changed |= before != _spill[i].GetCount();
             if (_spill[i].IsEmpty())
                 _spill.RemoveAt(i);

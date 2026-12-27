@@ -24,6 +24,8 @@ public class ShaftBlock : AxisKineticBlock
     {
     }
 
+    internal BlockState GetState(DirectionAxis axis) => DefaultBlockState.SetValue(Axis, axis);
+
     public override bool HasShaftTowards(BlockState state, Direction face) => face.Axis == state.GetValue(Axis);
 
     public override BlockEntity NewBlockEntity(Level level, int data) => CreateMod.RelayType.Instantiate();
