@@ -10,6 +10,7 @@ internal static class MachineRenderers
         renderers.Register(CreateMachines.SawType, dispatcher => new SawRenderer());
         renderers.Register(CreateMachines.DeployerType, dispatcher => new DeployerRenderer());
         renderers.Register(CreateMachines.CrafterType, dispatcher => new CrafterRenderer());
+        renderers.Register(CreateMachines.ArmType, dispatcher => new ArmRenderer());
         BlockEntityRenderData.Register(CreateMachines.CrafterType, crafter => crafter.Inputs.LeaderPos);
     }
 }

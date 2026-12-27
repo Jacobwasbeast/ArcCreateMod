@@ -58,6 +58,13 @@ public sealed class BurnerBlockEntity : BlockEntity, ITickable
             Burn();
     }
 
+    internal bool NeedsFuel(ItemInstance stack)
+    {
+        BurnerFuel fuel = BurnerFuels.Find(stack, out _);
+        return Heat != HeatLevel.None && !_isCreative && fuel != BurnerFuel.None &&
+               (fuel > _fuel || fuel == _fuel && _ticksLeft <= InsertBelow);
+    }
+
     internal bool AddFuel(ItemInstance stack)
     {
         BurnerFuel fuel = BurnerFuels.Find(stack, out int ticks);

@@ -31,6 +31,8 @@ public abstract class BaseFunnelBlock : BaseEntityBlock, IWrenchable
 
     internal abstract FunnelMode GetMode(Level level, BlockPos pos, BlockState state);
 
+    internal abstract bool Collects(BlockState state);
+
     internal abstract float GetFlapOffset(BlockState state);
 
     protected abstract AABB[] GetBoxes(BlockState state, bool isForItems);

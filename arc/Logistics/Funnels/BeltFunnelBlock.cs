@@ -56,6 +56,8 @@ public sealed class BeltFunnelBlock : BaseFunnelBlock
         return belt.MovementFacing == FacingOf(state) ? FunnelMode.PushToBelt : FunnelMode.TakeFromBelt;
     }
 
+    internal override bool Collects(BlockState state) => ShapeOf(state) != FunnelShape.Pushing;
+
     internal override float GetFlapOffset(BlockState state)
     {
         FunnelShape shape = ShapeOf(state);

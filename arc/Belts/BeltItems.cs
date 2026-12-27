@@ -109,6 +109,17 @@ internal sealed class BeltItems
         return null;
     }
 
+    internal void Pin(int segment)
+    {
+        foreach (BeltItem item in _items)
+        {
+            if (Math.Abs(segment + 0.5f - item.Position) >= TreatReach)
+                continue;
+            item.IsPinned = true;
+            return;
+        }
+    }
+
     internal bool TakeNear(float position, float reach, Action<ItemInstance> receive)
     {
         bool taken = false;
@@ -233,6 +244,12 @@ internal sealed class BeltItems
         bool client = Level.IsClientSide;
         if (client && item.IsHeld)
             return;
+        if (item.IsPinned)
+        {
+            item.IsPinned = false;
+            return;
+        }
+
         float distance = speed;
         bool waiting = false;
         if (index > 0)

@@ -34,6 +34,8 @@ public sealed class FunnelBlock : BaseFunnelBlock
             state.GetValue(Extracting) ? FunnelMode.Extract : FunnelMode.Collect;
     }
 
+    internal override bool Collects(BlockState state) => !state.GetValue(Extracting);
+
     internal override float GetFlapOffset(BlockState state) => FlapOffset;
 
     internal BlockState GetPlaced(Direction facing, bool extracting)

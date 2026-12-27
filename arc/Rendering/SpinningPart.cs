@@ -34,6 +34,14 @@ internal class SpinningPart : RecordedPart
             GlStateManager.CallList(list);
     }
 
+    internal void DrawCentred()
+    {
+        GlStateManager.PushMatrix();
+        GlStateManager.Translatef(0.5f, 0.5f, 0.5f);
+        DrawHere(_forward);
+        GlStateManager.PopMatrix();
+    }
+
     protected virtual TextureAtlasSprite GetSprite(JavaModelQuad quad) => quad.Sprite;
 
     protected override (float U, float V) GetUv(JavaModelQuad quad, int corner)

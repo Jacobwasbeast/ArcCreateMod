@@ -63,6 +63,7 @@ public sealed class BeltItem
     internal int InsertedAt { get; private set; }
     internal Direction InsertedFrom { get; private set; }
     internal bool IsHeld { get; set; }
+    internal bool IsPinned { get; set; }
     internal AirProgress Air { get; set; }
 
     private float RestingOffset => (Angle - StraightAngle) * OffsetPerDegree;

@@ -119,8 +119,15 @@ public sealed class FunnelBlockEntity : BlockEntity, ITickable, IBeltTarget, IFi
 
     public int CountRoom(ItemInstance stack, Direction movement)
     {
-        return CanReceive(movement) && Level.GetGameTime() >= _insertAfter && Filter.Accepts(stack) &&
-               FindStorage(Direction.UP) is { } storage && ItemStorages.Insert(storage, stack, true, out int room)
+        return CanReceive(movement) ? CountRoom(stack) : 0;
+    }
+
+    internal int CountRoom(ItemInstance stack)
+    {
+        BlockState state = State;
+        return Level.GetGameTime() >= _insertAfter && BaseFunnelBlock.FindFacing(state) is { } facing &&
+               !state.GetValue(BaseFunnelBlock.Powered) && Filter.Accepts(stack) &&
+               FindStorage(facing) is { } storage && ItemStorages.Insert(storage, stack, true, out int room)
             ? room
             : 0;
     }

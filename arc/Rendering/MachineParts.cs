@@ -26,6 +26,14 @@ internal static class MachineParts
         MakeCrafterPart("belt_animated", 0.5f), MakeCrafterPart("belt_animated", 0.75f)
     };
 
+    internal static SpinningPart ArmCog { get; } = MakeArmPart("cog");
+    internal static SpinningPart ArmBase { get; } = MakeArmPart("base");
+    internal static SpinningPart ArmLowerBody { get; } = MakeArmPart("lower_body");
+    internal static SpinningPart ArmUpperBody { get; } = MakeArmPart("upper_body");
+    internal static SpinningPart ArmClaw { get; } = MakeArmPart("claw_base");
+    internal static SpinningPart ArmLowerGrip { get; } = MakeArmPart("lower_claw_grip");
+    internal static SpinningPart ArmUpperGrip { get; } = MakeArmPart("upper_claw_grip");
+
     internal static void Request(ModelLoadingContext context)
     {
         DrillHead.Request(context);
@@ -39,7 +47,16 @@ internal static class MachineParts
         CrafterArrow.Request(context);
         CrafterBeltFrame.Request(context);
         CrafterBelts[0].Request(context);
+        ArmCog.Request(context);
+        ArmBase.Request(context);
+        ArmLowerBody.Request(context);
+        ArmUpperBody.Request(context);
+        ArmClaw.Request(context);
+        ArmLowerGrip.Request(context);
+        ArmUpperGrip.Request(context);
     }
+
+    private static SpinningPart MakeArmPart(string name) => new("block/mechanical_arm/" + name, Direction.UP);
 
     private static SpinningPart MakeCrafterPart(string name, float shiftU = 0.0f)
     {
