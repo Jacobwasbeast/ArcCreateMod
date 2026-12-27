@@ -100,13 +100,11 @@ public sealed class MillstoneBlockEntity : KineticBlockEntity
         float next = angle + (Speed > 0.0f ? GrindTurn : -GrindTurn);
         float x = MathF.Sin(angle) * GrindRadius;
         float z = MathF.Cos(angle) * GrindRadius;
-        Level.AddParticle(ParticleType.ParticleIconCrack, Pos.X + 0.5 + x, Pos.Y + 0.5, Pos.Z + 0.5 + z,
-            MathF.Sin(next) * GrindRadius - x + RandomScatter(), RandomScatter(),
-            MathF.Cos(next) * GrindRadius - z + RandomScatter(),
-            new[] { Item.GetId(_grinding.GetItem()), _grinding.AuxValue });
+        ItemCrumbs.Throw(Level, _grinding, new Vec3(Pos.X + 0.5 + x, Pos.Y + 0.5, Pos.Z + 0.5 + z),
+            new Vec3(MathF.Sin(next) * GrindRadius - x + ItemCrumbs.Scatter(Level, Scatter),
+                ItemCrumbs.Scatter(Level, Scatter),
+                MathF.Cos(next) * GrindRadius - z + ItemCrumbs.Scatter(Level, Scatter)));
     }
-
-    private float RandomScatter() => (Level.Random.NextFloat() - 0.5f) * 2.0f * Scatter;
 
     public override void FromClientTag(CompoundTag tag)
     {

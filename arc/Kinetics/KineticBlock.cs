@@ -45,11 +45,13 @@ public abstract class KineticBlock : BaseEntityBlock
         return state.GetBlock() is KineticBlock block ? block.Cog : CogSize.None;
     }
 
-    internal static Direction FindShaft(LevelSource level, BlockPos pos)
+    internal static Direction FindShaft(LevelSource level, BlockPos pos, bool vertical = true)
     {
         Direction found = null;
         foreach (Direction side in Direction.Values)
         {
+            if (!vertical && side.Axis == DirectionAxis.Y)
+                continue;
             BlockState state = level.GetBlockState(pos.Relative(side));
             if (state.GetBlock() is not KineticBlock block || !block.HasShaftTowards(state, side.GetOpposite()))
                 continue;

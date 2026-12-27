@@ -3,7 +3,7 @@
 An unofficial port of Create to ArcLoader, built from this fork. It is not made or supported by the Create team.
 
 So far it has shafts, cogwheels, gearboxes, the hand crank, the water wheel, the creative motor, andesite
-casing and the millstone.
+casing, the millstone and the mechanical press.
 
 ## Building
 

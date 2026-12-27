@@ -1,0 +1,27 @@
+{
+  "type": "create:pressing",
+  "ingredients": [
+    [
+      {
+        "item": "minecraft:grass_block"
+      },
+      {
+        "item": "minecraft:dirt"
+      },
+      {
+        "item": "minecraft:coarse_dirt"
+      },
+      {
+        "item": "minecraft:mycelium"
+      },
+      {
+        "item": "minecraft:podzol"
+      }
+    ]
+  ],
+  "results": [
+    {
+      "id": "minecraft:grass_path"
+    }
+  ]
+}

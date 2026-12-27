@@ -33,6 +33,7 @@ internal static class SpinningParts
     internal static SpinningPart CrankBase { get; } = new("block/hand_crank/block", Direction.UP);
     internal static SpinningPart CrankHandle { get; } = new("block/hand_crank/handle", Direction.North);
     internal static SpinningPart MillstoneCog { get; } = new("block/millstone/inner", Direction.UP);
+    internal static SpinningPart PressHead { get; } = new("block/mechanical_press/head", Direction.North);
     internal static SpinningPart WaterWheel { get; } = new(s_wheel.GetPath(), Direction.UP);
 
     internal static void Load(ModelLoadingContext context)
@@ -41,7 +42,7 @@ internal static class SpinningParts
         foreach (SpinningPart part in new[]
                  {
                      Shaft, ShaftHalf, Cogwheel, CogwheelShaft, LargeCogwheel, CrankBase, CrankHandle, MillstoneCog,
-                     WaterWheel
+                     PressHead, WaterWheel
                  })
             part.Request(context);
         context.ModifyAfterBake((variant, atlas, model) =>

@@ -27,6 +27,7 @@ public sealed class CreateMod : IModInitializer
     private const float WaterWheelCapacity = 32.0f;
     private const float MotorCapacity = 16384.0f;
     private const float MillstoneImpact = 4.0f;
+    private const float PressImpact = 8.0f;
 
     internal static List<Item> Items { get; } = new();
     internal static BlockEntityType<RelayBlockEntity> RelayType { get; private set; }
@@ -35,6 +36,7 @@ public sealed class CreateMod : IModInitializer
     internal static BlockEntityType<CreativeMotorBlockEntity> CreativeMotorType { get; private set; }
     internal static BlockEntityType<WaterWheelBlockEntity> WaterWheelType { get; private set; }
     internal static BlockEntityType<MillstoneBlockEntity> MillstoneType { get; private set; }
+    internal static BlockEntityType<PressBlockEntity> PressType { get; private set; }
     internal static Block AndesiteCasing { get; private set; }
     internal static Item AndesiteAlloy { get; private set; }
     internal static Item VerticalGearbox { get; private set; }
@@ -65,6 +67,10 @@ public sealed class CreateMod : IModInitializer
         MillstoneBlock millstone = AddBlock("millstone", SoundType.Stone,
             new MillstoneBlock { StressImpact = MillstoneImpact });
         AddItem("millstone", new KineticItem(millstone));
+        PressBlock press = AddBlock("mechanical_press", SoundType.Stone, new PressBlock { StressImpact = PressImpact });
+        AddItem("mechanical_press", new KineticItem(press));
+        AddItem("iron_sheet", new Item());
+        AddItem("golden_sheet", new Item());
         AddItem("wheat_flour", new Item());
         AddItem("dough", new Item());
         RelayType = AddType("simple_kinetic", () => new RelayBlockEntity(), shaft, cogwheel, large);
@@ -73,6 +79,7 @@ public sealed class CreateMod : IModInitializer
         WaterWheelType = AddType("water_wheel", () => new WaterWheelBlockEntity(), wheel);
         CreativeMotorType = AddType("motor", () => new CreativeMotorBlockEntity(), motor);
         MillstoneType = AddType("millstone", () => new MillstoneBlockEntity(), millstone);
+        PressType = AddType("mechanical_press", () => new PressBlockEntity(), press);
         ProcessingRecipes.Register();
         ArcItemGroupBuilder.Create(new Identifier(Id, "base")).Icon(() => new ItemInstance(wheelItem))
             .AppendItems(stacks =>
