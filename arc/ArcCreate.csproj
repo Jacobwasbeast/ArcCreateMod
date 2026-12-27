@@ -7,6 +7,7 @@
     <ArcGameDir Condition="'$(ArcGameDir)' == ''">$(MSBuildThisFileDirectory)../../../ConsolesForever/src/ConsolesForever.Client/bin/Release/net10.0</ArcGameDir>
     <Art>$(MSBuildThisFileDirectory)../src/main/resources/assets/create/</Art>
     <Generated>$(MSBuildThisFileDirectory)../src/generated/resources/assets/create/</Generated>
+    <Recipes>$(MSBuildThisFileDirectory)../src/generated/resources/data/create/recipe/</Recipes>
   </PropertyGroup>
 
   <ItemGroup>
@@ -20,20 +21,23 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Part Include="andesite_casing;shaft;cogwheel;large_cogwheel;gearbox;hand_crank;water_wheel;creative_motor" />
+    <Part Include="andesite_casing;shaft;cogwheel;large_cogwheel;gearbox;hand_crank;water_wheel;creative_motor;millstone" />
     <CreateArt Include="@(Part->'$(Generated)blockstates/%(Identity).json')" Base="$(Generated)" />
     <CreateArt Include="@(Part->'$(Generated)models/item/%(Identity).json')" Base="$(Generated)" />
-    <CreateArt Include="$(Generated)models/item/vertical_gearbox.json;$(Generated)models/item/andesite_alloy.json;$(Generated)models/block/andesite_casing.json;$(Generated)lang/en_us.json" Base="$(Generated)" />
-    <CreateArt Include="$(Art)models/block/block.json;$(Art)models/block/large_wheels.json;$(Art)models/block/shaft*.json;$(Art)models/block/cogwheel*.json;$(Art)models/block/large_cogwheel*.json;$(Art)models/block/gearbox/*;$(Art)models/block/hand_crank/*;$(Art)models/block/water_wheel/*;$(Art)models/block/creative_motor/*" Base="$(Art)" />
-    <CreateTexture Include="andesite_casing;andesite_casing_short;axis;axis_top;cogwheel;cogwheel_axis;creative_casing;creative_motor;flap_display_front;funnel/andesite_funnel_frame;gearbox;large_cogwheel;smooth_dark_log_top;waterwheel_metal" />
+    <CreateArt Include="$(Generated)models/item/vertical_gearbox.json;$(Generated)models/item/andesite_alloy.json;$(Generated)models/item/wheat_flour.json;$(Generated)models/item/dough.json;$(Generated)models/block/andesite_casing.json;$(Generated)lang/en_us.json" Base="$(Generated)" />
+    <CreateArt Include="$(Art)models/block/block.json;$(Art)models/block/large_wheels.json;$(Art)models/block/shaft*.json;$(Art)models/block/cogwheel*.json;$(Art)models/block/large_cogwheel*.json;$(Art)models/block/gearbox/*;$(Art)models/block/hand_crank/*;$(Art)models/block/water_wheel/*;$(Art)models/block/creative_motor/*;$(Art)models/block/millstone/*" Base="$(Art)" />
+    <CreateTexture Include="andesite_casing;andesite_casing_short;axis;axis_top;cogwheel;cogwheel_axis;creative_casing;creative_motor;crushing_wheel_plates;flap_display_front;funnel/andesite_funnel_frame;gearbox;large_cogwheel;millstone;palettes/stone_types/cap/andesite_cut_cap;smooth_dark_log_top;waterwheel_metal" />
     <CreateArt Include="@(CreateTexture->'$(Art)textures/block/%(Identity).png')" Base="$(Art)" />
-    <CreateArt Include="$(Art)textures/item/andesite_alloy.png" Base="$(Art)" />
+    <CreateArt Include="$(Art)textures/item/andesite_alloy.png;$(Art)textures/item/wheat_flour.png;$(Art)textures/item/dough.png" Base="$(Art)" />
+    <NewerRecipe Include="milling/calcite;milling/dripstone_block;milling/pink_petals;milling/pitcher_plant;milling/short_grass;milling/torchflower" />
+    <CreateRecipe Include="$(Recipes)milling/*.json" Exclude="@(NewerRecipe->'$(Recipes)%(Identity).json')" />
     <None Include="../LICENSE.md" Link="LICENSE.md" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <Target Name="LinkCreateArt" BeforeTargets="AssignTargetPaths">
     <ItemGroup>
       <None Include="@(CreateArt)" CopyToOutputDirectory="PreserveNewest" Link="assets/create/$([MSBuild]::MakeRelative('%(CreateArt.Base)', '%(CreateArt.FullPath)'))" />
+      <None Include="@(CreateRecipe)" CopyToOutputDirectory="PreserveNewest" Link="data/create/create/$([MSBuild]::MakeRelative('$(Recipes)', '%(CreateRecipe.FullPath)'))" />
     </ItemGroup>
   </Target>
 </Project>

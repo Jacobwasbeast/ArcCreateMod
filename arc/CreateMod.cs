@@ -9,7 +9,9 @@ using Arc.Api.Registries;
 using Arc.Api.Util;
 using ArcCreate.Generators;
 using ArcCreate.Kinetics;
+using ArcCreate.Machines;
 using ArcCreate.Materials;
+using ArcCreate.Processing;
 using ArcCreate.Relays;
 using ConsolesForever.Blocks;
 using ConsolesForever.Items;
@@ -24,6 +26,7 @@ public sealed class CreateMod : IModInitializer
     private const float CrankCapacity = 8.0f;
     private const float WaterWheelCapacity = 32.0f;
     private const float MotorCapacity = 16384.0f;
+    private const float MillstoneImpact = 4.0f;
 
     internal static List<Item> Items { get; } = new();
     internal static BlockEntityType<RelayBlockEntity> RelayType { get; private set; }
@@ -31,6 +34,7 @@ public sealed class CreateMod : IModInitializer
     internal static BlockEntityType<HandCrankBlockEntity> HandCrankType { get; private set; }
     internal static BlockEntityType<CreativeMotorBlockEntity> CreativeMotorType { get; private set; }
     internal static BlockEntityType<WaterWheelBlockEntity> WaterWheelType { get; private set; }
+    internal static BlockEntityType<MillstoneBlockEntity> MillstoneType { get; private set; }
     internal static Block AndesiteCasing { get; private set; }
     internal static Item AndesiteAlloy { get; private set; }
     internal static Item VerticalGearbox { get; private set; }
@@ -58,11 +62,18 @@ public sealed class CreateMod : IModInitializer
         CreativeMotorBlock motor = AddBlock("creative_motor", SoundType.Stone,
             new CreativeMotorBlock { StressCapacity = MotorCapacity });
         AddItem("creative_motor", new KineticItem(motor));
+        MillstoneBlock millstone = AddBlock("millstone", SoundType.Stone,
+            new MillstoneBlock { StressImpact = MillstoneImpact });
+        AddItem("millstone", new KineticItem(millstone));
+        AddItem("wheat_flour", new Item());
+        AddItem("dough", new Item());
         RelayType = AddType("simple_kinetic", () => new RelayBlockEntity(), shaft, cogwheel, large);
         GearboxType = AddType("gearbox", () => new GearboxBlockEntity(), gearbox);
         HandCrankType = AddType("hand_crank", () => new HandCrankBlockEntity(), crank);
         WaterWheelType = AddType("water_wheel", () => new WaterWheelBlockEntity(), wheel);
         CreativeMotorType = AddType("motor", () => new CreativeMotorBlockEntity(), motor);
+        MillstoneType = AddType("millstone", () => new MillstoneBlockEntity(), millstone);
+        ProcessingRecipes.Register();
         ArcItemGroupBuilder.Create(new Identifier(Id, "base")).Icon(() => new ItemInstance(wheelItem))
             .AppendItems(stacks =>
             {

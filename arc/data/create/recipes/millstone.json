@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "C",
+    "S",
+    "I"
+  ],
+  "key": {
+    "C": {
+      "item": "create:cogwheel"
+    },
+    "I": {
+      "tag": "c:stones"
+    },
+    "S": {
+      "item": "create:andesite_casing"
+    }
+  },
+  "result": {
+    "item": "create:millstone"
+  }
+}

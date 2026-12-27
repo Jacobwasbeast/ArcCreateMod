@@ -197,6 +197,8 @@ public abstract class KineticBlockEntity : BlockEntity, IBlockEntityClientSerial
         MarkUnsaved();
     }
 
+    protected void RequestSync() => _syncNeeded = true;
+
     protected void MarkUnsaved() => Level.BlockEntityChanged(Pos, this);
 
     private void CheckSource()
