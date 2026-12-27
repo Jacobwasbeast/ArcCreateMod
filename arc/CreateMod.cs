@@ -25,6 +25,7 @@ using ArcCreate.Machines;
 using ArcCreate.Materials;
 using ArcCreate.Processing;
 using ArcCreate.Relays;
+using ArcCreate.Sandpaper;
 using ArcCreate.Wrenches;
 using ConsolesForever.Blocks;
 using ConsolesForever.Core;
@@ -76,6 +77,7 @@ public sealed class CreateMod : IModInitializer
     internal static BlockEntityType<ChuteBlockEntity> ChuteType { get; private set; }
     internal static BlockEntityType<FunnelBlockEntity> FunnelType { get; private set; }
     internal static SoundEvent SpoutSound { get; private set; }
+    internal static SoundEvent SandingSound { get; private set; }
     internal static ParticleType AirFlow { get; private set; }
     internal static ParticleType ChuteAir { get; private set; }
     internal static ParticleType FluidDrop { get; private set; }
@@ -89,6 +91,8 @@ public sealed class CreateMod : IModInitializer
     internal static Item VerticalGearbox { get; private set; }
     internal static Item BeltConnector { get; private set; }
     internal static Item Wrench { get; private set; }
+    internal static Item Sandpaper { get; private set; }
+    internal static Item RedSandpaper { get; private set; }
 
     public void OnInitialize()
     {
@@ -152,6 +156,8 @@ public sealed class CreateMod : IModInitializer
         AddBlock("andesite_belt_funnel", SoundType.Stone, andesiteFunnel.BeltForm);
         AddItem("andesite_funnel", new FunnelItem(andesiteFunnel));
         Wrench = AddItem("wrench", new WrenchItem());
+        Sandpaper = AddItem("sand_paper", new SandpaperItem());
+        RedSandpaper = AddItem("red_sand_paper", new SandpaperItem());
         CreateFluids.Register();
         CreateFoods.Register();
         RelayType = AddType("simple_kinetic", () => new RelayBlockEntity(), Shaft, cogwheel, large);
@@ -187,7 +193,8 @@ public sealed class CreateMod : IModInitializer
             ItemVariant.Of(PotionUtils.SetPotion(new ItemInstance(GameItems.Potion), Potions.Water)),
             FluidVariant.Of(Blocks.Water), FluidConstants.Bucket / BottlesPerBucket);
         SpoutTargets.RegisterDefaults();
-        SpoutSound = Registry.Register(Registry.SoundEvents, Id + ":spout", new SoundEvent(Id + ":spout"));
+        SpoutSound = AddSound("spout");
+        SandingSound = AddSound("sanding_short");
         AirFlow = Registry.Register(Registry.ParticleTypes, Id + ":air_flow", ArcParticleTypes.WithData(3));
         ChuteAir = Registry.Register(Registry.ParticleTypes, Id + ":air", ArcParticleTypes.WithData(2));
         FluidDrop = Registry.Register(Registry.ParticleTypes, Id + ":fluid_drop", ArcParticleTypes.WithData(1));

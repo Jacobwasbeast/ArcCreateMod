@@ -11,6 +11,7 @@ public static class ProcessingRecipes
     public static RecipeBook ItemApplication { get; private set; }
     public static RecipeBook Filling { get; private set; }
     public static RecipeBook Emptying { get; private set; }
+    public static RecipeBook Polishing { get; private set; }
 
     internal static void Register()
     {
@@ -23,5 +24,6 @@ public static class ProcessingRecipes
         ItemApplication = new RecipeBook("item_application");
         Filling = new RecipeBook("filling");
         Emptying = new RecipeBook("emptying");
+        Polishing = new RecipeBook("sandpaper_polishing");
     }
 }

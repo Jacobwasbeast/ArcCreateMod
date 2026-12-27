@@ -45,6 +45,9 @@ internal static class CreateMaterials
         CreateRegistry.AddItem("blaze_cake", new Item());
         CreateRegistry.AddItem("whisk", new Item());
         CreateRegistry.AddItem("propeller", new Item());
+        CreateRegistry.AddItem("rose_quartz", new Item());
+        CreateRegistry.AddItem("polished_rose_quartz", new Item());
+        CreateRegistry.AddItem("electron_tube", new Item());
     }
 
     private static void AddCasing(string name)

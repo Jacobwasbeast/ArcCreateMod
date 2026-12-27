@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "create:item/sand_paper"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "create:polishing": 1
+      },
+      "model": "create:item/sand_paper_polishing"
+    }
+  ]
+}

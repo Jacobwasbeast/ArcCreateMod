@@ -5,6 +5,7 @@ using Arc.Api.Registries;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Items;
+using ConsolesForever.Sounds;
 
 namespace ArcCreate;
 
@@ -31,6 +32,12 @@ internal static class CreateRegistry
     {
         Items.Add(item);
         return Registry.Register(Registry.Items, CreateMod.Id + ":" + name, item);
+    }
+
+    internal static SoundEvent AddSound(string name)
+    {
+        return Registry.Register(Registry.SoundEvents, CreateMod.Id + ":" + name,
+            new SoundEvent(CreateMod.Id + ":" + name));
     }
 
     internal static BlockEntityType<T> AddType<T>(string name, BlockEntityType<T>.Factory create,

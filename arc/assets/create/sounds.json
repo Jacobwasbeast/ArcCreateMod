@@ -6,5 +6,11 @@
       "create:spout_2",
       "create:spout_3"
     ]
+  },
+  "sanding_short": {
+    "sounds": [
+      "create:sanding_short",
+      "create:sanding_short_1"
+    ]
   }
 }
