@@ -79,9 +79,10 @@ public sealed class EncasedCogwheelBlock : AxisKineticBlock, IEncased
             .SetValue(BottomShaft, MeetsShaft(level, pos, top.GetOpposite()));
     }
 
-    public void Strip(Level level, BlockPos pos, BlockState state)
+    public bool Strip(Level level, BlockPos pos, BlockState state, float hitY)
     {
         Encasings.Strip(level, pos, state, _cogwheel.GetState(state.GetValue(Axis)));
+        return true;
     }
 
     public override Item GetResource(BlockState state, Random random, int lootBonus) => Item.ByBlock(_cogwheel);

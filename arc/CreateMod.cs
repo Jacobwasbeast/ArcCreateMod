@@ -38,6 +38,7 @@ using ArcCreate.Materials;
 using ArcCreate.Multiblocks;
 using ArcCreate.Processing;
 using ArcCreate.Relays;
+using ArcCreate.Steam;
 using ArcCreate.Relays.Encased;
 using ArcCreate.Sandpaper;
 using ArcCreate.Sequencing;
@@ -204,6 +205,7 @@ public sealed class CreateMod : IModInitializer
         RegisterMovements(crank, andesiteFunnel, brassFunnel, tank, creativeTank, vault);
         CreateRotation.Register();
         CreateMachines.Register();
+        CreateSteam.Register();
         CreateFluids.Register();
         CreateFoods.Register();
         CreateMetalwork.RegisterGirderShaft();

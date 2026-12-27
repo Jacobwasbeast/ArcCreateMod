@@ -29,9 +29,10 @@ public sealed class EncasedShaftBlock : AxisKineticBlock, IEncased
         return DefaultBlockState.SetValue(Axis, bare.GetValue(Axis));
     }
 
-    public void Strip(Level level, BlockPos pos, BlockState state)
+    public bool Strip(Level level, BlockPos pos, BlockState state, float hitY)
     {
         Encasings.Strip(level, pos, state, _shaft.GetState(state.GetValue(Axis)));
+        return true;
     }
 
     public override Item GetResource(BlockState state, Random random, int lootBonus) => Item.ByBlock(_shaft);

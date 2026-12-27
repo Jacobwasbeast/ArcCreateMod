@@ -1,5 +1,6 @@
 using System;
 using ArcCreate.Burners;
+using ArcCreate.Kinetics;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Client.Renderer.BlockEntities;
 using ConsolesForever.Client.Renderer.State;
@@ -34,7 +35,7 @@ internal sealed class BurnerRenderer : BlockEntityRenderer
         GlStateManager.MultiTexCoord2f(FullBright, FullBright);
         float lift = burner.Head.GetLift(a) * LiftScale;
         float angle = burner.Head.GetAngle(a);
-        double time = KineticRenderer.GetTime(a);
+        double time = RotationClock.GetTime(a);
         double bob = time / BobTicks + (burner.Pos.GetHashCode() & int.MaxValue) % BobSteps;
         bool isHot = heat.IsAtLeast(HeatLevel.Fading);
         float bobHeight = isHot ? HotBob : ColdBob;

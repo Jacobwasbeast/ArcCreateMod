@@ -41,6 +41,7 @@ public abstract class GeneratorBlockEntity : KineticBlockEntity
             ApplySpeed(GeneratedSpeed);
         if (IsRemoved())
             return;
+        RefreshCapacity();
         Network?.Update();
         OnSpeedChanged(before);
     }

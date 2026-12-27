@@ -12,5 +12,42 @@
       "create:sanding_short",
       "create:sanding_short_1"
     ]
+  },
+  "steam": {
+    "sounds": [
+      {
+        "name": "create:steam",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "whistle": {
+    "sounds": [
+      {
+        "name": "create:whistle",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "whistle_high": {
+    "sounds": [
+      {
+        "name": "create:whistle_high",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "whistle_low": {
+    "sounds": [
+      {
+        "name": "create:whistle_low",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "chiff": {
+    "sounds": [
+      "create:chiff"
+    ]
   }
 }

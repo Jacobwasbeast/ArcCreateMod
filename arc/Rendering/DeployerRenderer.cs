@@ -61,7 +61,7 @@ internal sealed class DeployerRenderer : KineticRenderer
         if (isShown)
         {
             GlStateManager.Translatef(0.0f, isSolid ? ShownSolidLift : ShownFlatLift, 0.0f);
-            GlStateManager.Rotatef((float)(GetTime(partialTicks) % FullTurn), 0.0f, 1.0f, 0.0f);
+            GlStateManager.Rotatef((float)(RotationClock.GetTime(partialTicks) % FullTurn), 0.0f, 1.0f, 0.0f);
         }
         else
         {

@@ -4,12 +4,18 @@ namespace ArcCreate.Fluids;
 
 internal sealed class EasedLevel
 {
-    private const float Ease = 0.5f;
+    private const float RegularEase = 0.5f;
     private const float Settled = 1.0f / 512.0f;
 
+    private readonly float _ease;
     private float _last;
     private float _now;
     private bool _isStarted;
+
+    internal EasedLevel(float ease = RegularEase)
+    {
+        _ease = ease;
+    }
 
     internal float Target { get; private set; }
 
@@ -27,6 +33,6 @@ internal sealed class EasedLevel
     internal void Tick()
     {
         _last = _now;
-        _now = Math.Abs(Target - _now) < Settled ? Target : _now + (Target - _now) * Ease;
+        _now = Math.Abs(Target - _now) < Settled ? Target : _now + (Target - _now) * _ease;
     }
 }

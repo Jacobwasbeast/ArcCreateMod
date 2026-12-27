@@ -209,11 +209,19 @@ public abstract class KineticBlockEntity : BlockEntity, IBlockEntityClientSerial
         {
             var block = (KineticBlock)GetState().GetBlock();
             _impact = block.StressImpact;
-            _capacity = block.StressCapacity;
+            _capacity = GetCapacity(block);
             network.Add(this);
         }
 
         MarkUnsaved();
+    }
+
+    protected virtual float GetCapacity(KineticBlock block) => block.StressCapacity;
+
+    protected void RefreshCapacity()
+    {
+        if (Network != null && GetState().GetBlock() is KineticBlock block)
+            _capacity = GetCapacity(block);
     }
 
     internal void MarkNetworkChanged() => _networkChanged = true;

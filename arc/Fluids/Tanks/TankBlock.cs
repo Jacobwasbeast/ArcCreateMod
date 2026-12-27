@@ -77,6 +77,12 @@ public sealed class TankBlock : BaseEntityBlock, IWrenchable
             MultiblockAssembly.Split(tank, tank.MainAxis);
     }
 
+    public override void NeighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos)
+    {
+        if (!level.IsClientSide && fromPos == pos.Below())
+            Find(level, pos)?.Boiler.MarkHeatChanged();
+    }
+
     public override bool TestUse(Level level, BlockPos pos, BlockState state, Player player)
     {
         return CanUse(player, InteractionHand.MainHand);

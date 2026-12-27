@@ -11,14 +11,10 @@ public sealed class WindmillBearingBlockEntity : BearingBlockEntity
     private const int SailsPerSpeed = 8;
     private const int FastestSpeed = 16;
 
-    private static readonly NumberRange s_directions = new("create.contraptions.windmill.rotation_direction",
-        new NumberOption("create.generic.clockwise", 3, 1),
-        new NumberOption("create.generic.counter_clockwise", 4, 5));
-
     private float _lastGenerated;
     private bool _resumes;
 
-    public WindmillBearingBlockEntity() : base(s_directions)
+    public WindmillBearingBlockEntity() : base(TurnDirections.Range)
     {
     }
 
@@ -35,7 +31,7 @@ public sealed class WindmillBearingBlockEntity : BearingBlockEntity
             if (Moved?.Contraption is not BearingContraption contraption)
                 return _lastGenerated;
             int speed = System.Math.Clamp(contraption.Sails / SailsPerSpeed, 1, FastestSpeed);
-            return Choice == 0 ? speed : -speed;
+            return Choice == TurnDirections.Clockwise ? speed : -speed;
         }
     }
 

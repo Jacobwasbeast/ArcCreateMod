@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using Arc.Api.BlockEntities;
 using Arc.Api.Transfer;
 using Arc.Api.Util;
+using ArcCreate.Burners;
 using ArcCreate.Multiblocks;
+using ArcCreate.Steam;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
@@ -13,16 +15,18 @@ using ConsolesForever.Nbt;
 
 namespace ArcCreate.Fluids.Tanks;
 
-public sealed class TankBlockEntity : MultiblockEntity, IBlockEntityClientSerializable, ITickable
+public sealed class TankBlockEntity : MultiblockEntity, IBlockEntityClientSerializable,
+    ITickable, IHeatUser
 {
     internal const long BlockCapacity = 8 * FluidConstants.Bucket;
 
     private const int MaxHeight = 32;
     private const string WindowTag = "Window";
     private const string ContentTag = "Content";
+    private const string BoilerTag = "Boiler";
     private const int SyncInterval = 8;
 
-    private readonly bool _isCreative;
+    private readonly IStorage<FluidVariant> _contents;
     private bool _changed = true;
     private bool _needsSync = true;
     private int _untilSync;
@@ -32,13 +36,16 @@ public sealed class TankBlockEntity : MultiblockEntity, IBlockEntityClientSerial
 
     public TankBlockEntity(bool isCreative)
     {
-        _isCreative = isCreative;
+        IsCreative = isCreative;
         Cell = new FluidCell(BlockCapacity, () => _changed = true);
-        Storage = isCreative ? new EndlessFluid(Cell) : Cell;
+        _contents = isCreative ? new EndlessFluid(Cell) : Cell;
+        Boiler = new Boiler(this);
     }
 
     internal FluidCell Cell { get; }
-    internal IStorage<FluidVariant> Storage { get; }
+    internal Boiler Boiler { get; }
+    internal bool IsCreative { get; }
+    internal IStorage<FluidVariant> Storage => Boiler.IsActive ? Boiler.Supply : _contents;
     internal EasedLevel Shown { get; } = new();
     internal int Height => Length;
     internal TankBlockEntity Controller => (TankBlockEntity)FindController();
@@ -46,11 +53,11 @@ public sealed class TankBlockEntity : MultiblockEntity, IBlockEntityClientSerial
     internal override bool HasContent => !Cell.IsEmpty;
     internal int Signal => Cell.Signal;
 
-    public override ulong GetType() => (_isCreative ? CreateMod.CreativeTankType : CreateMod.TankType).GetGameType();
+    public override ulong GetType() => (IsCreative ? CreateMod.CreativeTankType : CreateMod.TankType).GetGameType();
 
     public override BlockEntity Clone()
     {
-        var copy = new TankBlockEntity(_isCreative);
+        var copy = new TankBlockEntity(IsCreative);
         Clone(copy);
         return copy;
     }
@@ -67,10 +74,12 @@ public sealed class TankBlockEntity : MultiblockEntity, IBlockEntityClientSerial
         if (Level.IsClientSide)
         {
             Shown.Tick();
+            Boiler.TickClient();
             return;
         }
 
         Assemble();
+        _changed |= Boiler.TickServer();
         if (_changed)
             Publish();
         if (_untilSync > 0)
@@ -99,18 +108,41 @@ public sealed class TankBlockEntity : MultiblockEntity, IBlockEntityClientSerial
             FluidCell cell = ((TankBlockEntity)part).Cell;
             long share = Math.Min(BlockCapacity, left);
             left -= share;
-            cell.Set(fluid, _isCreative ? cell.Capacity : share);
+            cell.Set(fluid, IsCreative ? cell.Capacity : share);
+            ((TankBlockEntity)part).Boiler.Clear();
         }
+    }
+
+    void IHeatUser.OnHeatChanged() => Controller?.Boiler.MarkHeatChanged();
+
+    internal void UpdateBoiler()
+    {
+        bool wasActive = Boiler.IsActive;
+        if (!Boiler.CountParts())
+            return;
+        _changed = true;
+        if (wasActive || !Boiler.IsActive)
+            return;
+        _hasWindows = false;
+        ArrangeBlocks();
     }
 
     internal void ToggleWindows()
     {
+        if (Boiler.IsActive)
+            return;
         _hasWindows = !_hasWindows;
         _changed = true;
-        Arrange();
+        ArrangeBlocks();
     }
 
     internal override void Arrange()
+    {
+        ArrangeBlocks();
+        UpdateBoiler();
+    }
+
+    private void ArrangeBlocks()
     {
         for (int y = 0; y < Height; y++)
             for (int x = 0; x < Width; x++)
@@ -142,6 +174,7 @@ public sealed class TankBlockEntity : MultiblockEntity, IBlockEntityClientSerial
         if (!Cell.IsEmpty)
             cell.Set(Cell.Resource, cell.Amount + Cell.Amount);
         Cell.Set(FluidVariant.Blank, 0);
+        Boiler.Clear();
     }
 
     protected override void CopySettings(MultiblockEntity next)
@@ -152,7 +185,7 @@ public sealed class TankBlockEntity : MultiblockEntity, IBlockEntityClientSerial
     protected override void OnReshaped()
     {
         Cell.Resize(Size * BlockCapacity);
-        if (_isCreative)
+        if (IsCreative)
             Cell.Set(Cell.Resource, Cell.Capacity);
         _changed = true;
     }
@@ -168,7 +201,7 @@ public sealed class TankBlockEntity : MultiblockEntity, IBlockEntityClientSerial
         if (litLayers != _litLayers)
         {
             _litLayers = litLayers;
-            Arrange();
+            ArrangeBlocks();
         }
 
         if (Signal == _signal)
@@ -212,11 +245,14 @@ public sealed class TankBlockEntity : MultiblockEntity, IBlockEntityClientSerial
     {
         _hasWindows = !tag.Contains(WindowTag) || tag.GetBoolean(WindowTag);
         Cell.Load(tag.GetCompound(ContentTag));
+        Boiler.Load(tag.GetCompound(BoilerTag));
     }
 
     private void Write(CompoundTag tag)
     {
         tag.PutBoolean(WindowTag, _hasWindows);
         tag.Put(ContentTag, Cell.Save());
+        if (Boiler.IsActive)
+            tag.Put(BoilerTag, Boiler.Save());
     }
 }

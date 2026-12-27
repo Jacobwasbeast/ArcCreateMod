@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using ArcCreate.Fans.Treatments;
 using ArcCreate.Machines;
+using ArcCreate.Steam;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
@@ -16,10 +17,12 @@ using Random = ConsolesForever.Util.Math.Random;
 
 namespace ArcCreate.Burners;
 
-public sealed class BurnerBlock : CageBlock, IEntityBlock, IAirCatalyst
+public sealed class BurnerBlock : CageBlock, IEntityBlock, IAirCatalyst, IBoilerHeater
 {
     private const int DimLight = 8;
     private const int FullLight = 15;
+    private const int BoilerHeatPerBurner = 1;
+    private const int SeethingBoilerHeat = 2;
 
     public BurnerBlock()
     {
@@ -44,6 +47,16 @@ public sealed class BurnerBlock : CageBlock, IEntityBlock, IAirCatalyst
         if (heat == HeatLevel.None)
             return AirCatalyst.None;
         return heat == HeatLevel.Smouldering ? AirCatalyst.Smoking : AirCatalyst.Blasting;
+    }
+
+    public int GetBoilerHeat(BlockState state)
+    {
+        HeatLevel heat = HeatOf(state);
+        if (heat == HeatLevel.None)
+            return BoilerHeat.None;
+        if (heat == HeatLevel.Seething)
+            return SeethingBoilerHeat;
+        return heat.IsAtLeast(HeatLevel.Fading) ? BoilerHeatPerBurner : BoilerHeat.Passive;
     }
 
     public BlockEntity NewBlockEntity(Level level, int data) => CreateMod.BurnerType.Instantiate();

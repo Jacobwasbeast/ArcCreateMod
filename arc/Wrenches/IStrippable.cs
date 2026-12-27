@@ -6,5 +6,5 @@ namespace ArcCreate.Wrenches;
 
 public interface IStrippable
 {
-    void Strip(Level level, BlockPos pos, BlockState state);
+    bool Strip(Level level, BlockPos pos, BlockState state, float hitY);
 }

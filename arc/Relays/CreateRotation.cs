@@ -152,7 +152,7 @@ internal static class CreateRotation
             .Sounds(SoundType.Metal)).BreakByHand(false);
     }
 
-    private static ArcBlockSettings Copper()
+    internal static ArcBlockSettings Copper()
     {
         return ArcBlockSettings.Of(Material.Metal).Strength(MetalHardness, MetalResistance).Sounds(SoundType.Metal)
             .NonOpaque().BreakByHand(false).BreakByTool(ArcToolTags.Pickaxes);

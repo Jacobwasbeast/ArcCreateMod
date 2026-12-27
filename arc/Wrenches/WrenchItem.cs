@@ -37,31 +37,31 @@ public sealed class WrenchItem : Item
             return base.UseOn(player, level, pos, hand, direction, hitX, hitY, hitZ, simulate);
         if (simulate || level.IsClientSide)
             return InteractionResult.Success;
-        if (removes && wrenchable is IStrippable encased)
-        {
-            encased.Strip(level, pos, state);
+        if (removes && wrenchable is IStrippable covered && covered.Strip(level, pos, state, hitY))
             return InteractionResult.Success;
-        }
 
         if (removes && wrenchable is IWrenchTarget target)
             pos = target.GetWrenched(level, pos, state);
-        float pitch = level.Random.NextFloat();
         if (removes)
         {
             Remove(level, pos, player);
-            level.PlaySound(null, pos, SoundEvents.ItemPickup, SoundSource.Blocks, Volume,
-                RemovePitch * (pitch * 0.5f + 0.5f), SoundRange);
-            level.PlaySound(null, pos, SoundType.NetheriteBlock.HitSound, SoundSource.Blocks, Volume,
-                RemovePitch * (pitch * 0.5f + 0.5f), SoundRange);
+            PlayRemoval(level, pos);
         }
         else if (!(wrenchable is IWrenchedPart part && part.Adjust(level, pos, state, direction, hitX, hitY, hitZ)) &&
                  wrenchable.Turn(level, pos, state, direction, player))
         {
             level.PlaySound(null, pos, SoundEvents.WoodenTrapdoorClose, SoundSource.Blocks, Volume,
-                TurnPitch * (pitch + 0.5f), SoundRange);
+                TurnPitch * (level.Random.NextFloat() + 0.5f), SoundRange);
         }
 
         return InteractionResult.Success;
+    }
+
+    internal static void PlayRemoval(Level level, BlockPos pos)
+    {
+        float pitch = RemovePitch * (level.Random.NextFloat() * 0.5f + 0.5f);
+        level.PlaySound(null, pos, SoundEvents.ItemPickup, SoundSource.Blocks, Volume, pitch, SoundRange);
+        level.PlaySound(null, pos, SoundType.NetheriteBlock.HitSound, SoundSource.Blocks, Volume, pitch, SoundRange);
     }
 
     private static void Remove(Level level, BlockPos pos, Player player)

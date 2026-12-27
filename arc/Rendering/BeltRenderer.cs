@@ -63,7 +63,7 @@ internal sealed class BeltRenderer : KineticRenderer
         bool reversed = slope.IsDiagonal ? slope == BeltSlope.Downward != path.AlongX
             : sideways ? !path.IsPositive
             : path.AlongX;
-        double turns = belt.Speed * GetTime(partialTicks) / SpeedPerTurn;
+        double turns = belt.Speed * RotationClock.GetTime(partialTicks) / SpeedPerTurn;
         if (reversed == path.IsPositive)
             turns = -turns;
         GetTexture(belt.Color, slope.IsDiagonal).Bind();

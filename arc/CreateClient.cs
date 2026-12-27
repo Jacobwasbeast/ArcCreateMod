@@ -8,9 +8,12 @@ using Arc.Api.Client.Rendering;
 using Arc.Api.Util;
 using ArcCreate.Fluids.Liquids;
 using ArcCreate.Fluids.Tanks;
+using ArcCreate.Kinetics;
 using ArcCreate.Rendering;
 using ArcCreate.Rendering.Contraptions;
 using ArcCreate.Screens;
+using ArcCreate.Steam;
+using ArcCreate.Steam.Whistles;
 using ArcCreate.Turntables;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.Liquids;
@@ -30,9 +33,10 @@ public sealed class CreateClient : IClientModInitializer
         PlacedItem.Register(CreateMod.Wrench, "item/wrench/item", "item/wrench/gear");
         PolishedItem.Register(CreateMod.Sandpaper);
         PolishedItem.Register(CreateMod.RedSandpaper);
-        ClientTickEvents.EndWorldTick.Register(world => KineticRenderer.Tick());
+        ClientTickEvents.EndWorldTick.Register(world => RotationClock.Tick());
         ClientTickEvents.EndClientTick.Register(TurntableView.Tick);
         CreateScreens.Register();
+        WhistleBlockEntity.Blowing += WhistleVoices.Sustain;
         BlockEntityRendererRegistry renderers = BlockEntityRendererRegistry.Instance;
         renderers.Register(CreateMod.RelayType, dispatcher => new RelayRenderer());
         renderers.Register(CreateMod.GearboxType, dispatcher => new ShaftHalvesRenderer());
@@ -78,6 +82,7 @@ public sealed class CreateClient : IClientModInitializer
         ClientContraptions.Register();
         ParticleFactoryRegistry.Instance.Register(CreateMod.AirFlow, sprites => new AirFlowProvider(sprites));
         ParticleFactoryRegistry.Instance.Register(CreateMod.ChuteAir, sprites => new ChuteAirProvider(sprites));
+        ParticleFactoryRegistry.Instance.Register(CreateSteam.Jet, sprites => new SteamJetProvider(sprites));
         ParticleFactoryRegistry.Instance.Register(CreateMod.FluidDrop, new FluidDropProvider());
     }
 

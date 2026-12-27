@@ -53,7 +53,7 @@ internal sealed class CrafterRenderer : KineticRenderer
         }
 
         int frame = crafter.Phase == CrafterPhase.Exporting
-            ? (int)(crafter.Step * BeltSpeed * GetTime(partialTicks)) % MachineParts.CrafterBelts.Length
+            ? (int)(crafter.Step * BeltSpeed * RotationClock.GetTime(partialTicks)) % MachineParts.CrafterBelts.Length
             : 0;
         MachineParts.CrafterBelts[frame].Draw(x, y, z, facing, facing.Axis, angle);
         MachineParts.CrafterBeltFrame.Draw(x, y, z, facing, facing.Axis, angle);

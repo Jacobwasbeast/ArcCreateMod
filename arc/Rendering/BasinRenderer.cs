@@ -1,4 +1,5 @@
 using System;
+using ArcCreate.Kinetics;
 using ArcCreate.Machines;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Client;
@@ -46,7 +47,7 @@ internal sealed class BasinRenderer : BlockEntityRenderer
         if (stacks == 0)
             return;
         float height = Math.Clamp(surface - SurfaceDrop, ItemHeight, HighestItem);
-        double time = KineticRenderer.GetTime(a) / BobTicks;
+        double time = RotationClock.GetTime(a) / BobTicks;
         float radius = stacks == 1 ? 0.0f : RingRadius;
         float part = FullTurn / stacks;
         uint seed = (uint)basin.Pos.GetHashCode();

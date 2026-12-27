@@ -1,5 +1,6 @@
 using Arc.Api.Client.Rendering;
 using ArcCreate.Relays;
+using ArcCreate.Steam;
 
 namespace ArcCreate.Rendering;
 
@@ -20,5 +21,8 @@ internal static class RotationRenderers
             dispatcher => new GaugeRenderer(RotationParts.StressometerHead));
         renderers.Register(CreateRotation.FlywheelType, dispatcher => new FlywheelRenderer());
         renderers.Register(CreateRotation.TurntableType, dispatcher => new TurntableRenderer());
+        renderers.Register(CreateSteam.EngineType, dispatcher => new SteamEngineRenderer());
+        renderers.Register(CreateSteam.PoweredShaftType, dispatcher => new PoweredShaftRenderer());
+        renderers.Register(CreateSteam.WhistleType, dispatcher => new WhistleRenderer());
     }
 }
