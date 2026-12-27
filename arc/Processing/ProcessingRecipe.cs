@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Arc.Api.Recipes;
+using ArcCreate.Burners;
 using ConsolesForever.Items;
 using ConsolesForever.Packs;
 using ConsolesForever.Util.Io;
@@ -11,29 +12,33 @@ namespace ArcCreate.Processing;
 public sealed class ProcessingRecipe
 {
     private const string Unheated = "none";
+    private const string Heated = "heated";
+    private const string Superheated = "superheated";
 
-    private ProcessingRecipe(List<ItemIngredient> ingredients, List<ProcessingResult> results, int duration)
+    private ProcessingRecipe(List<ItemIngredient> ingredients, List<ProcessingResult> results, int duration,
+        HeatLevel heat)
     {
         Ingredients = ingredients;
         Results = results;
         Duration = duration;
+        MinimumHeat = heat;
     }
 
     public IReadOnlyList<ItemIngredient> Ingredients { get; }
     public IReadOnlyList<ProcessingResult> Results { get; }
     public int Duration { get; }
+    public HeatLevel MinimumHeat { get; }
 
     internal static ProcessingRecipe Read(JsonValue json)
     {
-        if (JavaData.JsonString(json, "heat_requirement", Unheated) != Unheated)
-            throw new FormatException("Heated recipes are not supported yet");
         var ingredients = new List<ItemIngredient>();
         foreach (JsonValue ingredient in ReadList(json, "ingredients"))
             ingredients.Add(new ItemIngredient(IngredientRegistry.Resolve(ingredient)));
         var results = new List<ProcessingResult>();
         foreach (JsonValue result in ReadList(json, "results"))
             results.Add(ProcessingResult.Read(result));
-        return new ProcessingRecipe(ingredients, results, (int)JavaData.JsonNumber(json, "processing_time", 0.0));
+        return new ProcessingRecipe(ingredients, results, (int)JavaData.JsonNumber(json, "processing_time", 0.0),
+            ReadHeat(JavaData.JsonString(json, "heat_requirement", Unheated)));
     }
 
     internal static ProcessingRecipe FromCrafting(IReadOnlyList<ItemInstance> crafting, ItemInstance result)
@@ -41,7 +46,8 @@ public sealed class ProcessingRecipe
         var ingredients = new List<ItemIngredient>(crafting.Count);
         foreach (ItemInstance ingredient in crafting)
             ingredients.Add(new ItemIngredient(ingredient));
-        return new ProcessingRecipe(ingredients, new List<ProcessingResult> { new(result, 1.0f) }, 0);
+        return new ProcessingRecipe(ingredients, new List<ProcessingResult> { new(result, 1.0f) }, 0,
+            HeatLevel.None);
     }
 
     internal void Apply(int times, Random random, List<ItemInstance> results)
@@ -66,6 +72,17 @@ public sealed class ProcessingRecipe
 
         if (!made.IsEmpty())
             results.Add(made);
+    }
+
+    private static HeatLevel ReadHeat(string name)
+    {
+        return name switch
+        {
+            Unheated => HeatLevel.None,
+            Heated => HeatLevel.Fading,
+            Superheated => HeatLevel.Seething,
+            _ => throw new FormatException("Unknown heat requirement " + name)
+        };
     }
 
     private static List<JsonValue> ReadList(JsonValue json, string name)

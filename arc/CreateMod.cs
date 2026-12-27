@@ -7,6 +7,7 @@ using Arc.Api.Particles;
 using Arc.Api.Registries;
 using Arc.Api.Util;
 using ArcCreate.Belts;
+using ArcCreate.Burners;
 using ArcCreate.Generators;
 using ArcCreate.Kinetics;
 using ArcCreate.Machines;
@@ -33,6 +34,8 @@ public sealed class CreateMod : IModInitializer
     private const float PressImpact = 8.0f;
     private const float MixerImpact = 4.0f;
     private const float FanImpact = 2.0f;
+    private const float BurnerHardness = 3.0f;
+    private const float BurnerResistance = 6.0f;
 
     internal static BlockEntityType<RelayBlockEntity> RelayType { get; private set; }
     internal static BlockEntityType<GearboxBlockEntity> GearboxType { get; private set; }
@@ -45,9 +48,15 @@ public sealed class CreateMod : IModInitializer
     internal static BlockEntityType<BasinBlockEntity> BasinType { get; private set; }
     internal static BlockEntityType<FanBlockEntity> FanType { get; private set; }
     internal static BlockEntityType<BeltBlockEntity> BeltType { get; private set; }
+    internal static BlockEntityType<BurnerBlockEntity> BurnerType { get; private set; }
     internal static ParticleType AirFlow { get; private set; }
     internal static ShaftBlock Shaft { get; private set; }
     internal static BeltBlock Belt { get; private set; }
+    internal static BurnerBlock BurnerBlock { get; private set; }
+    internal static LitBurnerBlock LitBurner { get; private set; }
+    internal static Item Burner { get; private set; }
+    internal static Item EmptyBurner { get; private set; }
+    internal static Item CreativeCake { get; private set; }
     internal static Item VerticalGearbox { get; private set; }
     internal static Item BeltConnector { get; private set; }
 
@@ -85,6 +94,12 @@ public sealed class CreateMod : IModInitializer
         AddItem("encased_fan", new KineticItem(fan));
         Belt = AddBlock("belt", SoundType.Cloth, new BeltBlock(), BeltHardness, BeltHardness);
         BeltConnector = AddItem("belt_connector", new BeltConnectorItem());
+        BurnerBlock = AddBlock("blaze_burner", SoundType.Metal, new BurnerBlock(), BurnerHardness, BurnerResistance);
+        Burner = AddItem("blaze_burner", new BurnerItem(BurnerBlock));
+        EmptyBurner = AddItem("empty_blaze_burner", new EmptyBurnerItem(BurnerBlock));
+        LitBurner = AddBlock("lit_blaze_burner", SoundType.Metal, new LitBurnerBlock(), BurnerHardness,
+            BurnerResistance);
+        CreativeCake = AddItem("creative_blaze_cake", new Item());
         RelayType = AddType("simple_kinetic", () => new RelayBlockEntity(), Shaft, cogwheel, large);
         GearboxType = AddType("gearbox", () => new GearboxBlockEntity(), gearbox);
         HandCrankType = AddType("hand_crank", () => new HandCrankBlockEntity(), crank);
@@ -96,6 +111,7 @@ public sealed class CreateMod : IModInitializer
         BasinType = AddType("basin", () => new BasinBlockEntity(), basin);
         FanType = AddType("encased_fan", () => new FanBlockEntity(), fan);
         BeltType = AddType("belt", () => new BeltBlockEntity(), Belt);
+        BurnerType = AddType("blaze_heater", () => new BurnerBlockEntity(), BurnerBlock);
         AirFlow = Registry.Register(Registry.ParticleTypes, Id + ":air_flow", ArcParticleTypes.WithData(3));
         DroppedItemAir.Register();
         ProcessingRecipes.Register();

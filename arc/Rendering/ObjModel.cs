@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.IO;
 using Arc.Api.Client.Models;
 using ConsolesForever.Client.Models;
 using ConsolesForever.Client.Renderer.Textures;
@@ -13,15 +12,14 @@ internal static class ObjModel
     private const float ModelSize = 16.0f;
     private const float Centre = 0.5f;
 
-    internal static List<JavaModelQuad> Read(Stream stream, IIconRegister atlas,
+    internal static List<JavaModelQuad> Read(IEnumerable<string> lines, IIconRegister atlas,
         IReadOnlyDictionary<string, string> textures, float scale)
     {
         var positions = new List<float[]>();
         var uvs = new List<float[]>();
         var mesh = new MeshBuilder();
         TextureAtlasSprite sprite = null;
-        using var reader = new StreamReader(stream);
-        while (reader.ReadLine() is string line)
+        foreach (string line in lines)
         {
             string[] parts = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
             if (parts.Length < 2)

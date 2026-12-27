@@ -14,7 +14,7 @@ internal sealed class Haunting : AirTreatment
     private const int SlowTicks = 20;
     private const float Spread = 0.3f;
 
-    private readonly CatalystTag _catalysts = new("haunting");
+    private readonly CatalystTag _catalysts = new("haunting", AirCatalyst.Haunting);
 
     internal Haunting() : base("haunting", new AirLook(0x000000, 0x126568, 1.0f, new AirSpark[]
     {

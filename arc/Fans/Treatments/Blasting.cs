@@ -14,6 +14,8 @@ internal sealed class Blasting : AirTreatment
     private const int BurnSeconds = 10;
     private const float Damage = 4.0f;
 
+    private readonly CatalystTag _catalysts = new("blasting", AirCatalyst.Blasting);
+
     internal Blasting() : base("blasting", new AirLook(0xFF4400, 0xFF8855, 0.5f, new AirSpark[]
     {
         new(ParticleType.ParticleFlame, 1.0f / 32.0f, 0.25f),
@@ -24,7 +26,7 @@ internal sealed class Blasting : AirTreatment
 
     internal override bool IsSource(Level level, BlockPos pos)
     {
-        return level.GetBlockState(pos).GetMaterial() == Material.Lava;
+        return level.GetBlockState(pos).GetMaterial() == Material.Lava || _catalysts.IsAt(level, pos);
     }
 
     internal override bool Accepts(ItemInstance stack)

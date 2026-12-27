@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Arc.Api.BlockEntities;
 using Arc.Api.Util;
 using ArcCreate.Belts;
+using ArcCreate.Burners;
 using ArcCreate.Kinetics;
 using ArcCreate.Processing;
 using ConsolesForever.Blocks;
@@ -15,7 +16,8 @@ using ConsolesForever.Nbt;
 
 namespace ArcCreate.Machines;
 
-public sealed class BasinBlockEntity : BlockEntity, IBlockEntityClientSerializable, ITickable, IMachine, IBeltTarget
+public sealed class BasinBlockEntity : BlockEntity, IBlockEntityClientSerializable, ITickable, IMachine, IBeltTarget,
+    IHeatUser
 {
     private const string InventoryTag = "Inventory";
     private const string SpillTag = "Spill";
@@ -44,6 +46,7 @@ public sealed class BasinBlockEntity : BlockEntity, IBlockEntityClientSerializab
     internal bool IsClear => _spill.Count == 0;
     internal bool Stirred { get; set; }
 
+    private HeatLevel Heat => BurnerBlock.HeatOf(Level.GetBlockState(Pos.Below()));
     private BlockState State => Level.GetBlockState(Pos);
     private BasinMachineBlockEntity Operator => Level.GetBlockEntity(Pos.Above(2)) as BasinMachineBlockEntity;
 
@@ -83,13 +86,15 @@ public sealed class BasinBlockEntity : BlockEntity, IBlockEntityClientSerializab
         this.Sync();
     }
 
+    public void OnHeatChanged() => Operator?.ScheduleCheck();
+
     public bool CanReceive(Direction movement) => true;
 
     public void Receive(BeltItem item, Direction movement) => _inventory.Insert(item.Stack);
 
     internal bool CanMake(ProcessingRecipe recipe)
     {
-        return Reserve(recipe) && HasRoom(recipe);
+        return Heat.IsAtLeast(recipe.MinimumHeat) && Reserve(recipe) && HasRoom(recipe);
     }
 
     internal bool Make(ProcessingRecipe recipe)

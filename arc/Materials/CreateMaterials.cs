@@ -40,6 +40,9 @@ internal static class CreateMaterials
         CreateRegistry.AddItem("golden_sheet", new Item());
         CreateRegistry.AddItem("wheat_flour", new Item());
         CreateRegistry.AddItem("dough", new Item());
+        CreateRegistry.AddItem("cinder_flour", new Item());
+        CreateRegistry.AddItem("blaze_cake_base", new Item());
+        CreateRegistry.AddItem("blaze_cake", new Item());
         CreateRegistry.AddItem("whisk", new Item());
         CreateRegistry.AddItem("propeller", new Item());
     }

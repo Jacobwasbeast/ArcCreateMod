@@ -31,7 +31,7 @@ internal abstract class KineticRenderer : BlockEntityRenderer
     protected abstract void Draw(KineticBlockEntity entity, BlockState state, KineticBlock block, float x, float y,
         float z, float partialTicks);
 
-    protected static double GetTime(float partialTicks) => s_ticks + (double)partialTicks;
+    internal static double GetTime(float partialTicks) => s_ticks + (double)partialTicks;
 
     protected static float Turned(float speed, float partialTicks)
     {

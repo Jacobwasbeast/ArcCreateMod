@@ -13,7 +13,7 @@ internal sealed class Smoking : AirTreatment
     private const int BurnSeconds = 2;
     private const float Damage = 2.0f;
 
-    private readonly CatalystTag _catalysts = new("smoking");
+    private readonly CatalystTag _catalysts = new("smoking", AirCatalyst.Smoking);
 
     internal Smoking() : base("smoking", new AirLook(0x000000, 0x555555, 1.0f, new AirSpark[]
     {

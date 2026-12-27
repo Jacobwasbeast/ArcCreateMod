@@ -3,9 +3,7 @@ using System.Collections.Generic;
 using ArcCreate.Belts;
 using ArcCreate.Kinetics;
 using ConsolesForever.Blocks.States;
-using ConsolesForever.Client;
 using ConsolesForever.Client.Renderer.State;
-using ConsolesForever.Client.Renderer.Textures;
 using ConsolesForever.Core;
 using ConsolesForever.Items;
 
@@ -20,10 +18,10 @@ internal sealed class BeltRenderer : KineticRenderer
     private const double SpeedPerTurn = 31.5 * 16.0;
     private const float FlatScroll = 0.5f;
     private const float DiagonalScroll = 3.0f / 8.0f;
-    private const string Folder = "create:textures/block/belt";
+    private const string Folder = "belt";
 
-    private static readonly string[] s_plain = NameTextures("_");
-    private static readonly Dictionary<DyeColor, string[]> s_dyed = new();
+    private static readonly StandaloneTexture[] s_plain = NameTextures("_");
+    private static readonly Dictionary<DyeColor, StandaloneTexture[]> s_dyed = new();
 
     protected override void Draw(KineticBlockEntity entity, BlockState state, KineticBlock block, float x, float y,
         float z, float partialTicks)
@@ -68,30 +66,29 @@ internal sealed class BeltRenderer : KineticRenderer
         double turns = belt.Speed * GetTime(partialTicks) / SpeedPerTurn;
         if (reversed == path.IsPositive)
             turns = -turns;
-        Textures textures = Minecraft.GetInstance().Textures;
-        textures.Bind(textures.LoadTexture(TextureName.Unindexed, GetTexture(belt.Color, slope.IsDiagonal)));
+        GetTexture(belt.Color, slope.IsDiagonal).Bind();
         if (slope.IsDiagonal)
         {
-            BeltSurfaces.Diagonal(shape).Draw(GetScroll(turns, DiagonalScroll));
+            BeltSurfaces.Diagonal(shape).Draw(0.0f, GetScroll(turns, DiagonalScroll));
             return;
         }
 
-        BeltSurfaces.Top(shape).Draw(GetScroll(turns, FlatScroll));
-        BeltSurfaces.Bottom(shape).Draw(GetScroll(turns + 0.5, FlatScroll));
+        BeltSurfaces.Top(shape).Draw(0.0f, GetScroll(turns, FlatScroll));
+        BeltSurfaces.Bottom(shape).Draw(0.0f, GetScroll(turns + 0.5, FlatScroll));
     }
 
     private static float GetScroll(double turns, float length) => (float)(turns - Math.Floor(turns)) * length;
 
-    private static string GetTexture(DyeColor color, bool diagonal)
+    private static StandaloneTexture GetTexture(DyeColor color, bool diagonal)
     {
-        string[] names = s_plain;
+        StandaloneTexture[] names = s_plain;
         if (color != null && !s_dyed.TryGetValue(color, out names))
             s_dyed[color] = names = NameTextures("/" + color.GetSerializedName() + "_");
         return names[diagonal ? 1 : 0];
     }
 
-    private static string[] NameTextures(string name)
+    private static StandaloneTexture[] NameTextures(string name)
     {
-        return new[] { Folder + name + "scroll.png", Folder + name + "diagonal_scroll.png" };
+        return new StandaloneTexture[] { new(Folder + name + "scroll"), new(Folder + name + "diagonal_scroll") };
     }
 }
