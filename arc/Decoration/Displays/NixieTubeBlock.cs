@@ -139,7 +139,7 @@ public sealed class NixieTubeBlock : HorizontalBlock, IEntityBlock, IGirderFixtu
         ItemInstance held = tooltipData.ItemInstance;
         if (DyeItem.IsDye(held?.GetItem()))
             return StringId.TooltipsDye;
-        return IsLabel(held) ? StringId.TooltipsUse : base.GetInteractTooltip(tooltipData);
+        return WrittenLabel.Is(held) ? StringId.TooltipsUse : base.GetInteractTooltip(tooltipData);
     }
 
     public override bool Use(Level level, BlockPos pos, BlockState state, Player player, InteractionHand hand,
@@ -158,12 +158,13 @@ public sealed class NixieTubeBlock : HorizontalBlock, IEntityBlock, IGirderFixtu
         }
 
         DyeColor color = DyeItem.GetColor(held.GetItem());
-        if (color == null && !IsLabel(held))
+        if (color == null && !WrittenLabel.Is(held))
             return false;
         if (level.IsClientSide)
             return true;
-        if (color == null)
-            NixieRow.ShowText(level, pos, held.GetHoverName());
+        List<string> lines = color == null ? WrittenLabel.ReadLines(held) : null;
+        if (lines != null)
+            NixieRow.ShowText(level, pos, lines.Count == 0 ? "" : lines[0]);
         else
             NixieRow.Dye(level, pos, CreateDisplays.NixieTubes[color.BlockData]);
         return true;
@@ -184,11 +185,6 @@ public sealed class NixieTubeBlock : HorizontalBlock, IEntityBlock, IGirderFixtu
         if (face == TubeFace.Ceiling)
             return isAlongX ? s_ceilingX : s_ceilingZ;
         return s_wall.Get(FacingOf(state));
-    }
-
-    internal static bool IsLabel(ItemInstance stack)
-    {
-        return stack?.GetItem() == GameItems.NameTag && stack.HasCustomHoverName();
     }
 
     private static void ShowSignal(Level level, BlockPos pos)

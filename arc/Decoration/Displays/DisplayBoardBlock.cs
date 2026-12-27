@@ -112,7 +112,7 @@ public sealed class DisplayBoardBlock : HorizontalKineticBlock
         ItemInstance held = tooltipData.ItemInstance;
         if (DyeItem.IsDye(held?.GetItem()))
             return StringId.TooltipsDye;
-        return NixieTubeBlock.IsLabel(held) ? StringId.TooltipsUse : base.GetInteractTooltip(tooltipData);
+        return WrittenLabel.Is(held) ? StringId.TooltipsUse : base.GetInteractTooltip(tooltipData);
     }
 
     public override bool Use(Level level, BlockPos pos, BlockState state, Player player, InteractionHand hand,
@@ -134,10 +134,15 @@ public sealed class DisplayBoardBlock : HorizontalKineticBlock
             return true;
         }
 
-        if (!board.IsRunning || !held.IsEmpty() && !NixieTubeBlock.IsLabel(held))
+        if (!board.IsRunning || !held.IsEmpty() && !WrittenLabel.Is(held))
             return false;
-        if (!level.IsClientSide)
-            board.ShowLabel(line, held.IsEmpty() ? "" : held.GetHoverName());
+        if (level.IsClientSide)
+            return true;
+        if (held.IsEmpty())
+            board.ShowLabel(line, "");
+        else
+            foreach (string text in WrittenLabel.ReadLines(held))
+                board.ShowLabel(line++, text);
         return true;
     }
 
