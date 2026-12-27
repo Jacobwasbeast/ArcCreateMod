@@ -74,5 +74,10 @@
     "sounds": [
       "create:fwoomp"
     ]
+  },
+  "cardboard_bonk": {
+    "sounds": [
+      "create:cardboard_bonk"
+    ]
   }
 }

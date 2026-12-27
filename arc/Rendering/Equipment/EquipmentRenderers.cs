@@ -20,5 +20,9 @@ internal static class EquipmentRenderers
         GadgetHands.Register();
         CannonRenderer.Register();
         PotatoProjectileRenderer.Register();
+        CardboardSwordRenderer.Register();
+        HidingBoxes.Register();
+        BoxBlur.Register();
+        FertilizerPrompt.Register();
     }
 }

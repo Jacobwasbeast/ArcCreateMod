@@ -1,0 +1,18 @@
+{
+  "parent": "minecraft:block/block",
+  "gui_light": "front",
+  "textures": {
+    "icon": "create:item/cardboard_sword",
+    "particle": "create:item/cardboard_sword"
+  },
+  "elements": [
+    {
+      "from": [0, 0, 8],
+      "to": [16, 16, 8],
+      "shade": false,
+      "faces": {
+        "south": { "uv": [0, 0, 16, 16], "texture": "#icon" }
+      }
+    }
+  ]
+}

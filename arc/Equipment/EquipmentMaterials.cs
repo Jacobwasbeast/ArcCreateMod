@@ -13,4 +13,7 @@ internal static class EquipmentMaterials
 
     internal static ArmorMaterial Netherite { get; } = new(CreateMod.Id + ":netherite_diving", 37,
         new[] { 3, 6, 8, 3 }, 15, SoundEvents.ArmorEquipNetherite, 3.0f, 0.1f);
+
+    internal static ArmorMaterial Cardboard { get; } = new(CreateMod.Id + ":cardboard", 4, new[] { 1, 1, 1, 1 }, 4,
+        SoundEvents.ArmorEquipLeather, 0.0f, 0.0f);
 }

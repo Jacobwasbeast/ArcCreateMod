@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "#create:pressurized_air_sources"
+    "#create:pressurized_air_sources",
+    "create:potato_cannon"
   ]
 }
