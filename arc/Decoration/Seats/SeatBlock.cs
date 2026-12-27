@@ -134,6 +134,11 @@ public sealed class SeatBlock : BoxedBlock
 
     protected override BoxSet GetBoxes(BlockState state) => s_shape;
 
+    internal static Entity FindSitting(Level level, BlockPos pos)
+    {
+        return FindSeat(level, pos) is { Passengers.Count: > 0 } seat ? seat.Passengers[0].LockRef() : null;
+    }
+
     private static SeatEntity FindSeat(Level level, BlockPos pos)
     {
         foreach (Entity entity in level.GetEntitiesOfClass(typeof(SeatEntity),

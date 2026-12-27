@@ -1,4 +1,6 @@
+using System.Globalization;
 using Arc.Api.BlockEntities;
+using ArcCreate.Redstone.DisplayLinks;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Nbt;
 
@@ -17,6 +19,7 @@ public sealed class NixieTubeBlockEntity : BlockEntity, IBlockEntityClientSerial
     private int _strength;
 
     internal bool HasText => _text != null;
+    internal string FullText => _text ?? _strength.ToString(CultureInfo.InvariantCulture);
     internal string First { get; private set; } = Blank;
     internal string Second { get; private set; } = Blank;
 
@@ -69,6 +72,7 @@ public sealed class NixieTubeBlockEntity : BlockEntity, IBlockEntityClientSerial
         Set(text, index, strength);
         Level.BlockEntityChanged(Pos, this);
         this.Sync();
+        DisplayLinkBlock.Notify(Level, Pos);
     }
 
     private void Set(string text, int index, int strength)

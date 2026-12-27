@@ -14,7 +14,8 @@ public sealed class DisplayBoardBlockEntity : KineticBlockEntity
     private const string ControllerTag = "Controller";
     private const string WidthTag = "XSize";
     private const string HeightTag = "YSize";
-    private const string TextTag = "Display";
+    private const string LineTag = "Display";
+    private const string LabelTag = "CustomLine";
     private const string ColorTag = "Dye";
     private const int LinesPerBlock = 2;
     private const int LongestSide = 32;
@@ -24,6 +25,7 @@ public sealed class DisplayBoardBlockEntity : KineticBlockEntity
     private const float InstantSpeed = 128.0f;
     private const float PixelsPerBlock = 16.0f;
     private const float BorderPixels = 2.0f;
+    private const float PixelsPerGap = 4.0f;
     private const float PixelsPerLetter = 3.5f;
     private const float FlapsForFullVolume = 20.0f;
     private const float FlapsForFullHum = 40.0f;
@@ -63,11 +65,13 @@ public sealed class DisplayBoardBlockEntity : KineticBlockEntity
         return Math.Clamp((int)Math.Floor(LinesPerBlock * (Pos.Y - y + 1.0)), 0, Lines.Length - 1);
     }
 
-    internal void ShowText(int line, string text)
+    internal int CountLetters(int gaps) => CountLetters(Width, gaps);
+
+    internal void ShowLabel(int line, string text)
     {
         if (line >= Lines.Length)
             return;
-        Lines[line].Show(text, false);
+        Lines[line].ShowLabel(text);
         MarkChanged();
     }
 
@@ -75,6 +79,12 @@ public sealed class DisplayBoardBlockEntity : KineticBlockEntity
     {
         Lines[line].Color = color == DyeColor.White ? null : color;
         MarkChanged();
+    }
+
+    internal void MarkChanged()
+    {
+        MarkUnsaved();
+        RequestSync();
     }
 
     internal DisplayBoardBlockEntity FindController()
@@ -150,11 +160,15 @@ public sealed class DisplayBoardBlockEntity : KineticBlockEntity
 
     private static DisplayLine[] MakeLines(int width, int height)
     {
-        int length = (int)((width * PixelsPerBlock - BorderPixels) / PixelsPerLetter);
         var lines = new DisplayLine[height * LinesPerBlock];
         for (int i = 0; i < lines.Length; i++)
-            lines[i] = new DisplayLine(i, length);
+            lines[i] = new DisplayLine(CountLetters(width, 0));
         return lines;
+    }
+
+    private static int CountLetters(int width, int gaps)
+    {
+        return (int)((width * PixelsPerBlock - BorderPixels - PixelsPerGap * gaps) / PixelsPerLetter);
     }
 
     private void Measure()
@@ -210,12 +224,6 @@ public sealed class DisplayBoardBlockEntity : KineticBlockEntity
         Level.PlayLocalSound(pos.X, pos.Y, pos.Z, sound, SoundSource.Blocks, volume, pitch, false, SoundRange);
     }
 
-    private void MarkChanged()
-    {
-        MarkUnsaved();
-        RequestSync();
-    }
-
     private void Read(CompoundTag tag, bool isSpinning)
     {
         IsController = tag.GetBoolean(ControllerTag);
@@ -223,7 +231,7 @@ public sealed class DisplayBoardBlockEntity : KineticBlockEntity
         for (int i = 0; i < Lines.Length; i++)
         {
             Lines[i].Color = tag.Contains(ColorTag + i) ? DyeColor.ByBlockData[tag.GetInt(ColorTag + i)] : null;
-            Lines[i].Show(tag.GetString(TextTag + i), isSpinning);
+            Lines[i].Load(tag.GetCompound(LineTag + i), tag.GetBoolean(LabelTag + i), isSpinning);
         }
     }
 
@@ -234,8 +242,9 @@ public sealed class DisplayBoardBlockEntity : KineticBlockEntity
         tag.PutInt(HeightTag, Height);
         for (int i = 0; i < Lines.Length; i++)
         {
-            if (Lines[i].Text.Length > 0)
-                tag.PutString(TextTag + i, Lines[i].Text);
+            tag.Put(LineTag + i, Lines[i].Save());
+            if (Lines[i].IsManual)
+                tag.PutBoolean(LabelTag + i, true);
             if (Lines[i].Color != null)
                 tag.PutInt(ColorTag + i, Lines[i].Color.BlockData);
         }

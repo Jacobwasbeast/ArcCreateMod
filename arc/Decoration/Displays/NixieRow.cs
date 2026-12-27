@@ -1,3 +1,4 @@
+using System;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
@@ -17,6 +18,30 @@ internal static class NixieRow
                 tube.ShowText(text, index);
             pos = pos.Relative(NixieTubeBlock.GetReadingDirection(state));
         }
+    }
+
+    internal static AABB GetBounds(Level level, BlockPos within)
+    {
+        BlockState state = level.GetBlockState(within);
+        BlockPos start = FindStart(level, within, state);
+        BlockPos end = start.Relative(NixieTubeBlock.GetReadingDirection(state), CountTubes(level, within) - 1);
+        AABB shape = state.GetBlock().GetShape(state, level, within);
+        AABB first = shape.Move(start);
+        AABB last = shape.Move(end);
+        return AABB.NewTemp(Math.Min(first.MinX, last.MinX), Math.Min(first.MinY, last.MinY),
+            Math.Min(first.MinZ, last.MinZ), Math.Max(first.MaxX, last.MaxX), Math.Max(first.MaxY, last.MaxY),
+            Math.Max(first.MaxZ, last.MaxZ));
+    }
+
+    internal static int CountTubes(Level level, BlockPos within)
+    {
+        BlockState state = level.GetBlockState(within);
+        BlockPos start = FindStart(level, within, state);
+        int count = 0;
+        while (NixieTubeBlock.IsAlike(state,
+                   level.GetBlockState(start.Relative(NixieTubeBlock.GetReadingDirection(state), count))))
+            count++;
+        return count;
     }
 
     internal static void Dye(Level level, BlockPos within, NixieTubeBlock dyed)

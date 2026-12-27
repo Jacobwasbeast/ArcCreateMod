@@ -1,89 +1,90 @@
 using System;
 using ConsolesForever.Items;
+using ConsolesForever.Nbt;
 using Random = ConsolesForever.Util.Math.Random;
 
 namespace ArcCreate.Decoration.Displays;
 
 internal sealed class DisplayLine
 {
-    private const string Cycle = " ABCDEFGHIJKLMNOPQRSTUVXYZ";
-    private const int LongestSpin = 45;
-    private const int SpinChance = 4;
-    private const int FirstEase = 8;
-    private const int CarryChance = 3;
-    private const int FastFrom = 5;
-    private const int FastTo = 20;
-    private const float FastFlap = 1.75f;
-    private const float SlowFlap = 2.5f;
-    private const float LetterShift = 16.83f;
-    private const float LineShift = 0.75f;
-    private const char Blank = ' ';
-    private const char FoldedFlap = '-';
-    private const char FallenFlap = '_';
+    private const string KeyTag = "Key";
+    private const string SectionsTag = "Sections";
 
-    private readonly int _index;
-    private readonly char[] _letters;
-    private readonly bool[] _spinning;
-    private int _ticks;
+    private readonly int _length;
+    private string _layout;
 
-    internal DisplayLine(int index, int length)
+    internal DisplayLine(int length)
     {
-        _index = index;
-        _letters = new char[length];
-        Array.Fill(_letters, Blank);
-        _spinning = new bool[length];
+        _length = length;
+        Arrange(null);
     }
 
-    internal int Length => _letters.Length;
-    internal string Text { get; private set; } = "";
+    internal BoardSection[] Sections { get; private set; }
     internal DyeColor Color { get; set; }
+    internal bool IsManual { get; private set; }
 
-    internal void Show(string text, bool isSpinning)
+    internal void ShowLabel(string text)
     {
-        if (Text == text)
-            return;
-        Text = text;
-        _ticks = 0;
-        for (int i = 0; i < _letters.Length; i++)
-        {
-            char letter = i < text.Length ? char.ToUpperInvariant(text[i]) : Blank;
-            _spinning[i] |= isSpinning && _letters[i] != letter;
-            _letters[i] = letter;
-        }
+        IsManual = text.Length > 0;
+        Clear();
+        Sections[0].Show(text, false);
+    }
+
+    internal bool Clear() => Show(null, "");
+
+    internal bool Show(BoardLayout layout, params string[] texts)
+    {
+        bool isChanged = Arrange(layout);
+        for (int i = 0; i < Math.Min(texts.Length, Sections.Length); i++)
+            isChanged |= Sections[i].Show(texts[i], false);
+        return isChanged;
     }
 
     internal int Tick(bool isInstant, Random random)
     {
-        if (_ticks > LongestSpin || ++_ticks < 2)
-            return 0;
-        int chance = Math.Clamp(FirstEase - _ticks, 1, FirstEase) * LongestSpin / SpinChance;
         int count = 0;
-        for (int i = 0; i < _spinning.Length; i++)
-        {
-            bool isGoing = !isInstant && random.NextInt(chance) != 0;
-            _spinning[i] &= isGoing && _ticks <= LongestSpin;
-            if (i > 0 && random.NextInt(CarryChance) > 0)
-                _spinning[i - 1] &= isGoing;
-            if (i < _spinning.Length - 1 && random.NextInt(CarryChance) > 0)
-                _spinning[i + 1] &= isGoing;
-            if (_spinning[i])
-                count++;
-        }
-
+        foreach (BoardSection section in Sections)
+            count += section.Tick(isInstant, random);
         return count;
     }
 
-    internal bool IsSpinning(int at) => _spinning[at];
-
-    internal char GetLetter(int at, double time, bool isPaused)
+    internal void Load(CompoundTag tag, bool isManual, bool isSpinning)
     {
-        if (!_spinning[at])
-            return _letters[at];
-        float pace = _ticks > FastFrom && _ticks < FastTo ? FastFlap : SlowFlap;
-        double cycle = time / pace + at * LetterShift + _index * LineShift;
-        double part = cycle % 1.0;
-        if (!isPaused && part > 0.5)
-            return part > 0.75 ? FallenFlap : FoldedFlap;
-        return Cycle[(int)((long)cycle % Cycle.Length)];
+        IsManual = isManual;
+        ListTag sections = tag.GetList(SectionsTag, Tag.TagCompound);
+        string layout = tag.GetString(KeyTag);
+        if (sections.Size() == 0)
+            return;
+        if (layout != _layout || sections.Size() != Sections.Length)
+        {
+            _layout = layout;
+            Sections = new BoardSection[sections.Size()];
+            for (int i = 0; i < Sections.Length; i++)
+                Sections[i] = BoardSection.Load(sections.GetCompound(i));
+        }
+
+        for (int i = 0; i < Sections.Length; i++)
+            Sections[i].LoadText(sections.GetCompound(i), isSpinning);
+    }
+
+    internal CompoundTag Save()
+    {
+        var sections = new ListTag();
+        foreach (BoardSection section in Sections)
+            sections.Add(section.Save());
+        var tag = new CompoundTag();
+        tag.PutString(KeyTag, _layout);
+        tag.Put(SectionsTag, sections);
+        return tag;
+    }
+
+    private bool Arrange(BoardLayout layout)
+    {
+        if ((layout?.Key ?? BoardLayout.PlainKey) == _layout)
+            return false;
+        layout ??= BoardLayout.Plain(_length);
+        _layout = layout.Key;
+        Sections = Array.ConvertAll(layout.Styles, style => new BoardSection(style));
+        return true;
     }
 }

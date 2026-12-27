@@ -31,7 +31,21 @@ public sealed class SmartObserverBlockEntity : DetectorBlockEntity
         _accepts = Filter.Accepts;
     }
 
+    private BlockPos Watched => Pos.Relative(DetectorBlock.TargetOf(Level.GetBlockState(Pos)));
+
     public override ulong GetType() => CreateDetectors.ObserverType.GetGameType();
+
+    internal StoredItems FindItems()
+    {
+        _items.Find(Level, Watched);
+        return _items.Exist ? _items : null;
+    }
+
+    internal StoredFluids FindFluids()
+    {
+        _fluids.Find(Level, Watched);
+        return _fluids.Exist ? _fluids : null;
+    }
 
     internal void OnFunnelMoved(ItemInstance stack)
     {

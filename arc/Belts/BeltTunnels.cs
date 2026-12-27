@@ -8,6 +8,8 @@ internal static class BeltTunnels
 {
     private const float StopDepth = 0.99f;
 
+    internal static event Action<TunnelBlockEntity, int> Passed;
+
     internal static bool Stops(BeltBlockEntity belt, BeltItem item, float next, bool forward)
     {
         if (belt.Path.Slope != BeltSlope.Horizontal)
@@ -19,6 +21,7 @@ internal static class BeltTunnels
         if (from == to)
             return false;
         TunnelBlockEntity entered = Find(belt, to);
+        int count = item.Stack.GetCount();
         TunnelPass pass = entered?.Enter(belt, item) ?? TunnelPass.Through;
         if (pass == TunnelPass.Blocked)
         {
@@ -31,6 +34,8 @@ internal static class BeltTunnels
         Direction movement = belt.MovementFacing;
         Find(belt, from)?.Flap(movement, false);
         entered?.Flap(movement.GetOpposite(), true);
+        if (entered != null)
+            Passed?.Invoke(entered, count);
         return pass == TunnelPass.Taken;
     }
 

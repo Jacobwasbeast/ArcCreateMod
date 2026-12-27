@@ -61,10 +61,11 @@ internal sealed class Boiler
         }
     }
 
-    private int SizeLevel => Math.Min(HighestLevel, _tank.Size / BlocksPerLevel);
-    private int WaterLevel => Math.Min(HighestLevel, (int)MathF.Ceiling(_water) / WaterPerLevel);
-    private int PowerLevel => Math.Min(_activeHeat, Math.Min(WaterLevel, SizeLevel));
-    private bool RunsPassively => _isPassive && SizeLevel > 0 && WaterLevel > 0;
+    internal int SizeLevel => Math.Min(HighestLevel, _tank.Size / BlocksPerLevel);
+    internal int WaterLevel => Math.Min(HighestLevel, (int)MathF.Ceiling(_water) / WaterPerLevel);
+    internal int HeatLevel => _isPassive ? 1 : _activeHeat;
+    internal int PowerLevel => Math.Min(_activeHeat, Math.Min(WaterLevel, SizeLevel));
+    internal bool RunsPassively => _isPassive && SizeLevel > 0 && WaterLevel > 0;
 
     internal bool TickServer()
     {

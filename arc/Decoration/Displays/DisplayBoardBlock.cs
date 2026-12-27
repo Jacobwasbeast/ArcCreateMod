@@ -136,7 +136,7 @@ public sealed class DisplayBoardBlock : HorizontalKineticBlock
         if (!board.IsRunning || !held.IsEmpty() && !NixieTubeBlock.IsLabel(held))
             return false;
         if (!level.IsClientSide)
-            board.ShowText(line, held.IsEmpty() ? "" : held.GetHoverName());
+            board.ShowLabel(line, held.IsEmpty() ? "" : held.GetHoverName());
         return true;
     }
 

@@ -45,6 +45,16 @@ internal sealed class StoredFluids
         }
     }
 
+    internal void Tally(ItemFilter filter, Dictionary<FluidVariant, long> amounts)
+    {
+        using Transaction transaction = Transaction.OpenOuter();
+        CollectViews(transaction);
+        foreach (IStorageView<FluidVariant> view in _views)
+            if (!view.Resource.IsBlank && view.Amount > 0 && filter.Accepts(view.Resource))
+                amounts[view.Resource] = amounts.GetValueOrDefault(view.Resource) +
+                                         view.Amount / FluidUnits.Smallest;
+    }
+
     private void CollectViews(Transaction transaction)
     {
         _views.Clear();

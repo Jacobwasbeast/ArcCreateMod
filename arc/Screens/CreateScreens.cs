@@ -3,12 +3,14 @@ using Arc.Api.Client.Screen;
 using Arc.Api.Util;
 using ArcCreate.Contraptions.Elevators;
 using ArcCreate.Redstone.Detectors;
+using ArcCreate.Redstone.DisplayLinks;
 using ArcCreate.Sequencing;
 using ArcCreate.Settings;
 using ConsolesForever.Client;
 using ConsolesForever.Client.Players;
 using ConsolesForever.Core;
 using ConsolesForever.Entities.Players;
+using ConsolesForever.Util.Text;
 
 namespace ArcCreate.Screens;
 
@@ -21,12 +23,14 @@ internal static class CreateScreens
     private static ClientScreenType s_step;
     private static ClientScreenType s_threshold;
     private static ClientScreenType s_floor;
+    private static ClientScreenType s_displayLink;
 
     internal static int NumberId => s_number.SceneId;
     internal static int SequenceId => s_sequence.SceneId;
     internal static int StepId => s_step.SceneId;
     internal static int ThresholdId => s_threshold.SceneId;
     internal static int FloorId => s_floor.SceneId;
+    internal static int DisplayLinkId => s_displayLink.SceneId;
 
     internal static void Register()
     {
@@ -40,10 +44,14 @@ internal static class CreateScreens
             (pad, data, layer) => new ThresholdScene(pad, layer, (ThresholdRequest)data));
         s_floor = ClientScreenType.Register(new Identifier(CreateMod.Id, "elevator_floor"),
             (pad, data, layer) => new FloorScene(pad, layer, (FloorRequest)data));
+        ElevatorPackets.Opening += OpenFloor;
+        s_displayLink = ClientScreenType.Register(new Identifier(CreateMod.Id, "display_link"),
+            (pad, data, layer) => new DisplayLinkScene(pad, layer, (DisplayLinkRequest)data));
         BlockNumbers.Opening += OpenNumber;
         SequencedGearshiftBlock.Opening += OpenSequence;
         ThresholdChannel.Opening += OpenThreshold;
-        ElevatorPackets.Opening += OpenFloor;
+        DisplayLinkChannel.Opening += OpenDisplayLink;
+        DisplayLinkItem.Answered += ShowAnswer;
         ButtonPromptCallback.Event.Register(ShowPrompt);
     }
 
@@ -74,6 +82,22 @@ internal static class CreateScreens
         if (player is LocalPlayer local && player.Level.GetBlockEntity(pos) is ElevatorContactBlockEntity contact)
             s_floor.Open(local.UserIndex,
                 new FloorRequest(pos, contact.ShortName, contact.LongName, contact.Doors));
+    }
+
+    private static void OpenDisplayLink(Player player, BlockPos pos)
+    {
+        if (player is not LocalPlayer local || player.Level.GetBlockEntity(pos) is not DisplayLinkBlockEntity link)
+            return;
+        if (link.HasTarget)
+            s_displayLink.Open(local.UserIndex, new DisplayLinkRequest(pos));
+        else
+            ShowAnswer(player, "create.display_link.invalid");
+    }
+
+    private static void ShowAnswer(Player player, string key)
+    {
+        if (player is LocalPlayer { UserIndex: >= 0 } local)
+            Minecraft.GetInstance().Gui.AddMessage(L10N.GetString(key), local.UserIndex, false, false, false, true);
     }
 
     private static void ShowPrompt(ButtonPrompts prompts)

@@ -1,4 +1,5 @@
 using System;
+using ArcCreate.Redstone.DisplayLinks;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
@@ -132,8 +133,10 @@ public sealed class ThresholdSwitchBlockEntity : DetectorBlockEntity
             isSwitched ? Block.UpdateAll : Block.UpdateClients, false);
         if (isSwitched)
             SchedulePower(state.GetBlock());
-        if (isSwitched || lastAmount != Amount || lastKind != Kind)
-            Update();
+        if (!isSwitched && lastAmount == Amount && lastKind == Kind)
+            return;
+        DisplayLinkBlock.Notify(Level, Pos);
+        Update();
     }
 
     private int GetShown()

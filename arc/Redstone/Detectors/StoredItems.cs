@@ -98,6 +98,32 @@ internal sealed class StoredItems
         }
     }
 
+    internal void Tally(ItemFilter filter, Dictionary<ItemVariant, long> amounts)
+    {
+        if (_container != null)
+        {
+            for (uint slot = 0; slot < _container.GetContainerSize(); slot++)
+            {
+                ItemInstance stack = _container.GetItem(slot);
+                if (!stack.IsEmpty() && filter.Accepts(stack))
+                    Add(amounts, ItemVariant.Of(stack), stack.GetCount());
+            }
+
+            return;
+        }
+
+        using Transaction transaction = Transaction.OpenOuter();
+        CollectViews(transaction);
+        foreach (IStorageView<ItemVariant> view in _views)
+            if (!view.Resource.IsBlank && view.Amount > 0 && filter.Accepts(view.Resource.ToStack()))
+                Add(amounts, view.Resource, view.Amount);
+    }
+
+    private static void Add(Dictionary<ItemVariant, long> amounts, ItemVariant item, long amount)
+    {
+        amounts[item] = amounts.GetValueOrDefault(item) + amount;
+    }
+
     private void CollectViews(Transaction transaction)
     {
         _views.Clear();

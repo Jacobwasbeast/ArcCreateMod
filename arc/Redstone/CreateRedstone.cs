@@ -9,6 +9,7 @@ using ArcCreate.Redstone.Contacts;
 using ArcCreate.Redstone.Controllers;
 using ArcCreate.Redstone.Detectors;
 using ArcCreate.Redstone.Diodes;
+using ArcCreate.Redstone.DisplayLinks;
 using ArcCreate.Redstone.Levers;
 using ArcCreate.Redstone.Links;
 using ConsolesForever.Blocks;
@@ -42,6 +43,7 @@ internal static class CreateRedstone
         CreateLinks.Register();
         CreateControllers.Register();
         CreateDetectors.Register();
+        CreateDisplayLinks.Register();
     }
 
     private static void RegisterContact()

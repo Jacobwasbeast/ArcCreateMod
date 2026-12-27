@@ -10,6 +10,9 @@ public sealed class StressometerBlockEntity : GaugeBlockEntity
     private const int Yellow = 0xffff00;
     private const int Red = 0xff0000;
 
+    internal float Stress => NetworkStress;
+    internal float Capacity => NetworkCapacity;
+
     public override ulong GetType() => CreateRotation.StressometerType.GetGameType();
 
     public override BlockEntity Clone()
