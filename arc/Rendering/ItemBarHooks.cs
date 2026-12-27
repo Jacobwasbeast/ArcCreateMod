@@ -33,7 +33,7 @@ public static class ItemBarHooks
         int colour, float alpha, ref CallbackInfo ci)
     {
         ItemInstance measured = FindMeasured(item);
-        if (measured.IsEmpty() || measured.GetItem() is not IBarredItem barred)
+        if (measured.IsEmpty() || measured.GetItem() is not IBarredItem barred || !barred.HasBar(measured))
             return;
         GlStateManager.DisableLighting();
         GlStateManager.DisableDepthTest();

@@ -2,6 +2,7 @@ using Arc.Api.ObjectBuilder;
 using Arc.Api.Tool;
 using ArcCreate.Assemblies;
 using ArcCreate.Decoration.Casings;
+using ArcCreate.Materials.Legends;
 using ConsolesForever.Blocks;
 using ConsolesForever.Items;
 
@@ -35,6 +36,9 @@ internal static class CreateMaterials
     internal static Block RadiantCasing { get; private set; }
     internal static Item CopperIngot { get; private set; }
     internal static Item Cardboard { get; private set; }
+    internal static Item ChromaticCompound { get; private set; }
+    internal static Item ShadowSteel { get; private set; }
+    internal static Item RefinedRadiance { get; private set; }
 
     internal static void Register()
     {
@@ -92,6 +96,9 @@ internal static class CreateMaterials
         CreateRegistry.AddItem("rose_quartz", new Item());
         CreateRegistry.AddItem("polished_rose_quartz", new Item());
         CreateRegistry.AddItem("electron_tube", new Item());
+        ChromaticCompound = CreateRegistry.AddUnlistedItem("chromatic_compound", new ChromaticCompoundItem());
+        ShadowSteel = CreateRegistry.AddUnlistedItem("shadow_steel", new LegendItem(false));
+        RefinedRadiance = CreateRegistry.AddUnlistedItem("refined_radiance", new LegendItem(true));
     }
 
     private static Block AddCasing(string name, MaterialColor color, SoundType sounds)

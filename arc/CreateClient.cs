@@ -143,6 +143,7 @@ public sealed class CreateClient : IClientModInitializer
         }
 
         RailTints.Register();
+        CompoundTints.Register();
         ClientNotices.Register();
         ClientRailway.Register();
         ClientContraptions.Register();

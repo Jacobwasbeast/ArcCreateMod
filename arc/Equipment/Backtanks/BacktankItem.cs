@@ -33,6 +33,8 @@ public sealed class BacktankItem : WornItem, IBarredItem
         return _placer.UseOn(player, level, pos, hand, direction, hitX, hitY, hitZ, simulate);
     }
 
+    bool IBarredItem.HasBar(ItemInstance stack) => true;
+
     float IBarredItem.GetBarFill(ItemInstance stack) => AirTank.GetFill(stack);
 
     int IBarredItem.GetBarColour(ItemInstance stack) => BarColour;
