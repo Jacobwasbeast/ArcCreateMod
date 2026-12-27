@@ -100,6 +100,8 @@ public sealed class ChuteBlockEntity : BlockEntity, IBlockEntityClientSerializab
 
     public bool CanReceive(Direction movement) => _canCatch && Item.IsEmpty();
 
+    public int CountRoom(ItemInstance stack, Direction movement) => CanReceive(movement) ? stack.GetCount() : 0;
+
     public void Receive(BeltItem item, Direction movement)
     {
         if (!CanReceive(movement))

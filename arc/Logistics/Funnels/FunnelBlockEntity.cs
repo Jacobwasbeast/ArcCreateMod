@@ -116,6 +116,14 @@ public sealed class FunnelBlockEntity : BlockEntity, ITickable, IBeltTarget, IBl
                block.GetMode(Level, Pos, state) == FunnelMode.Collect;
     }
 
+    public int CountRoom(ItemInstance stack, Direction movement)
+    {
+        return CanReceive(movement) && Level.GetGameTime() >= _insertAfter && Filter.Accepts(stack) &&
+               FindStorage(Direction.UP) is { } storage && ItemStorages.Insert(storage, stack, true, out int room)
+            ? room
+            : 0;
+    }
+
     public void Receive(BeltItem item, Direction movement) => Insert(item.Stack);
 
     public override void Tick()

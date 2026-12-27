@@ -62,6 +62,13 @@ public sealed class ItemDrainBlockEntity : BlockEntity, IBlockEntityClientSerial
 
     public bool CanReceive(Direction movement) => Item == null && AcceptsFrom(movement);
 
+    public int CountRoom(ItemInstance stack, Direction movement)
+    {
+        if (!CanReceive(movement))
+            return 0;
+        return EmptiedItem.Of(stack) == null ? stack.GetCount() : 1;
+    }
+
     public void Receive(BeltItem item, Direction movement)
     {
         BeltItem taken;

@@ -134,7 +134,7 @@ public class TunnelBlock : BaseEntityBlock, IWorldlyContainerHolder, IWrenchable
             Settle(level, pos);
     }
 
-    public IWorldlyContainer GetContainer(BlockState state, Level level, BlockPos pos)
+    public virtual IWorldlyContainer GetContainer(BlockState state, Level level, BlockPos pos)
     {
         return (level.GetBlockEntity(pos.Below()) as BeltBlockEntity)?.Container;
     }
@@ -157,7 +157,7 @@ public class TunnelBlock : BaseEntityBlock, IWorldlyContainerHolder, IWrenchable
         return new BlockStateDefinition(this, new Property[] { Axis, Shape }, 2);
     }
 
-    private static Direction LeftOf(DirectionAxis axis) => AxisMath.Positive(axis).GetClockWise();
+    internal static Direction LeftOf(DirectionAxis axis) => AxisMath.Positive(axis).GetClockWise();
 
     private static bool IsFunnelInto(BlockState state, Direction movement)
     {

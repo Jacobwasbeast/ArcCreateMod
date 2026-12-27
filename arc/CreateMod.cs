@@ -78,6 +78,7 @@ public sealed class CreateMod : IModInitializer
     internal static BlockEntityType<ChuteBlockEntity> ChuteType { get; private set; }
     internal static BlockEntityType<FunnelBlockEntity> FunnelType { get; private set; }
     internal static BlockEntityType<TunnelBlockEntity> TunnelType { get; private set; }
+    internal static BlockEntityType<BrassTunnelBlockEntity> BrassTunnelType { get; private set; }
     internal static SoundEvent SpoutSound { get; private set; }
     internal static SoundEvent SandingSound { get; private set; }
     internal static ParticleType AirFlow { get; private set; }
@@ -163,6 +164,8 @@ public sealed class CreateMod : IModInitializer
         TunnelBlock andesiteTunnel = AddBlock("andesite_tunnel", SoundType.Stone,
             new TunnelBlock(BeltCasing.Andesite));
         AddItem("andesite_tunnel", new BlockItem(andesiteTunnel));
+        BrassTunnelBlock brassTunnel = AddBlock("brass_tunnel", SoundType.Metal, new BrassTunnelBlock());
+        AddItem("brass_tunnel", new BlockItem(brassTunnel));
         Wrench = AddItem("wrench", new WrenchItem());
         Sandpaper = AddItem("sand_paper", new SandpaperItem());
         RedSandpaper = AddItem("red_sand_paper", new SandpaperItem());
@@ -191,6 +194,7 @@ public sealed class CreateMod : IModInitializer
         FunnelType = AddType("funnel", () => new FunnelBlockEntity(), andesiteFunnel, andesiteFunnel.BeltForm,
             brassFunnel, brassFunnel.BeltForm);
         TunnelType = AddType("andesite_tunnel", () => new TunnelBlockEntity(), andesiteTunnel);
+        BrassTunnelType = AddType("brass_tunnel", () => new BrassTunnelBlockEntity(), brassTunnel);
         ChuteType = AddType("chute", () => new ChuteBlockEntity(), chute);
         FluidStorage.Sided.RegisterForBlockEntity(TankType, (entity, side) => entity.Controller?.Storage);
         FluidStorage.Sided.RegisterForBlockEntity(CreativeTankType, (entity, side) => entity.Controller?.Storage);

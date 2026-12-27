@@ -68,6 +68,22 @@ public class MachineInventory : SimpleContainer, IWorldlyContainer
                 Merge(i, stack);
     }
 
+    internal int CountRoom(ItemInstance stack)
+    {
+        int room = 0;
+        for (int i = 0; i < InputCount; i++)
+        {
+            if (!CanPlaceItem(i, stack))
+                continue;
+            if (Items[i].IsEmpty())
+                room += stack.GetMaxStackSize();
+            else if (IsSameItem(Items[i], stack))
+                room += Items[i].GetMaxStackSize() - Items[i].GetCount();
+        }
+
+        return Math.Min(room, stack.GetCount());
+    }
+
     internal bool HasRoomForResult(ItemInstance stack)
     {
         int left = stack.GetCount();

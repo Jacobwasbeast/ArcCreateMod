@@ -101,6 +101,8 @@ public sealed class BasinBlockEntity : BlockEntity, IBlockEntityClientSerializab
 
     public bool CanReceive(Direction movement) => true;
 
+    public int CountRoom(ItemInstance stack, Direction movement) => _inventory.CountRoom(stack);
+
     public void Receive(BeltItem item, Direction movement) => _inventory.Insert(item.Stack);
 
     internal bool CanMake(ProcessingRecipe recipe)

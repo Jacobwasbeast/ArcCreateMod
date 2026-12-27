@@ -7,13 +7,15 @@ internal sealed class JoinedSprite
 {
     internal const int Tiles = Grid * Grid;
     private const int Grid = 4;
-    private const float TileSize = 16.0f / Grid;
+    private const float SpriteSize = 16.0f;
 
     private readonly TextureAtlasSprite _single;
     private readonly TextureAtlasSprite _joined;
+    private readonly int _grid;
 
-    internal JoinedSprite(IIconRegister atlas, string name)
+    internal JoinedSprite(IIconRegister atlas, string name, int grid = Grid)
     {
+        _grid = grid;
         _single = atlas.RegisterIcon(CreateMod.Id + ":block/" + name);
         _joined = atlas.RegisterIcon(CreateMod.Id + ":block/" + name + "_connected");
     }
@@ -36,9 +38,9 @@ internal sealed class JoinedSprite
         return moved;
     }
 
-    private static void Move(float[] from, int tile, float[] to)
+    private void Move(float[] from, int tile, float[] to)
     {
-        to[0] = from[0] / Grid + tile % Grid * TileSize;
-        to[1] = from[1] / Grid + tile / Grid * TileSize;
+        to[0] = (from[0] + tile % _grid * SpriteSize) / _grid;
+        to[1] = (from[1] + tile / _grid * SpriteSize) / _grid;
     }
 }

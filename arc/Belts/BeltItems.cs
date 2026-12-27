@@ -166,6 +166,13 @@ internal sealed class BeltItems
         }
     }
 
+    internal void EjectFrom(int segment, ItemInstance stack)
+    {
+        var item = new BeltItem(stack, Level.Random);
+        item.StopAt(_forward ? segment + 1.0f : segment);
+        Eject(item);
+    }
+
     internal void EjectAll()
     {
         foreach (BeltItem item in _items)

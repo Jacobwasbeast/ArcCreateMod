@@ -51,6 +51,8 @@ public sealed class MillstoneBlockEntity : KineticBlockEntity, IMachine, IBeltTa
 
     public bool CanReceive(Direction movement) => true;
 
+    public int CountRoom(ItemInstance stack, Direction movement) => Inventory.CountRoom(stack);
+
     public void Receive(BeltItem item, Direction movement) => Inventory.Insert(item.Stack);
 
     protected override void TickClient()

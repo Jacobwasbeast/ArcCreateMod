@@ -129,15 +129,28 @@ public sealed class BeltBlockEntity : KineticBlockEntity, IBeltTarget, IAirTarge
 
     public bool CanReceive(Direction movement)
     {
-        return AcceptsFrom(movement) && Controller is { } belt && belt.Items.CanInsert(Index, movement);
+        return AcceptsFrom(movement) && Controller is { } belt &&
+               (BeltTunnels.FindDistributor(this, Index)?.CanTake ?? belt.Items.CanInsert(Index, movement));
+    }
+
+    public int CountRoom(ItemInstance stack, Direction movement)
+    {
+        return CanReceive(movement) &&
+               (BeltTunnels.FindDistributor(this, Index)?.Accepts(stack, movement.GetOpposite()) ?? true)
+            ? stack.GetCount()
+            : 0;
     }
 
     public void Receive(BeltItem item, Direction movement)
     {
-        if (!CanReceive(movement))
+        if (CountRoom(item.Stack, movement) == 0)
             return;
         BeltTunnels.Find(this, Index)?.Flap(movement.GetOpposite(), true);
-        Controller.Items.Insert(Index, movement, item.TakeOver());
+        BeltItem taken = item.TakeOver();
+        if (BeltTunnels.FindDistributor(this, Index) is { } tunnel)
+            tunnel.Hold(taken.Stack, movement.GetOpposite());
+        else
+            Controller.Items.Insert(Index, movement, taken);
     }
 
     internal override bool IsLinkedTo(KineticBlockEntity other)
