@@ -1,6 +1,7 @@
 using ArcCreate.Kinetics;
 using ArcCreate.Logistics.Filters;
 using ArcCreate.Machines;
+using ArcCreate.Schematics.Blueprints;
 using ArcCreate.Wrenches;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
@@ -15,7 +16,8 @@ using ConsolesForever.Menus.Containers;
 
 namespace ArcCreate.Deployers;
 
-public sealed class DeployerBlock : SidewaysKineticBlock, IWorldlyContainerHolder, IWrenchedPart
+public sealed class DeployerBlock : SidewaysKineticBlock, IWorldlyContainerHolder, IWrenchedPart,
+    ITakesBlueprints
 {
     private const double Depth = 12.0;
     private const float HandStart = 0.75f;

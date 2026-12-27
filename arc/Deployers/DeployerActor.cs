@@ -21,6 +21,12 @@ internal sealed class DeployerActor : ActorBehaviour
         if (context.Level.IsClientSide)
             return;
         MovedDeployer deployer = MovedDeployer.Of(context);
+        if (deployer.HoldsBlueprint)
+        {
+            context.Stalls = deployer.Printer is { } printer && !printer.Print(context, pos);
+            return;
+        }
+
         deployer.TakeItem(context);
         DeployerMode mode = MovedDeployer.GetMode(context.Block.Data);
         if (mode == DeployerMode.Punch || DeployerActions.IsUseful(deployer.Hand.Held, context.Level, pos, null))
@@ -32,6 +38,12 @@ internal sealed class DeployerActor : ActorBehaviour
         if (context.Level.IsClientSide || !context.Stalls)
             return;
         MovedDeployer deployer = MovedDeployer.Of(context);
+        if (deployer.Printer is { Waiting: { } waiting } printer)
+        {
+            context.Stalls = !printer.Print(context, waiting);
+            return;
+        }
+
         if (deployer.Hand.Target is not BlockPos target)
         {
             context.Stalls = false;

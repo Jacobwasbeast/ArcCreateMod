@@ -3,6 +3,7 @@ using ArcCreate.Contraptions;
 using ArcCreate.Contraptions.Actors;
 using ArcCreate.Logistics;
 using ArcCreate.Logistics.Filters;
+using ArcCreate.Schematics.Blueprints;
 using ConsolesForever.Items;
 using ConsolesForever.Nbt;
 
@@ -23,10 +24,15 @@ internal sealed class MovedDeployer
         _inventory.Load(block.Data.GetCompound(DeployerBlockEntity.InventoryTag));
         Hand.Held = _inventory.Held;
         Hand.Owner = block.Data.GetString(DeployerBlockEntity.OwnerTag);
+        if (Blueprint.Read(_filter.Item) is { IsDeployed: true } blueprint)
+            Printer = new MovedPrinter(blueprint);
+        HoldsBlueprint = _filter.Item.GetItem() is SchematicItem;
     }
 
     internal DeployerHand Hand { get; } = new();
     internal int Pause { get; set; }
+    internal bool HoldsBlueprint { get; }
+    internal MovedPrinter Printer { get; }
 
     internal static MovedDeployer Of(ActorContext context)
     {
