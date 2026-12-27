@@ -1,25 +1,27 @@
 using ArcCreate.Kinetics;
+using ArcCreate.Logistics.Filters;
+using ArcCreate.Settings;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Core;
 using ConsolesForever.Nbt;
 
 namespace ArcCreate.Generators;
 
-public sealed class CreativeMotorBlockEntity : GeneratorBlockEntity
+public sealed class CreativeMotorBlockEntity : GeneratorBlockEntity, INumbered
 {
-    private const string ChosenSpeedTag = "ScrollValue";
     private const int StartSpeed = 16;
-    private int _chosenSpeed = StartSpeed;
+    private const float SlotDepth = 12.5f;
 
-    public override ulong GetType() => CreateMod.CreativeMotorType.GetGameType();
+    private static readonly NumberRange s_range = new("create.kinetics.creative_motor.rotation_speed",
+        "create.generic.unit.rpm", (int)RotationPropagator.MaxSpeed) { HasDirection = true };
 
-    public override BlockEntity Clone()
-    {
-        var copy = new CreativeMotorBlockEntity();
-        Clone(copy);
-        copy._chosenSpeed = _chosenSpeed;
-        return copy;
-    }
+    private readonly NumberSetting _speed = new(s_range, StartSpeed);
+
+    NumberSetting INumbered.Number => _speed;
+
+    bool INumbered.NeedsWrench => false;
+
+    private Direction Facing => FacingKineticBlock.FacingOf(GetState());
 
     protected override float GeneratedSpeed
     {
@@ -27,32 +29,51 @@ public sealed class CreativeMotorBlockEntity : GeneratorBlockEntity
         {
             if (GetState().GetBlock() is not CreativeMotorBlock)
                 return 0.0f;
-            return AxisMath.IsPositive(FacingKineticBlock.FacingOf(GetState())) ? _chosenSpeed : -_chosenSpeed;
+            return AxisMath.IsPositive(Facing) ? _speed.Value : -_speed.Value;
         }
     }
 
-    internal void ChangeSpeed(bool reverse)
+    public override ulong GetType() => CreateMod.CreativeMotorType.GetGameType();
+
+    public override BlockEntity Clone()
     {
-        if (reverse)
-            _chosenSpeed = -_chosenSpeed;
-        else if (System.Math.Abs(_chosenSpeed) >= RotationPropagator.MaxSpeed)
-            _chosenSpeed = System.Math.Sign(_chosenSpeed) * StartSpeed;
-        else
-            _chosenSpeed *= 2;
-        UpdateGeneratedSpeed();
+        var copy = new CreativeMotorBlockEntity();
+        Clone(copy);
+        copy._speed.Set(_speed.Value);
+        return copy;
+    }
+
+    FilterSlot? INumbered.FindNumberSlot(Direction side)
+    {
+        Direction facing = Facing;
+        if (side.Axis == facing.Axis || side == Direction.Down && facing.Axis != DirectionAxis.Y)
+            return null;
+        return FilterSlot.Centred(side, SlotDepth, facing.GetOpposite()).Moved(facing, -1.0f);
+    }
+
+    void INumbered.OnNumberChanged() => UpdateGeneratedSpeed();
+
+    public override void FromClientTag(CompoundTag tag)
+    {
+        base.FromClientTag(tag);
+        _speed.Load(tag);
+    }
+
+    public override CompoundTag ToClientTag(CompoundTag tag)
+    {
+        _speed.Save(tag);
+        return base.ToClientTag(tag);
     }
 
     public override void Load(CompoundTag tag)
     {
         base.Load(tag);
-        if (tag.Contains(ChosenSpeedTag))
-            _chosenSpeed = tag.GetInt(ChosenSpeedTag);
+        _speed.Load(tag);
     }
 
     public override CompoundTag Save(CompoundTag tag)
     {
-        base.Save(tag);
-        tag.PutInt(ChosenSpeedTag, _chosenSpeed);
-        return tag;
+        _speed.Save(tag);
+        return base.Save(tag);
     }
 }

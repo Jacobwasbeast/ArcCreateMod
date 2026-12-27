@@ -12,5 +12,6 @@ internal sealed class MotorRenderer : KineticRenderer
         Direction facing = FacingKineticBlock.FacingOf(state);
         SpinningParts.ShaftHalf.Draw(x, y, z, facing, facing.Axis,
             Turned(entity.Speed, partialTicks) + GetOffset(facing.Axis, entity.Pos));
+        NumberPainter.Draw(Dispatcher, entity, x, y, z);
     }
 }

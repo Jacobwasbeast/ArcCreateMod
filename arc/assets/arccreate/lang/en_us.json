@@ -3,5 +3,6 @@
   "block.create.copper_block": "Block of Copper",
   "item.create.copper_ingot": "Copper Ingot",
   "block.create.milk": "Milk",
-  "block.create.tea": "Builder's Tea"
+  "block.create.tea": "Builder's Tea",
+  "tooltip.arccreate.change": "Change"
 }

@@ -33,6 +33,7 @@ using ArcCreate.Processing;
 using ArcCreate.Relays;
 using ArcCreate.Relays.Encased;
 using ArcCreate.Sandpaper;
+using ArcCreate.Settings;
 using ArcCreate.Wrenches;
 using ConsolesForever.Blocks;
 using ConsolesForever.Core;
@@ -249,6 +250,8 @@ public sealed class CreateMod : IModInitializer
                 foreach (Item item in CreateRegistry.Items)
                     stacks.Add(new ItemInstance(item));
             }).Build();
+        BlockNumbers.Register();
+        UseBlockCallback.Event.Register(BlockNumbers.Use);
         UseBlockCallback.Event.Register(CasingApplication.Use);
         UseBlockCallback.Event.Register(Encasings.Use);
         UseBlockCallback.Event.Register(FunnelItem.Use);

@@ -18,11 +18,35 @@ internal readonly struct FilterSlot
         Pitch = pitch;
     }
 
+    private FilterSlot(float x, float y, float z, float yaw, float pitch)
+    {
+        X = x;
+        Y = y;
+        Z = z;
+        Yaw = yaw;
+        Pitch = pitch;
+    }
+
     internal float X { get; }
     internal float Y { get; }
     internal float Z { get; }
     internal float Yaw { get; }
     internal float Pitch { get; }
+
+    internal static FilterSlot Centred(Direction side, float depth, Direction bottom)
+    {
+        if (side.Axis != DirectionAxis.Y)
+            return new FilterSlot(side, Pixels / 2.0f, depth, 0.0f);
+        return new FilterSlot(bottom, side == Direction.UP ? depth : Pixels - depth, Pixels / 2.0f,
+            side == Direction.UP ? QuarterTurn : -QuarterTurn);
+    }
+
+    internal FilterSlot Moved(Direction towards, float pixels)
+    {
+        float distance = pixels / Pixels;
+        return new FilterSlot(X + towards.StepX * distance, Y + towards.StepY * distance,
+            Z + towards.StepZ * distance, Yaw, Pitch);
+    }
 
     internal bool Contains(float x, float y, float z)
     {

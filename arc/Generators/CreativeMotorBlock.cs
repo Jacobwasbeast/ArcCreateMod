@@ -1,11 +1,8 @@
 using ArcCreate.Kinetics;
-using ArcCreate.Wrenches;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
-using ConsolesForever.Entities.Players;
-using ConsolesForever.Items;
 using ConsolesForever.Levels;
 
 namespace ArcCreate.Generators;
@@ -48,20 +45,5 @@ public sealed class CreativeMotorBlock : FacingKineticBlock
         return shaft == null
             ? base.GetStateForPlacement(level, pos, direction, hitX, hitY, hitZ, auxValue, placer)
             : DefaultBlockState.SetValue(Facing, shaft);
-    }
-
-    public override bool TestUse(Level level, BlockPos pos, BlockState state, Player player)
-    {
-        return player.Abilities.Instabuild && player.GetMainHandItem().GetItem() is not WrenchItem;
-    }
-
-    public override bool Use(Level level, BlockPos pos, BlockState state, Player player, InteractionHand hand,
-        Direction direction, float hitX, float hitY, float hitZ, bool clientSide)
-    {
-        if (!TestUse(level, pos, state, player))
-            return false;
-        if (!level.IsClientSide && level.GetBlockEntity(pos) is CreativeMotorBlockEntity motor)
-            motor.ChangeSpeed(player.IsSneaking());
-        return true;
     }
 }
