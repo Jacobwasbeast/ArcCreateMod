@@ -1,6 +1,10 @@
 using System;
 using System.Collections.Generic;
+using ArcCreate.Kinetics;
+using ArcCreate.Logistics;
+using ArcCreate.Logistics.Funnels;
 using ConsolesForever.Core;
+using ConsolesForever.Levels;
 
 namespace ArcCreate.Belts;
 
@@ -16,19 +20,48 @@ internal static class BeltShapes
     private const int SlopeHigh = 10;
     private const int WalkTop = 19;
 
+    private const double LeastCover = 0.5;
+
+    private static readonly AABB s_casing = SidedBoxes.Make((0, 0, 0, 16, 11, 16));
+    private static readonly AABB s_flatCased = SidedBoxes.Make((0, 0, 0, 16, 13, 16));
+    private static readonly SidedBoxes s_partialCasing = new((0, 0, 0, 16, 11, 11));
     private static readonly AABB[] s_flat = MakeOutlines(BeltSlope.Horizontal);
     private static readonly AABB[] s_sloped = MakeOutlines(BeltSlope.Upward);
     private static readonly AABB[] s_vertical = MakeOutlines(BeltSlope.Vertical);
     private static readonly AABB[] s_sideways = MakeOutlines(BeltSlope.Sideways);
     private static readonly Dictionary<(BeltSlope, BeltPart, Direction, bool), AABB[]> s_slopes = MakeSlopes();
 
-    internal static AABB GetOutline(BeltSlope slope, Direction facing)
+    internal static AABB GetOutline(BeltSlope slope, Direction facing, bool isCased)
     {
+        if (isCased && slope == BeltSlope.Horizontal)
+            return s_flatCased;
         AABB[] outlines = slope.IsDiagonal ? s_sloped
             : slope == BeltSlope.Vertical ? s_vertical
             : slope == BeltSlope.Sideways ? s_sideways
             : s_flat;
         return outlines[facing.Axis == DirectionAxis.X ? 0 : 1];
+    }
+
+    internal static AABB FindCasing(BeltSlope slope, BeltPart part, Direction facing)
+    {
+        if (!slope.Carries)
+            return null;
+        if (slope == BeltSlope.Horizontal || part == (slope == BeltSlope.Upward ? BeltPart.Start : BeltPart.End))
+            return s_casing;
+        return s_partialCasing.Get(slope == BeltSlope.Upward ? facing : facing.GetOpposite())[0];
+    }
+
+    internal static bool IsCoveredBy(Level level, BlockPos pos, BeltSlope slope)
+    {
+        if (slope != BeltSlope.Horizontal)
+            return false;
+        List<AABB> boxes = Collision.Find(level, pos);
+        if (boxes.Count == 0 || BaseFunnelBlock.FindFacing(level.GetBlockState(pos)) is { } facing &&
+            facing != Direction.UP)
+            return false;
+        AABB bounds = SidedBoxes.Surround(boxes);
+        return bounds.MaxX - bounds.MinX >= LeastCover && bounds.MaxZ - bounds.MinZ >= LeastCover &&
+               bounds.MinY <= pos.Y;
     }
 
     internal static AABB[] GetSlope(BeltSlope slope, BeltPart part, Direction facing, bool riding)

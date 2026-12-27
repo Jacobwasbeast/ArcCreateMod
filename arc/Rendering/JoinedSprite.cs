@@ -29,18 +29,7 @@ internal sealed class JoinedSprite
 
     internal JavaModelQuad Apply(JavaModelQuad quad, int tile)
     {
-        var moved = new JavaModelQuad
-        {
-            Position = quad.Position,
-            Sprite = _joined,
-            CullFace = quad.CullFace,
-            Face = quad.Face,
-            TintIndex = quad.TintIndex,
-            Shade = quad.Shade,
-            AmbientOcclusion = quad.AmbientOcclusion,
-            Emission = quad.Emission,
-            AxisAligned = quad.AxisAligned
-        };
+        JavaModelQuad moved = QuadCopy.Make(quad, _joined);
         for (int i = 0; i < quad.Uv.Length; i++)
             Move(quad.Uv[i], tile, moved.Uv[i]);
         Move(quad.UvCentre, tile, moved.UvCentre);

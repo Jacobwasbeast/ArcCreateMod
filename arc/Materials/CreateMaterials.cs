@@ -22,12 +22,15 @@ internal static class CreateMaterials
     private const int ZincBottom = 15;
     private const int ZincTop = 70;
 
+    internal static Block AndesiteCasing { get; private set; }
+    internal static Block BrassCasing { get; private set; }
+
     internal static void Register()
     {
         CreateRegistry.AddItem("andesite_alloy", new Item());
-        AddCasing("andesite_casing");
+        AndesiteCasing = AddCasing("andesite_casing");
         AddCasing("copper_casing");
-        AddCasing("brass_casing");
+        BrassCasing = AddCasing("brass_casing");
         OreGeneration.Add("copper_ore", AddOre("copper_ore", StoneLevel), CopperVein, CopperVeins, CopperBottom,
             CopperTop);
         OreGeneration.Add("zinc_ore", AddOre("zinc_ore", IronLevel), ZincVein, ZincVeins, ZincBottom, ZincTop);
@@ -50,9 +53,9 @@ internal static class CreateMaterials
         CreateRegistry.AddItem("electron_tube", new Item());
     }
 
-    private static void AddCasing(string name)
+    private static Block AddCasing(string name)
     {
-        AddCube(name, ArcBlockSettings.Of(Material.Wood).Strength(CasingHardness, MetalResistance)
+        return AddCube(name, ArcBlockSettings.Of(Material.Wood).Strength(CasingHardness, MetalResistance)
             .Sounds(SoundType.Wood));
     }
 

@@ -3,7 +3,6 @@ using ArcCreate.Kinetics;
 using ArcCreate.Machines;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
-using ConsolesForever.Blocks.Building;
 using ConsolesForever.Blocks.Containers;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
@@ -21,13 +20,15 @@ namespace ArcCreate.Belts;
 public sealed class BeltBlock : HorizontalKineticBlock, IWorldlyContainerHolder
 {
     private const float TakeReach = 0.55f;
+    private const float CasingPitch = 0.8f;
     private const float PickupVolume = 0.2f;
     private const float SoundRange = 16.0f;
 
     public BeltBlock() : base(Material.Wool)
     {
         StoresAllStates = true;
-        RegisterDefaultState(DefaultBlockState.SetValue(Slope, BeltSlope.Horizontal).SetValue(Part, BeltPart.Start));
+        RegisterDefaultState(DefaultBlockState.SetValue(Slope, BeltSlope.Horizontal).SetValue(Part, BeltPart.Start)
+            .SetValue(Casing, BeltCasing.None).SetValue(Covered, false));
     }
 
     internal static EnumProperty<BeltSlope> Slope { get; } = new("slope", typeof(BeltSlope), new HashSet<BeltSlope>
@@ -40,11 +41,22 @@ public sealed class BeltBlock : HorizontalKineticBlock, IWorldlyContainerHolder
         BeltPart.Start, BeltPart.Middle, BeltPart.End, BeltPart.Pulley
     });
 
+    private static EnumProperty<BeltCasing> Casing { get; } = new("cased", typeof(BeltCasing), new HashSet<BeltCasing>
+    {
+        BeltCasing.None, BeltCasing.Andesite, BeltCasing.Brass
+    });
+
+    private static BooleanProperty Covered { get; } = new("covered");
+
     internal static bool IsBelt(BlockState state) => state.GetBlock() is BeltBlock;
 
     internal static BeltSlope SlopeOf(BlockState state) => state.GetValue(Slope);
 
     internal static BeltPart PartOf(BlockState state) => state.GetValue(Part);
+
+    internal static BeltCasing CasingOf(BlockState state) => state.GetValue(Casing);
+
+    internal static bool IsCovered(BlockState state) => state.GetValue(Covered);
 
     internal static bool HasPulley(BlockState state) => PartOf(state) != BeltPart.Middle;
 
@@ -62,20 +74,35 @@ public sealed class BeltBlock : HorizontalKineticBlock, IWorldlyContainerHolder
 
     public override BlockEntity NewBlockEntity(Level level, int data) => CreateMod.BeltType.Instantiate();
 
+    public override BlockRenderShape GetRenderShape(BlockState state)
+    {
+        return CasingOf(state) == BeltCasing.None ? BlockRenderShape.Invisible : BlockRenderShape.Model;
+    }
+
+    public override void GetIdentity(BlockState state, BlockIdentity identity)
+    {
+        base.GetIdentity(state, identity);
+        identity.Set("casing", CasingOf(state) == BeltCasing.None ? "false" : "true");
+        identity.Set("waterlogged", "false");
+    }
+
     public override PistonPushReaction GetPistonPushReaction(BlockState state) => PistonPushReaction.Block;
 
     public override AABB GetShape(BlockState state, LevelSource levelSource, BlockPos pos)
     {
-        return BeltShapes.GetOutline(SlopeOf(state), FacingOf(state));
+        return BeltShapes.GetOutline(SlopeOf(state), FacingOf(state), CasingOf(state) != BeltCasing.None);
     }
 
     public override void AddCollisionAABBs(BlockState state, Level level, BlockPos pos, AABB entityBox,
         List<AABB> collidingBoxes, Entity entity, bool isActualState)
     {
         BeltSlope slope = SlopeOf(state);
+        if (CasingOf(state) != BeltCasing.None && BeltShapes.FindCasing(slope, PartOf(state), FacingOf(state)) is
+                { } casing)
+            AddCollisionAABB(pos, entityBox, collidingBoxes, casing);
         if (!slope.IsDiagonal)
         {
-            AddCollisionAABB(pos, entityBox, collidingBoxes, GetShape(state, level, pos));
+            AddCollisionAABB(pos, entityBox, collidingBoxes, BeltShapes.GetOutline(slope, FacingOf(state), false));
             return;
         }
 
@@ -120,7 +147,8 @@ public sealed class BeltBlock : HorizontalKineticBlock, IWorldlyContainerHolder
     public override bool TestUse(Level level, BlockPos pos, BlockState state, Player player)
     {
         ItemInstance held = player.GetMainHandItem();
-        return held.IsEmpty() || CanAddPulley(state, held) || TryGetPaint(held, out _);
+        return held.IsEmpty() || CanAddPulley(state, held) || TryGetPaint(held, out _) ||
+               BeltCasing.Of(held) != BeltCasing.None;
     }
 
     public override bool Use(Level level, BlockPos pos, BlockState state, Player player, InteractionHand hand,
@@ -143,17 +171,42 @@ public sealed class BeltBlock : HorizontalKineticBlock, IWorldlyContainerHolder
             return true;
         }
 
+        BeltCasing casing = BeltCasing.Of(held);
+        if (casing != BeltCasing.None)
+        {
+            if (!level.IsClientSide)
+                Encase(level, pos, casing);
+            return true;
+        }
+
         return TryGetPaint(held, out DyeColor color) && (level.IsClientSide ? belt.Color != color : belt.Dye(color));
     }
 
     public override bool Turn(Level level, BlockPos pos, BlockState state, Direction face, Player player)
     {
+        if (CasingOf(state) != BeltCasing.None)
+        {
+            SetCasing(level, pos, state, BeltCasing.None);
+            return true;
+        }
+
         if (PartOf(state) != BeltPart.Pulley || level.GetBlockEntity(pos) is not BeltBlockEntity belt)
             return false;
         belt.Reorient(state.SetValue(Part, BeltPart.Middle));
         if (!player.Abilities.Instabuild)
             MachineItems.Give(player, level, new ItemInstance(Item.ByBlock(CreateMod.Shaft)));
         return true;
+    }
+
+    public override void NeighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos)
+    {
+        base.NeighborChanged(state, level, pos, block, fromPos);
+        if (level.IsClientSide)
+            return;
+        BlockState covered = state.SetValue(Covered,
+            CasingOf(state) != BeltCasing.None && BeltShapes.IsCoveredBy(level, pos.Above(), SlopeOf(state)));
+        if (covered != state)
+            level.SetBlock(pos, covered, UpdateClients, false);
     }
 
     public override void OnRemove(Level level, BlockPos pos, BlockState state)
@@ -186,7 +239,28 @@ public sealed class BeltBlock : HorizontalKineticBlock, IWorldlyContainerHolder
 
     public override BlockStateDefinition CreateBlockStateDefinition()
     {
-        return new BlockStateDefinition(this, new Property[] { FacingProperty, Slope, Part }, 3);
+        return new BlockStateDefinition(this, new Property[] { FacingProperty, Slope, Part, Casing, Covered }, 5);
+    }
+
+    internal static void Encase(Level level, BlockPos pos, BeltCasing casing)
+    {
+        BlockState state = level.GetBlockState(pos);
+        if (!IsBelt(state) || CasingOf(state) == casing)
+            return;
+        SetCasing(level, pos, state, casing);
+        SoundType sound = casing.Block.GetSoundType();
+        level.PlaySound(null, pos, sound.PlaceSound, SoundSource.Blocks, (sound.Volume + 1.0f) / 2.0f,
+            sound.Pitch * CasingPitch, SoundRange);
+    }
+
+    private static void SetCasing(Level level, BlockPos pos, BlockState state, BeltCasing casing)
+    {
+        if (level.IsClientSide)
+            return;
+        if (CasingOf(state).Block is { } removed)
+            level.LevelEvent(LevelEvent.ParticlesDestroyBlock, pos, GetStateId(removed.DefaultBlockState));
+        level.SetBlock(pos, state.SetValue(Casing, casing).SetValue(Covered,
+            casing != BeltCasing.None && BeltShapes.IsCoveredBy(level, pos.Above(), SlopeOf(state))), UpdateAll, false);
     }
 
     private static BeltBlockEntity FindController(Level level, BlockPos pos)

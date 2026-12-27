@@ -46,5 +46,6 @@ internal static class SpinningParts
         ObjModels.Load(context);
         TankModels.Load(context);
         PipeModels.Load(context);
+        BeltCasingModel.Load(context);
     }
 }
