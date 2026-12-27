@@ -141,7 +141,7 @@ public sealed class PressBlockEntity : BasinMachineBlockEntity, IBeltProcessor
             Advance();
     }
 
-    private void Start(PressMode mode)
+    internal void Start(PressMode mode)
     {
         _running = true;
         _mode = mode;
@@ -286,7 +286,7 @@ public sealed class PressBlockEntity : BasinMachineBlockEntity, IBeltProcessor
         Level.PlaySound(null, Pos, SoundEvents.ItemBreak, SoundSource.Blocks, RattleVolume, pitch, SoundRange);
     }
 
-    private void ThrowCrumbs(ItemInstance stack)
+    internal void ThrowCrumbs(ItemInstance stack)
     {
         bool compacting = _mode == PressMode.Basin;
         float reach = compacting ? BasinCrumbReach : CrumbReach;

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using ArcCreate.Contraptions.Geometry;
+using ArcCreate.Gauges;
 using ArcCreate.Ponder.Elements;
 using ArcCreate.Ponder.Playback;
 using ArcCreate.Rendering;
@@ -17,6 +18,7 @@ internal sealed class WindowPainter
 {
     private const uint White = 0xFFFFFFFF;
     private const uint Opaque = 0xFF000000;
+    private const int Cream = 0xFFFFDD;
     private const int LineHeight = 10;
     private const float Padding = 4.0f;
     private const float EdgeRoom = 4.0f;
@@ -83,7 +85,7 @@ internal sealed class WindowPainter
         float left = MathF.Floor(Math.Max(area.X0 + EdgeRoom, Math.Min(area.X0 + x, area.X1 - EdgeRoom - boxWidth)));
         float top = MathF.Floor(Math.Clamp(at.Y, area.Y0 + EdgeRoom,
             Math.Max(area.Y0 + EdgeRoom, area.Y1 - EdgeRoom - height)));
-        uint colour = Opaque | (uint)window.Colour;
+        uint colour = Opaque | (uint)ColourMix.Mix((int)window.Colour, Cream, 0.5f);
         if (window.Target != null)
             DrawPointer(painter, at.X, at.Y, left, top, boxWidth, MenuPainter.WithAlpha(colour, fade));
         MenuLegacyArt.DescriptionPanel(painter, left, top, left + boxWidth, top + height, fade);

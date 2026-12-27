@@ -9,6 +9,8 @@ internal static class PonderScenes
     internal static void Register()
     {
         RegisterKinetics();
+        RegisterProcessing();
+        RegisterLogistics();
     }
 
     private static void RegisterKinetics()
@@ -24,11 +26,21 @@ internal static class PonderScenes
             .Add("cog/speedup", KineticsScenes.CogsSpeedUp)
             .Add("cog/large", KineticsScenes.LargeCogAsRelay)
             .Add("cog/encasing", KineticsScenes.CogwheelsCanBeEncased);
-        PonderBook.For("andesite_casing", "brass_casing").Add("shaft/encasing", KineticsScenes.ShaftsCanBeEncased);
+        PonderBook.For("belt_connector")
+            .Add("belt/connect", BeltScenes.BeltConnector)
+            .Add("belt/directions", BeltScenes.Directions)
+            .Add("belt/transport", BeltScenes.Transport)
+            .Add("belt/encasing", BeltScenes.BeltsCanBeEncased);
+        PonderBook.For("andesite_casing", "brass_casing")
+            .Add("shaft/encasing", KineticsScenes.ShaftsCanBeEncased)
+            .Add("belt/encasing", BeltScenes.BeltsCanBeEncased);
         PonderBook.For("gearbox", "vertical_gearbox").Add("gearbox", KineticsScenes.Gearbox);
         PonderBook.For("clutch").Add("clutch", KineticsScenes.Clutch);
         PonderBook.For("gearshift").Add("gearshift", KineticsScenes.Gearshift);
         PonderBook.For("sequenced_gearshift").Add("sequenced_gearshift", KineticsScenes.SequencedGearshift);
+        PonderBook.For("encased_fan")
+            .Add("fan/direction", FanScenes.Airflow)
+            .Add("fan/processing", FanScenes.Processing);
         PonderBook.For("creative_motor")
             .Add("creative_motor", KineticsScenes.CreativeMotor)
             .Add("creative_motor_mojang", KineticsScenes.CreativeMotorMojang);
@@ -43,6 +55,60 @@ internal static class PonderScenes
         PonderBook.For("rotation_speed_controller").Add("speed_controller", KineticsScenes.SpeedController);
         PonderBook.For("speedometer").Add("gauges", KineticsScenes.Speedometer);
         PonderBook.For("stressometer").Add("gauges", KineticsScenes.Stressometer);
+    }
+
+    private static void RegisterProcessing()
+    {
+        PonderBook.For("millstone").Add("millstone", ProcessingScenes.Millstone);
+        PonderBook.For("crushing_wheel").Add("crushing_wheel", ProcessingScenes.CrushingWheels);
+        PonderBook.For("mechanical_mixer").Add("mechanical_mixer/mixing", ProcessingScenes.Mixing);
+        PonderBook.For("mechanical_press")
+            .Add("mechanical_press/pressing", ProcessingScenes.Pressing)
+            .Add("mechanical_press/compacting", ProcessingScenes.Compacting);
+        PonderBook.For("basin")
+            .Add("basin", ProcessingScenes.Basin)
+            .Add("mechanical_mixer/mixing", ProcessingScenes.Mixing)
+            .Add("mechanical_press/compacting", ProcessingScenes.Compacting);
+        PonderBook.For("empty_blaze_burner").Add("empty_blaze_burner", ProcessingScenes.EmptyBlazeBurner);
+        PonderBook.For("blaze_burner").Add("blaze_burner", ProcessingScenes.BlazeBurner);
+        PonderBook.For("depot").Add("depot", BeltScenes.Depot);
+        PonderBook.For("weighted_ejector")
+            .Add("weighted_ejector/eject", EjectorScenes.Ejector)
+            .Add("weighted_ejector/split", EjectorScenes.SplitY)
+            .Add("weighted_ejector/redstone", EjectorScenes.Redstone);
+        PonderBook.For("mechanical_crafter")
+            .Add("mechanical_crafter/setup", CrafterScenes.Setup)
+            .Add("mechanical_crafter/connect", CrafterScenes.Connect);
+        PonderBook.For("mechanical_crafter", "crafter_slot_cover")
+            .Add("mechanical_crafter/covers", CrafterScenes.Covers);
+    }
+
+    private static void RegisterLogistics()
+    {
+        PonderBook.For("item_vault")
+            .Add("item_vault/storage", ItemVaultScenes.Storage)
+            .Add("item_vault/sizes", ItemVaultScenes.Sizes);
+        PonderBook.For("chute")
+            .Add("chute/downward", ChuteScenes.Downward)
+            .Add("chute/upward", ChuteScenes.Upward);
+        PonderBook.For("chute", "smart_chute").Add("chute/smart", ChuteScenes.Smart);
+        PonderBook.For("brass_funnel").Add("funnels/brass", FunnelScenes.Brass);
+        PonderBook.For("andesite_funnel", "brass_funnel")
+            .Add("funnels/intro", FunnelScenes.Intro)
+            .Add("funnels/direction", FunnelScenes.Directionality)
+            .Add("funnels/compat", FunnelScenes.Compat)
+            .Add("funnels/redstone", FunnelScenes.Redstone)
+            .Add("funnels/transposer", FunnelScenes.Transposer);
+        PonderBook.For("andesite_funnel").Add("funnels/brass", FunnelScenes.Brass);
+        PonderBook.For("andesite_tunnel").Add("tunnels/andesite", TunnelScenes.Andesite);
+        PonderBook.For("brass_tunnel")
+            .Add("tunnels/brass", TunnelScenes.Brass)
+            .Add("tunnels/brass_modes", TunnelScenes.BrassModes);
+        PonderBook.For("mechanical_arm")
+            .Add("mechanical_arm/setup", ArmScenes.Setup)
+            .Add("mechanical_arm/filter", ArmScenes.Filtering)
+            .Add("mechanical_arm/modes", ArmScenes.Modes)
+            .Add("mechanical_arm/redstone", ArmScenes.Redstone);
     }
 
     private static string[] Dyed(string name)

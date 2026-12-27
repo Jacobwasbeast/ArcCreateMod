@@ -1,5 +1,5 @@
 using ArcCreate.Arms;
-using ArcCreate.Crafters;
+using ArcCreate.Belts;
 using ArcCreate.Decoration.Displays;
 using ArcCreate.Fluids.Pipes;
 using ArcCreate.Generators.Wheels;
@@ -68,25 +68,20 @@ internal sealed class MachineSteps
         _scene.World.ModifyBlockEntity<ArmBlockEntity>(pos, arm => arm.Instruct(phase, held, target));
     }
 
-    internal void FillCrafter(BlockPos pos, ItemInstance item)
-    {
-        _scene.World.ModifyBlockEntity<CrafterBlockEntity>(pos, crafter => crafter.Fill(item.Copy()));
-    }
-
-    internal void ConnectCrafters(BlockPos first, BlockPos second)
-    {
-        _scene.World.ModifyBlockEntity<CrafterBlockEntity>(first, crafter =>
-        {
-            if (crafter.Level.GetBlockEntity(second) is CrafterBlockEntity other)
-                CrafterInputs.Toggle(crafter, other);
-        });
-        _scene.World.ModifyBlockEntity<CrafterBlockEntity>(_scene.Select.Everywhere(), _ => { });
-    }
-
     internal void CoverWheel(BlockPos pos, ItemInstance planks)
     {
         WheelWood wood = WheelWood.Find(Block.ByItem(planks.GetItem()));
         _scene.World.ModifyBlockEntity<WaterWheelBlockEntity>(pos, wheel => wheel.TryCover(wood));
+    }
+
+    internal void EncaseBelt(BlockPos pos, BeltCasing casing, bool showsParticles)
+    {
+        _scene.World.ModifyBlock(pos, state => BeltBlock.WithCasing(state, casing), showsParticles);
+    }
+
+    internal void DyeBelt(Selection selection, DyeColor color)
+    {
+        _scene.World.ModifyBlockEntity<BeltBlockEntity>(selection, belt => belt.Dye(color));
     }
 
     internal void SetTubeStrength(BlockPos pos, int strength) => SetTubeStrength(Selection.At(pos), strength);

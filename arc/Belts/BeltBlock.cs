@@ -59,6 +59,11 @@ public sealed class BeltBlock : HorizontalKineticBlock, IWorldlyContainerHolder
 
     internal static BeltCasing CasingOf(BlockState state) => state.GetValue(Casing);
 
+    internal static BlockState WithCasing(BlockState state, BeltCasing casing)
+    {
+        return IsBelt(state) ? state.SetValue(Casing, casing) : state;
+    }
+
     internal static bool IsCovered(BlockState state) => state.GetValue(Covered);
 
     internal static bool HasPulley(BlockState state) => PartOf(state) != BeltPart.Middle;

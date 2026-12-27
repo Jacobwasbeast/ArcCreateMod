@@ -35,5 +35,7 @@ internal sealed class TunnelMode
     internal bool IsSynchronized { get; }
     internal int Id => System.Array.IndexOf(s_all, this);
 
+    internal static TunnelMode Find(string name) => System.Array.Find(s_all, mode => mode.Key == KeyPrefix + name);
+
     internal static TunnelMode Get(int id) => s_all[(id % s_all.Length + s_all.Length) % s_all.Length];
 }

@@ -15,7 +15,11 @@ internal static class SchematicBlockNames
         ["minecraft:dirt_path"] = "minecraft:grass_path",
         ["minecraft:water_cauldron"] = "minecraft:cauldron",
         ["minecraft:lava_cauldron"] = "minecraft:cauldron",
-        ["minecraft:powder_snow_cauldron"] = "minecraft:cauldron"
+        ["minecraft:powder_snow_cauldron"] = "minecraft:cauldron",
+        ["minecraft:tuff"] = "minecraft:andesite",
+        ["minecraft:amethyst_block"] = "minecraft:purpur_block",
+        ["minecraft:deepslate_gold_ore"] = "minecraft:gold_ore",
+        ["minecraft:oak_wall_hanging_sign"] = "minecraft:oak_wall_sign"
     };
 
     internal static BlockState Read(CompoundTag tag, int version)

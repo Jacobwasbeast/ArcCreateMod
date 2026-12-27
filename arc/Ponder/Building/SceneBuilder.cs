@@ -21,6 +21,7 @@ internal sealed class SceneBuilder
         Select = new SelectionTools(size);
         World = new WorldSteps(this);
         Machines = new MachineSteps(this);
+        Processing = new ProcessingSteps(this);
         Overlay = new OverlaySteps(this);
         Effects = new EffectSteps(this);
         Special = new SpecialSteps(this);
@@ -32,6 +33,7 @@ internal sealed class SceneBuilder
     internal SelectionTools Select { get; }
     internal WorldSteps World { get; }
     internal MachineSteps Machines { get; }
+    internal ProcessingSteps Processing { get; }
     internal OverlaySteps Overlay { get; }
     internal EffectSteps Effects { get; }
     internal SpecialSteps Special { get; }

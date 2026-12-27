@@ -20,6 +20,12 @@ public abstract class BasinMachineBlockEntity : KineticBlockEntity
 
     internal void LoseBasin() => _basinLost = true;
 
+    internal void Begin()
+    {
+        StartBasin();
+        RequestSync();
+    }
+
     protected abstract void StartBasin();
 
     protected abstract void StopBasin();
