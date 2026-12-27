@@ -18,7 +18,13 @@ internal sealed class DetectorRenderer : BlockEntityRenderer
             !FilterPainter.IsSeen(x, y, z))
             return;
         foreach (Direction side in Direction.Values)
-            if (block.FindSlot(state, side) is { } slot)
-                FilterPainter.Draw(item, slot, (float)x, (float)y, (float)z);
+        {
+            if (block.FindSlot(state, side) is not { } slot)
+                continue;
+            BlockLight.Use(blockEntity.Level, blockEntity.Pos.Relative(side));
+            FilterPainter.Draw(item, slot, (float)x, (float)y, (float)z);
+        }
+
+        BlockLight.Use(blockEntity.Level, blockEntity.Pos);
     }
 }
