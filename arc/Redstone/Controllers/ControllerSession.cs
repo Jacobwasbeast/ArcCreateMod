@@ -1,6 +1,7 @@
 using System;
 using Arc.Api.Client.Networking;
 using ArcCreate.Fluids;
+using ArcCreate.Inputs;
 using ArcCreate.Redstone.Links;
 using ConsolesForever.Client;
 using ConsolesForever.Client.Gui.Scenes;
@@ -16,7 +17,6 @@ namespace ArcCreate.Redstone.Controllers;
 internal sealed class ControllerSession
 {
     private const int KeepAliveTicks = 5;
-    private const float StickPress = 0.5f;
     private const float EquipEase = 0.2f;
     private const float ButtonEase = 0.4f;
     private const float ClickVolume = 0.35f;
@@ -30,7 +30,7 @@ internal sealed class ControllerSession
 
     private readonly int _pad;
     private readonly EasedLevel _equip = new(EquipEase);
-    private readonly EasedLevel[] _buttons = new EasedLevel[ControllerButtons.Count];
+    private readonly EasedLevel[] _buttons = new EasedLevel[MoveButtons.Count];
     private int _pressed;
     private int _keepAlive;
     private bool _isUseHeld;
@@ -99,7 +99,7 @@ internal sealed class ControllerSession
         _isUseHeld &= C4JInput.Instance.ButtonDown(_pad, (byte)ControllerActionId.Use);
         if (Mode != ControllerMode.Idle && !CanContinue(player))
             Stop(player);
-        int pressed = Mode == ControllerMode.Idle ? 0 : ReadButtons();
+        int pressed = Mode == ControllerMode.Idle ? 0 : MoveButtons.Read(_pad);
         Animate(pressed);
         if (Mode == ControllerMode.Idle)
             return;
@@ -108,13 +108,7 @@ internal sealed class ControllerSession
         else
             Bind(player, pressed);
         _pressed = pressed;
-        input.MovementReady = false;
-        input.MoveStrafe = 0.0f;
-        input.MoveForward = 0.0f;
-        input.Up = input.Down = input.Left = input.Right = false;
-        input.Jumping = false;
-        input.Sneaking = false;
-        input.Swimming = false;
+        MoveButtons.Take(input);
     }
 
     private bool CanContinue(LocalPlayer player)
@@ -166,23 +160,13 @@ internal sealed class ControllerSession
         Mode = ControllerMode.Idle;
     }
 
-    private int ReadButtons()
-    {
-        C4JInput device = C4JInput.Instance;
-        float strafe = device.GetJoypadStickLX(_pad, true);
-        float forward = device.GetJoypadStickLY(_pad, true);
-        return Bit(forward > StickPress, 0) | Bit(forward < -StickPress, 1) | Bit(strafe < -StickPress, 2) |
-               Bit(strafe > StickPress, 3) | Bit(device.ButtonDown(_pad, (byte)ControllerActionId.Jump), 4) |
-               Bit(device.ButtonDown(_pad, (byte)ControllerActionId.Sneak), 5);
-    }
-
     private void Animate(int pressed)
     {
         _equip.Aim(Mode == ControllerMode.Idle ? 0.0f : 1.0f);
         _equip.Tick();
         for (int button = 0; button < _buttons.Length; button++)
         {
-            _buttons[button].Aim(ControllerButtons.IsDown(pressed, button) ? 1.0f : 0.0f);
+            _buttons[button].Aim(MoveButtons.IsDown(pressed, button) ? 1.0f : 0.0f);
             _buttons[button].Tick();
         }
     }
@@ -211,6 +195,4 @@ internal sealed class ControllerSession
         player.Level.PlayLocalSound(player.X, player.Y, player.Z, SoundEvents.ItemframeAddItem, SoundSource.Blocks,
             ClickVolume, pitch, false, ClickRange);
     }
-
-    private static int Bit(bool isDown, int button) => isDown ? 1 << button : 0;
 }

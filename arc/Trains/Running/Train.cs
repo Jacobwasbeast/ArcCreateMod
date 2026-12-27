@@ -209,6 +209,12 @@ internal sealed class Train
         StationId = 0L;
     }
 
+    internal void TakeControl()
+    {
+        Navigation.Cancel();
+        Navigation.ForgetSignal();
+    }
+
     internal void Unstall()
     {
         Engine.ForgetStall();

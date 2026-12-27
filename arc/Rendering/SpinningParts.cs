@@ -64,6 +64,7 @@ internal static class SpinningParts
         CouplingParts.Request(context);
         TrackParts.Request(context);
         BogeyParts.Request(context);
+        ControlParts.Request(context);
         BacktankParts.Request(context);
         ToolboxParts.Request(context);
         ObjModels.Load(context);

@@ -1,4 +1,5 @@
 using Arc.Api.Client.Models;
+using ArcCreate.Inputs;
 using ArcCreate.Redstone.Controllers;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.Crafting;
@@ -53,7 +54,7 @@ internal sealed class LecternControllerRenderer : BlockEntityRenderer
     {
         LocalPlayer player = Minecraft.GetInstance().Player;
         ControllerSession session = lectern.IsUsedBy(player) ? ControllerSession.Of(player) : null;
-        for (int button = 0; button < ControllerButtons.Count; button++)
+        for (int button = 0; button < MoveButtons.Count; button++)
         {
             (float x, float z) = ControllerPads.GetPlace(button);
             float depression = session?.GetDepression(button, partialTicks) ?? 0.0f;

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using ArcCreate.Inputs;
 using ArcCreate.Redstone.Links;
 using ConsolesForever.Core;
 using ConsolesForever.Items;
@@ -17,8 +18,8 @@ internal static class ControllerSignals
         List<ControllerSignal> signals = GetSignals(player.Level, player.GetUUID());
         ItemInstance[] items = LinkedControllerItem.ReadItems(controller);
         var location = new BlockPos(player);
-        for (int button = 0; button < ControllerButtons.Count; button++)
-            if (ControllerButtons.IsDown(buttons, button))
+        for (int button = 0; button < MoveButtons.Count; button++)
+            if (MoveButtons.IsDown(buttons, button))
                 Press(player.Level, signals, location, LinkedControllerItem.GetFrequencies(items, button), isPressed);
     }
 

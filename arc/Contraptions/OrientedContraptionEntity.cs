@@ -25,7 +25,7 @@ public abstract class OrientedContraptionEntity : ContraptionEntity
     internal override ContraptionRotation Rotation => Pitch != 0.0f && Yaw != 0.0f
         ? ContraptionRotation.Compose(0.0, InitialYaw, Pitch, -Yaw)
         : ContraptionRotation.Compose(0.0, InitialYaw - Yaw, Pitch, 0.0);
-    protected float Yaw { get; set; }
+    internal float Yaw { get; private protected set; }
     protected float Pitch { get; set; }
     protected float PreviousYaw { get; set; }
     protected float PreviousPitch { get; set; }

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Arc.Api.Client.Screen;
+using ArcCreate.Inputs;
 using ArcCreate.Redstone.Controllers;
 using ConsolesForever.Client;
 using ConsolesForever.Client.Gui.Components;
@@ -59,7 +60,7 @@ public sealed class ControllerScreen : HandledScreen<ControllerMenu>
     public override void Layout()
     {
         ArrangeInventory(PanelX0, PanelY0, PanelX1, PanelY1, ListY, HotbarY, PanelSlide);
-        for (int button = 0; button < ControllerButtons.Count; button++)
+        for (int button = 0; button < MoveButtons.Count; button++)
             StageSlots(ControllerSections.Button + button, GetGroupX(button) + GroupWidth / 2.0f - StageSlot,
                 GetGroupY(button) + GroupLabel, 2, 1, StageSlot);
         StageButton(ControllerSections.Clear, ClearX, ClearY0, ListRight, ClearY1);
@@ -71,7 +72,7 @@ public sealed class ControllerScreen : HandledScreen<ControllerMenu>
         DrawInventoryPanel(painter);
         StageLabel(painter, title, ListX, TitleY, ClearX, false);
         DrawClear(painter);
-        for (int button = 0; button < ControllerButtons.Count; button++)
+        for (int button = 0; button < MoveButtons.Count; button++)
         {
             StageLabel(painter, L10N.GetString(ControllerButtons.GetNameKey(button)), GetGroupX(button),
                 GetGroupY(button), GetGroupX(button) + GroupWidth, true);

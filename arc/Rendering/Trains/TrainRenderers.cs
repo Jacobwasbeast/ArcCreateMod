@@ -1,6 +1,8 @@
 using Arc.Api.Client.Rendering;
+using ArcCreate.Rendering.Contraptions.Actors;
 using ArcCreate.Trains.Bogeys;
 using ArcCreate.Trains.Carriages;
+using ArcCreate.Trains.Driving;
 using ArcCreate.Trains.Stations;
 
 namespace ArcCreate.Rendering.Trains;
@@ -14,6 +16,9 @@ internal static class TrainRenderers
         EntityRendererRegistry.Instance.Register(CreateCarriages.EntityType,
             (dispatcher, context) => new CarriageRenderer(dispatcher));
         CarriageCouplings.Register();
+        ActorPainter.Register(CreateDriving.Controls, new ControlsPainter());
+        TrainHud.Register();
+        DrivePrompts.Register();
         TrainReceivers.Register();
     }
 }

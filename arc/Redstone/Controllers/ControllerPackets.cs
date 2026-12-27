@@ -1,5 +1,6 @@
 using Arc.Api.Networking;
 using Arc.Api.Util;
+using ArcCreate.Inputs;
 using ArcCreate.Redstone.Links;
 using ConsolesForever.Core;
 using ConsolesForever.Items;
@@ -56,7 +57,7 @@ internal static class ControllerPackets
     private static void BindButton(ServerPlayer player, int button, BlockPos pos)
     {
         ItemInstance controller = LinkedControllerItem.FindHeld(player);
-        if (button < 0 || button >= ControllerButtons.Count || controller.IsEmpty() || player.IsSpectator() ||
+        if (button < 0 || button >= MoveButtons.Count || controller.IsEmpty() || player.IsSpectator() ||
             pos.DistSqr(player.X, player.Y, player.Z) > BindReach * BindReach || !player.Level.HasChunkAt(pos) ||
             player.Level.GetBlockEntity(pos) is not RedstoneLinkBlockEntity link)
             return;

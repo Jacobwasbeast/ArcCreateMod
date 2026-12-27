@@ -1,6 +1,7 @@
 using Arc.Api.Client.Models;
 using Arc.Api.Client.Rendering;
 using Arc.Api.Util;
+using ArcCreate.Inputs;
 using ArcCreate.Redstone.Controllers;
 using ConsolesForever.Client;
 using ConsolesForever.Client.Players;
@@ -56,7 +57,7 @@ internal static class ControllerItemRenderer
         GlStateManager.Translatef(-0.5f, -0.5f, -0.5f);
         bool isPowered = isShown && session.Mode != ControllerMode.Idle && session.Lectern == null;
         Draw(renderer, stack, isPowered ? s_powered : s_body, alpha);
-        for (int button = 0; isPowered && button < ControllerButtons.Count; button++)
+        for (int button = 0; isPowered && button < MoveButtons.Count; button++)
         {
             (float x, float z) = ControllerPads.GetPlace(button);
             GlStateManager.PushMatrix();

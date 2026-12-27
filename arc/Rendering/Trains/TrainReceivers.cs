@@ -1,5 +1,12 @@
+using System;
 using Arc.Api.Client.Networking;
+using Arc.Api.Networking;
+using Arc.Api.Util;
 using ArcCreate.Trains.Carriages;
+using ArcCreate.Trains.Driving;
+using ConsolesForever.Client;
+using ConsolesForever.Client.Network;
+using ConsolesForever.Client.Players;
 
 namespace ArcCreate.Rendering.Trains;
 
@@ -13,5 +20,27 @@ internal static class TrainReceivers
             if (handler.GetEntity(id) is CarriageEntity body)
                 body.Show(CarriageReport.Read(buffer));
         });
+        Listen(DrivePackets.Start,
+            (session, buffer) => session.Start(buffer.ReadVarInt(), buffer.ReadBlockPos()));
+        Listen(DrivePackets.Stop, (session, buffer) => session.Stop());
+        Listen(DrivePackets.Status, (session, buffer) => session.Receive(DriveStatus.Read(buffer)));
+        ClientPlayConnectionEvents.Disconnect.Register((handler, client) => DriveSession.StopAll());
+    }
+
+    private static void Listen(Identifier channel, Action<DriveSession, PacketByteBuf> handle)
+    {
+        ClientPlayNetworking.RegisterGlobalReceiver(channel, (client, handler, buffer, sender) =>
+        {
+            if (FindPlayer(client, handler) is { UserIndex: >= 0 } player)
+                handle(DriveSession.Of(player), buffer);
+        });
+    }
+
+    private static LocalPlayer FindPlayer(Minecraft client, ClientPacketListener handler)
+    {
+        foreach (MultiplayerLocalPlayer player in client.LocalPlayers)
+            if (player != null && player.PacketListener == handler)
+                return player;
+        return null;
     }
 }

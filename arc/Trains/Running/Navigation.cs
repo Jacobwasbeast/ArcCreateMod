@@ -50,6 +50,8 @@ internal sealed class Navigation
 
     internal void ReachSignal() => _scout.Distance = 0.0;
 
+    internal void ForgetSignal() => _scout.Forget();
+
     internal TrackEdge Choose(TravellingPoint point, List<TrackEdge> choices)
     {
         return Destination == null

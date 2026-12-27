@@ -1,4 +1,5 @@
 using Arc.Api.ScreenHandler;
+using ArcCreate.Inputs;
 using ArcCreate.Redstone.Links;
 using ConsolesForever.Core;
 using ConsolesForever.Entities.Players;
@@ -11,7 +12,7 @@ namespace ArcCreate.Redstone.Controllers;
 
 public sealed class LinkedControllerItem : Item
 {
-    internal const int SlotCount = ControllerButtons.Count * 2;
+    internal const int SlotCount = MoveButtons.Count * 2;
     private const string ItemsTag = "LinkedControllerItems";
     private const string SlotTag = "Slot";
 
