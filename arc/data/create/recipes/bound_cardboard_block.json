@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "create:cardboard_block"
+    },
+    {
+      "tag": "c:strings"
+    }
+  ],
+  "result": {
+    "item": "create:bound_cardboard_block"
+  }
+}

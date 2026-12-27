@@ -1,9 +1,11 @@
 using Arc.Api.ItemGroups;
 using Arc.Api.Util;
+using ArcCreate.Decoration.Cardboard;
 using ArcCreate.Decoration.Copper;
 using ArcCreate.Decoration.Glass;
 using ArcCreate.Decoration.Metalwork;
 using ArcCreate.Decoration.Palettes;
+using ArcCreate.Decoration.Quartz;
 using ArcCreate.Decoration.Strata;
 using ConsolesForever.Items;
 
@@ -13,7 +15,10 @@ internal static class CreateDecoration
 {
     internal static void Register()
     {
+        CreateQuartz.RegisterLamp();
         CreateMetalwork.RegisterIron();
+        CreateCardboard.Register();
+        CreateQuartz.RegisterBlocks();
         CreateCopper.Register();
         CreateGlass.Register();
         CreatePalettes.Register();
