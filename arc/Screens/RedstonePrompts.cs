@@ -70,7 +70,7 @@ internal static class RedstonePrompts
             prompts.SetUse(FrequencyPrompt);
     }
 
-    private static (float X, float Y, float Z) FindHit(out Direction side)
+    internal static (float X, float Y, float Z) FindHit(out Direction side)
     {
         HitResult hit = Minecraft.GetInstance().HitResult;
         BlockPos pos = hit.AsBlockPos;

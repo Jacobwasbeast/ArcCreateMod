@@ -4,6 +4,8 @@
   "item.create.copper_ingot": "Copper Ingot",
   "block.create.milk": "Milk",
   "block.create.tea": "Builder's Tea",
+  "tooltip.arccreate.turn_on": "Turn On",
+  "tooltip.arccreate.turn_off": "Turn Off",
   "tooltip.arccreate.change": "Change",
   "tooltip.arccreate.set_frequency": "Set Frequency",
   "tooltip.arccreate.switch_mode": "Switch Mode",

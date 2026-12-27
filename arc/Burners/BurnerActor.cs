@@ -13,6 +13,8 @@ internal sealed class BurnerActor : ActorBehaviour
     private const double SmokeSpread = 0.125;
     private const double WatchRange = 64.0;
 
+    public override bool CanBeSwitched => false;
+
     internal static BurnerHead HeadOf(ActorContext context)
     {
         if (context.Scratch is BurnerHead known)

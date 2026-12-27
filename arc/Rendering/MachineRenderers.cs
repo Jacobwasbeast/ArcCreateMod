@@ -1,3 +1,4 @@
+using Arc.Api.Client.Models;
 using Arc.Api.Client.Rendering;
 
 namespace ArcCreate.Rendering;
@@ -15,6 +16,8 @@ internal static class MachineRenderers
         renderers.Register(CreateActors.RollerType, dispatcher => new RollerRenderer());
         renderers.Register(CreateActors.ItemInterfaceType, dispatcher => new InterfaceRenderer(PortableParts.Items));
         renderers.Register(CreateActors.FluidInterfaceType, dispatcher => new InterfaceRenderer(PortableParts.Fluids));
+        renderers.Register(CreateActors.ControlsType, dispatcher => new ControlsRenderer());
+        ModelLoadingRegistry.Register(ControlsRenderer.Load);
         BlockEntityRenderData.Register(CreateMachines.CrafterType, crafter => crafter.Inputs.LeaderPos);
     }
 }

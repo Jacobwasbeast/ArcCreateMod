@@ -48,6 +48,7 @@ internal static class ContraptionData
         if (!forClients)
             contraption.Glue.Save(tag);
         contraption.Seats.Save(tag, forClients);
+        contraption.Switches.Save(tag);
         contraption.SaveDetails(tag);
         return tag;
     }
@@ -75,6 +76,7 @@ internal static class ContraptionData
 
         contraption.Glue.Load(tag);
         contraption.Seats.Load(tag, onClient);
+        contraption.Switches.Load(tag);
         contraption.LoadDetails(tag);
         return contraption;
     }

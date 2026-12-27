@@ -6,6 +6,7 @@ using Arc.Api.Util;
 using ArcCreate.Contraptions;
 using ArcCreate.Contraptions.Chassis;
 using ArcCreate.Contraptions.Collisions;
+using ArcCreate.Contraptions.Controls;
 using ArcCreate.Contraptions.Elevators;
 using ArcCreate.Contraptions.Gantries;
 using ArcCreate.Contraptions.Geometry;
@@ -61,6 +62,7 @@ internal static class ClientContraptions
         ChassisReachDisplay.Register();
         GlueOutlines.Register();
         ActorPainters.Register();
+        ClientControls.Register();
         var world = new ContraptionWorld();
         MovedBlockAim.Register(world);
         ClientEntityEvents.EntityLoad.Register((entity, level) => world.Add(entity));
@@ -111,6 +113,7 @@ internal static class ClientContraptions
         Receive(ElevatorPackets.Floors, (entity, buf) =>
             (entity.Contraption as ElevatorContraption)?.ShowFloors(ElevatorPackets.ReadFloors(buf)));
         Receive(ContraptionPackets.Seats, (entity, buf) => entity.Contraption.Seats.Read(buf));
+        Receive(ContraptionPackets.Switches, (entity, buf) => entity.Contraption.Switches.Read(buf));
         Receive(ContraptionPackets.Disassembly, (entity, buf) => entity.CarryTouching(StructureTransform.Read(buf)));
     }
 

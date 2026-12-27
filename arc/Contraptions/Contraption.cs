@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Arc.Api.BlockEntities;
 using ArcCreate.Contraptions.Actors;
 using ArcCreate.Contraptions.Collisions;
+using ArcCreate.Contraptions.Controls;
 using ArcCreate.Contraptions.Glue;
 using ArcCreate.Contraptions.Movement;
 using ArcCreate.Contraptions.Riding;
@@ -30,6 +31,7 @@ public abstract class Contraption
     {
         Seats = new ContraptionSeats(this);
         Parts = new StabilizedParts(this);
+        Switches = new SwitchedActors(this);
     }
 
     internal IReadOnlyDictionary<BlockPos, MovedBlock> Blocks => _blocks;
@@ -49,6 +51,8 @@ public abstract class Contraption
 
     internal ContraptionSeats Seats { get; }
     internal StabilizedParts Parts { get; }
+    internal SwitchedActors Switches { get; }
+    internal virtual ControlsTask Controls => ActorSwitchTask.Instance;
     internal ContraptionEntity Entity { get; set; }
     internal BlockPos Anchor { get; set; }
     internal AABB Bounds { get; set; }
@@ -137,6 +141,8 @@ public abstract class Contraption
             actor.Level = level;
             actor.Behaviour.Start(actor);
         }
+
+        Switches.Start();
     }
 
     internal void StopActors()

@@ -66,6 +66,13 @@ internal sealed class DeployerActor : ActorBehaviour
         deployer.Write();
     }
 
+    public override void SwitchOff(ActorContext context)
+    {
+        base.SwitchOff(context);
+        if (!context.Level.IsClientSide)
+            MovedDeployer.Of(context).Hand.StopPunching(context.Level);
+    }
+
     public override void BeforeSave(ActorContext context)
     {
         if (context.Scratch is MovedDeployer deployer)

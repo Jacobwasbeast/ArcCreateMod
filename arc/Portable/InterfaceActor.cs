@@ -14,6 +14,7 @@ internal sealed class InterfaceActor : ActorBehaviour
     private const double MostTilt = 0.5;
     private const int CellsAhead = 2;
 
+    public override bool TicksWhileDisabled => true;
     public override bool DrawsItself => true;
     public override bool StartsStill => true;
 
@@ -34,7 +35,7 @@ internal sealed class InterfaceActor : ActorBehaviour
 
     public override void Visit(ActorContext context, BlockPos pos)
     {
-        if (context.Level.IsClientSide)
+        if (context.Level.IsClientSide || context.IsDisabled)
             return;
         MovedInterface moved = MovedInterface.Of(context);
         moved.Target = null;
@@ -59,7 +60,8 @@ internal sealed class InterfaceActor : ActorBehaviour
     {
         moved.Extension.Tick();
         BlockPos pos = context.Position.GetValueOrDefault().ToBlockPos();
-        if (FindFacing(context) is not { } facing || Search(context, pos, facing) is not { } found)
+        if (context.IsDisabled || FindFacing(context) is not { } facing ||
+            Search(context, pos, facing) is not { } found)
             moved.Extension.Aim(0.0f);
         else if (context.Contraption.IsStalled || context.Motion == Vector3d.Zero)
             moved.Extension.Aim(found.Distance / 2.0f);
@@ -84,6 +86,12 @@ internal sealed class InterfaceActor : ActorBehaviour
         found.Hold();
         if (found.IsDone)
             context.Stalls = false;
+    }
+
+    public override void SwitchOff(ActorContext context)
+    {
+        base.SwitchOff(context);
+        MovedInterface.Of(context).Target = null;
     }
 
     public override void BeforeSave(ActorContext context)

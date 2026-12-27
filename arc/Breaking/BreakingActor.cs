@@ -124,6 +124,12 @@ internal abstract class BreakingActor : ActorBehaviour
             BreakerOf(context).Cancel(context.Level);
     }
 
+    public override void SwitchOff(ActorContext context)
+    {
+        base.SwitchOff(context);
+        Stop(context);
+    }
+
     public override void BeforeSave(ActorContext context) => BreakerOf(context).Save(context.Data);
 
     private static MovedBreaker BreakerOf(ActorContext context)

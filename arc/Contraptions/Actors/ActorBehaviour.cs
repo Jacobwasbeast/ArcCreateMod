@@ -18,6 +18,7 @@ public abstract class ActorBehaviour
         return s_behaviours.TryGetValue(state.GetBlock(), out ActorBehaviour behaviour) ? behaviour : null;
     }
 
+    public virtual bool CanBeSwitched => true;
     public virtual bool TicksWhileDisabled => false;
     public virtual bool DrawsItself => false;
     public virtual bool StartsStill => false;
@@ -35,6 +36,8 @@ public abstract class ActorBehaviour
     public virtual void Stop(ActorContext context)
     {
     }
+
+    public virtual void SwitchOff(ActorContext context) => context.Stalls = false;
 
     public virtual void Tick(ActorContext context)
     {
