@@ -9,6 +9,7 @@ internal sealed class BoardInventory
     internal const int Across = 9;
     private const int BackpackRows = 3;
     private const float HotbarGap = 4.0f;
+    private const float FadedOpacity = 0.35f;
 
     private readonly int _kind;
 
@@ -31,9 +32,11 @@ internal sealed class BoardInventory
 
     internal static ItemInstance Get(Player player, BoardCell cell) => player.Inventory.GetItem((uint)cell.Index);
 
-    internal static void Draw(MenuPainter painter, BoardPen pen, BoardCell cell, bool isFocused, Player player)
+    internal static void Draw(MenuPainter painter, BoardPen pen, BoardCell cell, bool isFocused, Player player,
+        bool isUsable = true)
     {
         ItemInstance item = Get(player, cell);
-        pen.Slot(painter, cell, isFocused, item, item.GetCount() > 1 ? item.GetCount() : BoardPen.NoCount);
+        pen.Slot(painter, cell, isFocused, item, item.GetCount() > 1 ? item.GetCount() : BoardPen.NoCount,
+            isUsable ? 1.0f : FadedOpacity);
     }
 }

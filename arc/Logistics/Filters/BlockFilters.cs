@@ -73,6 +73,7 @@ internal static class BlockFilters
     {
         if (hit is not { Type: HitResultType.Block } ||
             level.GetBlockEntity(hit.AsBlockPos) is not IFiltered filtered ||
+            !SettingRights.Owns(player, filtered) ||
             filtered.FindFilterSlot(hit.Direction) is not { } slot)
             return null;
         BlockPos pos = hit.AsBlockPos;

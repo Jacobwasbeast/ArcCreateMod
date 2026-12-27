@@ -39,7 +39,7 @@ internal sealed record ProgrammedOrder(PackageOrder Order, string Address, LinkP
             return;
         StockSounds.Confirm(ticker.Level, ticker.Pos);
         var programmed = new ProgrammedOrder(order, address, LinkPlace.Of(ticker), false);
-        held.AddTagElement(Tag, programmed.Save());
+        programmed.Write(held);
         if (held.GetItem() is RequesterItem)
             NetworkTag.Write(held, ticker.Network);
     }
@@ -48,6 +48,8 @@ internal sealed record ProgrammedOrder(PackageOrder Order, string Address, LinkP
     {
         return stack.GetTagElement(Tag) is CompoundTag tag ? Load(tag) : null;
     }
+
+    internal void Write(ItemInstance stack) => stack.AddTagElement(Tag, Save());
 
     internal static void Clear(ItemInstance stack)
     {

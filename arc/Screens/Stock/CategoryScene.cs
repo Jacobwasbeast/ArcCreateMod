@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using ArcCreate.Logistics.Filters;
 using ArcCreate.Screens.Boards;
 using ArcCreate.Stock.Tickers;
 using ConsolesForever.Client.Gui.Components;
@@ -66,8 +67,7 @@ internal sealed class CategoryScene : BoardScene
         switch (Focus.Kind)
         {
             case InventoryCell:
-                SetPrompts(BoardInventory.Get(Player, Focus).IsEmpty() ? null : PromptPrefix + "category_add", null,
-                    null);
+                SetPrompts(HoldsFilter(Focus) ? PromptPrefix + "category_add" : null, null, null);
                 break;
             case RemoveButton:
                 SetPrompts(PromptPrefix + "stock_remove", null, null);
@@ -122,7 +122,7 @@ internal sealed class CategoryScene : BoardScene
         bool isFar = press == BoardPress.Third;
         switch (cell.Kind)
         {
-            case InventoryCell when !isFar && !BoardInventory.Get(Player, cell).IsEmpty():
+            case InventoryCell when !isFar && HoldsFilter(cell):
                 Edit(CategoryEdit.Put, Categories.Count, cell.Index);
                 _first = Categories.Count;
                 break;
@@ -185,7 +185,7 @@ internal sealed class CategoryScene : BoardScene
                 DrawButton(painter, cell, RemoveMark);
                 break;
             case InventoryCell:
-                BoardInventory.Draw(painter, Pen, cell, IsFocused(cell), Player);
+                BoardInventory.Draw(painter, Pen, cell, IsFocused(cell), Player, HoldsFilter(cell));
                 break;
         }
     }
@@ -206,6 +206,8 @@ internal sealed class CategoryScene : BoardScene
             y += LineHeight;
         }
     }
+
+    private bool HoldsFilter(BoardCell cell) => BoardInventory.Get(Player, cell).GetItem() is FilterItem;
 
     private void Edit(CategoryEdit edit, int category, int value)
     {

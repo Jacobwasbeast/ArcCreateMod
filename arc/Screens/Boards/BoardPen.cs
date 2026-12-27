@@ -13,23 +13,24 @@ internal sealed class BoardPen
 
     private static readonly HudPainter s_items = new();
 
-    private readonly List<(ItemInstance Item, int Count, BoardCell Cell)> _items = new();
+    private readonly List<(ItemInstance Item, int Count, BoardCell Cell, float Opacity)> _items = new();
 
     internal void Slot(MenuPainter painter, BoardCell cell, bool isFocused)
     {
         MenuLegacyArt.Slot(painter, cell.X, cell.Y, cell.Width, isFocused, 1.0f);
     }
 
-    internal void Slot(MenuPainter painter, BoardCell cell, bool isFocused, ItemInstance item, int count)
+    internal void Slot(MenuPainter painter, BoardCell cell, bool isFocused, ItemInstance item, int count,
+        float opacity = 1.0f)
     {
         Slot(painter, cell, isFocused);
-        Item(cell, item, count);
+        Item(cell, item, count, opacity);
     }
 
-    internal void Item(BoardCell cell, ItemInstance item, int count)
+    internal void Item(BoardCell cell, ItemInstance item, int count, float opacity = 1.0f)
     {
         if (!item.IsEmpty())
-            _items.Add((item, count, cell));
+            _items.Add((item, count, cell, opacity));
     }
 
     internal void DrawItems()
@@ -37,14 +38,14 @@ internal sealed class BoardPen
         if (_items.Count == 0)
             return;
         s_items.BeginItems();
-        foreach ((ItemInstance item, _, BoardCell cell) in _items)
-            s_items.DrawItem(item, cell.MiddleX - ItemSize / 2.0f, cell.MiddleY - ItemSize / 2.0f, 1.0f, false);
+        foreach ((ItemInstance item, _, BoardCell cell, float opacity) in _items)
+            s_items.DrawItem(item, cell.MiddleX - ItemSize / 2.0f, cell.MiddleY - ItemSize / 2.0f, opacity, false);
         s_items.EndItems();
     }
 
     internal void DrawCounts(MenuPainter painter)
     {
-        foreach ((_, int count, BoardCell cell) in _items)
+        foreach ((_, int count, BoardCell cell, _) in _items)
             if (count != NoCount)
                 CountText.Draw(painter, count, cell.Right - CountInset, cell.Bottom - CountInset);
         _items.Clear();

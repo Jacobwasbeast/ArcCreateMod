@@ -1,15 +1,19 @@
 using System;
 using ArcCreate.Belts;
 using ArcCreate.Decoration.Cloths;
+using ArcCreate.Rendering.Stock;
+using ArcCreate.Stock.Shops;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Client.Renderer.BlockEntities;
 using ConsolesForever.Client.Renderer.State;
+using ConsolesForever.Client.Renderer.Textures;
 using ConsolesForever.Items;
 
 namespace ArcCreate.Rendering;
 
 internal sealed class TableClothRenderer : BlockEntityRenderer
 {
+    private const int MostShown = 4;
     private const float Height = 3.0f / 16.0f;
     private const float Spread = 5.0f / 16.0f;
     private const float Drop = 0.005f;
@@ -22,16 +26,29 @@ internal sealed class TableClothRenderer : BlockEntityRenderer
         bool translucent, float alpha, bool useDisplayList)
     {
         var cloth = (TableClothBlockEntity)blockEntity;
-        int count = cloth.Items.Count;
-        if (breakProgress >= 0 || count == 0)
+        if (breakProgress >= 0)
             return;
+        ClothShop shop = cloth.Shop;
+        if (shop.IsOpen)
+        {
+            BindTexture(Textures.BlocksLocation);
+            GlStateManager.PushMatrix();
+            GlStateManager.Translatef((float)x + 0.5f, (float)y + 0.5f, (float)z + 0.5f);
+            (cloth.IsSideCovered() ? ShopParts.TopTag : ShopParts.SideTag).DrawHere(cloth.Facing);
+            GlStateManager.PopMatrix();
+            FilterPainter.DrawSide(cloth, cloth.Facing, (float)x, (float)y, (float)z);
+            NumberPainter.Draw(Dispatcher, cloth, (float)x, (float)y, (float)z);
+        }
+
+        int count = shop.IsOpen ? Math.Min(MostShown, shop.Order.Stacks.Count) : cloth.Items.Count;
         float turn = HalfTurn - cloth.Facing.ToYRot();
         for (int i = 0; i < count; i++)
         {
             (float sin, float cos) = MathF.SinCos((turn + FirstAngle + i * FullTurn / count) * RadiansPerDegree);
             float spread = count > 1 ? Spread : 0.0f;
             float drop = count > 1 && i % 2 == 0 ? Drop : 0.0f;
-            Draw(cloth.Items[i], turn, (float)x + 0.5f + sin * spread, (float)y + Height - drop,
+            ItemInstance shown = shop.IsOpen ? shop.Order.Stacks[i].Stack : cloth.Items[i];
+            Draw(shown, turn, (float)x + 0.5f + sin * spread, (float)y + Height - drop,
                 (float)z + 0.5f + cos * spread);
         }
     }

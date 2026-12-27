@@ -4,6 +4,7 @@ using ArcCreate.Decoration.Seats;
 using ArcCreate.Notices;
 using ArcCreate.Packages;
 using ArcCreate.Stock.Networks;
+using ArcCreate.Stock.Shops;
 using ConsolesForever.Core;
 using ConsolesForever.Entities;
 using ConsolesForever.Entities.Players;
@@ -73,7 +74,9 @@ internal static class StockKeepers
     {
         if (level.IsClientSide || level.GetBlockEntity(pos) is not TickerBlockEntity ticker)
             return;
-        if (StockNetworks.MayUse(ticker.Network, player))
+        if (player.GetMainHandItem().GetItem() is ShoppingListItem)
+            CashRegister.CheckOut(player, ticker);
+        else if (StockNetworks.MayUse(ticker.Network, player))
             TickerPackets.OpenRequest(player, ticker);
         else
             PlayerNotice.Tell(player, LockedKey);

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "create:blue_table_cloth"
+    }
+  ],
+  "result": {
+    "item": "create:blue_table_cloth"
+  }
+}

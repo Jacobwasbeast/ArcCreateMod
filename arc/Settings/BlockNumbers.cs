@@ -64,7 +64,7 @@ internal static class BlockNumbers
     {
         if (hit is not { Type: HitResultType.Block } ||
             level.GetBlockEntity(hit.AsBlockPos) is not INumbered numbered ||
-            !CanSee(player, numbered) ||
+            !CanSee(player, numbered) || !SettingRights.Owns(player, numbered) ||
             numbered.FindNumberSlot(hit.Direction) is not { } slot)
             return null;
         BlockPos pos = hit.AsBlockPos;
@@ -77,7 +77,8 @@ internal static class BlockNumbers
     private static void Change(Player player, BlockPos pos, int value, bool isForGroup)
     {
         Level level = player.Level;
-        if (!SettingRights.MayChange(player, pos) || level.GetBlockEntity(pos) is not INumbered numbered)
+        if (!SettingRights.MayChange(player, pos) || level.GetBlockEntity(pos) is not INumbered numbered ||
+            !SettingRights.Owns(player, numbered))
             return;
         var changed = new List<INumbered>();
         if (isForGroup && numbered is INumberedGroup group)

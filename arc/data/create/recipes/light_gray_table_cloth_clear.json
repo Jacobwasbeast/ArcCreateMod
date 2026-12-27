@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "create:light_gray_table_cloth"
+    }
+  ],
+  "result": {
+    "item": "create:light_gray_table_cloth"
+  }
+}

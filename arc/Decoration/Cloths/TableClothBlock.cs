@@ -1,7 +1,7 @@
 using System.Collections.Generic;
+using ArcCreate.Stock.Requesters;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
-using ConsolesForever.Blocks.Containers;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
 using ConsolesForever.Entities;
@@ -15,6 +15,7 @@ namespace ArcCreate.Decoration.Cloths;
 
 public sealed class TableClothBlock : BoxedBlock, IEntityBlock
 {
+    private const string BuyPrompt = "tooltip.arccreate.shop_buy";
     private static readonly BoxSet s_shape = new((-1.0, -9.0, -1.0, 17.0, 1.0, 17.0));
     private static readonly BoxSet s_top = new((0.0, 0.0, 0.0, 16.0, 1.0, 16.0));
 
@@ -42,6 +43,8 @@ public sealed class TableClothBlock : BoxedBlock, IEntityBlock
 
     public override string GetInteractTooltip(BlockTooltipDataHolder tooltipData)
     {
+        if (tooltipData.Level.GetBlockEntity(tooltipData.BlockPos) is TableClothBlockEntity { Shop.IsOpen: true })
+            return BuyPrompt;
         return tooltipData.ItemInstance is { } held && !held.IsEmpty()
             ? StringId.TooltipsUse
             : base.GetInteractTooltip(tooltipData);
@@ -61,15 +64,47 @@ public sealed class TableClothBlock : BoxedBlock, IEntityBlock
             return true;
         }
 
-        if (held.IsEmpty() && cloth.Items.Count == 0)
+        if (held.IsEmpty() && cloth.Items.Count == 0 && !cloth.Shop.IsOpen)
             return false;
         if (level.IsClientSide)
             return true;
-        if (held.IsEmpty())
+        if (cloth.Shop.IsOpen)
+            cloth.Shop.Sell(player);
+        else if (held.IsEmpty())
             cloth.TakeLast(player, hand);
         else
             cloth.Lay(player, held);
         return true;
+    }
+
+    public override void SetPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer,
+        ItemInstance itemInstance)
+    {
+        base.SetPlacedBy(level, pos, state, placer, itemInstance);
+        if (!level.IsClientSide && placer is Player player && ProgrammedOrder.Read(itemInstance) is { } programmed &&
+            level.GetBlockEntity(pos) is TableClothBlockEntity cloth)
+            cloth.OpenShop(programmed.Place(cloth, player), player);
+    }
+
+    public override void SpawnResources(Level level, BlockPos pos, BlockState state, float chance, int lootBonus)
+    {
+        if (level.GetBlockEntity(pos) is not TableClothBlockEntity { Shop: { IsOpen: true } shop })
+            base.SpawnResources(level, pos, state, chance, lootBonus);
+        else if (!level.IsClientSide && level.Random.NextFloat() <= chance)
+            PopResource(level, pos, shop.MakeItem(this));
+    }
+
+    public override void PlayerDestroy(Level level, Player player, BlockPos pos, BlockState state,
+        BlockEntity blockEntity, ItemInstance tool)
+    {
+        if (blockEntity is not TableClothBlockEntity { Shop: { IsOpen: true } shop })
+        {
+            base.PlayerDestroy(level, player, pos, state, blockEntity, tool);
+            return;
+        }
+
+        player.CauseFoodExhaustion(FoodConstants.ExhaustionMine());
+        PopResource(level, pos, shop.MakeItem(this));
     }
 
     public override void OnRemove(Level level, BlockPos pos, BlockState state)
@@ -80,6 +115,8 @@ public sealed class TableClothBlock : BoxedBlock, IEntityBlock
         base.OnRemove(level, pos, state);
         level.RemoveBlockEntity(pos);
     }
+
+    internal static AABB Outline => s_shape.Outline;
 
     protected override BoxSet GetBoxes(BlockState state) => s_shape;
 }

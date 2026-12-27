@@ -1,6 +1,12 @@
 using System.Collections.Generic;
 using Arc.Api.BlockEntities;
+using ArcCreate.Decoration.Jutting;
+using ArcCreate.Logistics.Filters;
+using ArcCreate.Settings;
+using ArcCreate.Stock.Requesters;
+using ArcCreate.Stock.Shops;
 using ConsolesForever.Blocks.BlockEntities;
+using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
 using ConsolesForever.Entities.Players;
 using ConsolesForever.Items;
@@ -9,14 +15,26 @@ using ConsolesForever.Sounds;
 
 namespace ArcCreate.Decoration.Cloths;
 
-public sealed class TableClothBlockEntity : BlockEntity, IBlockEntityClientSerializable
+public sealed class TableClothBlockEntity : BlockEntity, INumberedFilter, ISelectiveFilter, IOwned, IJuttingEntity
 {
     private const int MostItems = 4;
     private const float Volume = 0.5f;
     private const float SoundRange = 16.0f;
+    private const float SideTagHeight = -2.75f;
+    private const float SideTagDepth = 16.75f;
+    private const float SideTagShift = 4.0f;
+    private const float TopTagHeight = 0.75f;
+    private const float TopTagDepth = 15.25f;
+    private const float FlatPitch = 90.0f;
     private const string ItemsTag = "Items";
     private const string FacingTag = "Facing";
 
+    public TableClothBlockEntity()
+    {
+        Shop = new ClothShop(this);
+    }
+
+    internal ClothShop Shop { get; }
     internal List<ItemInstance> Items { get; } = new();
     internal Direction Facing { get; private set; } = Direction.South;
 
@@ -27,6 +45,58 @@ public sealed class TableClothBlockEntity : BlockEntity, IBlockEntityClientSeria
         var copy = new TableClothBlockEntity();
         Clone(copy);
         return copy;
+    }
+
+    internal void OpenShop(ProgrammedOrder programmed, Player player)
+    {
+        Shop.Open(programmed, player);
+        Facing = player.GetDirection().GetOpposite();
+        Level.BlockEntityChanged(Pos, this);
+        this.Sync();
+    }
+
+    AABB IJuttingEntity.AimedBox => TableClothBlock.Outline;
+
+    internal bool IsSideCovered()
+    {
+        BlockPos front = Pos.Relative(Facing);
+        BlockPos below = front.Below();
+        return Level.GetBlockState(front).GetBlock() is TableClothBlock ||
+               Level.GetBlockState(below).GetBlockFaceShape(Level, below, Facing.GetOpposite()) == BlockFaceShape.Solid;
+    }
+
+    bool IOwned.IsOwnedBy(Player player) => Shop.IsOwnedBy(player);
+
+    bool ISelectiveFilter.AllowsFilter(ItemInstance item) => item.GetItem() is not (FilterItem or ShoppingListItem);
+
+    ItemFilter IFiltered.FindFilter(Direction side) => Shop.Price;
+
+    void IFiltered.OnFilterChanged()
+    {
+    }
+
+    FilterSlot? IFiltered.FindFilterSlot(Direction side)
+    {
+        if (!Shop.IsOpen)
+            return null;
+        FilterSlot slot = IsSideCovered()
+            ? new FilterSlot(Facing, TopTagHeight, TopTagDepth, FlatPitch)
+            : new FilterSlot(Facing, SideTagHeight, SideTagDepth, 0.0f).Moved(Facing.GetCounterClockWise(),
+                SideTagShift);
+        return slot;
+    }
+
+    NumberSetting INumbered.Number => Shop.Amount;
+
+    bool INumbered.NeedsWrench => false;
+
+    FilterSlot? INumbered.FindNumberSlot(Direction side)
+    {
+        return Shop.Price.Item.IsEmpty() ? null : ((IFiltered)this).FindFilterSlot(side);
+    }
+
+    void INumbered.OnNumberChanged()
+    {
     }
 
     internal void Lay(Player player, ItemInstance held)
@@ -78,6 +148,7 @@ public sealed class TableClothBlockEntity : BlockEntity, IBlockEntityClientSeria
 
     private void Read(CompoundTag tag)
     {
+        Shop.Load(tag);
         Items.Clear();
         ListTag items = tag.GetList(ItemsTag, Tag.TagCompound);
         for (int i = 0; i < items.Size(); i++)
@@ -88,7 +159,8 @@ public sealed class TableClothBlockEntity : BlockEntity, IBlockEntityClientSeria
 
     private void Write(CompoundTag tag)
     {
-        if (Items.Count == 0)
+        Shop.Save(tag);
+        if (Items.Count == 0 && !Shop.IsOpen)
             return;
         var items = new ListTag();
         foreach (ItemInstance item in Items)

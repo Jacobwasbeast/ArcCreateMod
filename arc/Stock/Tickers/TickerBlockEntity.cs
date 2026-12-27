@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Arc.Api.Transfer;
+using ArcCreate.Logistics.Filters;
 using ArcCreate.Packages.Orders;
 using ArcCreate.Stock.Networks;
 using ConsolesForever.Blocks;
@@ -103,7 +104,7 @@ public sealed class TickerBlockEntity : StockNodeBlockEntity
     internal void PutCategory(Player player, int index, int slot)
     {
         ItemInstance held = player.Inventory.GetItem((uint)slot);
-        if (held.IsEmpty() || index < 0 || index > _categories.Count || index >= MostCategories)
+        if (held.GetItem() is not FilterItem || index < 0 || index > _categories.Count || index >= MostCategories)
             return;
         ItemInstance filter = held.Copy();
         filter.SetCount(1);

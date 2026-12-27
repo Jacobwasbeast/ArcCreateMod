@@ -4,7 +4,6 @@ using Arc.Api.ObjectBuilder;
 using Arc.Api.Tool;
 using ArcCreate.Materials;
 using ConsolesForever.Blocks;
-using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Items;
 
 namespace ArcCreate.Decoration.Cloths;
@@ -43,7 +42,7 @@ internal static class CreateCloths
     {
         var cloth = new TableClothBlock(material);
         CreateRegistry.AddBlock(name + Suffix, cloth, settings.NonOpaque());
-        CreateRegistry.AddItem(name + Suffix, new BlockItem(cloth));
+        CreateRegistry.AddItem(name + Suffix, new TableClothItem(cloth));
         TableCloths.Add(cloth);
     }
 }

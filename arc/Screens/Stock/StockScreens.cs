@@ -45,7 +45,7 @@ internal static class StockScreens
             RequestScene;
     }
 
-    private static void Listen(Identifier channel, Action<LocalPlayer, BlockPos, PacketByteBuf> handle)
+    internal static void Listen(Identifier channel, Action<LocalPlayer, BlockPos, PacketByteBuf> handle)
     {
         ClientPlayNetworking.RegisterGlobalReceiver(channel, (client, handler, buffer, sender) =>
         {

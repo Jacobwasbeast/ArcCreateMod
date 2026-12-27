@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "create:andesite_table_cloth"
+    }
+  ],
+  "result": {
+    "item": "create:andesite_table_cloth"
+  }
+}

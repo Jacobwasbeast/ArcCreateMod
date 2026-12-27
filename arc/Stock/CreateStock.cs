@@ -9,6 +9,7 @@ using ArcCreate.Packages.Packagers;
 using ArcCreate.Stock.Links;
 using ArcCreate.Stock.Networks;
 using ArcCreate.Stock.Requesters;
+using ArcCreate.Stock.Shops;
 using ArcCreate.Stock.Tickers;
 using ConsolesForever.Blocks;
 using ConsolesForever.Core;
@@ -40,6 +41,7 @@ internal static class CreateStock
         AddTicker();
         AddRequester();
         StockSounds.Register();
+        CreateShops.Register();
         StockNetworks.Register();
         ServerBlockEntityEvents.BlockEntityUnload.Register((entity, world) =>
         {
