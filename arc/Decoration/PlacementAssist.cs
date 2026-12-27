@@ -1,5 +1,6 @@
 using System;
 using ConsolesForever.Core;
+using ConsolesForever.Entities;
 using ConsolesForever.Entities.Players;
 using ConsolesForever.Items;
 using ConsolesForever.Levels;
@@ -19,6 +20,16 @@ internal static class PlacementAssist
         if (player.Abilities.Instabuild)
             held.SetCount(count);
         return result == InteractionResult.Success;
+    }
+
+    internal static Direction[] SortByLook(LivingEntity placer, Direction clicked)
+    {
+        Vec3 look = placer.GetViewVector(1.0f);
+        Direction[] directions = SortByDistance((float)look.X + 0.5f, (float)look.Y + 0.5f, (float)look.Z + 0.5f);
+        int first = Array.IndexOf(directions, clicked.GetOpposite());
+        Array.Copy(directions, 0, directions, 1, first);
+        directions[0] = clicked.GetOpposite();
+        return directions;
     }
 
     internal static Direction FindFree(Level level, BlockPos pos, DirectionAxis skipped, float hitX, float hitY,

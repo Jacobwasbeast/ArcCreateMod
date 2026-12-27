@@ -17,6 +17,7 @@
     "create:sequenced_gearshift",
     "create:linear_chassis",
     "create:secondary_linear_chassis",
-    "create:radial_chassis"
+    "create:radial_chassis",
+    "create:placard"
   ]
 }
