@@ -8,6 +8,7 @@ using ArcCreate.Decoration.Glass;
 using ArcCreate.Decoration.Metalwork;
 using ArcCreate.Decoration.Palettes;
 using ArcCreate.Decoration.Quartz;
+using ArcCreate.Decoration.Seats;
 using ArcCreate.Decoration.Strata;
 using ConsolesForever.Items;
 
@@ -20,6 +21,7 @@ internal static class CreateDecoration
         CreateQuartz.RegisterLamp();
         CreateMetalwork.RegisterFrames();
         CreateCopycats.Register();
+        CreateSeats.Register();
         CreateDoors.Register();
         CreateMetalwork.RegisterIron();
         CreateCardboard.Register();

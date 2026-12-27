@@ -21,6 +21,15 @@ internal static class PlacementAssist
         return result == InteractionResult.Success;
     }
 
+    internal static Direction FindFree(Level level, BlockPos pos, DirectionAxis skipped, float hitX, float hitY,
+        float hitZ)
+    {
+        foreach (Direction side in SortByDistance(hitX, hitY, hitZ))
+            if (side.Axis != skipped && level.GetBlockState(pos.Relative(side)).GetMaterial().IsReplaceable())
+                return side;
+        return null;
+    }
+
     internal static Direction[] SortByDistance(float hitX, float hitY, float hitZ)
     {
         var directions = Direction.Values.ToArray();

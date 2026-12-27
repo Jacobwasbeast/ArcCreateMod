@@ -85,7 +85,7 @@ internal sealed class CopycatModel : JavaBakedModel
                     edge = quad.Sprite;
         bool isLying = facing.Axis == DirectionAxis.Y;
         var bars = new List<JavaBakedModel>();
-        JavaBlockModels.Get(CreateCopycats.Bars.GetBars(facing), 0, 0, 0, bars);
+        JavaBlockModels.Get(CreateCopycats.Bars.Face(facing), 0, 0, 0, bars);
         var quads = new List<JavaModelQuad>();
         foreach (JavaBakedModel part in bars)
         {

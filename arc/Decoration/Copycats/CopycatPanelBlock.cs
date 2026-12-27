@@ -112,11 +112,8 @@ public sealed class CopycatPanelBlock : CopycatBlock
     protected override bool Extend(Level level, BlockPos pos, BlockState state, Player player, InteractionHand hand,
         float hitX, float hitY, float hitZ)
     {
-        foreach (Direction side in PlacementAssist.SortByDistance(hitX, hitY, hitZ))
-            if (side.Axis != FacingOf(state).Axis &&
-                level.GetBlockState(pos.Relative(side)).GetMaterial().IsReplaceable())
-                return PlaceAlike(level, state, player, hand, pos, side);
-        return true;
+        Direction side = PlacementAssist.FindFree(level, pos, FacingOf(state).Axis, hitX, hitY, hitZ);
+        return side == null || PlaceAlike(level, state, player, hand, pos, side);
     }
 
     private static int GetStep(Direction facing) => facing.StepX + facing.StepY + facing.StepZ;

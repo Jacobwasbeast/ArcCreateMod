@@ -5,12 +5,15 @@ using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
 using ConsolesForever.Entities;
+using ConsolesForever.Entities.Ai.Pathfinding;
 using ConsolesForever.Entities.Players;
 using ConsolesForever.Items;
 using ConsolesForever.Items.Materials;
 using ConsolesForever.Items.Tools;
 using ConsolesForever.Levels;
 using ConsolesForever.Sounds;
+using ConsolesForever.Util.Text;
+using Random = ConsolesForever.Util.Math.Random;
 
 namespace ArcCreate.Contraptions.Sails;
 
@@ -85,9 +88,25 @@ public sealed class SailBlock : TurnableBlock
         return true;
     }
 
+    public override string GetInteractTooltip(BlockTooltipDataHolder tooltipData)
+    {
+        Item held = tooltipData.ItemInstance?.GetItem();
+        if (held is ShearsItem)
+            return StringId.TooltipsShear;
+        return !IsFrame && DyeItem.IsDye(held) ? StringId.TooltipsDye : base.GetInteractTooltip(tooltipData);
+    }
+
+    public override bool IsPathfindable(BlockState state, LevelSource levelSource, BlockPos pos,
+        PathComputationType type) => false;
+
+    public override Item GetResource(BlockState state, Random random, int lootBonus)
+    {
+        return Item.ByBlock(IsFrame ? this : CreateContraptions.FindSail(DyeColor.White));
+    }
+
     public override ItemInstance GetCloneItemInstance(Level level, BlockPos pos, BlockState state)
     {
-        return new ItemInstance(IsFrame ? this : CreateContraptions.FindSail(DyeColor.White));
+        return new ItemInstance(GetResource(state, level.Random, 0));
     }
 
     public override void FallOn(Level level, BlockPos pos, Entity entity, float fallDistance)

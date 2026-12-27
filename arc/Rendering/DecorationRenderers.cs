@@ -1,6 +1,7 @@
 using Arc.Api.Client.Models;
 using Arc.Api.Client.Rendering;
 using ArcCreate.Decoration.Doors;
+using ArcCreate.Decoration.Seats;
 using ArcCreate.Rendering.Connected;
 using ArcCreate.Rendering.Copycats;
 
@@ -15,6 +16,8 @@ internal static class DecorationRenderers
         ModelLoadingRegistry.Register(SlidingDoorRenderer.Load);
         DecorationJoinings.Register();
         CopycatModels.Register();
+        EntityRendererRegistry.Instance.Register(CreateSeats.SeatType,
+            (dispatcher, context) => new HiddenRenderer(dispatcher));
         BlockEntityRendererRegistry renderers = BlockEntityRendererRegistry.Instance;
         renderers.Register(CreateDoors.SlidingDoorType, dispatcher => new SlidingDoorRenderer());
     }

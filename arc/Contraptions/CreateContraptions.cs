@@ -153,9 +153,11 @@ internal static class CreateContraptions
         var movement = new SailMovement();
         for (int i = 0; i < s_sails.Length; i++)
         {
-            var sail = new SailBlock(i < DyeColor.ByBlockData.Length ? DyeColor.ByBlockData[i] : null);
+            DyeColor color = i < DyeColor.ByBlockData.Length ? DyeColor.ByBlockData[i] : null;
+            MaterialColor shown = color == null ? MaterialColor.Dirt : MaterialColor.GetDyeMaterial(color);
+            var sail = new SailBlock(color);
             s_sails[i] = CreateRegistry.AddBlock(sail.Name, sail,
-                ArcBlockSettings.Of(Material.Wood).Strength(SailHardness, BearingResistance)
+                ArcBlockSettings.Of(Material.Wood, shown).Strength(SailHardness, BearingResistance)
                     .Sounds(SoundType.Scaffolding).NonOpaque().BreakByTool(ArcToolTags.Axes));
             BlockMovement.Register(sail, movement);
         }
