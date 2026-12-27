@@ -1,6 +1,7 @@
 using System;
 using Arc.Api.Client.Rendering;
 using Arc.Api.Transfer;
+using ConsolesForever.Client.Renderer.Blocks.Liquids;
 using ConsolesForever.Client.Renderer.State;
 using ConsolesForever.Client.Renderer.Textures;
 using ConsolesForever.Client.Renderer.Vertex;
@@ -32,14 +33,19 @@ internal static class FluidBox
         GlStateManager.EnableLighting();
     }
 
+    internal static (LiquidSprites Sprites, int Color) Dip(FluidVariant fluid, Level level, BlockPos pos)
+    {
+        FluidVariantRenderHandler handler = FluidVariantRendering.GetHandler(fluid);
+        if (fluid.Fluid.DefaultBlockState.GetLightEmission() > 0)
+            GlStateManager.MultiTexCoord2f(FullBright, FullBright);
+        return (handler.GetSprites(fluid, level, pos), handler.GetColor(fluid, level, pos));
+    }
+
     internal static void Draw(FluidVariant fluid, Level level, BlockPos pos, (float X, float Y, float Z) origin,
         (float X, float Y, float Z) from, (float X, float Y, float Z) to)
     {
-        FluidVariantRenderHandler handler = FluidVariantRendering.GetHandler(fluid);
-        TextureAtlasSprite sprite = handler.GetSprites(fluid, level, pos).Still;
-        if (fluid.Fluid.DefaultBlockState.GetLightEmission() > 0)
-            GlStateManager.MultiTexCoord2f(FullBright, FullBright);
-        int color = handler.GetColor(fluid, level, pos);
+        (LiquidSprites sprites, int color) = Dip(fluid, level, pos);
+        TextureAtlasSprite sprite = sprites.Still;
         BufferBuilder builder = Tesselator.GetInstance().Builder;
         builder.Begin();
         SetColor(builder, color, 1.0f);
@@ -71,7 +77,7 @@ internal static class FluidBox
 
     private static float Next(float at, float end) => Math.Min(MathF.Floor(at) + 1.0f, end);
 
-    private static void SetColor(BufferBuilder builder, int color, float shade)
+    internal static void SetColor(BufferBuilder builder, int color, float shade)
     {
         builder.SetColor((color >> 16 & 0xFF) / FullColor * shade, (color >> 8 & 0xFF) / FullColor * shade,
             (color & 0xFF) / FullColor * shade, 1.0f);

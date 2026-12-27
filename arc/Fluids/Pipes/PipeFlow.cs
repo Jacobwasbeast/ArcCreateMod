@@ -11,19 +11,22 @@ namespace ArcCreate.Fluids.Pipes;
 internal sealed class PipeFlow
 {
     private const string PipeTag = "Pipe";
-    private const int BitsPerSide = 2;
 
     private readonly BlockEntity _owner;
     private readonly Action _sync;
+    private readonly Predicate<FluidVariant> _letsIn;
+    private readonly bool _hasWindow;
+    private readonly ShownFlow[] _shown = new ShownFlow[Direction.Values.Count];
     private FlowPhase _phase;
     private bool _isReady;
     private bool _isUnloaded;
-    private int _shown;
 
-    internal PipeFlow(BlockEntity owner, Action sync)
+    internal PipeFlow(BlockEntity owner, Action sync, Predicate<FluidVariant> letsIn = null, bool hasWindow = false)
     {
         _owner = owner;
         _sync = sync;
+        _letsIn = letsIn;
+        _hasWindow = hasWindow;
     }
 
     internal PipeConnection[] Sides { get; } = new PipeConnection[Direction.Values.Count];
@@ -52,6 +55,8 @@ internal sealed class PipeFlow
             return false;
         }
     }
+
+    internal bool LetsIn(FluidVariant fluid) => _letsIn == null || _letsIn(fluid);
 
     internal void Unload() => _isUnloaded = true;
 
@@ -138,11 +143,9 @@ internal sealed class PipeFlow
             only = null;
         }
 
-        BlockState state = Level.GetBlockState(Pos);
-        bool letsIn = state.GetBlock() is IPipeBlock block && block.LetsThrough(state);
         foreach (PipeConnection side in Sides)
             if (side != null)
-                changed |= side.Flow(side == only ? FluidVariant.Blank : inside, letsIn);
+                changed |= side.Flow(side == only ? FluidVariant.Blank : inside);
         foreach (PipeConnection side in Sides)
             side?.Advance();
         return true;
@@ -150,15 +153,21 @@ internal sealed class PipeFlow
 
     private void Show()
     {
-        int shown = 0;
-        foreach (PipeConnection side in Sides)
-            if (side != null && side.IsSpilling)
-                shown |= (side.Stream.IsInbound ? 2 : 1) << side.Side.Data3D * BitsPerSide;
-        if (shown == _shown)
-            return;
-        _shown = shown;
-        _sync();
+        bool changed = false;
+        foreach (Direction side in Direction.Values)
+        {
+            PipeStream stream = IsShown(Sides[side.Data3D]) ? Sides[side.Data3D].Stream : null;
+            if (_shown[side.Data3D].Matches(stream))
+                continue;
+            _shown[side.Data3D] = new ShownFlow(stream);
+            changed = true;
+        }
+
+        if (changed)
+            _sync();
     }
+
+    private bool IsShown(PipeConnection side) => side?.Stream != null && (_hasWindow || side.IsSpilling);
 
     private void Prepare()
     {
@@ -180,9 +189,15 @@ internal sealed class PipeFlow
     {
         var streams = new ListTag();
         foreach (PipeConnection side in Sides)
-            if (side != null && side.IsSpilling)
+            if (IsShown(side))
                 streams.Add(ShownStream.Save(side));
         tag.Put(ShownStream.ListName, streams);
+    }
+
+    internal void Adopt(CompoundTag tag)
+    {
+        Load(tag);
+        Connect();
     }
 
     internal void Load(CompoundTag tag)

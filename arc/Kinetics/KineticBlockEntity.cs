@@ -9,7 +9,8 @@ using ConsolesForever.Nbt;
 
 namespace ArcCreate.Kinetics;
 
-public abstract class KineticBlockEntity : BlockEntity, IBlockEntityClientSerializable, ITickable
+public abstract class KineticBlockEntity : BlockEntity, IBlockEntityClientSerializable, ITickable,
+    IReorientable
 {
     private const string SpeedTag = "Speed";
     private const string SourceTag = "Source";
@@ -168,6 +169,8 @@ public abstract class KineticBlockEntity : BlockEntity, IBlockEntityClientSerial
         RotationPropagator.Disconnect(this, state);
         _network = null;
     }
+
+    void IReorientable.Reorient(BlockState state) => Reorient(state);
 
     internal virtual void Reorient(BlockState turned)
     {

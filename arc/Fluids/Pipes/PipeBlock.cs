@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using ArcCreate.Brackets;
 using ArcCreate.Kinetics;
@@ -8,14 +7,13 @@ using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
 using ConsolesForever.Entities;
-using ConsolesForever.Entities.Ai.Pathfinding;
 using ConsolesForever.Entities.Players;
 using ConsolesForever.Levels;
 using Random = ConsolesForever.Util.Math.Random;
 
 namespace ArcCreate.Fluids.Pipes;
 
-public sealed class PipeBlock : BaseEntityBlock, IPipeBlock, IWrenchable, IBracketable
+public sealed class PipeBlock : SixWayPipeBlock, IBracketable, IWrenchedPart
 {
     private const int StraightSides = 2;
     private const double Near = 4.0 / 16.0;
@@ -33,40 +31,9 @@ public sealed class PipeBlock : BaseEntityBlock, IPipeBlock, IWrenchable, IBrack
         AABB.NewPermanent(Far, Near, Near, 1.0, Far, Far)
     };
 
-    private static readonly BooleanProperty[] s_open =
-    {
-        new("down"), new("up"), new("north"), new("south"), new("west"), new("east")
-    };
-
-    public PipeBlock() : base(Material.Metal)
-    {
-        StoresAllStates = true;
-        DerivedInit();
-        BlockState state = StateDefinition.Any();
-        foreach (BooleanProperty open in s_open)
-            state = state.SetValue(open, false);
-        RegisterDefaultState(state);
-    }
-
-    public bool IsOpenAt(BlockState state, Direction side) => state.GetValue(s_open[side.Data3D]);
-
-    public bool LetsThrough(BlockState state) => true;
-
     BracketType IBracketable.BracketType => BracketType.Pipe;
 
     DirectionAxis IBracketable.FindBracketAxis(BlockState state) => PipeSearch.FindStraightAxis(state);
-
-    public override BlockRenderShape GetRenderShape(BlockState state) => BlockRenderShape.Model;
-
-    public override bool IsCubeShaped(BlockState state) => false;
-
-    public override bool IsSolidRender(BlockState state) => false;
-
-    public override bool IsPathfindable(BlockState state, LevelSource levelSource, BlockPos pos,
-        PathComputationType type) => false;
-
-    public override BlockFaceShape GetBlockFaceShape(LevelSource levelSource, BlockState state, BlockPos pos,
-        Direction direction) => BlockFaceShape.Undefined;
 
     public override BlockEntity NewBlockEntity(Level level, int data) => CreateMod.PipeType.Instantiate();
 
@@ -82,7 +49,7 @@ public sealed class PipeBlock : BaseEntityBlock, IPipeBlock, IWrenchable, IBrack
     {
         AddCollisionAABB(pos, entityBox, collidingBoxes, s_core);
         for (int side = 0; side < s_arms.Length; side++)
-            if (state.GetValue(s_open[side]))
+            if (IsOpenAt(state, Direction.From3DDataValue(side)))
                 AddCollisionAABB(pos, entityBox, collidingBoxes, s_arms[side]);
     }
 
@@ -92,7 +59,19 @@ public sealed class PipeBlock : BaseEntityBlock, IPipeBlock, IWrenchable, IBrack
         return Connect(level, pos, DefaultBlockState, Direction.FromVec3(placer.GetViewVector(1.0f)), null);
     }
 
-    public bool Turn(Level level, BlockPos pos, BlockState state, Direction face, Player player)
+    public bool Adjust(Level level, BlockPos pos, BlockState state, Direction side, float hitX, float hitY,
+        float hitZ)
+    {
+        if (BracketSlot.IsBraced(level, pos))
+            return false;
+        DirectionAxis along = PipeSearch.FindStraightAxis(state) ?? FindAimed(side.Axis, hitX, hitY, hitZ);
+        if (side.Axis == along)
+            return false;
+        (level.GetBlockEntity(pos) as IReorientable)?.Reorient(CreatePipes.Glass.GetState(along));
+        return true;
+    }
+
+    public override bool Turn(Level level, BlockPos pos, BlockState state, Direction face, Player player)
     {
         if (!BracketSlot.Detach(level, pos, player))
             return false;
@@ -101,12 +80,6 @@ public sealed class PipeBlock : BaseEntityBlock, IPipeBlock, IWrenchable, IBrack
         if (connected != state)
             level.SetBlockAndUpdate(pos, connected);
         return false;
-    }
-
-    public override void OnPlace(Level level, BlockPos pos, BlockState state)
-    {
-        base.OnPlace(level, pos, state);
-        PipePropagator.Schedule(level, pos, this);
     }
 
     public override void NeighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos)
@@ -118,43 +91,20 @@ public sealed class PipeBlock : BaseEntityBlock, IPipeBlock, IWrenchable, IBrack
                 continue;
             BlockState connected = Connect(level, pos, state, side, side.GetOpposite());
             if (connected == state)
-            {
-                PipePropagator.OnNeighborChanged(level, pos, state, fromPos);
                 return;
-            }
-
             level.SetBlock(pos, connected, UpdateAll, false);
             PipePropagator.Schedule(level, pos, this);
             return;
         }
     }
 
-    public override void Tick(Level level, BlockPos pos, BlockState state, Random random)
-    {
-        PipePropagator.Rebuild(level, pos, state);
-    }
-
     public override void OnRemove(Level level, BlockPos pos, BlockState state)
     {
-        if (!level.IsClientSide)
-            PipePropagator.Rebuild(level, pos, state);
         BracketSlot.Drop(level, pos);
         base.OnRemove(level, pos, state);
     }
 
-    public override BlockState Rotate(BlockState state, Rotation rotation) => Move(state, rotation.Rotate);
-
-    public override BlockState Mirror(BlockState state, Mirror mirror) => Move(state, mirror.Apply);
-
-    public override int ConvertBlockStateToLegacyData(BlockState state) => 0;
-
-    public override BlockStateDefinition CreateBlockStateDefinition()
-    {
-        return new BlockStateDefinition(this, Array.ConvertAll<BooleanProperty, Property>(s_open, open => open),
-            (uint)s_open.Length);
-    }
-
-    private BlockState Connect(Level level, BlockPos pos, BlockState state, Direction preferred, Direction ignored)
+    internal BlockState Connect(Level level, BlockPos pos, BlockState state, Direction preferred, Direction ignored)
     {
         if (BracketSlot.IsBraced(level, pos))
             return state;
@@ -164,8 +114,7 @@ public sealed class PipeBlock : BaseEntityBlock, IPipeBlock, IWrenchable, IBrack
         foreach (Direction side in Direction.Values)
         {
             if (side != ignored)
-                connected = connected.SetValue(s_open[side.Data3D],
-                    PipeSearch.CanConnect(level, pos.Relative(side), side));
+                connected = Open(connected, side, PipeSearch.CanConnect(level, pos.Relative(side), side));
             if (!IsOpenAt(connected, side))
                 continue;
             only = side;
@@ -177,23 +126,31 @@ public sealed class PipeBlock : BaseEntityBlock, IPipeBlock, IWrenchable, IBrack
         if (count == 0 && CountOpen(state) == StraightSides)
             return state;
         Direction along = only ?? preferred;
-        return connected.SetValue(s_open[along.Data3D], true).SetValue(s_open[along.GetOpposite().Data3D], true);
+        return Open(Open(connected, along), along.GetOpposite());
     }
 
-    private static int CountOpen(BlockState state)
+    private static DirectionAxis FindAimed(DirectionAxis skipped, float hitX, float hitY, float hitZ)
+    {
+        DirectionAxis aimed = null;
+        double furthest = double.MinValue;
+        foreach (Direction side in Direction.Values)
+        {
+            double reach = (hitX - 0.5) * side.StepX + (hitY - 0.5) * side.StepY + (hitZ - 0.5) * side.StepZ;
+            if (side.Axis == skipped || reach <= furthest)
+                continue;
+            furthest = reach;
+            aimed = side.Axis;
+        }
+
+        return aimed;
+    }
+
+    private int CountOpen(BlockState state)
     {
         int count = 0;
-        foreach (BooleanProperty open in s_open)
-            if (state.GetValue(open))
+        foreach (Direction side in Direction.Values)
+            if (IsOpenAt(state, side))
                 count++;
         return count;
-    }
-
-    private BlockState Move(BlockState state, Func<Direction, Direction> turn)
-    {
-        BlockState moved = state;
-        foreach (Direction side in Direction.Values)
-            moved = moved.SetValue(s_open[turn(side).Data3D], IsOpenAt(state, side));
-        return moved;
     }
 }

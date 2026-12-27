@@ -28,7 +28,7 @@ internal sealed class NeighbourEnd : PipeEnd
         }
     }
 
-    internal override FluidVariant Offer()
+    internal override FluidVariant Offer(PipeFlow taker)
     {
         return Beyond?.Stream is { IsInbound: false, IsComplete: true } stream ? stream.Fluid : FluidVariant.Blank;
     }

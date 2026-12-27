@@ -1,7 +1,8 @@
 using ArcCreate.Kinetics;
+using ArcCreate.Wrenches;
+using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
-using ConsolesForever.Blocks;
 using ConsolesForever.Core;
 using ConsolesForever.Entities.Players;
 using ConsolesForever.Items;
@@ -10,7 +11,7 @@ using ConsolesForever.Util.Math;
 
 namespace ArcCreate.Relays.Encased;
 
-public sealed class EncasedShaftBlock : AxisKineticBlock, IEncased
+public sealed class EncasedShaftBlock : AxisKineticBlock, IEncased, IStrippable
 {
     private readonly ShaftBlock _shaft;
 

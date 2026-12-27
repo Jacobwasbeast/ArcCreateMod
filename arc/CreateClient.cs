@@ -86,6 +86,7 @@ public sealed class CreateClient : IClientModInitializer
         BlockEntityRenderData.Register(CreateMod.VaultType, vault => vault.ControllerPos);
         renderers.Register(CreateMod.DepotType, dispatcher => new DepotRenderer());
         RotationRenderers.Register(renderers);
+        PipeRenderers.Register(renderers);
         MachineRenderers.Register(renderers);
         AssemblyTooltip.Register();
         CrafterEdgeOutline.Register();

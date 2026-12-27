@@ -29,8 +29,6 @@ public sealed class PumpBlock : FacingKineticBlock, IPipeBlock
 
     public bool IsOpenAt(BlockState state, Direction side) => side.Axis == GetRotationAxis(state);
 
-    public bool LetsThrough(BlockState state) => true;
-
     public override BlockRenderShape GetRenderShape(BlockState state) => BlockRenderShape.Model;
 
     public override bool HasShaftTowards(BlockState state, Direction face) => false;

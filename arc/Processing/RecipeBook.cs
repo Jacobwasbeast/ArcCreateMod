@@ -13,16 +13,18 @@ public sealed class RecipeBook
     private readonly DataRegistry<ProcessingRecipe> _registry;
     private readonly Func<Recipe, ProcessingRecipe> _convert;
     private readonly Func<ProcessingRecipe, string> _describe;
+    private readonly Action<List<ProcessingRecipe>> _addMore;
     private volatile RecipeIndex _index;
 
     internal RecipeBook(string name, Func<Recipe, ProcessingRecipe> convert = null,
-        Func<ProcessingRecipe, string> describe = null)
+        Func<ProcessingRecipe, string> describe = null, Action<List<ProcessingRecipe>> addMore = null)
     {
         Name = name;
         _registry = DataRegistry<ProcessingRecipe>.CreateSynced(new Identifier(CreateMod.Id, name),
             ProcessingRecipe.Read);
         _convert = convert;
         _describe = describe;
+        _addMore = addMore;
     }
 
     internal string Name { get; }
@@ -69,6 +71,7 @@ public sealed class RecipeBook
         assemblies.AddFirstSteps(this, recipes);
         foreach (KeyValuePair<Identifier, ProcessingRecipe> entry in entries)
             recipes.Add(entry.Value);
+        _addMore?.Invoke(recipes);
         if (crafting == null)
             return recipes;
         foreach (Recipe recipe in crafting)

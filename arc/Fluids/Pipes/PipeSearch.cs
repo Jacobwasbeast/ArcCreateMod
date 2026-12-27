@@ -45,7 +45,7 @@ internal static class PipeSearch
         BlockState state = level.GetBlockState(neighbour);
         if (state.GetBlock() is PipeBlock)
             return !BracketSlot.IsBraced(level, neighbour) || FindStraightAxis(state) == side.Axis;
-        return IsOpenAt(state, side.GetOpposite()) || WorldFluid.IsCauldron(state) ||
+        return IsOpenAt(state, side.GetOpposite()) || WorldFluid.IsVessel(state) ||
                HasStorage(level, neighbour, side.GetOpposite());
     }
 
@@ -55,7 +55,7 @@ internal static class PipeSearch
         BlockState state = level.GetBlockState(next);
         if (IsOpenAt(state, side.GetOpposite()) || !WorldFluid.IsOpen(level, next, state))
             return false;
-        return WorldFluid.IsCauldron(state) || !HasStorage(level, next, side.GetOpposite());
+        return WorldFluid.IsVessel(state) || !HasStorage(level, next, side.GetOpposite());
     }
 
     internal static PipeEnd FindEnd(PipeFlow pipe, Direction side, OpenEnd last)

@@ -26,16 +26,16 @@ internal sealed class StorageEnd : PipeEnd
     internal override bool IsReservoir => true;
     internal override IStorage<FluidVariant> Storage => FluidStorage.Sided.Find(_level, _pos, _side);
 
-    internal override FluidVariant Offer()
+    internal override FluidVariant Offer(PipeFlow taker)
     {
         if (_untilLook-- > 0)
             return _offered;
         _untilLook = LookInterval - 1;
-        _offered = Look();
+        _offered = Look(taker);
         return _offered;
     }
 
-    private FluidVariant Look()
+    private FluidVariant Look(PipeFlow taker)
     {
         if (Storage is not { } storage)
             return FluidVariant.Blank;
@@ -45,7 +45,7 @@ internal sealed class StorageEnd : PipeEnd
         foreach (IStorageView<FluidVariant> view in _views)
         {
             FluidVariant fluid = view.Resource;
-            if (!fluid.IsBlank && view.Extract(fluid, FluidUnits.Smallest, transaction) > 0)
+            if (!fluid.IsBlank && taker.LetsIn(fluid) && view.Extract(fluid, FluidUnits.Smallest, transaction) > 0)
                 return fluid;
         }
 

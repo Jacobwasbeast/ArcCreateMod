@@ -1,0 +1,17 @@
+{
+  "ingredients": [
+    {
+      "item": "create:cinder_flour"
+    },
+    {
+      "fluid": "create:potion",
+      "data": "{Potion:\"minecraft:strength\"}",
+      "amount": 25
+    }
+  ],
+  "results": [
+    {
+      "id": "minecraft:redstone"
+    }
+  ]
+}

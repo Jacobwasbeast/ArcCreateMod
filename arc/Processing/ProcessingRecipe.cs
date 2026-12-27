@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Arc.Api.Recipes;
+using Arc.Api.Transfer;
 using ArcCreate.Burners;
 using ArcCreate.Fluids;
 using ConsolesForever.Items;
@@ -81,6 +82,13 @@ public sealed class ProcessingRecipe
     {
         return new ProcessingRecipe(new List<ItemIngredient> { new(recipe.Ingredient) },
             new List<ProcessingResult> { new(StonecutterRecipes.Assemble(recipe), 1.0f) }, 0, HeatLevel.None);
+    }
+
+    internal static ProcessingRecipe FromBrewing(ItemIngredient ingredient, FluidVariant from, FluidVariant made)
+    {
+        return new ProcessingRecipe(new List<ItemIngredient> { ingredient },
+            new List<FluidIngredient> { new(from, FluidConstants.Bucket) }, new List<ProcessingResult>(),
+            new List<FluidResult> { new(made, FluidConstants.Bucket) }, 0, HeatLevel.Fading);
     }
 
     internal ProcessingRecipe AsStep(ItemIngredient first, List<ProcessingResult> results, bool makesOneResult)

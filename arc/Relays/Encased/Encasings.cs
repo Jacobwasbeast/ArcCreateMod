@@ -31,7 +31,7 @@ internal static class Encasings
         BlockPos pos = hit.AsBlockPos;
         BlockState bare = level.GetBlockState(pos);
         if (!s_encased.TryGetValue((bare.GetBlock(), player.GetItemInHand(hand).GetItem()), out IEncased encased) ||
-            level.GetBlockEntity(pos) is not KineticBlockEntity entity)
+            level.GetBlockEntity(pos) is not IReorientable entity)
             return InteractionResult.Pass;
         if (level.IsClientSide)
             return InteractionResult.Success;
@@ -45,7 +45,7 @@ internal static class Encasings
 
     internal static void Strip(Level level, BlockPos pos, BlockState state, BlockState bare)
     {
-        if (level.GetBlockEntity(pos) is not KineticBlockEntity entity)
+        if (level.GetBlockEntity(pos) is not IReorientable entity)
             return;
         level.LevelEvent(LevelEvent.ParticlesDestroyBlock, pos, Block.GetStateId(state));
         entity.Reorient(bare);

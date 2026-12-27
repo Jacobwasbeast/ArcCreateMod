@@ -1,4 +1,5 @@
 using Arc.Api.Transfer;
+using ArcCreate.Fluids.Liquids;
 using ConsolesForever.Blocks;
 using ConsolesForever.Core;
 using ConsolesForever.Levels;
@@ -11,7 +12,11 @@ internal sealed class FluidDrops
 
     internal FluidDrops(FluidVariant fluid)
     {
-        _fluid = new[] { Block.GetStateId(fluid.Fluid.DefaultBlockState) };
+        _fluid = new[]
+        {
+            Block.GetStateId(fluid.Fluid.DefaultBlockState),
+            fluid.Fluid is StoredFluidBlock stored ? stored.GetTint(fluid) : StoredFluidBlock.Untinted
+        };
     }
 
     internal void Add(Level level, Vec3 at, float xa, float ya, float za)

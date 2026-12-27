@@ -25,7 +25,7 @@ public static class ProcessingRecipes
         Milling = new RecipeBook("milling");
         Crushing = new RecipeBook("crushing");
         Pressing = new RecipeBook("pressing", describe: AssemblyText.Pressing);
-        Mixing = new RecipeBook("mixing", CraftingConversion.ToMixing);
+        Mixing = new RecipeBook("mixing", CraftingConversion.ToMixing, addMore: PotionMixing.AddRecipes);
         Compacting = new RecipeBook("compacting", CraftingConversion.ToCompacting);
         Splashing = new RecipeBook("splashing");
         Haunting = new RecipeBook("haunting");

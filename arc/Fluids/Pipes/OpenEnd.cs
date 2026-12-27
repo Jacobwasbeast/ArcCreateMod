@@ -20,7 +20,7 @@ internal sealed class OpenEnd : PipeEnd
     internal override bool IsReservoir => true;
     internal override IStorage<FluidVariant> Storage => _spilled;
 
-    internal override FluidVariant Offer() => _spilled.Resource;
+    internal override FluidVariant Offer(PipeFlow taker) => _spilled.Resource;
 
     internal override void Meet(FluidVariant fluid)
     {

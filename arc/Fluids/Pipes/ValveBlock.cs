@@ -31,7 +31,6 @@ public sealed class ValveBlock : SidewaysKineticBlock, IPipeBlock
 
     public bool IsOpenAt(BlockState state, Direction side) => side.Axis == GetCrossAxis(state);
 
-    public bool LetsThrough(BlockState state) => state.GetValue(Enabled);
 
     public override BlockRenderShape GetRenderShape(BlockState state) => BlockRenderShape.Model;
 

@@ -30,7 +30,7 @@ internal sealed class ItemFilter
             _fluid = EmptiedItem.Of(Item)?.Fluid;
         }
 
-        return _fluid != null && _fluid.Fluid == fluid.Fluid;
+        return _fluid != null && _fluid.Equals(fluid);
     }
 
     internal void Set(ItemInstance item)

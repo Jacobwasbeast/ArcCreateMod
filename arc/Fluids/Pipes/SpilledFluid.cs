@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Arc.Api.Transfer;
+using ArcCreate.Fluids.Liquids;
 using ConsolesForever.Core;
 using ConsolesForever.Levels;
 using ConsolesForever.Nbt;
@@ -10,6 +11,7 @@ namespace ArcCreate.Fluids.Pipes;
 internal sealed class SpilledFluid : SnapshotParticipant<(FluidVariant Fluid, long Amount, bool Drains, bool Pulls)>,
     IStorage<FluidVariant>, IStorageView<FluidVariant>
 {
+    private const long Evaporation = PipeNetwork.TransferInterval * FluidUnits.Smallest;
     private const string AmountTag = "Amount";
     private const string PullsTag = "Pulls";
 
@@ -30,20 +32,21 @@ internal sealed class SpilledFluid : SnapshotParticipant<(FluidVariant Fluid, lo
     }
 
     public FluidVariant Resource => _amount > 0 ? _fluid : WorldFluid.At(_pipe.Level, _pos);
-    public long Amount => _amount > 0 ? _amount : Resource.IsBlank ? 0 : FluidConstants.Bucket;
+    public long Amount => _amount > 0 ? _amount : Resource.IsBlank ? 0 : WorldFluid.AmountAt(_pipe.Level, _pos);
     public long Capacity => FluidConstants.Bucket;
 
     public long Insert(FluidVariant resource, long maxAmount, Transaction transaction)
     {
         if (!WorldFluid.CanSpill(_pipe.Level, _pos, resource))
             return 0;
-        long held = _fluid.Equals(resource) ? _amount : 0;
-        long inserted = Math.Min(maxAmount, FluidConstants.Bucket - held);
+        bool evaporates = resource.Fluid is StoredFluidBlock;
+        long held = !evaporates && _fluid.Equals(resource) ? _amount : 0;
+        long inserted = Math.Min(maxAmount, evaporates ? Evaporation : FluidConstants.Bucket - held);
         if (inserted <= 0)
             return 0;
         UpdateSnapshots(transaction);
         _fluid = resource;
-        _amount = held + inserted;
+        _amount = evaporates ? 0 : held + inserted;
         _pulls = false;
         return inserted;
     }
@@ -58,7 +61,7 @@ internal sealed class SpilledFluid : SnapshotParticipant<(FluidVariant Fluid, lo
         {
             _drains = true;
             _fluid = resource;
-            _amount = FluidConstants.Bucket;
+            _amount = WorldFluid.AmountAt(_pipe.Level, _pos);
         }
 
         long extracted = Math.Min(maxAmount, _amount);

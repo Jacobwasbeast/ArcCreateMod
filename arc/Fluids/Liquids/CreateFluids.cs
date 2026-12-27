@@ -3,6 +3,8 @@ using Arc.Api.Event.Player;
 using Arc.Api.ObjectBuilder;
 using Arc.Api.Transfer;
 using ArcCreate.Decoration.Palettes;
+using ArcCreate.Fluids.Pipes;
+using ArcCreate.Fluids.Potions;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.Containers;
 using ConsolesForever.Blocks.Liquids;
@@ -15,17 +17,21 @@ internal static class CreateFluids
     private const float Strength = 100.0f;
 
     internal static LiquidBlock[] All { get; private set; }
+    internal static LiquidBlock Honey { get; private set; }
+    internal static LiquidBlock Milk { get; private set; }
+    internal static LiquidBlock Tea { get; private set; }
 
     internal static void Register()
     {
-        LiquidBlock milk = AddFluid("milk", new StoredFluidBlock(MaterialColor.Snow));
-        All = new[]
-        {
-            AddPourable("honey", MaterialColor.TerracottaYellow, () => CreatePalettes.Limestone),
-            AddPourable("chocolate", MaterialColor.TerracottaBrown, () => CreatePalettes.Scoria),
-            AddFluid("tea", new StoredFluidBlock(MaterialColor.TerracottaOrange)), milk
-        };
-        AddBucket(Items.MilkBucket, milk);
+        Milk = AddFluid("milk", new StoredFluidBlock(MaterialColor.Snow));
+        Tea = AddFluid("tea", new StoredFluidBlock(MaterialColor.TerracottaOrange));
+        Honey = AddPourable("honey", MaterialColor.TerracottaYellow, () => CreatePalettes.Limestone);
+        LiquidBlock chocolate =
+            AddPourable("chocolate", MaterialColor.TerracottaBrown, () => CreatePalettes.Scoria);
+        PotionFluid.Register(AddFluid("potion", new PotionFluidBlock()));
+        All = new[] { Honey, chocolate, Tea, Milk, PotionFluid.Block };
+        AddBucket(Items.MilkBucket, Milk);
+        SpillEffects.Register();
         UseItemCallback.Event.Register(FluidScooping.Use);
     }
 

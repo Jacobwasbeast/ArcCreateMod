@@ -19,7 +19,7 @@ public sealed class ValveBlockEntity : KineticBlockEntity, IPipe
 
     public ValveBlockEntity()
     {
-        _flow = new PipeFlow(this, RequestSync);
+        _flow = new PipeFlow(this, RequestSync, fluid => GetState().GetValue(ValveBlock.Enabled));
     }
 
     PipeFlow IPipe.Flow => _flow;

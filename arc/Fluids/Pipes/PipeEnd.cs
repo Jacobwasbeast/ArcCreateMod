@@ -10,7 +10,7 @@ internal abstract class PipeEnd
     internal virtual IStorage<FluidVariant> Storage => null;
     internal virtual PipeConnection Beyond => null;
 
-    internal virtual FluidVariant Offer() => FluidVariant.Blank;
+    internal virtual FluidVariant Offer(PipeFlow taker) => FluidVariant.Blank;
 
     internal virtual void Meet(FluidVariant fluid)
     {

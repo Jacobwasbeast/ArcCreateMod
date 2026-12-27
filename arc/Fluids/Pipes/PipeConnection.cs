@@ -78,7 +78,7 @@ internal sealed class PipeConnection
         return true;
     }
 
-    internal bool Flow(FluidVariant inside, bool letsIn)
+    internal bool Flow(FluidVariant inside)
     {
         PipeNetwork network = _network;
         _network = null;
@@ -86,8 +86,8 @@ internal sealed class PipeConnection
             return false;
         bool isPushedIn = In > Out;
         if (Stream == null)
-            return HasPressure && (Start(isPushedIn, inside, letsIn) || Start(!isPushedIn, inside, letsIn));
-        FluidVariant given = Stream.IsInbound ? Offer(letsIn) : inside;
+            return HasPressure && (Start(isPushedIn, inside) || Start(!isPushedIn, inside));
+        FluidVariant given = Stream.IsInbound ? Offer() : inside;
         if (!HasPressure || !given.Equals(Stream.Fluid))
         {
             Stream = null;
@@ -97,7 +97,7 @@ internal sealed class PipeConnection
         if (Stream.IsInbound != isPushedIn && (isPushedIn || !inside.IsBlank))
         {
             PipePropagator.ResetNetworks(Pipe, Side);
-            Start(isPushedIn, inside, letsIn);
+            Start(isPushedIn, inside);
             return true;
         }
 
@@ -110,18 +110,22 @@ internal sealed class PipeConnection
 
     internal void Advance() => Stream?.Advance(Stream.IsInbound ? In : Out);
 
-    private bool Start(bool inbound, FluidVariant inside, bool letsIn)
+    private bool Start(bool inbound, FluidVariant inside)
     {
         if ((inbound ? In : Out) == 0.0f)
             return false;
-        FluidVariant fluid = inbound ? Offer(letsIn) : inside;
+        FluidVariant fluid = inbound ? Offer() : inside;
         if (fluid.IsBlank)
             return false;
         Stream = new PipeStream(fluid, inbound);
         return true;
     }
 
-    private FluidVariant Offer(bool letsIn) => letsIn ? End.Offer() : FluidVariant.Blank;
+    private FluidVariant Offer()
+    {
+        FluidVariant fluid = End.Offer(Pipe);
+        return fluid.IsBlank || Pipe.LetsIn(fluid) ? fluid : FluidVariant.Blank;
+    }
 
     internal void Load(CompoundTag tag)
     {

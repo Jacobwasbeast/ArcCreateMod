@@ -29,8 +29,8 @@ internal static class StateTurner
             return TurnStairs(state, transform);
         if (block is LeverBlock)
             return TurnLever(state, transform);
-        if (block is GrindstoneBlock)
-            return TurnGrindstone(state, transform);
+        if (HasFace(state))
+            return TurnFace(state, transform);
         foreach (Property property in state.GetProperties())
         {
             if (property is AbstractProperty<Direction> facing && HasAll(facing, Direction.Values.Count))
@@ -86,7 +86,15 @@ internal static class StateTurner
         return state.SetValue(LeverBlock.Facing, LeverDirection.FromFacing(facing, along));
     }
 
-    private static BlockState TurnGrindstone(BlockState state, StructureTransform transform)
+    private static bool HasFace(BlockState state)
+    {
+        foreach (Property property in state.GetProperties())
+            if (property == GrindstoneBlock.Face)
+                return true;
+        return false;
+    }
+
+    private static BlockState TurnFace(BlockState state, StructureTransform transform)
     {
         AbstractProperty<Direction> facingProperty = HorizontalDirectionalBlock.FacingProperty;
         Direction facing = state.GetValue(facingProperty);

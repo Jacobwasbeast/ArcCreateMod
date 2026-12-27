@@ -1,9 +1,12 @@
 using System;
 using System.Collections.Generic;
 using Arc.Api.Client.Models;
+using Arc.Api.Client.Rendering;
 using Arc.Api.Transfer;
 using Arc.Api.Util;
+using ArcCreate.Fluids.Hoses;
 using ArcCreate.Fluids.Pipes;
+using ArcCreate.Kinetics;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Client.Models;
 using ConsolesForever.Core;
@@ -30,17 +33,58 @@ internal static class PipeTrims
         if (!PipeSearch.IsOpenAt(state, side))
             return PipeTrim.None;
         BlockState beside = view.GetBlockState(pos.Relative(side));
-        bool isPipe = state.GetBlock() is PipeBlock;
-        if (FluidStorage.Sided.GetProvider(beside.GetBlock()) != null)
-            return state.GetBlock() is ValveBlock ? PipeTrim.Drain : PipeTrim.Connector | PipeTrim.Drain;
-        if (!isPipe)
+        PipeTrim trim = FindBase(beside, side);
+        return state.GetBlock() switch
+        {
+            PipeBlock => FindForPipe(view, pos, state, beside, side, trim),
+            EncasedPipeBlock => HasDrain(trim) ? trim : PipeTrim.None,
+            PumpBlock => HasDrain(trim) ? trim : PipeTrim.None,
+            _ => FindForStraight(state, beside, side, trim) & ~PipeTrim.Connector
+        };
+    }
+
+    private static PipeTrim FindBase(BlockState beside, Direction side)
+    {
+        Direction back = side.GetOpposite();
+        if (beside.GetBlock() is PumpBlock && FacingKineticBlock.FacingOf(beside) == back)
             return PipeTrim.None;
-        if (beside.GetBlock() is PipeBlock)
-            return IsStraight(state, side) ? PipeTrim.Connection : PipeTrim.Connector;
-        return PipeSearch.IsOpenAt(beside, side.GetOpposite())
-            ? PipeTrim.Connector
+        if (beside.GetBlock() is EncasedPipeBlock && PipeSearch.IsOpenAt(beside, back))
+            return PipeTrim.Connector | PipeTrim.Rim;
+        return FluidStorage.Sided.GetProvider(beside.GetBlock()) != null && beside.GetBlock() is not HosePulleyBlock
+            ? PipeTrim.Connector | PipeTrim.Drain
             : PipeTrim.Connector | PipeTrim.Rim;
     }
+
+    private static PipeTrim FindForPipe(LevelSource view, BlockPos pos, BlockState state, BlockState beside,
+        Direction side, PipeTrim trim)
+    {
+        if (trim == PipeTrim.None)
+            return PipeTrim.Connector;
+        if (HasDrain(trim))
+            return trim;
+        if (beside.GetBlock() is EncasedPipeBlock or GlassPipeBlock)
+            return trim;
+        if (beside.GetBlock() is not PipeBlock)
+            return PipeSearch.IsOpenAt(beside, side.GetOpposite()) ? PipeTrim.Connector : trim;
+        if (BlockEntityRenderData.Get(view, pos.Relative(side)) is BlockState &&
+            PipeSearch.FindStraightAxis(beside) != side.Axis)
+            return trim;
+        return IsStraight(state, side) ? PipeTrim.Connection : PipeTrim.Connector;
+    }
+
+    private static PipeTrim FindForStraight(BlockState state, BlockState beside, Direction side, PipeTrim trim)
+    {
+        bool isRim = (trim & PipeTrim.Rim) != 0;
+        if (isRim && (state.GetBlock() is ValveBlock || beside.GetBlock() is PipeBlock))
+            return PipeTrim.None;
+        if (isRim && state.GetBlock() is not GlassPipeBlock && beside.GetBlock() is GlassPipeBlock)
+            return trim;
+        bool isAligned = beside.GetBlock() is GlassPipeBlock or SmartPipeBlock or ValveBlock &&
+                         PipeSearch.IsOpenAt(beside, side.GetOpposite());
+        return isAligned ? PipeTrim.None : trim;
+    }
+
+    private static bool HasDrain(PipeTrim trim) => (trim & PipeTrim.Drain) != 0;
 
     internal static bool HasCasing(BlockState state)
     {

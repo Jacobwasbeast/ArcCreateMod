@@ -35,11 +35,18 @@ internal sealed class HangingRope
         "block/rope_pulley_coil_scroll", "block/rope_pulley/rope", "block/rope_pulley/rope_half",
         "block/rope_pulley/pulley_magnet", "block/rope_pulley/rope_half_magnet");
 
+    internal static HangingRope Hose { get; } = new("block/hose_pulley/hose_coil",
+        "block/hose_pulley_coil_scroll", "block/hose_pulley/rope", "block/hose_pulley/rope_half",
+        "block/hose_pulley/pulley_magnet", "block/hose_pulley/rope_half_magnet");
+
     internal static void Request(ModelLoadingContext context)
     {
-        Pulley._coil.Request(context);
-        foreach (SpinningPart part in new[] { Pulley._rope, Pulley._halfRope, Pulley._end, Pulley._halfEnd })
-            part.Request(context);
+        foreach (HangingRope rope in new[] { Pulley, Hose })
+        {
+            rope._coil.Request(context);
+            foreach (SpinningPart part in new[] { rope._rope, rope._halfRope, rope._end, rope._halfEnd })
+                part.Request(context);
+        }
     }
 
     internal void DrawRope(Level level, BlockPos pos, float x, float y, float z, float offset, bool isRunning)

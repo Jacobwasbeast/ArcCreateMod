@@ -7,7 +7,7 @@ namespace ArcCreate.Processing;
 
 public sealed class FluidResult
 {
-    private FluidResult(FluidVariant fluid, long amount)
+    internal FluidResult(FluidVariant fluid, long amount)
     {
         Fluid = fluid;
         Amount = amount;

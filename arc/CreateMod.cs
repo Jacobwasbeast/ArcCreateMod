@@ -21,6 +21,7 @@ using ArcCreate.Decoration.Metalwork;
 using ArcCreate.Deployers;
 using ArcCreate.Fans;
 using ArcCreate.Fluids.Drains;
+using ArcCreate.Fluids.Hoses;
 using ArcCreate.Fluids.Liquids;
 using ArcCreate.Fluids.Pipes;
 using ArcCreate.Fluids.Spouts;
@@ -53,7 +54,6 @@ using ArcCreate.Wrenches;
 using ConsolesForever.Blocks;
 using ConsolesForever.Core;
 using ConsolesForever.Items;
-using ConsolesForever.Items.Brewing;
 using ConsolesForever.Sounds;
 using static ArcCreate.CreateRegistry;
 using GameItems = ConsolesForever.Items.Items;
@@ -72,7 +72,6 @@ public sealed class CreateMod : IModInitializer
     private const float MixerImpact = 4.0f;
     private const float FanImpact = 2.0f;
     private const float CrushingWheelImpact = 8.0f;
-    private const int BottlesPerBucket = 4;
     private const float PumpImpact = 4.0f;
     private const float BurnerHardness = 3.0f;
     private const float BurnerResistance = 6.0f;
@@ -182,6 +181,8 @@ public sealed class CreateMod : IModInitializer
         AddItem("creative_fluid_tank", new MultiblockItem(creativeTank));
         Pipe = AddBlock("fluid_pipe", SoundType.Metal, new PipeBlock());
         AddItem("fluid_pipe", new BlockItem(Pipe));
+        CreatePipes.Register();
+        CreateHoses.Register();
         PumpBlock pump = AddBlock("mechanical_pump", SoundType.Metal, new PumpBlock { StressImpact = PumpImpact });
         AddItem("mechanical_pump", new KineticItem(pump));
         ValveBlock valve = AddBlock("fluid_valve", SoundType.Metal, new ValveBlock());
@@ -237,7 +238,7 @@ public sealed class CreateMod : IModInitializer
         BurnerType = AddType("blaze_heater", () => new BurnerBlockEntity(), BurnerBlock);
         TankType = AddType("fluid_tank", () => new TankBlockEntity(false), tank);
         CreativeTankType = AddType("creative_fluid_tank", () => new TankBlockEntity(true), creativeTank);
-        PipeType = AddType("fluid_pipe", () => new PipeBlockEntity(), Pipe);
+        PipeType = AddType("fluid_pipe", () => new PipeBlockEntity(), Pipe, CreatePipes.Encased);
         PumpType = AddType("mechanical_pump", () => new PumpBlockEntity(), pump);
         ValveType = AddType("fluid_valve", () => new ValveBlockEntity(), valve);
         SpoutType = AddType("spout", () => new SpoutBlockEntity(), spout);
@@ -257,9 +258,6 @@ public sealed class CreateMod : IModInitializer
             (entity, side) => side == Direction.Down ? null : entity.Cell);
         FluidStorage.Sided.RegisterForBlockEntity(ItemDrainType,
             (entity, side) => side == Direction.UP ? null : entity.Storage);
-        FluidStorage.RegisterContainer(ItemVariant.Of(GameItems.GlassBottle),
-            ItemVariant.Of(PotionUtils.SetPotion(new ItemInstance(GameItems.Potion), Potions.Water)),
-            FluidVariant.Of(Blocks.Water), FluidConstants.Bucket / BottlesPerBucket);
         CreateRails.Register();
         CreateContraptions.Register();
         CreateMovedBlocks.Register();

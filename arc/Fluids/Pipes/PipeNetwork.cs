@@ -7,7 +7,8 @@ internal sealed class PipeNetwork
 {
     private const int StepsPerTick = 16;
     private const int Pause = 2;
-    private const int TransferInterval = 5;
+    internal const int TransferInterval = 5;
+
     private const float UnitsPerPressure = 0.5f;
 
     private readonly PipeConnection _start;

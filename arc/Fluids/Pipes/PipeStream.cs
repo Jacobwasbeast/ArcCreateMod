@@ -17,6 +17,7 @@ internal sealed class PipeStream
 
     internal FluidVariant Fluid { get; }
     internal bool IsInbound { get; set; }
+    internal float Pace { get; private set; }
     internal float Progress { get; private set; }
     internal float LastProgress { get; private set; }
     internal bool IsComplete => Progress >= 1.0f;
@@ -24,7 +25,7 @@ internal sealed class PipeStream
     internal void Advance(float pressure)
     {
         LastProgress = Progress;
-        float pace = LowestPace + Math.Min(pressure / FullPressure, 1.0f) * (1.0f - LowestPace);
-        Progress = Math.Min(Progress + pace, 1.0f);
+        Pace = LowestPace + Math.Min(pressure / FullPressure, 1.0f) * (1.0f - LowestPace);
+        Progress = Math.Min(Progress + Pace, 1.0f);
     }
 }
