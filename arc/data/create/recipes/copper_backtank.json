@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "AGA",
+    "PBP",
+    " P "
+  ],
+  "key": {
+    "A": {
+      "item": "create:andesite_alloy"
+    },
+    "B": {
+      "tag": "c:storage_blocks/copper"
+    },
+    "G": {
+      "item": "create:shaft"
+    },
+    "P": {
+      "tag": "c:ingots/copper"
+    }
+  },
+  "result": {
+    "item": "create:copper_backtank"
+  }
+}

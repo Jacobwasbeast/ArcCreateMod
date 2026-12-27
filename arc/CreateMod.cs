@@ -19,6 +19,7 @@ using ArcCreate.Decoration;
 using ArcCreate.Decoration.Copper;
 using ArcCreate.Decoration.Metalwork;
 using ArcCreate.Deployers;
+using ArcCreate.Equipment;
 using ArcCreate.Fans;
 using ArcCreate.Fluids.Drains;
 using ArcCreate.Fluids.Hoses;
@@ -277,6 +278,7 @@ public sealed class CreateMod : IModInitializer
         FluidDrop = Registry.Register(Registry.ParticleTypes, Id + ":fluid_drop", ArcParticleTypes.WithData(1));
         CreateDecoration.Register();
         CreateRedstone.Register();
+        CreateEquipment.Register();
         DroppedItemAir.Register();
         CrushedEntities.Register();
         ProcessingRecipes.Register();

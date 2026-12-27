@@ -33,6 +33,8 @@ internal static class CreateMaterials
     internal static Block RailwayCasing { get; private set; }
     internal static Block ShadowCasing { get; private set; }
     internal static Block RadiantCasing { get; private set; }
+    internal static Item CopperIngot { get; private set; }
+    internal static Item Cardboard { get; private set; }
 
     internal static void Register()
     {
@@ -62,7 +64,7 @@ internal static class CreateMaterials
         AddCube("experience_block", new ExperienceBlock(), ArcBlockSettings.Of(Material.Metal)
             .Strength(MetalHardness, MetalResistance).Sounds(SoundType.Glass).Luminance(FullLight)
             .BreakByTool(ArcToolTags.Pickaxes).BreakByHand(false));
-        AddMetal("copper", StoneLevel);
+        CopperIngot = AddMetal("copper", StoneLevel);
         AddMetal("zinc", IronLevel);
         AddMetal("brass", IronLevel);
         CreateRegistry.AddItem("copper_sheet", new Item());
@@ -72,7 +74,7 @@ internal static class CreateMaterials
         CreateRegistry.AddItem("powdered_obsidian", new Item());
         CreateRegistry.AddItem("sturdy_sheet", new Item());
         CreateRegistry.AddItem("pulp", new Item());
-        CreateRegistry.AddItem("cardboard", new Item());
+        Cardboard = CreateRegistry.AddItem("cardboard", new Item());
         CreateRegistry.AddItem("transmitter", new Item());
         CreateRegistry.AddItem("precision_mechanism", new Item());
         CreateRegistry.AddItem("incomplete_precision_mechanism", new UnfinishedItem());
@@ -119,12 +121,13 @@ internal static class CreateMaterials
             .BreakByTool(ArcToolTags.Pickaxes, level).BreakByHand(false));
     }
 
-    private static void AddMetal(string name, int level)
+    private static Item AddMetal(string name, int level)
     {
-        CreateRegistry.AddItem(name + "_ingot", new Item());
+        Item ingot = CreateRegistry.AddItem(name + "_ingot", new Item());
         CreateRegistry.AddItem(name + "_nugget", new Item());
         AddCube(name + "_block", ArcBlockSettings.Of(Material.Metal).Strength(MetalHardness, MetalResistance)
             .Sounds(SoundType.Metal).BreakByTool(ArcToolTags.Pickaxes, level).BreakByHand(false));
+        return ingot;
     }
 
     private static Block AddCube(string name, ArcBlockSettings settings)

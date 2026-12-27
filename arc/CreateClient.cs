@@ -17,6 +17,7 @@ using ArcCreate.Redstone.Controllers;
 using ArcCreate.Rendering;
 using ArcCreate.Rendering.Carts;
 using ArcCreate.Rendering.Contraptions;
+using ArcCreate.Rendering.Equipment;
 using ArcCreate.Rendering.Souls;
 using ArcCreate.Rendering.Tracks;
 using ArcCreate.Screens;
@@ -37,6 +38,7 @@ public sealed class CreateClient : IClientModInitializer
         ModelLoadingRegistry.Register(SpinningParts.Load);
         DecorationRenderers.Register();
         RedstoneRenderers.Register();
+        EquipmentRenderers.Register();
         RedstonePrompts.Register();
         TrackPrompts.Register();
         ControllerControls.Register();
