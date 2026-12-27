@@ -1,10 +1,12 @@
 using System;
 using ArcCreate.Decoration.Displays;
+using ArcCreate.Rendering.Tracks;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Client.Gui;
 using ConsolesForever.Client.Renderer.BlockEntities;
 using ConsolesForever.Client.Renderer.State;
+using ConsolesForever.Client.Renderer.Textures;
 
 namespace ArcCreate.Rendering;
 
@@ -42,6 +44,16 @@ internal sealed class NixieTubeRenderer : BlockEntityRenderer
         GlStateManager.Rotatef(turn, 0.0f, 1.0f, 0.0f);
         if (face == TubeFace.Wall || face == TubeFace.WallReversed)
             GlStateManager.Rotatef(face == TubeFace.Wall ? -RightAngle : RightAngle, 0.0f, 0.0f, 1.0f);
+        if (tube.FindSignal(state) is { } signal)
+        {
+            BindTexture(Textures.BlocksLocation);
+            BlockLight.Use(tube.Level, tube.Pos);
+            SignalLamps.Draw(signal.State, NixieTubeBlock.OutwardOf(state), face == TubeFace.WallReversed);
+            BlockLight.Use(tube.Level, tube.Pos);
+            GlStateManager.PopMatrix();
+            return;
+        }
+
         GlStateManager.DisableLighting();
         GlStateManager.MultiTexCoord2f(FullBright, FullBright);
         Draw(tube.First, -TubeOffset, height, NixieGlow.Get(block.Color), isBehind);

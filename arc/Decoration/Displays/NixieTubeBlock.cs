@@ -3,7 +3,6 @@ using ArcCreate.Decoration.Metalwork;
 using ArcCreate.Redstone;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
-using ConsolesForever.Blocks.Containers;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
 using ConsolesForever.Entities;
@@ -12,7 +11,6 @@ using ConsolesForever.Entities.Players;
 using ConsolesForever.Items;
 using ConsolesForever.Items.Materials;
 using ConsolesForever.Levels;
-using ConsolesForever.Util;
 using ConsolesForever.Util.Math;
 using ConsolesForever.Util.Text;
 using GameItems = ConsolesForever.Items.Items;
@@ -67,7 +65,9 @@ public sealed class NixieTubeBlock : HorizontalBlock, IEntityBlock, IGirderFixtu
 
     public bool ConnectsToDust(BlockState state, Direction direction) => true;
 
-    public Direction GetGirderSide(BlockState state)
+    public Direction GetGirderSide(BlockState state) => OutwardOf(state);
+
+    internal static Direction OutwardOf(BlockState state)
     {
         TubeFace face = FaceOf(state);
         if (face == TubeFace.Floor)

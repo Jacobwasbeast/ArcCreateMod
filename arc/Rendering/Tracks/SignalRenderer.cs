@@ -1,4 +1,3 @@
-using ArcCreate.Kinetics;
 using ArcCreate.Trains.Signals;
 using ArcCreate.Trains.Targets;
 using ConsolesForever.Blocks.BlockEntities;
@@ -12,8 +11,6 @@ namespace ArcCreate.Rendering.Tracks;
 
 internal sealed class SignalRenderer : BlockEntityRenderer
 {
-    private const int BlinkInterval = 40;
-    private const int BlinkLength = 3;
     private const float FullBright = 240.0f;
 
     public override void Render(BlockEntity blockEntity, double x, double y, double z, float a, int breakProgress,
@@ -22,8 +19,7 @@ internal sealed class SignalRenderer : BlockEntityRenderer
         if (breakProgress >= 0)
             return;
         var signal = (SignalBlockEntity)blockEntity;
-        bool isRed = signal.State == SignalState.Red ||
-                     signal.State == SignalState.Invalid && RotationClock.Ticks % BlinkInterval < BlinkLength;
+        bool isRed = SignalLamps.IsRed(signal.State);
         BindTexture(Textures.BlocksLocation);
         if (isRed)
             GlStateManager.MultiTexCoord2f(FullBright, FullBright);

@@ -1,7 +1,10 @@
 using System.Globalization;
 using Arc.Api.BlockEntities;
 using ArcCreate.Redstone.DisplayLinks;
+using ArcCreate.Trains.Signals;
 using ConsolesForever.Blocks.BlockEntities;
+using ConsolesForever.Blocks.States;
+using ConsolesForever.Core;
 using ConsolesForever.Nbt;
 
 namespace ArcCreate.Decoration.Displays;
@@ -30,6 +33,12 @@ public sealed class NixieTubeBlockEntity : BlockEntity, IBlockEntityClientSerial
         var copy = new NixieTubeBlockEntity();
         Clone(copy);
         return copy;
+    }
+
+    internal SignalBlockEntity FindSignal(BlockState state)
+    {
+        BlockPos pos = Pos.Relative(NixieTubeBlock.OutwardOf(state).GetOpposite());
+        return Level.GetBlockEntity(pos) as SignalBlockEntity;
     }
 
     internal void ShowText(string text, int index)
