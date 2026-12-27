@@ -62,7 +62,7 @@ public sealed class StickerBlockEntity : BlockEntity, ITickable
         _wasExtended = isExtended;
         if (_reach == _last || _reach < 1.0f || !IsAttached(facing))
             return;
-        GlueEffects.CoverFace(Level, Pos, facing);
+        GlueEffects.CoverFace(Level, Pos, facing, true);
         PlaySound(AttachPitch);
     }
 

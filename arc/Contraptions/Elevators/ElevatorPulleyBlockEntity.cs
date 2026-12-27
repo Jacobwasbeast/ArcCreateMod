@@ -4,6 +4,7 @@ using ArcCreate.Advancements;
 using ArcCreate.Contraptions.Geometry;
 using ArcCreate.Contraptions.Pulleys;
 using ArcCreate.Kinetics;
+using ArcCreate.Ponder.Levels;
 using ArcCreate.Settings.Server;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
@@ -56,6 +57,7 @@ public sealed class ElevatorPulleyBlockEntity : KineticBlockEntity, IAssembler, 
     internal AssemblyException Error { get; private set; }
     AssemblyException IAssembler.Error => Error;
     internal bool IsRunning { get; private set; }
+    internal bool ShowsCable => IsRunning || Level is SceneLevel;
     internal ControlledContraptionEntity Moved { get; private set; }
 
     private int Range => Math.Clamp(Pos.Y - LowestCell, 0, ContraptionSettings.LongestRope.Value);

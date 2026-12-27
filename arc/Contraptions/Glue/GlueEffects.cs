@@ -13,6 +13,9 @@ internal static class GlueEffects
     private const float ParticleSpeed = 1.0f / 16.0f;
     private const float HalfBlock = 0.5f;
     private const int FaceParticles = 40;
+    private const int SpotParticles = 15;
+    private const float SpotReach = 0.18f;
+    private const float SpotSpread = 0.35f;
 
     internal static void PlaySlime(Level level, BlockPos pos, float volume, float pitch)
     {
@@ -39,10 +42,11 @@ internal static class GlueEffects
         }
     }
 
-    internal static void CoverFace(Level level, BlockPos pos, Direction side)
+    internal static void CoverFace(Level level, BlockPos pos, Direction side, bool coversBlock)
     {
         int[] item = { Item.GetId(Items.SlimeBall), 0 };
-        for (int i = 0; i < FaceParticles; i++)
+        float reach = coversBlock ? 1.0f : SpotReach + SpotSpread * level.Random.NextFloat();
+        for (int i = coversBlock ? FaceParticles : SpotParticles; i > 0; i--)
         {
             float angle = level.Random.NextFloat() * FullTurn;
             float first = MathF.Cos(angle);
@@ -50,9 +54,11 @@ internal static class GlueEffects
             float x = side.Axis == DirectionAxis.X ? 0.0f : first;
             float y = side.Axis == DirectionAxis.Y ? 0.0f : side.Axis == DirectionAxis.X ? first : second;
             float z = side.Axis == DirectionAxis.Z ? 0.0f : second;
-            level.AddParticle(ParticleType.ParticleIconCrack, pos.X + 0.5 + side.StepX * HalfBlock + Clamp(x),
-                pos.Y + 0.5 + side.StepY * HalfBlock + Clamp(y), pos.Z + 0.5 + side.StepZ * HalfBlock + Clamp(z),
-                x * ParticleSpeed, y * ParticleSpeed, z * ParticleSpeed, item);
+            level.AddParticle(ParticleType.ParticleIconCrack,
+                pos.X + 0.5 + side.StepX * HalfBlock + Clamp(x * reach),
+                pos.Y + 0.5 + side.StepY * HalfBlock + Clamp(y * reach),
+                pos.Z + 0.5 + side.StepZ * HalfBlock + Clamp(z * reach), x * ParticleSpeed,
+                y * ParticleSpeed, z * ParticleSpeed, item);
         }
     }
 

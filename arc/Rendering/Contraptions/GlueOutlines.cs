@@ -46,7 +46,7 @@ internal static class GlueOutlines
         ClientPlayNetworking.RegisterGlobalReceiver(GluePackets.Effect, (client, handler, buffer, sender) =>
         {
             BlockPos pos = buffer.ReadBlockPos();
-            GlueEffects.CoverFace(handler.Level, pos, Direction.From3DDataValue(buffer.ReadVarInt()));
+            GlueEffects.CoverFace(handler.Level, pos, Direction.From3DDataValue(buffer.ReadVarInt()), true);
         });
     }
 
@@ -64,7 +64,7 @@ internal static class GlueOutlines
         if (selection.First == null)
         {
             selection.Start(pos);
-            GlueEffects.CoverFace(level, pos, hit.Direction);
+            GlueEffects.CoverFace(level, pos, hit.Direction, true);
             Play(level, pos, StartPitch);
             return InteractionResult.Success;
         }

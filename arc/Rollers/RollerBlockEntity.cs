@@ -10,7 +10,7 @@ using ConsolesForever.Nbt;
 
 namespace ArcCreate.Rollers;
 
-public sealed class RollerBlockEntity : BlockEntity, ISelectiveFilter, INumbered
+public sealed class RollerBlockEntity : BlockEntity, ISelectiveFilter, INumbered, IRollingBlock
 {
     private const int LongestRow = 100;
     private const int IconRow = 4;
@@ -22,7 +22,15 @@ public sealed class RollerBlockEntity : BlockEntity, ISelectiveFilter, INumbered
 
     private readonly NumberSetting _mode = new(s_modes, 0);
 
+    private float _rollSpeed;
+
     internal ItemFilter Filter { get; } = new(PaveMaterial.FilterTag);
+
+    float IRollingBlock.RollSpeed
+    {
+        get => _rollSpeed;
+        set => _rollSpeed = value;
+    }
 
     NumberSetting INumbered.Number => _mode;
 

@@ -1,5 +1,7 @@
 using ArcCreate.Arms;
 using ArcCreate.Belts;
+using ArcCreate.Contraptions.Actors;
+using ArcCreate.Contraptions.Controls;
 using ArcCreate.Decoration.Displays;
 using ArcCreate.Fluids.Pipes;
 using ArcCreate.Generators.Wheels;
@@ -58,9 +60,11 @@ internal sealed class MachineSteps
         });
     }
 
-    internal void Hold(BlockPos pos, ItemInstance item)
+    internal void Hold(BlockPos pos, ItemInstance item) => Hold(Selection.At(pos), item);
+
+    internal void Hold(Selection selection, ItemInstance item)
     {
-        _scene.World.ModifyBlockEntityTag(pos, tag => PutItem(tag, HeldTag, item));
+        _scene.World.ModifyBlockEntityTag(selection, tag => PutItem(tag, HeldTag, item));
     }
 
     internal void InstructArm(BlockPos pos, ArmPhase phase, ItemInstance held, int target)
@@ -100,9 +104,11 @@ internal sealed class MachineSteps
         });
     }
 
-    internal void SetLever(BlockPos pos, int strength)
+    internal void SetLever(BlockPos pos, int strength) => SetLever(Selection.At(pos), strength);
+
+    internal void SetLever(Selection selection, int strength)
     {
-        _scene.World.ModifyBlockEntityTag(pos, tag => tag.PutInt(LeverTag, strength));
+        _scene.World.ModifyBlockEntityTag(selection, tag => tag.PutInt(LeverTag, strength));
     }
 
     internal void AnimateTrainStation(BlockPos pos, bool hasTrain)
@@ -113,6 +119,22 @@ internal sealed class MachineSteps
     internal void ChangeSignalState(BlockPos pos, SignalState state)
     {
         _scene.World.ModifyBlockEntityTag(pos, tag => tag.PutByte(LeverTag, (byte)state));
+    }
+
+    internal void ToggleControls(BlockPos pos) => _scene.World.CycleProperty(pos, "open");
+
+    internal void SwitchActors(BlockPos pos, bool isOff)
+    {
+        _scene.World.ModifyBlockEntityTag(pos, tag => ControlsBlockEntity.SetOff(tag, isOff));
+    }
+
+    internal void Roll(BlockPos pos, float speed)
+    {
+        _scene.World.ModifyShown<BlockEntity>(pos, entity =>
+        {
+            if (entity is IRollingBlock rolling)
+                rolling.RollSpeed = speed;
+        });
     }
 
     internal void SetDisplayBoardText(BlockPos pos, int line, string text)

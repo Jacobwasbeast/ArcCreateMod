@@ -15,6 +15,7 @@ internal sealed class HarvesterRenderer : BlockEntityRenderer
         if (breakProgress >= 0 || state.GetBlock() is not AttachedActorBlock)
             return;
         BindTexture(Textures.BlocksLocation);
-        RollingParts.DrawBlade(AttachedActorBlock.FacingOf(state), 0.0f, (float)x, (float)y, (float)z);
+        RollingParts.DrawBlade(AttachedActorBlock.FacingOf(state), RollingParts.GetAngle(blockEntity, a),
+            (float)x, (float)y, (float)z);
     }
 }

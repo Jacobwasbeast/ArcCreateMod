@@ -3,6 +3,7 @@ using ArcCreate.Advancements;
 using ArcCreate.Contraptions.Geometry;
 using ArcCreate.Kinetics;
 using ArcCreate.Logistics.Filters;
+using ArcCreate.Ponder.Levels;
 using ArcCreate.Settings;
 using ConsolesForever.Core;
 using ConsolesForever.Nbt;
@@ -46,6 +47,7 @@ public abstract class LinearMoverBlockEntity : KineticBlockEntity, IAssembler, I
     internal AssemblyException Error { get; private set; }
     AssemblyException IAssembler.Error => Error;
     internal bool IsRunning { get; private set; }
+    internal bool ShowsCable => IsRunning || Level is SceneLevel;
     internal ControlledContraptionEntity Moved { get; private set; }
     protected float Offset { get; private set; }
     protected bool IsWaiting => _isWaiting;

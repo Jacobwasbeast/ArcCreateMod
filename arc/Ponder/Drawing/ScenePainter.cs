@@ -36,6 +36,7 @@ internal sealed class ScenePainter : IDisposable
     private readonly SceneStage _stage;
     private readonly SceneEye _eye;
     private readonly SceneOutlinePainter _outlines = new();
+    private readonly CrackPainter _cracks;
     private readonly Dictionary<SectionElement, SectionPicture> _pictures = new();
     private readonly List<SectionElement> _gone = new();
 
@@ -43,6 +44,7 @@ internal sealed class ScenePainter : IDisposable
     {
         _stage = stage;
         _eye = new SceneEye(stage.World.Stage);
+        _cracks = new CrackPainter(stage.World);
     }
 
     public void Dispose()
@@ -156,6 +158,8 @@ internal sealed class ScenePainter : IDisposable
                 ? SceneLevel.FullLight
                 : DarkestLight + (int)((SceneLevel.FullLight - DarkestLight) * fade));
             DrawSection(_pictures[section], partialTicks, isTranslucent);
+            if (!isTranslucent)
+                _cracks.Draw(section.Selection);
             GlStateManager.PopMatrix();
         }
     }

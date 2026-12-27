@@ -18,7 +18,8 @@ internal sealed class RollerRenderer : BlockEntityRenderer
             return;
         var roller = (RollerBlockEntity)blockEntity;
         BindTexture(Textures.BlocksLocation);
-        RollingParts.DrawRoller(AttachedActorBlock.FacingOf(state), 0.0f, (float)x, (float)y, (float)z);
+        RollingParts.DrawRoller(AttachedActorBlock.FacingOf(state), RollingParts.GetAngle(roller, a), (float)x,
+            (float)y, (float)z);
         if (!roller.Filter.Item.IsEmpty() && FilterPainter.IsSeen(x, y, z) &&
             RollerSlots.FindFilter(state, Direction.UP) is { } slot)
             FilterPainter.Draw(roller.Filter.Item, slot, (float)x, (float)y, (float)z);

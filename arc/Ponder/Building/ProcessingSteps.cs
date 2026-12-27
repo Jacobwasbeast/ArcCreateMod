@@ -1,3 +1,4 @@
+using ArcCreate.Contraptions.Geometry;
 using ArcCreate.Crafters;
 using ArcCreate.Logistics.Depots;
 using ArcCreate.Logistics.Ejectors;
@@ -6,11 +7,15 @@ using ArcCreate.Machines;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Core;
 using ConsolesForever.Items;
+using ConsolesForever.Levels;
 
 namespace ArcCreate.Ponder.Building;
 
 internal sealed class ProcessingSteps
 {
+    private const int PolishCrumbs = 20;
+    private const float PolishSpread = 0.125f;
+
     private readonly SceneBuilder _scene;
 
     internal ProcessingSteps(SceneBuilder scene)
@@ -26,6 +31,18 @@ internal sealed class ProcessingSteps
     internal void ThrowPressed(BlockPos pos, ItemInstance item)
     {
         _scene.World.ModifyShown<PressBlockEntity>(pos, press => press.ThrowCrumbs(item));
+    }
+
+    internal void Polish(Vector3d at, ItemInstance item)
+    {
+        _scene.Run(stage =>
+        {
+            Level level = stage.World.Stage;
+            for (int i = 0; i < PolishCrumbs; i++)
+                ItemCrumbs.Throw(level, item, new Vec3(at.X, at.Y, at.Z),
+                    new Vec3(ItemCrumbs.Scatter(level, PolishSpread), ItemCrumbs.Scatter(level, PolishSpread),
+                        ItemCrumbs.Scatter(level, PolishSpread)));
+        });
     }
 
     internal void WorkBasin(BlockPos machine)

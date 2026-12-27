@@ -6,6 +6,8 @@ namespace ArcCreate.Ponder.Building;
 
 internal readonly record struct SceneBox(Vector3d From, Vector3d To)
 {
+    internal Vector3d Centre => (From + To) * 0.5;
+
     internal static SceneBox Between(double x, double y, double z, double otherX, double otherY, double otherZ)
     {
         return new SceneBox(new Vector3d(Math.Min(x, otherX), Math.Min(y, otherY), Math.Min(z, otherZ)),
@@ -29,6 +31,8 @@ internal readonly record struct SceneBox(Vector3d From, Vector3d To)
     internal SceneBox Inflate(double reach) => Inflate(reach, reach, reach);
 
     internal SceneBox Deflate(double reach) => Inflate(-reach);
+
+    internal SceneBox Deflate(double x, double y, double z) => Inflate(-x, -y, -z);
 
     internal SceneBox Contract(double x, double y, double z)
     {

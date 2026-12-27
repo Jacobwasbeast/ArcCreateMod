@@ -60,9 +60,9 @@ internal sealed class EffectSteps
 
     internal void RotationDirectionIndicator(BlockPos pos) => ShowSpin(pos, true);
 
-    internal void SuperGlue(BlockPos pos, Direction side)
+    internal void SuperGlue(BlockPos pos, Direction side, bool coversBlock)
     {
-        _scene.Run(stage => GlueEffects.CoverFace(stage.World.Stage, pos, side));
+        _scene.Run(stage => GlueEffects.CoverFace(stage.World.Stage, pos, side, coversBlock));
     }
 
     private void ShowSpin(BlockPos pos, bool showsDirection)

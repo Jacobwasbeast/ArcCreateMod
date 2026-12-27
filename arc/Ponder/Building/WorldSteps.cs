@@ -98,7 +98,7 @@ internal sealed class WorldSteps
     internal void GlueBlockOnto(BlockPos pos, Direction from, SectionElement target)
     {
         ShowSectionAndMerge(Selection.At(pos), from, target);
-        _scene.Effects.SuperGlue(pos, from);
+        _scene.Effects.SuperGlue(pos, from, false);
     }
 
     internal void SetBlock(BlockPos pos, BlockState state, bool showsParticles)

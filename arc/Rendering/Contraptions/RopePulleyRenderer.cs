@@ -19,6 +19,6 @@ internal sealed class RopePulleyRenderer : KineticRenderer
         float offset = pulley.GetOffset(partialTicks);
         HangingRope.Pulley.DrawCoil(x, y, z, axis, offset);
         BindTexture(Textures.BlocksLocation);
-        HangingRope.Pulley.DrawRope(entity.Level, entity.Pos, x, y, z, offset, pulley.IsRunning);
+        HangingRope.Pulley.DrawRope(entity.Level, entity.Pos, x, y, z, offset, pulley.ShowsCable);
     }
 }

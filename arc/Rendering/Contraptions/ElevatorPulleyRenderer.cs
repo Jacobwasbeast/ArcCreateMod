@@ -15,6 +15,6 @@ internal sealed class ElevatorPulleyRenderer : KineticRenderer
         SpinningParts.Shaft.Draw(x, y, z, AxisMath.Positive(axis), axis,
             Turned(entity.Speed, partialTicks) + GetOffset(axis, entity.Pos));
         ElevatorBelt.Draw(entity.Level, entity.Pos, HorizontalKineticBlock.FacingOf(state), x, y, z,
-            pulley.GetOffset(partialTicks), pulley.IsRunning);
+            pulley.GetOffset(partialTicks), pulley.ShowsCable);
     }
 }

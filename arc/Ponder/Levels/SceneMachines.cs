@@ -1,30 +1,24 @@
-using System.Collections.Generic;
 using ArcCreate.Belts;
-using ArcCreate.Logistics;
+using ArcCreate.Crafters;
+using ArcCreate.Logistics.Chutes;
+using ArcCreate.Logistics.Depots;
+using ArcCreate.Logistics.Ejectors;
+using ArcCreate.Logistics.Tunnels;
+using ArcCreate.Machines;
 using ArcCreate.Multiblocks;
+using ArcCreate.Saws;
 using ConsolesForever.Blocks.BlockEntities;
 
 namespace ArcCreate.Ponder.Levels;
 
 internal static class SceneMachines
 {
-    private static readonly HashSet<ulong> s_performing = new();
-
-    internal static void Register()
+    internal static bool Performs(BlockEntity entity)
     {
-        s_performing.Add(CreateMod.BeltType.GetGameType());
-        s_performing.Add(CreateMod.DepotType.GetGameType());
-        s_performing.Add(CreateMod.ChuteType.GetGameType());
-        s_performing.Add(CreateLogistics.SmartChuteType.GetGameType());
-        s_performing.Add(CreateMod.BrassTunnelType.GetGameType());
-        s_performing.Add(CreateMod.PressType.GetGameType());
-        s_performing.Add(CreateMod.MixerType.GetGameType());
-        s_performing.Add(CreateMod.MillstoneType.GetGameType());
-        s_performing.Add(CreateMachines.CrafterType.GetGameType());
-        s_performing.Add(CreateLogistics.EjectorType.GetGameType());
+        return entity is BeltBlockEntity or BrassTunnelBlockEntity or DepotBlockEntity or ChuteBlockEntity
+            or EjectorBlockEntity or PressBlockEntity or MixerBlockEntity or MillstoneBlockEntity or CrafterBlockEntity
+            or SawBlockEntity { CarriesFunnels: true };
     }
-
-    internal static bool Performs(BlockEntity entity) => s_performing.Contains(entity.GetType());
 
     internal static bool Assembles(BlockEntity entity) => entity is MultiblockEntity or BeltBlockEntity;
 }

@@ -16,7 +16,6 @@ using ArcCreate.Kinetics;
 using ArcCreate.Notices;
 using ArcCreate.Packages.Ports;
 using ArcCreate.Ponder;
-using ArcCreate.Ponder.Levels;
 using ArcCreate.Ponder.Menus;
 using ArcCreate.Redstone.Controllers;
 using ArcCreate.Rendering;
@@ -87,7 +86,6 @@ public sealed class CreateClient : IClientModInitializer
         ScheduleScreens.Register();
         PonderScreens.Register();
         PonderScenes.Register();
-        SceneMachines.Register();
         StockPrompts.Register();
         WhistleBlockEntity.Blowing += WhistleVoices.Sustain;
         ClientTickEvents.EndWorldTick.Register(SoulPulses.Tick);

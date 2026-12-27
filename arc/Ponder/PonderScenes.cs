@@ -11,6 +11,9 @@ internal static class PonderScenes
         RegisterKinetics();
         RegisterProcessing();
         RegisterLogistics();
+        RegisterContraptions();
+        RegisterMovers();
+        RegisterActors();
     }
 
     private static void RegisterKinetics()
@@ -109,6 +112,80 @@ internal static class PonderScenes
             .Add("mechanical_arm/filter", ArmScenes.Filtering)
             .Add("mechanical_arm/modes", ArmScenes.Modes)
             .Add("mechanical_arm/redstone", ArmScenes.Redstone);
+    }
+
+    private static void RegisterContraptions()
+    {
+        PonderBook.For("linear_chassis", "secondary_linear_chassis")
+            .Add("chassis/linear_group", ChassisScenes.LinearGroup)
+            .Add("chassis/linear_attachment", ChassisScenes.LinearAttachement);
+        PonderBook.For("radial_chassis").Add("chassis/radial", ChassisScenes.Radial);
+        PonderBook.For("super_glue").Add("super_glue", ChassisScenes.SuperGlue);
+    }
+
+    private static void RegisterMovers()
+    {
+        PonderBook.For("mechanical_piston", "sticky_mechanical_piston")
+            .Add("mechanical_piston/anchor", PistonScenes.Movement);
+        PonderBook.For("mechanical_piston", "sticky_mechanical_piston", "piston_extension_pole")
+            .Add("mechanical_piston/piston_pole", PistonScenes.Poles);
+        PonderBook.For("mechanical_piston", "sticky_mechanical_piston")
+            .Add("mechanical_piston/modes", PistonScenes.MovementModes);
+        PonderBook.For("rope_pulley")
+            .Add("rope_pulley/anchor", PulleyScenes.Movement)
+            .Add("rope_pulley/modes", PulleyScenes.MovementModes)
+            .Add("rope_pulley/multi_rope", PulleyScenes.MultiRope)
+            .Add("rope_pulley/attachment", PulleyScenes.Attachment);
+        PonderBook.For("elevator_pulley")
+            .Add("elevator_pulley/elevator", ElevatorScenes.Elevator)
+            .Add("elevator_pulley/multi_rope", ElevatorScenes.MultiRope);
+        PonderBook.For("windmill_bearing")
+            .Add("windmill_bearing/source", BearingScenes.WindmillsAsSource)
+            .Add("windmill_bearing/structure", BearingScenes.WindmillsAnyStructure);
+        PonderBook.For("white_sail").Add("sail", BearingScenes.Sail);
+        PonderBook.For("sail_frame").Add("sail", BearingScenes.SailFrame);
+        PonderBook.For("mechanical_bearing")
+            .Add("mechanical_bearing/anchor", BearingScenes.MechanicalBearing)
+            .Add("mechanical_bearing/modes", BearingScenes.BearingModes)
+            .Add("mechanical_bearing/stabilized", BearingScenes.StabilizedBearings);
+        PonderBook.For("clockwork_bearing").Add("clockwork_bearing", BearingScenes.Clockwork);
+        PonderBook.For("gantry_shaft").Add("gantry/intro", GantryScenes.IntroForShaft);
+        PonderBook.For("gantry_carriage").Add("gantry/intro", GantryScenes.IntroForPinion);
+        PonderBook.For("gantry_shaft", "gantry_carriage")
+            .Add("gantry/redstone", GantryScenes.Redstone)
+            .Add("gantry/direction", GantryScenes.Travel)
+            .Add("gantry/subgantry", GantryScenes.Subgantry);
+        PonderBook.For("cart_assembler")
+            .Add("cart_assembler/anchor", CartAssemblerScenes.Anchor)
+            .Add("cart_assembler/modes", CartAssemblerScenes.Modes)
+            .Add("cart_assembler/dual", CartAssemblerScenes.Dual)
+            .Add("cart_assembler/rails", CartAssemblerScenes.Rails);
+    }
+
+    private static void RegisterActors()
+    {
+        PonderBook.For("portable_storage_interface")
+            .Add("portable_interface/transfer", MovementActorScenes.PsiTransfer)
+            .Add("portable_interface/redstone", MovementActorScenes.PsiRedstone);
+        PonderBook.For("mechanical_saw")
+            .Add("mechanical_saw/processing", MechanicalSawScenes.Processing)
+            .Add("mechanical_saw/breaker", MechanicalSawScenes.TreeCutting)
+            .Add("mechanical_saw/contraption", MechanicalSawScenes.Contraption);
+        PonderBook.For("mechanical_drill")
+            .Add("mechanical_drill/breaker", MechanicalDrillScenes.Breaker)
+            .Add("mechanical_drill/contraption", MechanicalDrillScenes.Contraption);
+        PonderBook.For("deployer")
+            .Add("deployer/filter", DeployerScenes.Filter)
+            .Add("deployer/modes", DeployerScenes.Modes)
+            .Add("deployer/processing", DeployerScenes.Processing)
+            .Add("deployer/redstone", DeployerScenes.Redstone)
+            .Add("deployer/contraption", DeployerScenes.Contraption);
+        PonderBook.For("mechanical_harvester").Add("harvester", MovementActorScenes.Harvester);
+        PonderBook.For("mechanical_plough").Add("plough", MovementActorScenes.Plough);
+        PonderBook.For("contraption_controls").Add("contraption_controls", MovementActorScenes.ContraptionControls);
+        PonderBook.For("mechanical_roller")
+            .Add("mechanical_roller/clear_and_pave", RollerScenes.ClearAndPave)
+            .Add("mechanical_roller/fill", RollerScenes.Fill);
     }
 
     private static string[] Dyed(string name)
