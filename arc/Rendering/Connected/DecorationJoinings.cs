@@ -1,4 +1,5 @@
 using ArcCreate.Decoration.Copper;
+using ArcCreate.Decoration.Doors;
 using ArcCreate.Decoration.Glass;
 using ArcCreate.Decoration.Metalwork;
 using ArcCreate.Decoration.Palettes;
@@ -67,6 +68,7 @@ internal static class DecorationJoinings
         JoinedTextures.Register(new SheetJoining(framed), CreateGlass.Framed);
         JoinedTextures.Register(new SheetJoining(horizontal, framed), CreateGlass.HorizontalFramed);
         JoinedTextures.Register(new SheetJoining(vertical, null), CreateGlass.VerticalFramed);
+        JoinedTextures.Register(new TrapdoorJoining(framed), CreateDoors.GlassTrapdoor);
         JoinedTextures.Register(new PaneJoining(framed), CreateGlass.FramedPane);
         JoinedTextures.Register(new PaneJoining(horizontal), CreateGlass.HorizontalFramedPane);
         JoinedTextures.Register(new PaneJoining(vertical), CreateGlass.VerticalFramedPane);
