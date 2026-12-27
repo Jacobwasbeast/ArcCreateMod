@@ -2,12 +2,14 @@ using System.Collections.Generic;
 using Arc;
 using Arc.Api.BlockEntities;
 using Arc.Api.Event.Lifecycle;
+using Arc.Api.Event.Player;
 using Arc.Api.ItemGroups;
 using Arc.Api.ObjectBuilder;
 using Arc.Api.Registries;
 using Arc.Api.Util;
 using ArcCreate.Generators;
 using ArcCreate.Kinetics;
+using ArcCreate.Materials;
 using ArcCreate.Relays;
 using ConsolesForever.Blocks;
 using ConsolesForever.Items;
@@ -29,10 +31,15 @@ public sealed class CreateMod : IModInitializer
     internal static BlockEntityType<HandCrankBlockEntity> HandCrankType { get; private set; }
     internal static BlockEntityType<CreativeMotorBlockEntity> CreativeMotorType { get; private set; }
     internal static BlockEntityType<WaterWheelBlockEntity> WaterWheelType { get; private set; }
+    internal static Block AndesiteCasing { get; private set; }
+    internal static Item AndesiteAlloy { get; private set; }
     internal static Item VerticalGearbox { get; private set; }
 
     public void OnInitialize()
     {
+        AndesiteAlloy = AddItem("andesite_alloy", new Item());
+        AndesiteCasing = AddBlock("andesite_casing", SoundType.Wood, new Block(Material.Wood));
+        AddItem("andesite_casing", new BlockItem(AndesiteCasing));
         ShaftBlock shaft = AddBlock("shaft", SoundType.Stone, new ShaftBlock());
         AddItem("shaft", new KineticItem(shaft));
         CogwheelBlock cogwheel = AddBlock("cogwheel", SoundType.Wood, new CogwheelBlock(CogSize.Small));
@@ -62,6 +69,7 @@ public sealed class CreateMod : IModInitializer
                 foreach (Item item in Items)
                     stacks.Add(new ItemInstance(item));
             }).Build();
+        UseBlockCallback.Event.Register(CasingApplication.Use);
         ServerBlockEntityEvents.BlockEntityUnload.Register((entity, world) =>
         {
             if (entity is KineticBlockEntity kinetic)

@@ -1,0 +1,19 @@
+# Create for Arc
+
+An unofficial port of Create to ArcLoader, built from this fork. It is not made or supported by the Create team.
+
+So far it has shafts, cogwheels, gearboxes, the hand crank, the water wheel, the creative motor and andesite casing.
+
+## Building
+
+Put `ArcLoader`, `ArcLoaderAPI` and `ConsolesForever` next to the `ArcMods` folder and build each of them, then run
+this here.
+
+```bash
+dotnet build -c Release
+```
+
+Copy `bin/Release/net10.0` into your mods folder.
+
+The build copies Create's models and textures from this fork. They are all rights reserved, so do not share a built
+copy. See [LICENSE.md](../LICENSE.md).
