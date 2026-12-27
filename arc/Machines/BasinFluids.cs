@@ -62,11 +62,13 @@ public sealed class BasinFluids : IStorage<FluidVariant>
                 views.Add(Cells[i]);
     }
 
-    internal bool Exchange(ProcessingRecipe recipe, Transaction transaction)
+    internal bool Exchange(ProcessingRecipe recipe, bool keepsResults, Transaction transaction)
     {
         foreach (FluidIngredient ingredient in recipe.Fluids)
             if (!Use(ingredient, transaction))
                 return false;
+        if (!keepsResults)
+            return true;
         foreach (FluidResult result in recipe.FluidResults)
             if (InsertResult(result.Fluid, result.Amount, transaction) != result.Amount)
                 return false;

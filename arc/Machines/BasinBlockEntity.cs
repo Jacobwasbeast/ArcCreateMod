@@ -29,6 +29,7 @@ public sealed class BasinBlockEntity : BlockEntity, IFiltered, ITickable, IGoggl
     internal const string InventoryTag = "Inventory";
     private const string FluidsTag = "Fluids";
     private const string SpillTag = "Spill";
+    private const string FluidSpillTag = "FluidSpill";
     private const string FilterTag = "Filter";
     private const float SlotHeight = 12.0f;
     private const float SlotDepth = 16.05f;
@@ -41,6 +42,7 @@ public sealed class BasinBlockEntity : BlockEntity, IFiltered, ITickable, IGoggl
     private readonly IStorage<ItemVariant> _intake;
     private readonly int[] _used;
     private readonly List<ItemInstance> _spill = new();
+    private readonly List<FluidResult> _fluidSpill = new();
     private readonly List<ItemInstance> _made = new();
     private bool _changed = true;
     private int _untilSpout;
@@ -66,7 +68,7 @@ public sealed class BasinBlockEntity : BlockEntity, IFiltered, ITickable, IGoggl
     internal BasinFluids Fluids { get; }
     internal ItemFilter Filter { get; } = new(FilterTag);
     internal bool IsEmpty => _inventory.IsEmpty() && Fluids.IsEmpty;
-    internal bool IsClear => _spill.Count == 0;
+    internal bool IsClear => _spill.Count == 0 && _fluidSpill.Count == 0;
     internal bool Stirred { get; set; }
 
     private HeatLevel Heat => BurnerBlock.HeatOf(Level.GetBlockState(Pos.Below()));
@@ -99,7 +101,7 @@ public sealed class BasinBlockEntity : BlockEntity, IFiltered, ITickable, IGoggl
             AimSpout();
         }
 
-        if (_spill.Count > 0)
+        if (!IsClear)
             Pour();
         if (!_changed)
             return;
@@ -136,7 +138,7 @@ public sealed class BasinBlockEntity : BlockEntity, IFiltered, ITickable, IGoggl
         if (!IsWanted(recipe) || !Heat.IsAtLeast(recipe.MinimumHeat) || !Reserve(recipe) || !HasRoom(recipe))
             return false;
         using Transaction transaction = Transaction.OpenOuter();
-        return Fluids.Exchange(recipe, transaction);
+        return Fluids.Exchange(recipe, FindTargetFluids() == null, transaction);
     }
 
     internal bool Make(ProcessingRecipe recipe)
@@ -145,7 +147,10 @@ public sealed class BasinBlockEntity : BlockEntity, IFiltered, ITickable, IGoggl
             return false;
         using (Transaction transaction = Transaction.OpenOuter())
         {
-            Fluids.Exchange(recipe, transaction);
+            bool keepsFluids = FindTargetFluids() == null;
+            Fluids.Exchange(recipe, keepsFluids, transaction);
+            if (!keepsFluids)
+                _fluidSpill.AddRange(recipe.FluidResults);
             transaction.Commit();
         }
 
@@ -238,6 +243,14 @@ public sealed class BasinBlockEntity : BlockEntity, IFiltered, ITickable, IGoggl
 
     private IBeltTarget FindTarget(Direction side) => Level.GetBlockEntity(Pos.Relative(side).Below()) as IBeltTarget;
 
+    private IStorage<FluidVariant> FindTargetFluids()
+    {
+        Direction side = State.GetValue(BasinBlock.Facing);
+        return side == Direction.Down
+            ? null
+            : FluidStorage.Sided.Find(Level, Pos.Relative(side).Below(), side.GetOpposite());
+    }
+
     private bool IsOpen(BlockPos pos, Direction side)
     {
         return BaseFunnelBlock.FindFacing(Level.GetBlockState(pos)) is { } facing
@@ -265,10 +278,12 @@ public sealed class BasinBlockEntity : BlockEntity, IFiltered, ITickable, IGoggl
         if (!IsPouring())
         {
             DropSpill();
+            _fluidSpill.Clear();
             _changed = true;
             return;
         }
 
+        PourFluids();
         Direction side = State.GetValue(BasinBlock.Facing);
         if (Target is not { } target)
             return;
@@ -283,6 +298,22 @@ public sealed class BasinBlockEntity : BlockEntity, IFiltered, ITickable, IGoggl
             _changed |= before != _spill[i].GetCount();
             if (_spill[i].IsEmpty())
                 _spill.RemoveAt(i);
+        }
+    }
+
+    private void PourFluids()
+    {
+        if (_fluidSpill.Count == 0 || FindTargetFluids() is not { } target)
+            return;
+        for (int i = _fluidSpill.Count - 1; i >= 0; i--)
+        {
+            FluidResult poured = _fluidSpill[i];
+            using Transaction transaction = Transaction.OpenOuter();
+            if (target.Insert(poured.Fluid, poured.Amount, transaction) != poured.Amount)
+                continue;
+            transaction.Commit();
+            _fluidSpill.RemoveAt(i);
+            _changed = true;
         }
     }
 
@@ -329,6 +360,10 @@ public sealed class BasinBlockEntity : BlockEntity, IFiltered, ITickable, IGoggl
         ListTag spill = tag.GetList(SpillTag, Tag.TagCompound);
         for (int i = 0; i < spill.Size(); i++)
             _spill.Add(new ItemInstance(spill.GetCompound(i)));
+        _fluidSpill.Clear();
+        ListTag fluidSpill = tag.GetList(FluidSpillTag, Tag.TagCompound);
+        for (int i = 0; i < fluidSpill.Size(); i++)
+            _fluidSpill.Add(FluidResult.Load(fluidSpill.GetCompound(i)));
     }
 
     public override CompoundTag Save(CompoundTag tag)
@@ -341,6 +376,10 @@ public sealed class BasinBlockEntity : BlockEntity, IFiltered, ITickable, IGoggl
         foreach (ItemInstance stack in _spill)
             spill.Add(stack.Save(new CompoundTag()));
         tag.Put(SpillTag, spill);
+        var fluidSpill = new ListTag();
+        foreach (FluidResult result in _fluidSpill)
+            fluidSpill.Add(result.Save());
+        tag.Put(FluidSpillTag, fluidSpill);
         return tag;
     }
 }

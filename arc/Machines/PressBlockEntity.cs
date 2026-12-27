@@ -5,6 +5,7 @@ using ArcCreate.Belts;
 using ArcCreate.Processing;
 using ArcCreate.Settings.Server;
 using ArcCreate.Trains.Tracks;
+using ArcCreate.Worlds;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Core;
 using ConsolesForever.Entities;
@@ -313,13 +314,11 @@ public sealed class PressBlockEntity : BasinMachineBlockEntity, IBeltProcessor
     {
         base.ToClientTag(tag);
         WriteProgress(tag);
-        if (_pressed.Count == 0)
-            return tag;
         var pressed = new ListTag();
         foreach (ItemInstance stack in _pressed)
             pressed.Add(stack.Save(new CompoundTag()));
         tag.Put(PressedTag, pressed);
-        return tag;
+        return ClientTag.Fit(tag);
     }
 
     public override void Load(CompoundTag tag)
