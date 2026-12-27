@@ -1,6 +1,7 @@
 using Arc;
 using Arc.Api.Client.Event.Lifecycle;
 using Arc.Api.Client.Models;
+using Arc.Api.Client.Particles;
 using Arc.Api.Client.Rendering;
 using Arc.Api.Util;
 using ArcCreate.Rendering;
@@ -26,5 +27,7 @@ public sealed class CreateClient : IClientModInitializer
         renderers.Register(CreateMod.PressType, dispatcher => new PressRenderer());
         renderers.Register(CreateMod.MixerType, dispatcher => new MixerRenderer());
         renderers.Register(CreateMod.BasinType, dispatcher => new BasinRenderer());
+        renderers.Register(CreateMod.FanType, dispatcher => new FanRenderer());
+        ParticleFactoryRegistry.Instance.Register(CreateMod.AirFlow, sprites => new AirFlowProvider(sprites));
     }
 }

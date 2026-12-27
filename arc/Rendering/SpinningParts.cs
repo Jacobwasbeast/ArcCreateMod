@@ -37,6 +37,7 @@ internal static class SpinningParts
     internal static SpinningPart CogwheelRim { get; } = new("block/cogwheel_shaftless", Direction.UP);
     internal static SpinningPart MixerPole { get; } = new("block/mechanical_mixer/pole", Direction.UP);
     internal static SpinningPart MixerHead { get; } = new("block/mechanical_mixer/head", Direction.UP);
+    internal static SpinningPart Propeller { get; } = new("block/encased_fan/propeller", Direction.South);
     internal static SpinningPart WaterWheel { get; } = new(s_wheel.GetPath(), Direction.UP);
 
     internal static void Load(ModelLoadingContext context)
@@ -45,7 +46,7 @@ internal static class SpinningParts
         foreach (SpinningPart part in new[]
                  {
                      Shaft, ShaftHalf, Cogwheel, CogwheelShaft, LargeCogwheel, CrankBase, CrankHandle, MillstoneCog,
-                     PressHead, CogwheelRim, MixerPole, MixerHead, WaterWheel
+                     PressHead, CogwheelRim, MixerPole, MixerHead, Propeller, WaterWheel
                  })
             part.Request(context);
         context.ModifyAfterBake((variant, atlas, model) =>

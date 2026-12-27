@@ -5,16 +5,19 @@ using Arc.Api.Event.Lifecycle;
 using Arc.Api.Event.Player;
 using Arc.Api.ItemGroups;
 using Arc.Api.ObjectBuilder;
+using Arc.Api.Particles;
 using Arc.Api.Registries;
 using Arc.Api.Util;
 using ArcCreate.Generators;
 using ArcCreate.Kinetics;
 using ArcCreate.Machines;
 using ArcCreate.Materials;
+using ArcCreate.Fans;
 using ArcCreate.Processing;
 using ArcCreate.Relays;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
+using ConsolesForever.Core;
 using ConsolesForever.Items;
 
 namespace ArcCreate;
@@ -30,6 +33,7 @@ public sealed class CreateMod : IModInitializer
     private const float MillstoneImpact = 4.0f;
     private const float PressImpact = 8.0f;
     private const float MixerImpact = 4.0f;
+    private const float FanImpact = 2.0f;
 
     internal static List<Item> Items { get; } = new();
     internal static BlockEntityType<RelayBlockEntity> RelayType { get; private set; }
@@ -41,6 +45,8 @@ public sealed class CreateMod : IModInitializer
     internal static BlockEntityType<PressBlockEntity> PressType { get; private set; }
     internal static BlockEntityType<MixerBlockEntity> MixerType { get; private set; }
     internal static BlockEntityType<BasinBlockEntity> BasinType { get; private set; }
+    internal static BlockEntityType<FanBlockEntity> FanType { get; private set; }
+    internal static ParticleType AirFlow { get; private set; }
     internal static Block AndesiteCasing { get; private set; }
     internal static Item AndesiteAlloy { get; private set; }
     internal static Item VerticalGearbox { get; private set; }
@@ -78,6 +84,9 @@ public sealed class CreateMod : IModInitializer
         BasinBlock basin = AddBlock("basin", SoundType.Metal, new BasinBlock());
         AddItem("basin", new BlockItem(basin));
         AddItem("whisk", new Item());
+        FanBlock fan = AddBlock("encased_fan", SoundType.Stone, new FanBlock { StressImpact = FanImpact });
+        AddItem("encased_fan", new KineticItem(fan));
+        AddItem("propeller", new Item());
         AddItem("iron_sheet", new Item());
         AddItem("golden_sheet", new Item());
         AddItem("wheat_flour", new Item());
@@ -91,6 +100,9 @@ public sealed class CreateMod : IModInitializer
         PressType = AddType("mechanical_press", () => new PressBlockEntity(), press);
         MixerType = AddType("mechanical_mixer", () => new MixerBlockEntity(), mixer);
         BasinType = AddType("basin", () => new BasinBlockEntity(), basin);
+        FanType = AddType("encased_fan", () => new FanBlockEntity(), fan);
+        AirFlow = Registry.Register(Registry.ParticleTypes, Id + ":air_flow", ArcParticleTypes.WithData(3));
+        AirProgress.Register();
         ProcessingRecipes.Register();
         ArcItemGroupBuilder.Create(new Identifier(Id, "base")).Icon(() => new ItemInstance(wheelItem))
             .AppendItems(stacks =>

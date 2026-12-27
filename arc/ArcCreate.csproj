@@ -21,19 +21,19 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Part Include="andesite_casing;shaft;cogwheel;large_cogwheel;gearbox;hand_crank;water_wheel;creative_motor;millstone;mechanical_press;mechanical_mixer;basin" />
-    <Material Include="andesite_alloy;wheat_flour;dough;iron_sheet;golden_sheet;whisk" />
+    <Part Include="andesite_casing;shaft;cogwheel;large_cogwheel;gearbox;hand_crank;water_wheel;creative_motor;millstone;mechanical_press;mechanical_mixer;basin;encased_fan" />
+    <Material Include="andesite_alloy;wheat_flour;dough;iron_sheet;golden_sheet;whisk;propeller" />
     <CreateArt Include="@(Material->'$(Generated)models/item/%(Identity).json')" Base="$(Generated)" />
     <CreateArt Include="@(Part->'$(Generated)blockstates/%(Identity).json')" Base="$(Generated)" />
     <CreateArt Include="@(Part->'$(Generated)models/item/%(Identity).json')" Base="$(Generated)" />
     <CreateArt Include="$(Generated)models/item/vertical_gearbox.json;$(Generated)models/block/andesite_casing.json;$(Generated)lang/en_us.json" Base="$(Generated)" />
-    <CreateArt Include="$(Art)models/block/block.json;$(Art)models/block/large_wheels.json;$(Art)models/block/shaft*.json;$(Art)models/block/cogwheel*.json;$(Art)models/block/large_cogwheel*.json;$(Art)models/block/gearbox/*;$(Art)models/block/hand_crank/*;$(Art)models/block/water_wheel/*;$(Art)models/block/creative_motor/*;$(Art)models/block/millstone/*;$(Art)models/block/mechanical_press/*;$(Art)models/block/mechanical_mixer/*;$(Art)models/block/basin/*.json" Base="$(Art)" />
-    <CreateTexture Include="andesite_casing;andesite_casing_short;axis;axis_top;basin;basin_canal;cogwheel;cogwheel_axis;creative_casing;creative_motor;crushing_wheel_plates;flap_display_front;funnel/andesite_funnel_frame;gearbox;gearbox_top;industrial_iron_block;large_cogwheel;mechanical_press_bottom;mechanical_press_head;mechanical_press_pole;mechanical_press_side;mechanical_press_top;millstone;mixer_base_side;mixer_head;palettes/stone_types/cap/andesite_cut_cap;smooth_dark_log_top;waterwheel_metal" />
+    <CreateArt Include="$(Art)models/block/block.json;$(Art)models/block/large_wheels.json;$(Art)models/block/shaft*.json;$(Art)models/block/cogwheel*.json;$(Art)models/block/large_cogwheel*.json;$(Art)models/block/gearbox/*;$(Art)models/block/hand_crank/*;$(Art)models/block/water_wheel/*;$(Art)models/block/creative_motor/*;$(Art)models/block/millstone/*;$(Art)models/block/mechanical_press/*;$(Art)models/block/mechanical_mixer/*;$(Art)models/block/basin/*.json;$(Art)models/block/encased_fan/*;$(Art)particles/air_flow.json" Base="$(Art)" />
+    <CreateTexture Include="andesite_casing;andesite_casing_short;axis;axis_top;basin;basin_canal;cogwheel;cogwheel_axis;creative_casing;creative_motor;crushing_wheel_plates;fan_blades;fan_casing;fan_side;flap_display_front;funnel/andesite_funnel_frame;gearbox;gearbox_top;industrial_iron_block;large_cogwheel;mechanical_press_bottom;mechanical_press_head;mechanical_press_pole;mechanical_press_side;mechanical_press_top;millstone;mixer_base_side;mixer_head;palettes/stone_types/cap/andesite_cut_cap;smooth_dark_log_top;waterwheel_metal" />
     <CreateArt Include="@(CreateTexture->'$(Art)textures/block/%(Identity).png')" Base="$(Art)" />
     <CreateArt Include="@(Material->'$(Art)textures/item/%(Identity).png')" Base="$(Art)" />
-    <NewerRecipe Include="milling/calcite;milling/dripstone_block;milling/pink_petals;milling/pitcher_plant;milling/short_grass;milling/torchflower" />
+    <NewerRecipe Include="milling/calcite;milling/dripstone_block;milling/pink_petals;milling/pitcher_plant;milling/short_grass;milling/torchflower;splashing/crushed_raw_copper;splashing/crushed_raw_gold;splashing/crushed_raw_iron;splashing/crushed_raw_zinc;splashing/industrial_iron_block;splashing/industrial_iron_window;splashing/industrial_iron_window_pane;haunting/glow_berries;haunting/glow_ink_sac;haunting/haunted_bell;haunting/infested_deepslate;haunting/soul_soil" />
     <CreateRecipe Include="$(Recipes)pressing/gold_ingot.json;$(Recipes)pressing/iron_ingot.json;$(Recipes)pressing/sugar_cane.json;$(Recipes)mixing/andesite_alloy.json;$(Recipes)compacting/ice.json" />
-    <CreateRecipe Include="$(Recipes)milling/*.json" Exclude="@(NewerRecipe->'$(Recipes)%(Identity).json')" />
+    <CreateRecipe Include="$(Recipes)milling/*.json;$(Recipes)splashing/*.json;$(Recipes)haunting/*.json" Exclude="@(NewerRecipe->'$(Recipes)%(Identity).json')" />
     <None Include="../LICENSE.md" Link="LICENSE.md" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
