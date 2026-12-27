@@ -48,26 +48,28 @@ internal sealed class StoredItems
 
     internal void Forget() => _seen = null;
 
-    internal bool Hold(ItemFilter filter)
+    internal bool Hold(Predicate<ItemInstance> accepts) => !FindFirst(accepts).IsEmpty();
+
+    internal ItemInstance FindFirst(Predicate<ItemInstance> accepts)
     {
         if (_container != null)
         {
             for (uint slot = 0; slot < _container.GetContainerSize(); slot++)
             {
                 ItemInstance stack = _container.GetItem(slot);
-                if (!stack.IsEmpty() && filter.Accepts(stack))
-                    return true;
+                if (!stack.IsEmpty() && accepts(stack))
+                    return stack;
             }
 
-            return false;
+            return ItemInstance.Empty;
         }
 
         using Transaction transaction = Transaction.OpenOuter();
         CollectViews(transaction);
         foreach (IStorageView<ItemVariant> view in _views)
-            if (!view.Resource.IsBlank && view.Amount > 0 && filter.Accepts(view.Resource.ToStack()))
-                return true;
-        return false;
+            if (!view.Resource.IsBlank && view.Amount > 0 && view.Resource.ToStack() is var stack && accepts(stack))
+                return stack;
+        return ItemInstance.Empty;
     }
 
     internal void Count(ItemFilter filter, out long amount, out long room)

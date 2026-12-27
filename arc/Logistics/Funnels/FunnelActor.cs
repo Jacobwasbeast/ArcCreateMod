@@ -3,6 +3,7 @@ using ArcCreate.Contraptions.Actors;
 using ArcCreate.Contraptions.Geometry;
 using ArcCreate.Kinetics;
 using ArcCreate.Logistics.Filters;
+using ArcCreate.Packages;
 using ConsolesForever.Core;
 using ConsolesForever.Entities;
 using ConsolesForever.Items;
@@ -51,18 +52,20 @@ internal sealed class FunnelActor : ActorBehaviour
 
     private static void Collect(ActorContext context, BlockPos pos, ItemFilter filter)
     {
-        List<Entity> found = context.Level.GetEntitiesOfClass(typeof(ItemEntity),
-            AABB.NewTemp(pos.X, pos.Y, pos.Z, pos.X + 1.0, pos.Y + 1.0, pos.Z + 1.0));
+        Collect(context, filter, context.Level.GetEntitiesOfClass(typeof(ItemEntity), CellOf(pos)));
+        Collect(context, filter, context.Level.GetEntitiesOfClass(typeof(PackageEntity), CellOf(pos)));
+    }
+
+    private static void Collect(ActorContext context, ItemFilter filter, List<Entity> found)
+    {
         foreach (Entity entity in found)
         {
-            var dropped = (ItemEntity)entity;
-            if (dropped.Removed || !filter.Accepts(dropped.GetItem()))
+            ItemInstance loose = LooseItems.Find(entity);
+            if (loose.IsEmpty() || !filter.Accepts(loose))
                 continue;
-            ItemInstance stack = dropped.GetItem().Copy();
-            if (ActorItems.Store(context, stack))
-                dropped.Remove();
-            else if (stack.GetCount() < dropped.GetItem().GetCount())
-                dropped.SetItem(stack);
+            ItemInstance stack = loose.Copy();
+            ActorItems.Store(context, stack);
+            LooseItems.Leave(entity, stack);
         }
     }
 
@@ -71,8 +74,7 @@ internal sealed class FunnelActor : ActorBehaviour
         Level level = context.Level;
         double y = _funnel.FacingOf(context.State) == Direction.Down ? position.Y : position.Y - DropDepth;
         var place = new BlockPos(position.X, y, position.Z);
-        if (Collision.Exists(level, pos) || level.GetEntitiesOfClass(typeof(ItemEntity), AABB.NewTemp(place.X,
-                place.Y, place.Z, place.X + 1.0, place.Y + 1.0, place.Z + 1.0)).Count > 0)
+        if (Collision.Exists(level, pos) || LooseItems.FindIn(level, CellOf(place)) != null)
             return;
         var amount = new FilterAmount();
         if (_funnel.HasFilter)
@@ -86,5 +88,10 @@ internal sealed class FunnelActor : ActorBehaviour
         {
             Xd = 0.0, Yd = 0.0, Zd = 0.0, PickupDelay = PickupDelay
         });
+    }
+
+    private static AABB CellOf(BlockPos pos)
+    {
+        return AABB.NewTemp(pos.X, pos.Y, pos.Z, pos.X + 1.0, pos.Y + 1.0, pos.Z + 1.0);
     }
 }

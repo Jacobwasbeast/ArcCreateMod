@@ -59,6 +59,7 @@ internal static class CreateDisplayLinks
         Add(CreateElevators.ContactType, new ElevatorFloorSource());
         Add(CreateDetectors.ObserverType, new ItemCountSource());
         Add(CreateDetectors.ObserverType, new ItemListSource());
+        Add(CreateDetectors.ObserverType, new PackageAddressSource());
         Add(CreateDetectors.ObserverType, new FluidAmountSource());
         Add(CreateDetectors.ObserverType, new FluidListSource());
         Add(CreateDetectors.ThresholdType, new FillLevelSource());

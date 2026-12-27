@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using ArcCreate.Belts;
 using ArcCreate.Breaking;
 using ArcCreate.Machines;
+using ArcCreate.Packages;
 using ArcCreate.Processing;
 using ConsolesForever.Blocks;
 using ConsolesForever.Core;
@@ -127,7 +128,13 @@ internal sealed class SawTable
         IsApplied = true;
         Duration = ExitDuration;
         _remaining = ExitDuration;
-        if (recipes.Count != 0)
+        if (PackageItem.IsPackage(input))
+        {
+            Inventory.ClearContent();
+            foreach (ItemInstance stack in PackageContents.Read(input))
+                Inventory.Return(stack);
+        }
+        else if (recipes.Count != 0)
         {
             var results = new List<ItemInstance>();
             recipes[_recipe % recipes.Count].Apply(input.GetCount(), Level.Random, results);

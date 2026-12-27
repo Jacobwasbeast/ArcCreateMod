@@ -43,6 +43,7 @@ using ArcCreate.Logistics.Vaults;
 using ArcCreate.Machines;
 using ArcCreate.Materials;
 using ArcCreate.Multiblocks;
+using ArcCreate.Packages;
 using ArcCreate.Processing;
 using ArcCreate.Rails;
 using ArcCreate.Redstone;
@@ -279,6 +280,7 @@ public sealed class CreateMod : IModInitializer
         CreateDecoration.Register();
         CreateRedstone.Register();
         CreateEquipment.Register();
+        CreatePackages.Register();
         DroppedItemAir.Register();
         CrushedEntities.Register();
         ProcessingRecipes.Register();

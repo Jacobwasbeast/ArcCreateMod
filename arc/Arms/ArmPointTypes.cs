@@ -10,6 +10,7 @@ using ArcCreate.Logistics.Depots;
 using ArcCreate.Logistics.Funnels;
 using ArcCreate.Logistics.Tunnels;
 using ArcCreate.Machines;
+using ArcCreate.Packages.Packagers;
 using ArcCreate.Saws;
 using ConsolesForever.Blocks.Crafting;
 using ConsolesForever.Blocks.Decoration;
@@ -44,6 +45,7 @@ internal static class ArmPointTypes
         new("funnel", (level, pos, state) => state.GetBlock() is BaseFunnelBlock { } funnel && funnel.Collects(state),
             Middle, false, (type, level, pos) => new FunnelPoint(type, level, pos)),
         new("millstone", (level, pos, state) => state.GetBlock() is MillstoneBlock, Middle),
+        new("packager", (level, pos, state) => state.GetBlock() is PackagerBlock, Middle),
         new("saw", (level, pos, state) => state.GetBlock() is SawBlock &&
             FacingKineticBlock.FacingOf(state) == Direction.UP &&
             level.GetBlockEntity(pos) is SawBlockEntity { Speed: not 0.0f }, Table),

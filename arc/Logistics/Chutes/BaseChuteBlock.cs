@@ -72,9 +72,9 @@ public abstract class BaseChuteBlock : BaseEntityBlock, IWorldlyContainerHolder,
     public override void UpdateEntityAfterFallOn(Level level, Entity entity)
     {
         base.UpdateEntityAfterFallOn(level, entity);
-        if (!level.IsClientSide && entity is ItemEntity dropped &&
+        if (!level.IsClientSide && !LooseItems.Find(entity).IsEmpty() &&
             level.GetBlockEntity(new BlockPos(entity.X, entity.Y + 0.5, entity.Z).Below()) is ChuteBlockEntity chute)
-            LandedItems.Catch(chute, dropped, Direction.Down);
+            LandedItems.Catch(chute, entity, Direction.Down, chute.Pos, 1.0);
     }
 
     public override void NeighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos)

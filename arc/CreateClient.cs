@@ -18,6 +18,7 @@ using ArcCreate.Rendering;
 using ArcCreate.Rendering.Carts;
 using ArcCreate.Rendering.Contraptions;
 using ArcCreate.Rendering.Equipment;
+using ArcCreate.Rendering.Packages;
 using ArcCreate.Rendering.Souls;
 using ArcCreate.Rendering.Tracks;
 using ArcCreate.Screens;
@@ -94,6 +95,7 @@ public sealed class CreateClient : IClientModInitializer
         LogisticsRenderers.Register(renderers);
         MachineRenderers.Register(renderers);
         TrackRenderers.Register(renderers);
+        PackageRenderers.Register(renderers);
         AssemblyTooltip.Register();
         CrafterEdgeOutline.Register();
         ArmOutlines.Register();

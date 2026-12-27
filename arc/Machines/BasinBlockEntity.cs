@@ -7,6 +7,8 @@ using ArcCreate.Belts;
 using ArcCreate.Burners;
 using ArcCreate.Kinetics;
 using ArcCreate.Logistics.Funnels;
+using ArcCreate.Packages.Orders;
+using ArcCreate.Packages.Packagers;
 using ArcCreate.Processing;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
@@ -19,7 +21,7 @@ using ConsolesForever.Nbt;
 namespace ArcCreate.Machines;
 
 public sealed class BasinBlockEntity : BlockEntity, IBlockEntityClientSerializable, ITickable, IMachine, IBeltTarget,
-    IHeatUser
+    IHeatUser, IUnpackTarget
 {
     internal const string InventoryTag = "Inventory";
     private const string FluidsTag = "Fluids";
@@ -30,6 +32,7 @@ public sealed class BasinBlockEntity : BlockEntity, IBlockEntityClientSerializab
     private const float FullTurn = 360.0f;
 
     private readonly BasinInventory _inventory;
+    private readonly IStorage<ItemVariant> _intake;
     private readonly int[] _used;
     private readonly List<ItemInstance> _spill = new();
     private readonly List<ItemInstance> _made = new();
@@ -43,7 +46,14 @@ public sealed class BasinBlockEntity : BlockEntity, IBlockEntityClientSerializab
     {
         _inventory = new BasinInventory(() => _changed = true);
         _used = new int[_inventory.Size];
+        _intake = InventoryStorage.Of(new BasinIntake(_inventory));
         Fluids = new BasinFluids(() => _changed = true);
+    }
+
+    IStorage<ItemVariant> IUnpackTarget.FindIntake(PackageOrder order) => _intake;
+
+    void IUnpackTarget.FinishUnpacking(PackageOrder order)
+    {
     }
 
     public MachineInventory Inventory => _inventory;

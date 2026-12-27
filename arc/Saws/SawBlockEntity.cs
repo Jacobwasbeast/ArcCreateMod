@@ -77,10 +77,10 @@ public sealed class SawBlockEntity : BreakingBlockEntity, IBeltTarget, IFiltered
             Table.Inventory.Insert(item.Stack);
     }
 
-    internal void Catch(ItemEntity dropped)
+    internal void Catch(Entity loose)
     {
         if (Speed != 0.0f)
-            LandedItems.Catch(this, dropped, Direction.Down);
+            LandedItems.Catch(this, loose, Direction.Down, Pos, LandedItems.RestingHeight);
     }
 
     protected override bool CanBreak(BlockPos pos, BlockState state, float hardness)

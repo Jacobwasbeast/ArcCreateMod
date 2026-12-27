@@ -6,6 +6,8 @@ using ArcCreate.Breaking;
 using ArcCreate.Kinetics;
 using ArcCreate.Logistics;
 using ArcCreate.Machines;
+using ArcCreate.Packages.Orders;
+using ArcCreate.Packages.Packagers;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
@@ -17,7 +19,7 @@ using ConsolesForever.Sounds;
 
 namespace ArcCreate.Crafters;
 
-public sealed class CrafterBlockEntity : KineticBlockEntity
+public sealed class CrafterBlockEntity : KineticBlockEntity, IUnpackTarget
 {
     private const string ItemTag = "Inventory";
     private const string InputsTag = "ConnectedInput";
@@ -112,6 +114,17 @@ public sealed class CrafterBlockEntity : KineticBlockEntity
             PlaySound(SoundEvents.ItemframeAddItem, FillVolume, FillPitch);
         _checkRecipe = true;
         MarkChanged();
+    }
+
+    IStorage<ItemVariant> IUnpackTarget.FindIntake(PackageOrder order)
+    {
+        return order?.Pattern is { } pattern ? InventoryStorage.Of(new CrafterIntake(Container, pattern)) : null;
+    }
+
+    void IUnpackTarget.FinishUnpacking(PackageOrder order)
+    {
+        if (order?.Pattern != null)
+            TryBegin(true);
     }
 
     internal bool Use(Player player, InteractionHand hand)

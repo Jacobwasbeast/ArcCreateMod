@@ -93,9 +93,9 @@ public sealed class SawBlock : SidewaysKineticBlock, IWorldlyContainerHolder, IP
     public override void UpdateEntityAfterFallOn(Level level, Entity entity)
     {
         base.UpdateEntityAfterFallOn(level, entity);
-        if (!level.IsClientSide && entity is ItemEntity dropped &&
+        if (!level.IsClientSide && !LooseItems.Find(entity).IsEmpty() &&
             level.GetBlockEntity(new BlockPos(entity)) is SawBlockEntity saw)
-            saw.Catch(dropped);
+            saw.Catch(entity);
     }
 
     public override bool TestUse(Level level, BlockPos pos, BlockState state, Player player)

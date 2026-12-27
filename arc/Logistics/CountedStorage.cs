@@ -4,7 +4,7 @@ using Arc.Api.Transfer;
 
 namespace ArcCreate.Logistics;
 
-internal sealed class CountedStorage : ICombinedStorage
+internal sealed class CountedStorage : ICombinedStorage, IVersioned
 {
     private readonly IReadOnlyList<CountedInventory> _inventories;
 
@@ -14,6 +14,17 @@ internal sealed class CountedStorage : ICombinedStorage
     }
 
     public int PartCount => _inventories.Count;
+
+    public int Version
+    {
+        get
+        {
+            int version = 0;
+            for (int i = 0; i < _inventories.Count; i++)
+                version += _inventories[i].Version;
+            return version;
+        }
+    }
 
     public long Insert(ItemVariant resource, long maxAmount, Transaction transaction)
     {

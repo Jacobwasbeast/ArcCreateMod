@@ -1,19 +1,22 @@
+using ArcCreate.Logistics;
 using ConsolesForever.Core;
 using ConsolesForever.Entities;
+using ConsolesForever.Items;
 
 namespace ArcCreate.Belts;
 
 internal static class LandedItems
 {
-    internal static void Catch(IBeltTarget target, ItemEntity dropped, Direction movement)
+    internal const double RestingHeight = 13.0 / 16.0;
+
+    internal static void Catch(IBeltTarget target, Entity entity, Direction movement, BlockPos pos, double height)
     {
-        if (dropped.Removed || !target.CanReceive(movement))
+        ItemInstance loose = LooseItems.Find(entity);
+        if (loose.IsEmpty() || !target.CanReceive(movement) ||
+            !LooseItems.Settle(entity, pos.X + 0.5, pos.Y + height, pos.Z + 0.5))
             return;
-        var item = new BeltItem(dropped.GetItem().Copy(), dropped.Level.Random);
+        var item = new BeltItem(loose.Copy(), entity.Level.Random);
         target.Receive(item, movement);
-        if (item.Stack.IsEmpty())
-            dropped.Remove();
-        else
-            dropped.SetItem(item.Stack);
+        LooseItems.Leave(entity, item.Stack);
     }
 }

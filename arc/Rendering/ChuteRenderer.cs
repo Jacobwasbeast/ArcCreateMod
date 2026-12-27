@@ -1,4 +1,5 @@
 using ArcCreate.Logistics.Chutes;
+using ArcCreate.Packages;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Client;
@@ -13,6 +14,7 @@ internal sealed class ChuteRenderer : BlockEntityRenderer
 {
     private const float Middle = 0.5f;
     private const float ItemScale = 0.5f;
+    private const float PackageScale = 1.5f;
     private const float Turn = 180.0f;
 
     public override void Render(BlockEntity blockEntity, double x, double y, double z, float a, int breakProgress,
@@ -34,9 +36,17 @@ internal sealed class ChuteRenderer : BlockEntityRenderer
     {
         GlStateManager.PushMatrix();
         GlStateManager.Translatef(x + Middle, y + position, z + Middle);
-        GlStateManager.Scalef(ItemScale, ItemScale, ItemScale);
-        GlStateManager.Rotatef(position * Turn, 1.0f, 0.0f, 0.0f);
-        GlStateManager.Rotatef(position * Turn, 0.0f, 1.0f, 0.0f);
+        if (PackageItem.IsPackage(chute.Item))
+        {
+            GlStateManager.Scalef(PackageScale, PackageScale, PackageScale);
+        }
+        else
+        {
+            GlStateManager.Scalef(ItemScale, ItemScale, ItemScale);
+            GlStateManager.Rotatef(position * Turn, 1.0f, 0.0f, 0.0f);
+            GlStateManager.Rotatef(position * Turn, 0.0f, 1.0f, 0.0f);
+        }
+
         Minecraft.GetInstance().ItemRenderer.RenderStatic(chute.Item, null, TransformType.Fixed, 1.0f, false, null);
         GlStateManager.PopMatrix();
     }

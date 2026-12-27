@@ -1,4 +1,5 @@
 using System;
+using ArcCreate.Packages;
 using ConsolesForever.Entities;
 using ConsolesForever.Entities.Mobs.Animals;
 using ConsolesForever.Entities.Mobs.Animals.Water;
@@ -14,7 +15,8 @@ internal static class SeatHeights
     {
         (entity => entity is Parrot, 1.0 / 12.0), (entity => entity is Skeleton, 1.0 / 8.0),
         (entity => entity is Cat, 1.0 / 12.0), (entity => entity is Wolf, 1.0 / 16.0),
-        (entity => entity is Spider, 1.0 / 8.0), (entity => entity is TropicalFish, 1.0 / 16.0),
+        (entity => entity is Spider, 1.0 / 8.0), (entity => entity is PackageEntity, 3.0 / 32.0),
+        (entity => entity is TropicalFish, 1.0 / 16.0),
         (entity => entity is Pufferfish, 1.0 / 16.0), (entity => entity is Salmon, 1.0 / 24.0),
         (entity => entity is Fish, 1.0 / 8.0)
     };

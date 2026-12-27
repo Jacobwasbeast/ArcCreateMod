@@ -25,6 +25,9 @@ public sealed class FunnelBlockEntity : BlockEntity, ITickable, IBeltTarget, INu
     private const int MoveInterval = 8;
     private const int RetryInterval = 5;
     private const double MouthDepth = 0.25;
+    private const double PackageDepth = 0.125;
+    private const double SettleLift = 0.25;
+    private const double SettleDrop = 0.5;
     private const double SideDrop = 0.45;
     private const double UpReach = 0.15;
     private const double DownReach = 0.5;
@@ -39,7 +42,7 @@ public sealed class FunnelBlockEntity : BlockEntity, ITickable, IBeltTarget, INu
     private readonly Predicate<ItemInstance> _fitsBelow;
     private readonly FilterAmount _amount = new();
     private readonly FlapSwing _flap = new();
-    private ItemEntity _blocking;
+    private Entity _blocking;
     private int _wait;
     private long _insertAfter;
 
@@ -138,19 +141,20 @@ public sealed class FunnelBlockEntity : BlockEntity, ITickable, IBeltTarget, INu
         return true;
     }
 
-    internal void Collect(ItemEntity dropped, Direction facing)
+    internal void Collect(Entity loose, Direction facing)
     {
-        double depth = (dropped.X - Pos.X - 0.5) * facing.StepX + (dropped.Y - Pos.Y - 0.5) * facing.StepY +
-                       (dropped.Z - Pos.Z - 0.5) * facing.StepZ;
-        if (depth < -MouthDepth)
+        double depth = loose is ItemEntity ? MouthDepth : PackageDepth;
+        double x = Pos.X + 0.5 - facing.StepX * depth;
+        double y = Pos.Y + 0.5 - facing.StepY * depth;
+        double z = Pos.Z + 0.5 - facing.StepZ * depth;
+        if ((loose.X - x) * facing.StepX + (loose.Y - y) * facing.StepY + (loose.Z - z) * facing.StepZ < 0.0)
             return;
-        ItemInstance stack = dropped.GetItem().Copy();
-        if (!Insert(stack))
+        ItemInstance stack = LooseItems.Find(loose).Copy();
+        if (Filter.Accepts(stack) &&
+            !LooseItems.Settle(loose, x, y + (facing == Direction.UP ? SettleLift : -SettleDrop), z))
             return;
-        if (stack.IsEmpty())
-            dropped.Remove();
-        else
-            dropped.SetItem(stack);
+        if (Insert(stack))
+            LooseItems.Leave(loose, stack);
     }
 
     public bool AcceptsFrom(Direction movement) => CanReceive(movement);
@@ -244,27 +248,25 @@ public sealed class FunnelBlockEntity : BlockEntity, ITickable, IBeltTarget, INu
             return;
         }
 
-        List<Entity> found = Level.GetEntitiesOfClass(typeof(ItemEntity), area);
-        if (found.Count > 0)
-        {
-            _blocking = (ItemEntity)found[0];
+        _blocking = LooseItems.FindIn(Level, area);
+        if (_blocking != null)
             return;
-        }
 
         ItemInstance stack = Take(storage, _accepts);
         if (stack.IsEmpty())
             return;
         bool upright = facing.Axis == DirectionAxis.Y;
         double reach = facing == Direction.UP ? UpReach : upright ? DownReach : MouthDepth;
-        _blocking = new ItemEntity(Level, Pos.X + 0.5 + facing.StepX * reach,
+        var dropped = new ItemEntity(Level, Pos.X + 0.5 + facing.StepX * reach,
             Pos.Y + 0.5 + facing.StepY * reach - (upright ? 0.0 : SideDrop), Pos.Z + 0.5 + facing.StepZ * reach, stack)
         {
             Xd = 0.0,
             Yd = facing == Direction.UP ? UpSpeed : 0.0,
             Zd = 0.0
         };
-        _blocking.SetDefaultPickUpDelay();
-        Level.AddEntity(_blocking);
+        dropped.SetDefaultPickUpDelay();
+        Level.AddEntity(dropped);
+        _blocking = dropped;
         Moved?.Invoke(Level, Pos, stack);
         Flap(facing, false);
     }

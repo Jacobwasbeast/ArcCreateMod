@@ -96,9 +96,9 @@ public sealed class FunnelBlock : BaseFunnelBlock
 
     public override void EntityInside(Level level, BlockPos pos, BlockState state, Entity entity)
     {
-        if (!level.IsClientSide && entity is ItemEntity { Removed: false } dropped &&
+        if (!level.IsClientSide && !LooseItems.Find(entity).IsEmpty() &&
             GetMode(level, pos, state) == FunnelMode.Collect)
-            (level.GetBlockEntity(pos) as FunnelBlockEntity)?.Collect(dropped, FacingOf(state));
+            (level.GetBlockEntity(pos) as FunnelBlockEntity)?.Collect(entity, FacingOf(state));
     }
 
     public override BlockState Rotate(BlockState state, Rotation rotation)

@@ -1,6 +1,7 @@
 using System;
 using ArcCreate.Belts;
 using ArcCreate.Fluids.Pipes;
+using ArcCreate.Packages;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
@@ -39,6 +40,12 @@ public sealed class SmartObserverBlockEntity : DetectorBlockEntity
     {
         _items.Find(Level, Watched);
         return _items.Exist ? _items : null;
+    }
+
+    internal ItemInstance FindPackage()
+    {
+        return FindItems()?.FindFirst(stack => PackageItem.IsPackage(stack) && Filter.Accepts(stack)) ??
+               ItemInstance.Empty;
     }
 
     internal StoredFluids FindFluids()
@@ -135,7 +142,7 @@ public sealed class SmartObserverBlockEntity : DetectorBlockEntity
         }
 
         _items.Remember();
-        _isSustained = _items.Hold(Filter);
+        _isSustained = _items.Hold(_accepts);
         return _isSustained;
     }
 

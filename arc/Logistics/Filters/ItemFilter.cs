@@ -1,4 +1,5 @@
 using Arc.Api.Transfer;
+using ArcCreate.Packages;
 using ArcCreate.Processing;
 using ConsolesForever.Items;
 using ConsolesForever.Nbt;
@@ -18,7 +19,11 @@ internal sealed class ItemFilter
 
     internal ItemInstance Item { get; private set; } = ItemInstance.Empty;
 
-    internal bool Accepts(ItemInstance stack) => Item.IsEmpty() || Item.SameItemIgnoreDurability(stack);
+    internal bool Accepts(ItemInstance stack)
+    {
+        return Item.IsEmpty() || Item.SameItemIgnoreDurability(stack) ||
+               PackageItem.IsPackage(Item) && PackageItem.IsPackage(stack);
+    }
 
     internal bool Accepts(FluidVariant fluid)
     {

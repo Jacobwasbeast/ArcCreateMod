@@ -4,6 +4,7 @@ using Arc.Api.Tags;
 using Arc.Api.Util;
 using ArcCreate.Fans;
 using ArcCreate.Fans.Treatments;
+using ArcCreate.Packages;
 using ConsolesForever.Core;
 using ConsolesForever.Items;
 using ConsolesForever.Levels;
@@ -25,6 +26,9 @@ public sealed class BeltItem
     private const string HeldTag = "Locked";
     private const string AirTag = "Air";
     private const int FullTurn = 360;
+    private const int Sides = 4;
+    private const int QuarterTurn = 90;
+    private const int PackageTilt = 10;
     private const int StraightAngle = 180;
     private const float OffsetPerDegree = 1.0f / (FullTurn * 3.0f);
     private const float Straightening = 6.0f;
@@ -34,7 +38,7 @@ public sealed class BeltItem
     internal BeltItem(ItemInstance stack, Random random)
     {
         Stack = stack;
-        Angle = IsUpright(stack) ? StraightAngle : random.NextInt(FullTurn);
+        Angle = PickAngle(stack, random);
         Offset = LastOffset = RestingOffset;
         InsertedFrom = Direction.UP;
     }
@@ -71,6 +75,13 @@ public sealed class BeltItem
     internal static bool IsUpright(ItemInstance stack) => s_upright.Contains(stack.GetItem());
 
     internal static BeltItem Load(CompoundTag tag) => new(tag);
+
+    private static int PickAngle(ItemInstance stack, Random random)
+    {
+        if (PackageItem.IsPackage(stack))
+            return random.NextInt(Sides) * QuarterTurn + random.NextInt(PackageTilt * 2) - PackageTilt;
+        return IsUpright(stack) ? StraightAngle : random.NextInt(FullTurn);
+    }
 
     internal BeltItem MakeResult(ItemInstance stack, Random random)
     {

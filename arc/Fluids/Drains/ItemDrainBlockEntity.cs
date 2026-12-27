@@ -81,11 +81,12 @@ public sealed class ItemDrainBlockEntity : BlockEntity, IBlockEntityClientSerial
         _changed = true;
     }
 
-    internal void Catch(ItemEntity dropped)
+    internal void Catch(Entity loose)
     {
-        LandedItems.Catch(this, dropped, Math.Abs(dropped.Xd) > Math.Abs(dropped.Zd)
-            ? dropped.Xd > 0.0 ? Direction.East : Direction.West
-            : dropped.Zd < 0.0 ? Direction.North : Direction.South);
+        Direction movement = Math.Abs(loose.Xd) > Math.Abs(loose.Zd)
+            ? loose.Xd > 0.0 ? Direction.East : Direction.West
+            : loose.Zd < 0.0 ? Direction.North : Direction.South;
+        LandedItems.Catch(this, loose, movement, Pos, LandedItems.RestingHeight);
     }
 
     internal void GiveItem(Player player)

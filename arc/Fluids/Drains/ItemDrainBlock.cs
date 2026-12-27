@@ -1,3 +1,4 @@
+using ArcCreate.Logistics;
 using ArcCreate.Processing;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
@@ -42,9 +43,9 @@ public sealed class ItemDrainBlock : FluidMachineBlock
     public override void UpdateEntityAfterFallOn(Level level, Entity entity)
     {
         base.UpdateEntityAfterFallOn(level, entity);
-        if (!level.IsClientSide && entity is ItemEntity dropped &&
+        if (!level.IsClientSide && !LooseItems.Find(entity).IsEmpty() &&
             level.GetBlockEntity(new BlockPos(entity)) is ItemDrainBlockEntity drain)
-            drain.Catch(dropped);
+            drain.Catch(entity);
     }
 
     public override void OnRemove(Level level, BlockPos pos, BlockState state)

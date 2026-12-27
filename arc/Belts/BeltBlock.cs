@@ -1,7 +1,9 @@
 using System.Collections.Generic;
 using ArcCreate.Kinetics;
+using ArcCreate.Logistics;
 using ArcCreate.Logistics.Tunnels;
 using ArcCreate.Machines;
+using ArcCreate.Packages;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.Containers;
@@ -137,25 +139,27 @@ public sealed class BeltBlock : HorizontalKineticBlock, IWorldlyContainerHolder
     {
         if (!SlopeOf(state).Carries || !BeltRiders.CanRide(entity) || FindController(level, pos) is not { } belt)
             return;
-        if (entity is not ItemEntity dropped)
+        ItemInstance loose = LooseItems.Find(entity);
+        if (loose.IsEmpty())
         {
             belt.Riders.Board(entity, pos, PartOf(state));
             return;
         }
 
         int segment = ((BeltBlockEntity)level.GetBlockEntity(pos)).Index;
-        if (level.IsClientSide || dropped.Yd > 0.0 || TunnelBlock.IsTunnel(level.GetBlockState(pos.Above())) ||
-            !belt.Items.CanInsert(segment, Direction.UP))
+        if (level.IsClientSide || entity.Yd > 0.0 ||
+            !LooseItems.Settle(entity, pos.X + 0.5, pos.Y + LandedItems.RestingHeight, pos.Z + 0.5) ||
+            TunnelBlock.IsTunnel(level.GetBlockState(pos.Above())) || !belt.Items.CanInsert(segment, Direction.UP))
             return;
-        belt.Items.Drop(segment, dropped.GetItem().Copy());
-        dropped.Remove();
+        belt.Items.Drop(segment, loose.Copy());
+        entity.Remove();
     }
 
     public override bool TestUse(Level level, BlockPos pos, BlockState state, Player player)
     {
         ItemInstance held = player.GetMainHandItem();
         return held.IsEmpty() || CanAddPulley(state, held) || TryGetPaint(held, out _) ||
-               BeltCasing.Of(held) != BeltCasing.None;
+               BeltCasing.Of(held) != BeltCasing.None || PackageItem.IsPackage(held);
     }
 
     public override bool Use(Level level, BlockPos pos, BlockState state, Player player, InteractionHand hand,
@@ -168,6 +172,18 @@ public sealed class BeltBlock : HorizontalKineticBlock, IWorldlyContainerHolder
         {
             if (!level.IsClientSide)
                 TakeItems(level, pos, belt, player);
+            return true;
+        }
+
+        if (PackageItem.IsPackage(held))
+        {
+            if (!level.IsClientSide && SlopeOf(state).Carries && belt.Controller is { } path &&
+                path.Items.CanInsert(belt.Index, Direction.UP))
+            {
+                path.Items.Drop(belt.Index, held.Copy());
+                player.SetItemInHand(hand, ItemInstance.Empty);
+            }
+
             return true;
         }
 

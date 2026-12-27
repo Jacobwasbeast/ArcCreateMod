@@ -1,5 +1,6 @@
 using System;
 using ArcCreate.Belts;
+using ArcCreate.Packages;
 using ConsolesForever.Blocks;
 using ConsolesForever.Client;
 using ConsolesForever.Client.Renderer;
@@ -16,6 +17,8 @@ internal static class BeltItemPainter
     private const float SlopeLift = 1.0f / 8.0f;
     private const float SlopeAngle = 45.0f;
     private const float ItemScale = 0.5f;
+    private const float PackageScale = 1.5f;
+    private const float PackageLift = 1.0f / 4.0f;
     private const float FlatDrop = -3.0f / 32.0f;
     private const float FlatTurn = 10.0f;
     private const float FlatLayer = 1.0f / 16.0f;
@@ -69,7 +72,8 @@ internal static class BeltItemPainter
     internal static void DrawStack(ItemInstance stack, int angle, float x, float y, float z)
     {
         bool upright = BeltItem.IsUpright(stack);
-        bool solid = IsSolid(stack);
+        bool package = PackageItem.IsPackage(stack);
+        bool solid = package || IsSolid(stack);
         bool detailed = x * x + y * y + z * z < DetailDistance * DetailDistance;
         int copies = detailed ? (int)MathF.Log2(stack.GetCount()) / 2 : 0;
         if (upright)
@@ -94,7 +98,10 @@ internal static class BeltItemPainter
                     Jitter.Next(ref seed) * SolidJitter * i);
             }
 
-            GlStateManager.Scalef(ItemScale, ItemScale, ItemScale);
+            if (package)
+                GlStateManager.Translatef(0.0f, PackageLift, 0.0f);
+            float scale = package ? PackageScale : ItemScale;
+            GlStateManager.Scalef(scale, scale, scale);
             Minecraft.GetInstance().ItemRenderer.RenderStatic(stack, null, TransformType.Fixed, 1.0f, false,
                 null);
             GlStateManager.PopMatrix();

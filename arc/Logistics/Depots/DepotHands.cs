@@ -36,9 +36,11 @@ internal static class DepotHands
 
     internal static void Catch(Level level, Entity entity)
     {
-        if (!level.IsClientSide && entity is ItemEntity dropped &&
-            level.GetBlockEntity(new BlockPos(entity)) is IDepot depot)
-            LandedItems.Catch(depot, dropped, Direction.Down);
+        if (level.IsClientSide || LooseItems.Find(entity).IsEmpty())
+            return;
+        var pos = new BlockPos(entity);
+        if (level.GetBlockEntity(pos) is IDepot depot)
+            LandedItems.Catch(depot, entity, Direction.Down, pos, LandedItems.RestingHeight);
     }
 
     internal static void DropItems(Level level, BlockPos pos)
