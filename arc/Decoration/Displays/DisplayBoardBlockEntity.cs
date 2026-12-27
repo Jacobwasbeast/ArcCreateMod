@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using ArcCreate.Kinetics;
 using ArcCreate.Settings.Server;
 using ConsolesForever.Blocks.BlockEntities;
@@ -230,10 +231,11 @@ public sealed class DisplayBoardBlockEntity : KineticBlockEntity
     {
         IsController = tag.GetBoolean(ControllerTag);
         Resize(Math.Max(tag.GetInt(WidthTag), 1), Math.Max(tag.GetInt(HeightTag), 1));
+        var layouts = new Dictionary<string, BoardStyle[]>();
         for (int i = 0; i < Lines.Length; i++)
         {
             Lines[i].Color = tag.Contains(ColorTag + i) ? DyeColor.ByBlockData[tag.GetInt(ColorTag + i)] : null;
-            Lines[i].Load(tag.GetCompound(LineTag + i), tag.GetBoolean(LabelTag + i), isSpinning);
+            Lines[i].Load(tag.GetCompound(LineTag + i), tag.GetBoolean(LabelTag + i), isSpinning, layouts);
         }
     }
 
@@ -242,9 +244,10 @@ public sealed class DisplayBoardBlockEntity : KineticBlockEntity
         tag.PutBoolean(ControllerTag, IsController);
         tag.PutInt(WidthTag, Width);
         tag.PutInt(HeightTag, Height);
+        var layouts = new HashSet<string>();
         for (int i = 0; i < Lines.Length; i++)
         {
-            tag.Put(LineTag + i, Lines[i].Save());
+            tag.Put(LineTag + i, Lines[i].Save(layouts));
             if (Lines[i].IsManual)
                 tag.PutBoolean(LabelTag + i, true);
             if (Lines[i].Color != null)

@@ -6,6 +6,7 @@ using ArcCreate.Contraptions;
 using ArcCreate.Decoration;
 using ArcCreate.Packages.Packagers;
 using ArcCreate.Stock.Networks;
+using ArcCreate.Worlds;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Core;
@@ -171,7 +172,7 @@ public sealed class FactoryGaugeBlockEntity : BlockEntity, ITickable, IBlockEnti
 
     public void FromClientTag(CompoundTag tag) => Read(tag);
 
-    public CompoundTag ToClientTag(CompoundTag tag) => Write(tag, true);
+    public CompoundTag ToClientTag(CompoundTag tag) => ClientTag.Fit(Write(tag, true));
 
     public override void Load(CompoundTag tag)
     {

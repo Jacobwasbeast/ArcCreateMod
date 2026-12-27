@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Arc.Api.BlockEntities;
+using ArcCreate.Worlds;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
@@ -53,7 +54,7 @@ public abstract class StockNodeBlockEntity : BlockEntity, IBlockEntityClientSeri
     public virtual CompoundTag ToClientTag(CompoundTag tag)
     {
         Write(tag);
-        return tag;
+        return ClientTag.Fit(tag);
     }
 
     protected virtual void Read(CompoundTag tag) => _network = tag.GetLong(NetworkTag.Name);

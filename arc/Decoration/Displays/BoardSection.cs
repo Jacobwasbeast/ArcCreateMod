@@ -46,27 +46,31 @@ internal sealed class BoardSection
     internal string Text { get; private set; } = "";
     internal int Length => _letters.Length;
 
-    internal static BoardSection Load(CompoundTag tag)
+    internal static bool HasStyle(CompoundTag tag) => tag.Contains(CycleTag);
+
+    internal static BoardStyle LoadStyle(CompoundTag tag)
     {
-        return new BoardSection(new BoardStyle(tag.GetString(CycleTag), tag.GetInt(LettersTag))
+        return new BoardStyle(tag.GetString(CycleTag), tag.GetInt(LettersTag))
         {
             HasGap = tag.GetBoolean(GapTag), IsRightAligned = tag.GetBoolean(RightTag),
             IsWide = tag.GetBoolean(WideTag), IsWhole = tag.GetBoolean(WholeTag)
-        });
+        };
     }
 
     internal void LoadText(CompoundTag tag, bool isSpinning) => Show(tag.GetString(TextTag), isSpinning);
 
-    internal CompoundTag Save()
+    internal CompoundTag Save(bool hasStyle)
     {
         var tag = new CompoundTag();
+        tag.PutString(TextTag, Text);
+        if (!hasStyle)
+            return tag;
         tag.PutString(CycleTag, Style.Cycle);
         tag.PutInt(LettersTag, Style.Letters);
         tag.PutBoolean(GapTag, Style.HasGap);
         tag.PutBoolean(RightTag, Style.IsRightAligned);
         tag.PutBoolean(WideTag, Style.IsWide);
         tag.PutBoolean(WholeTag, Style.IsWhole);
-        tag.PutString(TextTag, Text);
         return tag;
     }
 
