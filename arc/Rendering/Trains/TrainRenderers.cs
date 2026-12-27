@@ -19,6 +19,7 @@ internal static class TrainRenderers
         ActorPainter.Register(CreateDriving.Controls, new ControlsPainter());
         TrainHud.Register();
         DrivePrompts.Register();
+        ThrottleControl.Register();
         TrainReceivers.Register();
         MovingTrains.Register();
     }

@@ -5,7 +5,6 @@ using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.Containers;
 using ConsolesForever.Blocks.States;
-using ConsolesForever.Client.Players;
 using ConsolesForever.Core;
 using ConsolesForever.Entities;
 using ConsolesForever.Entities.Players;
@@ -87,14 +86,14 @@ public sealed class EjectorBlock : HorizontalKineticBlock, IWorldlyContainerHold
         }
 
         var pos = new BlockPos(entity);
-        if (level.IsClientSide ? entity is not LocalPlayer : entity is Player)
+        if (level.IsClientSide ? !EjectorInput.IsLocalPlayer(entity) : entity is Player)
             return;
         if (level.GetBlockEntity(pos) is not EjectorBlockEntity { CanBeSteppedOn: true } ejector ||
             entity.OnGround && Pull(entity, pos))
             return;
         ejector.Trigger();
-        if (entity is LocalPlayer player)
-            EjectorRide.Trigger(player, pos);
+        if (level.IsClientSide)
+            EjectorInput.SteppedOn(entity, pos);
     }
 
     public override void OnRemove(Level level, BlockPos pos, BlockState state)

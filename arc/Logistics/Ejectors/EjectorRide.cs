@@ -15,10 +15,10 @@ internal static class EjectorRide
     private const double GlideSpeed = 0.75;
     private const float QuarterTurn = 90.0f;
 
-    internal static void Trigger(LocalPlayer player, BlockPos pos)
+    internal static void Register()
     {
-        ClientPlayNetworking.Send(player.PacketListener, EjectorPackets.Trigger,
-            PacketByteBufs.Create().WriteBlockPos(pos));
+        EjectorInput.IsLocalPlayer = entity => entity is LocalPlayer;
+        EjectorInput.SteppedOn = Trigger;
     }
 
     internal static void Launch(EjectorBlockEntity ejector)
@@ -26,6 +26,13 @@ internal static class EjectorRide
         foreach (LocalPlayer player in Minecraft.GetInstance().LocalPlayers)
             if (player != null && player.Level == ejector.Level && player.IsAlive() && IsOver(player, ejector.Pos))
                 Launch(ejector, player);
+    }
+
+    private static void Trigger(Entity entity, BlockPos pos)
+    {
+        if (entity is LocalPlayer player)
+            ClientPlayNetworking.Send(player.PacketListener, EjectorPackets.Trigger,
+                PacketByteBufs.Create().WriteBlockPos(pos));
     }
 
     private static bool IsOver(LocalPlayer player, BlockPos pos)

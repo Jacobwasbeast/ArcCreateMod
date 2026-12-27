@@ -1,6 +1,5 @@
 using ArcCreate.Kinetics;
 using ConsolesForever.Blocks.States;
-using ConsolesForever.Client.Players;
 using ConsolesForever.Core;
 using ConsolesForever.Entities.Players;
 using ConsolesForever.Levels;
@@ -19,8 +18,8 @@ internal sealed class EjectorItem : KineticItem
     {
         if (!player.IsSneaking() || player.IsSpectator() || player.GetItemInHand(hand).GetItem() is not EjectorItem)
             return InteractionResult.Pass;
-        if (level.IsClientSide && hand == InteractionHand.MainHand && player is LocalPlayer local)
-            EjectorAim.Of(local.UserIndex).Select(local, hit.AsBlockPos);
+        if (level.IsClientSide && hand == InteractionHand.MainHand)
+            EjectorInput.TargetChosen(player, hit.AsBlockPos);
         return InteractionResult.Success;
     }
 

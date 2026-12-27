@@ -41,6 +41,7 @@ internal sealed class EjectorAim
 
     internal static void Register()
     {
+        EjectorInput.TargetChosen = Select;
         ClientPlayNetworking.RegisterGlobalReceiver(EjectorPackets.Request,
             (client, handler, buffer, sender) => Answer(client, handler, buffer.ReadBlockPos(), sender));
     }
@@ -64,7 +65,13 @@ internal sealed class EjectorAim
         return InteractionResult.Fail;
     }
 
-    internal void Select(LocalPlayer player, BlockPos pos)
+    private static void Select(Player player, BlockPos pos)
+    {
+        if (player is LocalPlayer { UserIndex: >= 0 } local)
+            Of(local.UserIndex).Select(local, pos);
+    }
+
+    private void Select(LocalPlayer player, BlockPos pos)
     {
         Follow(player);
         Target = pos;

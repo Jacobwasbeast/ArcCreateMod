@@ -15,6 +15,7 @@ internal static class EjectorOutlines
     internal static void Register()
     {
         EjectorAim.Register();
+        EjectorRide.Register();
         ClientTickEvents.EndClientTick.Register(EjectorAim.Tick);
         AttackBlockCallback.Event.Register(EjectorAim.Deselect);
         WorldRenderEvents.AfterEntities.Register(Draw);
