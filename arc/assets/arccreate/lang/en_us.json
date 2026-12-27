@@ -127,5 +127,8 @@
   "arccreate.schematic.discard": "Discard Selection",
   "arccreate.schematic.too_large": "This area is too large to save.",
   "arccreate.schematic.save_failed": "The schematic could not be saved.",
-  "arccreate.schematic.load_failed": "This schematic could not be loaded."
+  "arccreate.schematic.load_failed": "This schematic could not be loaded.",
+  "arccreate.schematic.file_too_large": "This schematic file is larger than 256 KB.",
+  "arccreate.schematic.broken_file": "This file is not a readable schematic.",
+  "arccreate.schematic.upload": "Write Schematic"
 }

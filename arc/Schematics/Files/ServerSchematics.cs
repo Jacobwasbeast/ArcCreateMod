@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Arc.Api.Event.Lifecycle;
 using Arc.Api.Networking;
 using ArcCreate.Schematics.Printing;
+using ArcCreate.Schematics.Table;
 using ArcCreate.Schematics.Templates;
 using ConsolesForever.Server.Players;
 
@@ -27,6 +28,7 @@ internal static class ServerSchematics
             s_sendings.Clear();
             PrintJobs.Clear();
             CaptureJobs.Clear();
+            SchematicUploads.Clear();
         });
     }
 
@@ -68,6 +70,7 @@ internal static class ServerSchematics
                 s_sendings.RemoveAt(i);
         CaptureJobs.Tick();
         PrintJobs.Tick();
+        SchematicUploads.Tick();
         if (s_tick % KeptTicks != 0)
             return;
         s_expired.Clear();
