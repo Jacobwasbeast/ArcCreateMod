@@ -66,7 +66,7 @@ internal static class CreateCouplings
     {
         if (!SettingRights.MayChange(player) || !IsHeldBy(player) || FindNear(player, firstId) is not { } first ||
             FindNear(player, secondId) is not { } second || first == second ||
-            !CartCoupler.Couple(player, first, second) || player.Abilities.Instabuild)
+            !CartCoupler.Couple(player, first, second, false) || player.Abilities.Instabuild)
             return;
         InteractionHand hand = player.GetMainHandItem().GetItem() == Coupling
             ? InteractionHand.MainHand

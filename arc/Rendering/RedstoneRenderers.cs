@@ -18,6 +18,7 @@ internal static class RedstoneRenderers
         ControllerItemRenderer.Register();
         ModelLoadingRegistry.Register(LinkBulb.Load);
         ControllerOutline.Register();
+        HighlightOutline.Register();
         DisplayTargetOutline.Register();
         BlockEntityRendererRegistry renderers = BlockEntityRendererRegistry.Instance;
         renderers.Register(CreateRedstone.AnalogLeverType, dispatcher => new AnalogLeverRenderer());

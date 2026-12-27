@@ -12,6 +12,7 @@ using ArcCreate.Advancements;
 using ArcCreate.Belts;
 using ArcCreate.Burners;
 using ArcCreate.ChainConveyors;
+using ArcCreate.Commands;
 using ArcCreate.Contraptions;
 using ArcCreate.Contraptions.Actors;
 using ArcCreate.Contraptions.Movement;
@@ -353,6 +354,7 @@ public sealed class CreateMod : IModInitializer
         });
         WorldRules.Register();
         ServerSettings.Register();
+        CreateCommands.Register();
     }
 
     private static void RegisterActors(BasinBlock basin, FunnelBlock andesiteFunnel, FunnelBlock brassFunnel)

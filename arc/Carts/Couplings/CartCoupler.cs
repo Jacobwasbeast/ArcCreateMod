@@ -16,10 +16,10 @@ internal static class CartCoupler
     private const string Messages = "create.minecart_coupling.";
     private const int LongestTrain = 1000;
 
-    internal static bool Couple(Player player, Minecart first, Minecart second)
+    internal static bool Couple(Player player, Minecart first, Minecart second, bool isForContraption)
     {
         int length = (int)(CartHeading.PositionOf(first) - CartHeading.PositionOf(second)).Length;
-        if (length < Shortest && player == null)
+        if (length < Shortest && isForContraption)
             return false;
         length = System.Math.Max(length, Shortest);
         string problem = length > ContraptionSettings.LongestCoupling.Value ? "too_far" : FindProblem(first, second);
@@ -33,8 +33,8 @@ internal static class CartCoupler
             return false;
         Aim(first, true);
         Aim(second, false);
-        CoupledCarts.SetLink(first, true, new CartLink(second.GetUUID(), length, player == null));
-        CoupledCarts.SetLink(second, false, new CartLink(first.GetUUID(), length, player == null));
+        CoupledCarts.SetLink(first, true, new CartLink(second.GetUUID(), length, isForContraption));
+        CoupledCarts.SetLink(second, false, new CartLink(first.GetUUID(), length, isForContraption));
         return true;
     }
 
@@ -105,7 +105,7 @@ internal static class CartCoupler
         return train.Contains(second) ? "no_loops" : null;
     }
 
-    private static bool AreCoupled(Minecart first, Minecart second)
+    internal static bool AreCoupled(Minecart first, Minecart second)
     {
         return CoupledCarts.FindLinks(first)?.Leading?.CartId == second.GetUUID() ||
                CoupledCarts.FindLinks(second)?.Leading?.CartId == first.GetUUID();

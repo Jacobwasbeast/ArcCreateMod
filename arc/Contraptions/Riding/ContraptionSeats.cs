@@ -32,6 +32,15 @@ internal sealed class ContraptionSeats
         _contraption = contraption;
     }
 
+    internal List<BlockPos> FindAll()
+    {
+        var seats = new List<BlockPos>();
+        foreach (MovedBlock block in _contraption.Blocks.Values)
+            if (block.State.GetBlock() is SeatBlock)
+                seats.Add(block.Pos);
+        return seats;
+    }
+
     internal bool Expects(Entity rider) => _expected.ContainsKey(rider.GetUUID());
 
     internal void Board(BlockPos seat, Entity rider) => _boarding[seat] = rider;

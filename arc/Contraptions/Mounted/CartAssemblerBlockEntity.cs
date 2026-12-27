@@ -121,7 +121,7 @@ public sealed class CartAssemblerBlockEntity : BlockEntity, IAssembler, ITickabl
     {
         CartLanding.Centre(cart, Pos);
         CartLanding.Centre(farCart, CartHeading.PositionOf(farCart).ToBlockPos());
-        return CartCoupler.Couple(null, cart, farCart);
+        return CartCoupler.Couple(null, cart, farCart, true);
     }
 
     private static Direction GetSpan(Minecart cart, Minecart farCart)

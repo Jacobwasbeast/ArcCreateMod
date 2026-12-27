@@ -90,6 +90,8 @@ internal sealed class TrackTarget
         IsStraight = other.IsStraight;
     }
 
+    internal static void ForgetPoint(CompoundTag tag) => tag.Remove(IdTag);
+
     internal void Save(CompoundTag tag)
     {
         tag.PutLong(IdTag, _id);
