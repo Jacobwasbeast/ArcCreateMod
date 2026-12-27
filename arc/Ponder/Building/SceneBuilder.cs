@@ -25,6 +25,7 @@ internal sealed class SceneBuilder
         Fluids = new FluidSteps(this);
         Packages = new PackageSteps(this);
         Gauges = new GaugeSteps(this);
+        Trains = new TrainSteps(this);
         Overlay = new OverlaySteps(this);
         Effects = new EffectSteps(this);
         Special = new SpecialSteps(this);
@@ -40,6 +41,7 @@ internal sealed class SceneBuilder
     internal FluidSteps Fluids { get; }
     internal PackageSteps Packages { get; }
     internal GaugeSteps Gauges { get; }
+    internal TrainSteps Trains { get; }
     internal OverlaySteps Overlay { get; }
     internal EffectSteps Effects { get; }
     internal SpecialSteps Special { get; }

@@ -2,6 +2,7 @@ using System;
 using ArcCreate.Ponder.Scenes;
 using ArcCreate.Ponder.Scenes.Fluids;
 using ArcCreate.Ponder.Scenes.Logistics;
+using ArcCreate.Ponder.Scenes.Trains;
 using ConsolesForever.Items;
 
 namespace ArcCreate.Ponder;
@@ -19,6 +20,7 @@ internal static class PonderScenes
         RegisterFluids();
         RegisterRedstone();
         RegisterPackages();
+        RegisterTrains();
         RegisterDisplays();
         RegisterSteam();
     }
@@ -263,6 +265,23 @@ internal static class PonderScenes
             .Add("high_logistics/factory_gauge_recipe", FactoryGaugeScenes.Recipe)
             .Add("high_logistics/factory_gauge_crafting", FactoryGaugeScenes.Crafting)
             .Add("high_logistics/factory_gauge_links", FactoryGaugeScenes.Links);
+    }
+
+    private static void RegisterTrains()
+    {
+        PonderBook.For("track")
+            .Add("train_track/placement", TrackScenes.Placement)
+            .Add("train_track/portal", TrackScenes.Portal)
+            .Add("train_track/chunks", TrackScenes.Chunks);
+        PonderBook.For("track_station")
+            .Add("train_station/assembly", TrainStationScenes.Assembly)
+            .Add("train_station/schedule", TrainStationScenes.AutoSchedule);
+        PonderBook.For("track_signal")
+            .Add("train_signal/placement", TrainSignalScenes.Placement)
+            .Add("train_signal/signaling", TrainSignalScenes.Signaling)
+            .Add("train_signal/redstone", TrainSignalScenes.Redstone);
+        PonderBook.For("schedule").Add("train_schedule", TrainScenes.Schedule);
+        PonderBook.For("controls").Add("train_controls", TrainScenes.Controls);
     }
 
     private static void RegisterDisplays()

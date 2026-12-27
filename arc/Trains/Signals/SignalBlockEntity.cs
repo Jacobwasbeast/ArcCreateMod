@@ -40,6 +40,8 @@ public sealed class SignalBlockEntity : BlockEntity, ITickable, IBlockEntityClie
     internal bool IsForced { get; private set; }
     internal SignalMode Mode => SignalBlock.GetMode(Level.GetBlockState(Pos));
 
+    internal static void ShowState(CompoundTag tag, SignalState state) => tag.PutByte(StateTag, (byte)state);
+
     public override double GetViewDistance() => ViewDistance * ViewDistance;
 
     public override ulong GetType() => CreateSignals.SignalType.GetGameType();

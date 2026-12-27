@@ -21,7 +21,10 @@ internal static class SceneBlockData
         ["hose_pulley"] = SavedTankData.ReadPulley,
         ["chain_conveyor"] = SavedPackageData.ReadConveyor,
         ["package_frogport"] = SavedPackageData.ReadPort,
-        ["factory_gauge"] = SavedPackageData.ReadGauge
+        ["factory_gauge"] = SavedPackageData.ReadGauge,
+        ["track_joint"] = SavedTrackData.ReadJoint,
+        ["track_signal"] = SavedTrackData.ReadSignal,
+        ["track_station"] = SavedTrackData.ReadTarget
     };
 
     private static readonly SchematicPlacement s_unturned = new(BlockPos.Zero, Rotation.None, Mirror.None);

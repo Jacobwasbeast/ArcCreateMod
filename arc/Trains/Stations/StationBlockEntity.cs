@@ -135,6 +135,8 @@ public sealed class StationBlockEntity : BlockEntity, ITickable, IBlockEntityCli
             Block.PopResource(Level, Pos, schedule);
     }
 
+    internal static void ShowTrain(CompoundTag tag, bool isPresent) => tag.PutBoolean(PresentTag, isPresent);
+
     internal AssemblyArea FindArea() => AssemblyArea.Find(_target, Level);
 
     internal bool StartAssembling(Player player)

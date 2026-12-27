@@ -19,6 +19,7 @@ internal static class SchematicBlockNames
         ["minecraft:tuff"] = "minecraft:andesite",
         ["minecraft:amethyst_block"] = "minecraft:purpur_block",
         ["minecraft:deepslate_gold_ore"] = "minecraft:gold_ore",
+        ["create:dripstone_pillar"] = "create:limestone_pillar",
         ["minecraft:oak_wall_hanging_sign"] = "minecraft:oak_wall_sign"
     };
 
