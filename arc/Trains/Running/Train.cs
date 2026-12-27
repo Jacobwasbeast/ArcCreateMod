@@ -355,6 +355,23 @@ internal sealed class Train
         Sections.IsOutdated = true;
     }
 
+    internal void Settle(TrackGraph graph)
+    {
+        LeaveStation();
+        Navigation.Cancel();
+        Navigation.ForgetSignal();
+        Unstall();
+        Engine.Speed = 0.0;
+        Waiting = null;
+        _return.Forget();
+        Status.ReturnToTrack();
+        ReturnToTrack(graph);
+        Sections.FindOccupied();
+        foreach (Carriage carriage in Carriages)
+            CarriageAnchors.Update(carriage);
+        Railway.MarkChanged();
+    }
+
     internal CompoundTag Save()
     {
         var tag = new CompoundTag();

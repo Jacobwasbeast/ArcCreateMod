@@ -1,6 +1,7 @@
 using System;
 using ArcCreate.Contraptions.Geometry;
 using ArcCreate.Trains.Curves;
+using ArcCreate.Trains.Graph;
 using ArcCreate.Trains.Travel;
 using ConsolesForever.Core;
 using ConsolesForever.Server;
@@ -37,6 +38,14 @@ internal static class TrainCollision
             other.Crash();
             return;
         }
+    }
+
+    internal static bool IsOccupied(Train train, TrackGraph graph, TrainSpan span)
+    {
+        foreach (Train other in train.Railway.Trains.All)
+            if (other != train && (other.Graph == null || other.Graph == graph) && FindHit(span, other) != null)
+                return true;
+        return false;
     }
 
     private static TrainSpan? FindSpan(Carriage carriage)

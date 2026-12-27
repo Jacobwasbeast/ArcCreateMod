@@ -1,5 +1,6 @@
 using Arc;
 using ArcCreate.Trains.Aiming;
+using ArcCreate.Trains.Relocation;
 using ConsolesForever.Client.Players;
 
 namespace ArcCreate.Hooks;
@@ -15,7 +16,7 @@ public static class CurveClickHooks
     {
         if (localPlayer.IsUsingItem() || localPlayer.HandsBusy || localPlayer.IsSleeping() ||
             localPlayer is not MultiplayerLocalPlayer player || TrackAim.Of(player).Curve == null ||
-            button == UseButton && !CurveBreaking.Use(player))
+            button == UseButton && (RelocationPick.Of(player).IsActive || !CurveBreaking.Use(player)))
             return;
         result = 0;
         ci.Cancel();

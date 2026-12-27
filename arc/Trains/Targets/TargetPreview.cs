@@ -32,6 +32,16 @@ internal sealed class TargetPreview
                 Of(player).Tick(player);
     }
 
+    internal static TrackPick? FindAimed(LocalPlayer player)
+    {
+        TrackAim aim = TrackAim.Of(player);
+        if (aim.Curve is { } curve)
+            return TargetAim.Find(curve, TrackBlock.LookOf(player));
+        return aim.Hit is { Type: HitResultType.Block } hit && TrackBlock.Is(player.Level.GetBlockState(hit.AsBlockPos))
+            ? TargetAim.Find(player.Level, hit.AsBlockPos, TrackBlock.LookOf(player))
+            : null;
+    }
+
     private void Tick(LocalPlayer player)
     {
         ItemInstance held = player.GetMainHandItem();
@@ -51,13 +61,6 @@ internal sealed class TargetPreview
 
     private static TrackPick? FindPick(LocalPlayer player, ItemInstance held)
     {
-        if (TrackPick.Read(held) is { } picked)
-            return picked;
-        TrackAim aim = TrackAim.Of(player);
-        if (aim.Curve is { } curve)
-            return TargetAim.Find(curve, TrackBlock.LookOf(player));
-        return aim.Hit is { Type: HitResultType.Block } hit && TrackBlock.Is(player.Level.GetBlockState(hit.AsBlockPos))
-            ? TargetAim.Find(player.Level, hit.AsBlockPos, TrackBlock.LookOf(player))
-            : null;
+        return TrackPick.Read(held) ?? FindAimed(player);
     }
 }

@@ -4,8 +4,10 @@ using Arc.Api.Networking;
 using ArcCreate.Advancements;
 using ArcCreate.Contraptions;
 using ArcCreate.Contraptions.Geometry;
+using ArcCreate.Contraptions.Interactions;
 using ArcCreate.Trains.Driving;
 using ArcCreate.Trains.Graph;
+using ArcCreate.Trains.Relocation;
 using ArcCreate.Trains.Running;
 using ConsolesForever.Blocks.Building;
 using ConsolesForever.Blocks.States;
@@ -139,6 +141,11 @@ public sealed class CarriageEntity : OrientedContraptionEntity
         for (int i = 0; i < riders.Count; i++)
             if (riders[i].LockRef() is Player player && !TrainDrivers.IsDriving(player))
                 TrainAdvancements.Crash.AwardTo(player);
+    }
+
+    internal override MovedInteraction FindInteraction(MovedBlock block, Player player)
+    {
+        return RelocationInteraction.Find(player) ?? base.FindInteraction(block, player);
     }
 
     internal override Vector3d Strike(Entity entity, Vector3d motion) => TrainImpact.Strike(this, entity, motion);

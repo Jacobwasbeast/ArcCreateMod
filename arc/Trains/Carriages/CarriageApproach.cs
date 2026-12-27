@@ -30,6 +30,7 @@ internal sealed class CarriageApproach
     {
         Train train = _carriage.Train;
         bool isFirst = !_presence.IsPlaced;
+        bool wasLoose = _report?.Loose != null;
         _isResting = report.IsSameAs(_report);
         _report = report;
         _ticks = 0;
@@ -41,7 +42,7 @@ internal sealed class CarriageApproach
             AimLoosely(loose);
             return;
         }
-        if (train.Graph is not { } graph || !AimWheels(graph, report.Wheels, isFirst))
+        if (train.Graph is not { } graph || !AimWheels(graph, report.Wheels, isFirst || wasLoose))
             return;
         _presence.IsPlaced = true;
         if (isFirst)
@@ -76,13 +77,13 @@ internal sealed class CarriageApproach
         _wheels.Add(new WheelApproach(bogey.Trailing));
     }
 
-    private bool AimWheels(TrackGraph graph, IReadOnlyList<WheelPlace> places, bool isFirst)
+    private bool AimWheels(TrackGraph graph, IReadOnlyList<WheelPlace> places, bool jumps)
     {
         bool isKnown = places.Count == _wheels.Count;
         for (int i = 0; isKnown && i < places.Count; i++)
             isKnown = FindEdge(graph, places[i]) != null;
         for (int i = 0; isKnown && i < places.Count; i++)
-            _wheels[i].Aim(FindEdge(graph, places[i]), places[i].Position, isFirst);
+            _wheels[i].Aim(FindEdge(graph, places[i]), places[i].Position, jumps);
         return isKnown;
     }
 

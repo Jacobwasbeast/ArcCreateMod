@@ -4,6 +4,7 @@ using Arc.Api.Client.Rendering;
 using ArcCreate.Trains.Aiming;
 using ArcCreate.Trains.Observers;
 using ArcCreate.Trains.Placement;
+using ArcCreate.Trains.Relocation;
 using ArcCreate.Trains.Signals;
 using ArcCreate.Trains.Targets;
 using ArcCreate.Trains.Tracks;
@@ -22,6 +23,9 @@ internal static class TrackRenderers
         JointTrackRenderer.Register();
         JointIndex.Register();
         TrackOutlines.Register();
+        RelocationOutline.Register();
+        RelocationPick.Register();
+        ClientTickEvents.EndClientTick.Register(RelocationPick.Tick);
         ClientTickEvents.EndClientTick.Register(CurveBreaking.Tick);
         ClientTickEvents.EndClientTick.Register(TrackPreview.Tick);
         ClientTickEvents.EndClientTick.Register(TargetPreview.Tick);

@@ -4,6 +4,7 @@ using ArcCreate.Contraptions;
 using ArcCreate.Contraptions.Geometry;
 using ArcCreate.Contraptions.Interactions;
 using ArcCreate.Contraptions.Mounted;
+using ArcCreate.Trains.Carriages;
 using ConsolesForever.Client.Players;
 using ConsolesForever.Core;
 using ConsolesForever.Entities.Vehicles;
@@ -31,6 +32,12 @@ internal static class MovedBlockAim
             InteractionPackets.Write(entity, block.Pos, InteractionHand.MainHand));
         player.Swing(InteractionHand.MainHand);
         return true;
+    }
+
+    internal static bool IsAtLostTrain(LocalPlayer player)
+    {
+        return Find(player, out ContraptionEntity entity, out _) &&
+               entity is CarriageEntity { Carriage.Train.IsDerailed: true };
     }
 
     private static void ShowPrompt(ButtonPrompts prompts)

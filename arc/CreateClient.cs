@@ -143,6 +143,7 @@ public sealed class CreateClient : IClientModInitializer
         ClientNotices.Register();
         ClientRailway.Register();
         ClientContraptions.Register();
+        RelocationPrompts.Register();
         CouplingPainter.Register();
         CouplingSelection.Register();
         ParticleFactoryRegistry.Instance.Register(CreateMod.AirFlow, sprites => new AirFlowProvider(sprites));

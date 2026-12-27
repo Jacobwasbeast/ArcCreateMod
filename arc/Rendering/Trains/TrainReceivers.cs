@@ -4,6 +4,7 @@ using Arc.Api.Networking;
 using Arc.Api.Util;
 using ArcCreate.Trains.Carriages;
 using ArcCreate.Trains.Driving;
+using ArcCreate.Trains.Relocation;
 using ArcCreate.Trains.Running;
 using ConsolesForever.Client;
 using ConsolesForever.Client.Network;
@@ -21,6 +22,8 @@ internal static class TrainReceivers
             if (handler.GetEntity(id) is CarriageEntity body)
                 body.Show(CarriageReport.Read(buffer));
         });
+        ClientPlayNetworking.RegisterGlobalReceiver(RelocationPackets.Moved, (client, handler, buffer, sender) =>
+            (handler.GetEntity(buffer.ReadVarInt()) as CarriageEntity)?.SpareNearby());
         TrainImpact.Report = (player, body, damage) =>
             ClientPlayNetworking.Send(((LocalPlayer)player).PacketListener, TrainImpact.Struck,
                 PacketByteBufs.Create().WriteVarInt(body.Id).WriteVarInt(damage));

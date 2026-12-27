@@ -27,6 +27,8 @@ internal sealed class TrackReturn
                 _wheels.Add(LostWheel.Of(wheel));
     }
 
+    internal void Forget() => _wheels.Clear();
+
     internal void Tick()
     {
         if (_wheels.Count == 0)

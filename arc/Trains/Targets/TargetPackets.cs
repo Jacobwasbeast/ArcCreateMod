@@ -24,11 +24,12 @@ internal static class TargetPackets
             .WriteBlockPos(pick.CurveTarget ?? pick.Pos).WriteVarInt(pick.Segment);
     }
 
-    private static TrackPick Read(PacketByteBuf buffer)
+    internal static TrackPick Read(PacketByteBuf buffer)
     {
         BlockPos pos = buffer.ReadBlockPos();
         bool isForward = buffer.ReadBoolean();
-        return new TrackPick(pos, isForward, buffer.ReadBlockPos(), buffer.ReadVarInt());
+        BlockPos target = buffer.ReadBlockPos();
+        return new TrackPick(pos, isForward, target.Equals(pos) ? null : target, buffer.ReadVarInt());
     }
 
     private static void Select(ServerPlayer player, TrackPick pick)
@@ -36,7 +37,8 @@ internal static class TargetPackets
         ItemInstance held = player.GetMainHandItem();
         if (!SettingRights.MayChange(player) || held.GetItem() is not TargetItem item ||
             pick.Pos.DistSqr(player.X, player.Y, player.Z) > TargetItem.CurveRange * TargetItem.CurveRange ||
-            JointTrackBlockEntity.At(player.Level, pick.Pos)?.FindCurve(pick.CurveTarget.Value) is not { } curve ||
+            pick.CurveTarget is not { } target ||
+            JointTrackBlockEntity.At(player.Level, pick.Pos)?.FindCurve(target) is not { } curve ||
             pick.Segment < 0 || pick.Segment > curve.Shape.Segments)
             return;
         if (player.IsSneaking() && TrackPick.Read(held) != null)
