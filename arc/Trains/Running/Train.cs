@@ -4,6 +4,7 @@ using ArcCreate.Trains.Graph;
 using ArcCreate.Trains.Observers;
 using ArcCreate.Trains.Schedules;
 using ArcCreate.Trains.Signals;
+using ArcCreate.Trains.Sounds;
 using ArcCreate.Trains.Stations;
 using ArcCreate.Trains.Travel;
 using ConsolesForever.Nbt;
@@ -34,6 +35,7 @@ internal sealed class Train
 
     private readonly double[] _tensions;
     private readonly TrackReturn _return;
+    private readonly ArrivalMusic _arrivalMusic;
     private int _untilMail;
 
     internal Train(Railway railway, long id, string owner, IReadOnlyList<Carriage> carriages, int[] spacings,
@@ -47,6 +49,7 @@ internal sealed class Train
         IsDoubleEnded = isDoubleEnded;
         _tensions = new double[spacings.Length];
         _return = new TrackReturn(this);
+        _arrivalMusic = new ArrivalMusic(this);
         Status = new TrainStatus(this);
         Sections = new TrainSections(this);
         Observers = new TrainObservers(this);
@@ -180,6 +183,7 @@ internal sealed class Train
         else if (Engine.Speed != 0.0)
             Status.ForgetTrackProblem();
         Navigation.Advance(distance);
+        _arrivalMusic.Tick();
     }
 
     internal bool Reach(EdgePoint point, TrackNode to)

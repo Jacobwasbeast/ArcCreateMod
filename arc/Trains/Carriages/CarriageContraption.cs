@@ -4,6 +4,7 @@ using ArcCreate.Contraptions;
 using ArcCreate.Contraptions.Geometry;
 using ArcCreate.Decoration.Doors;
 using ArcCreate.Decoration.Seats;
+using ArcCreate.Steam.Whistles;
 using ArcCreate.Trains.Bogeys;
 using ArcCreate.Trains.Driving;
 using ArcCreate.Trains.Running;
@@ -25,6 +26,7 @@ internal sealed class CarriageContraption : Contraption
     private const string BackControlsTag = "BackControls";
     private const string FrontBurnerTag = "FrontBlazeConductor";
     private const string BackBurnerTag = "BackBlazeConductor";
+    private const string WhistleTag = "Whistle";
     private const string SeatsTag = "ConductorSeats";
     private const string PosTag = "Pos";
     private const string ForwardTag = "Forward";
@@ -42,6 +44,7 @@ internal sealed class CarriageContraption : Contraption
     internal bool HasFrontControls { get; private set; }
     internal bool HasBackControls { get; private set; }
     internal DriverSides BurnerSides { get; private set; }
+    internal BlockPos? Whistle { get; private set; }
     internal BlockPos? SecondBogey => _bogeys.Count > 1 ? _bogeys[1] + Anchor : null;
     internal PortalCutoff Cutoff { get; private set; } = PortalCutoff.None;
 
@@ -66,7 +69,7 @@ internal sealed class CarriageContraption : Contraption
         var twin = new CarriageContraption
         {
             Anchor = Anchor, Bounds = Bounds, Rear = Rear, HasFrontControls = HasFrontControls,
-            HasBackControls = HasBackControls, BurnerSides = BurnerSides
+            HasBackControls = HasBackControls, BurnerSides = BurnerSides, Whistle = Whistle
         };
         foreach (MovedBlock block in Blocks.Values)
             twin.Add(block);
@@ -121,6 +124,8 @@ internal sealed class CarriageContraption : Contraption
         tag.PutBoolean(BackControlsTag, HasBackControls);
         tag.PutBoolean(FrontBurnerTag, BurnerSides.IsFront);
         tag.PutBoolean(BackBurnerTag, BurnerSides.IsBack);
+        if (Whistle is { } whistle)
+            tag.PutLong(WhistleTag, whistle.CompressBlockPos());
         var seats = new ListTag();
         foreach ((BlockPos pos, DriverSides sides) in _driverSeats)
         {
@@ -140,6 +145,7 @@ internal sealed class CarriageContraption : Contraption
         HasFrontControls = tag.GetBoolean(FrontControlsTag);
         HasBackControls = tag.GetBoolean(BackControlsTag);
         BurnerSides = new DriverSides(tag.GetBoolean(FrontBurnerTag), tag.GetBoolean(BackBurnerTag));
+        Whistle = tag.Contains(WhistleTag) ? BlockPos.DecompressBlockPos(tag.GetLong(WhistleTag)) : null;
         ListTag seats = tag.GetList(SeatsTag, Tag.TagCompound);
         for (int i = 0; i < seats.Size(); i++)
         {
@@ -161,6 +167,9 @@ internal sealed class CarriageContraption : Contraption
                 break;
             case SeatBlock:
                 _seats.Add(local);
+                break;
+            case WhistleBlock:
+                Whistle ??= local;
                 break;
             case TrainControlsBlock:
                 AddControls(TrainControlsBlock.GetFacing(state));

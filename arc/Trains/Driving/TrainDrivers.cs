@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using ArcCreate.Trains.Carriages;
+using ArcCreate.Trains.Sounds;
 using ConsolesForever.Core;
 using ConsolesForever.Server.Players;
 
@@ -40,6 +41,12 @@ internal static class TrainDrivers
     {
         if (Find(player)?.Body.Carriage is { } carriage && !float.IsNaN(throttle))
             carriage.Train.Engine.Throttle = Math.Clamp(throttle, LeastThrottle, 1.0);
+    }
+
+    internal static void Whistle(ServerPlayer player, bool isHeld)
+    {
+        if (Find(player)?.Body.Carriage is { } carriage && TrainWhistle.Find(carriage.Train) != null)
+            WhistlePackets.Send(carriage.Train, isHeld);
     }
 
     internal static void Tick()

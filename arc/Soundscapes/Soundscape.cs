@@ -52,7 +52,7 @@ internal sealed class Soundscape
         double distance = SoundscapeMixer.FindDistance(_level, _middle.X, _middle.Y, _middle.Z);
         _volume = Math.Clamp(_count / FullAt, QuietestVolume, LoudestVolume) *
                   (float)Math.Max(0.0, NearVolume * (1.0 - distance / SoundscapeMixer.Range));
-        if (_noise.Loop != null && (_loop == null || _loop.IsStopped() || _loop.IsComplete()))
+        if (_noise.Loop != null && (_loop == null || _loop.IsStopped()))
             _loop = SoundLoop.Play(new SoundLoop(_noise.Loop.Sound, SoundSource.Ambient, Follow));
         foreach (NoiseLayer layer in _noise.Repeats)
             if (ticks % layer.Interval == 0)

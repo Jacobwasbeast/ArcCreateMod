@@ -137,6 +137,7 @@
   "arccreate.schematic.upload": "Write Schematic",
   "tooltip.arccreate.train_drive": "Drive",
   "tooltip.arccreate.train_stop": "Stop Driving",
+  "tooltip.arccreate.train_whistle": "Whistle",
   "tooltip.arccreate.train_approach": "Approach Station",
   "tooltip.arccreate.train_arrive": "Keep Approaching",
   "arccreate.train.station_ahead": "Station ahead: %1$s",

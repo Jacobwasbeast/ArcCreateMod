@@ -5,6 +5,7 @@ using Arc.Api.Tool;
 using ArcCreate.Contraptions.Actors;
 using ArcCreate.Contraptions.Interactions;
 using ArcCreate.Contraptions.Movement;
+using ArcCreate.Trains.Sounds;
 using ConsolesForever.Blocks;
 using ConsolesForever.Items;
 
@@ -27,6 +28,7 @@ internal static class CreateDriving
         MovedInteraction.Register(Controls, new TrainControlsInteraction());
         ActorBehaviour.Register(Controls, new TrainControlsActor());
         DrivePackets.Register();
+        TrainSounds.Register();
         ServerTickEvents.StartServerTick.Register(server => TrainDrivers.Tick());
         ServerLifecycleEvents.ServerStopped.Register(server => TrainDrivers.Clear());
         ServerPlayConnectionEvents.Disconnect.Register((handler, server) => TrainDrivers.Leave(handler.Player));

@@ -20,5 +20,6 @@ internal static class TrainRenderers
         TrainHud.Register();
         DrivePrompts.Register();
         TrainReceivers.Register();
+        MovingTrains.Register();
     }
 }

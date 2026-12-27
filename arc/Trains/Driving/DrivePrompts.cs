@@ -13,6 +13,7 @@ internal static class DrivePrompts
     internal const int ProgressBars = 30;
     internal const int BarStep = 2;
     internal const string StopKey = "tooltip.arccreate.train_stop";
+    private const string WhistleKey = "tooltip.arccreate.train_whistle";
     private const string ApproachKey = "tooltip.arccreate.train_approach";
     private const string ArriveKey = "tooltip.arccreate.train_arrive";
     private const string ArrivedKey = "create.train.arrived_at";
@@ -47,7 +48,11 @@ internal static class DrivePrompts
         if (prompts.GetPlayer() is not LocalPlayer { UserIndex: >= 0 } player ||
             DriveSession.Of(player) is not { IsDriving: true } session)
             return;
-        prompts.ClearAttack();
+        if (session.HasWhistle)
+            prompts.SetAttack(WhistleKey);
+        else
+            prompts.ClearAttack();
+        prompts.ClearUse();
         Tooltips.OverwriteTooltip(player.UserIndex, ControllerActionId.Sneak, StopKey);
         if (session.Status.Prompt == DrivePrompt.StationAhead)
             Tooltips.OverwriteTooltip(player.UserIndex, ControllerActionId.Jump, ApproachKey);

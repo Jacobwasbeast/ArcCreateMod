@@ -21,7 +21,7 @@ internal static class WhistleVoices
     internal static void Sustain(WhistleBlockEntity whistle)
     {
         BlockPos pos = whistle.Pos;
-        if (s_voices.TryGetValue(pos, out SoundLoop voice) && !voice.IsStopped() && !voice.IsComplete() &&
+        if (s_voices.TryGetValue(pos, out SoundLoop voice) && !voice.IsStopped() &&
             voice.GetSound() == whistle.Size.Sound)
             return;
         s_voices[pos] = Start(whistle);

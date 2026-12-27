@@ -107,5 +107,71 @@
     "sounds": [
       "create:stock_ticker_trade"
     ]
+  },
+  "train": {
+    "sounds": [
+      {
+        "name": "create:train",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "train2": {
+    "sounds": [
+      {
+        "name": "create:train2",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "train3": {
+    "sounds": [
+      {
+        "name": "create:train3",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "whistle_train": {
+    "sounds": [
+      "create:whistle_train"
+    ]
+  },
+  "whistle_train_low": {
+    "sounds": [
+      "create:whistle_train_low"
+    ]
+  },
+  "whistle_train_manual": {
+    "sounds": [
+      {
+        "name": "create:whistle_train_manual",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "whistle_train_manual_end": {
+    "sounds": [
+      {
+        "name": "create:whistle_train_manual_end",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "whistle_train_manual_low": {
+    "sounds": [
+      {
+        "name": "create:whistle_train_manual_low",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "whistle_train_manual_low_end": {
+    "sounds": [
+      {
+        "name": "create:whistle_train_manual_low_end",
+        "attenuation_distance": 64
+      }
+    ]
   }
 }

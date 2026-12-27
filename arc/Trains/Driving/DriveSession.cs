@@ -4,10 +4,12 @@ using Arc.Api.Networking;
 using ArcCreate.Fluids;
 using ArcCreate.Inputs;
 using ArcCreate.Trains.Carriages;
+using ArcCreate.Trains.Sounds;
 using ConsolesForever.Client.Gui.Scenes;
 using ConsolesForever.Client.Input;
 using ConsolesForever.Client.Players;
 using ConsolesForever.Core;
+using ConsolesForever.Platform;
 
 namespace ArcCreate.Trains.Driving;
 
@@ -32,6 +34,8 @@ internal sealed class DriveSession
     private int _untilPress;
     private int _untilThrottle;
     private int _promptTicks;
+    private int _untilWhistle;
+    private bool _isWhistling;
     private float? _chosenThrottle;
 
     private DriveSession(int pad)
@@ -47,6 +51,7 @@ internal sealed class DriveSession
     internal BlockPos Controls { get; private set; }
     internal int Buttons { get; private set; }
     internal DriveStatus Status { get; private set; }
+    internal bool HasWhistle => Body?.Carriage is { } carriage && TrainWhistle.Find(carriage.Train) != null;
 
     internal static DriveSession Of(LocalPlayer player) => s_sessions[player.UserIndex];
 
@@ -89,6 +94,7 @@ internal sealed class DriveSession
         _chosenThrottle = null;
         _untilPress = 0;
         _promptTicks = 0;
+        _isWhistling = false;
     }
 
     internal void Receive(DriveStatus status)
@@ -117,6 +123,7 @@ internal sealed class DriveSession
             Status = Status with { Prompt = DrivePrompt.None };
         Press(player);
         ChangeThrottle(player);
+        BlowWhistle(player);
         float shown = Math.Clamp(Status.Speed + SpeedLift, 0.0f, 1.0f);
         _speed.Aim((int)(shown * Notches) / (float)Notches);
         _speed.Tick();
@@ -157,6 +164,23 @@ internal sealed class DriveSession
             return;
         _untilThrottle = DrivePackets.Interval;
         Send(player, DrivePackets.Throttle, PacketByteBufs.Create().WriteFloat(throttle));
+    }
+
+    private void BlowWhistle(LocalPlayer player)
+    {
+        bool isHeld = HasWhistle && IsWhistleHeld();
+        if (isHeld == _isWhistling && (!isHeld || _untilWhistle-- > 0))
+            return;
+        _isWhistling = isHeld;
+        _untilWhistle = WhistlePackets.Interval;
+        Send(player, WhistlePackets.Request, PacketByteBufs.Create().WriteBoolean(isHeld));
+    }
+
+    private bool IsWhistleHeld()
+    {
+        C4JInput input = C4JInput.Instance;
+        return input.ButtonDown(_pad, (byte)ControllerActionId.Action) ||
+               input.UsesKeyboard(_pad) && input.ButtonDown(_pad, (byte)ControllerActionId.Sprint);
     }
 
     private static void Send(LocalPlayer player, Arc.Api.Util.Identifier channel, PacketByteBuf buffer)

@@ -65,6 +65,7 @@ using ArcCreate.Trains.Graph;
 using ArcCreate.Trains.Observers;
 using ArcCreate.Trains.Schedules;
 using ArcCreate.Trains.Signals;
+using ArcCreate.Trains.Sounds;
 using ArcCreate.Trains.Stations;
 using ArcCreate.Trains.Tracks;
 using ArcCreate.Wrenches;
@@ -298,6 +299,7 @@ public sealed class CreateMod : IModInitializer
         ChuteAir = Registry.Register(Registry.ParticleTypes, Id + ":air", ArcParticleTypes.WithData(2));
         FluidDrop = Registry.Register(Registry.ParticleTypes, Id + ":fluid_drop", ArcParticleTypes.WithData(1));
         CreateDecoration.Register();
+        ArrivalChimes.RegisterDefaults();
         CreateRedstone.Register();
         CreateEquipment.Register();
         CreatePackages.Register();

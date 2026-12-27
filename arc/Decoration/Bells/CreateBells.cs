@@ -15,6 +15,7 @@ internal static class CreateBells
     private const float Hardness = 3.0f;
     private const float Resistance = 6.0f;
 
+    internal static PeculiarBellBlock Peculiar { get; private set; }
     internal static HauntedBellBlock Haunted { get; private set; }
     internal static BlockEntityType<PeculiarBellBlockEntity> PeculiarType { get; private set; }
     internal static BlockEntityType<HauntedBellBlockEntity> HauntedType { get; private set; }
@@ -32,12 +33,12 @@ internal static class CreateBells
         DeskSound = CreateRegistry.AddSound("desk_bell");
         Soul = Registry.Register(Registry.ParticleTypes, CreateMod.Id + ":soul", ArcParticleTypes.Simple());
         SoulBase = Registry.Register(Registry.ParticleTypes, CreateMod.Id + ":soul_base", ArcParticleTypes.Simple());
-        PeculiarBellBlock peculiar = Add("peculiar_bell", new PeculiarBellBlock(), MakeSettings(MaterialColor.Gold));
+        Peculiar = Add("peculiar_bell", new PeculiarBellBlock(), MakeSettings(MaterialColor.Gold));
         Haunted = Add("haunted_bell", new HauntedBellBlock(), MakeSettings(MaterialColor.Sand));
         DeskBellBlock desk = Add("desk_bell", new DeskBellBlock(),
             ArcBlockSettings.Of(Material.Decoration, MaterialColor.Sand).BreakInstantly().Sounds(SoundType.Stone)
                 .NonOpaque());
-        PeculiarType = CreateRegistry.AddType("peculiar_bell", () => new PeculiarBellBlockEntity(), peculiar);
+        PeculiarType = CreateRegistry.AddType("peculiar_bell", () => new PeculiarBellBlockEntity(), Peculiar);
         HauntedType = CreateRegistry.AddType("haunted_bell", () => new HauntedBellBlockEntity(), Haunted);
         DeskType = CreateRegistry.AddType("desk_bell", () => new DeskBellBlockEntity(), desk);
     }
