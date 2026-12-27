@@ -1,8 +1,7 @@
 {
   "values": [
-    "create:andesite_casing",
-    "create:copper_casing",
-    "create:brass_casing",
+    "create:industrial_iron_block",
+    "create:weathered_iron_block",
     "minecraft:redstone_wire",
     "minecraft:redstone_torch",
     "minecraft:repeater",

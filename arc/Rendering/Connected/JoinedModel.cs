@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Arc.Api.Client.Models;
 using ConsolesForever.Client.Models;
 using ConsolesForever.Core;
+using ConsolesForever.Util.Math;
 
 namespace ArcCreate.Rendering.Connected;
 
@@ -24,7 +25,8 @@ internal sealed class JoinedModel : ContextualBlockModel
             return;
         }
 
-        int look = joining.Looks == 1 ? 0 : (int)((uint)context.WorldPos.GetHashCode() % (uint)joining.Looks);
+        BlockPos pos = context.WorldPos;
+        int look = (int)((ulong)Mth.GetSeed(pos.X, pos.Y, pos.Z) % (uint)joining.Looks);
         ReadOnlySpan<JoinedSheet> sheets = joining.GetSheets(look);
         for (int i = 0; i < Quads.Count; i++)
             quads.Add(_joined[i] == null ? Quads[i] : Pick(context, joining, sheets, Quads[i], _joined[i]));
