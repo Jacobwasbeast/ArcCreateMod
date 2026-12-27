@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using ArcCreate.Kinetics;
 using ArcCreate.Logistics.Chutes;
+using ArcCreate.Trains.Tracks;
 using ArcCreate.Wrenches;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.Building;
@@ -148,6 +149,16 @@ public sealed class GirderBlock : BoxedBlock, IWrenchable
         return isAttached ? state.SetValue(side == Direction.UP ? Top : Bottom, true) : state;
     }
 
+    internal static void FollowTrack(Level level, BlockPos pos)
+    {
+        BlockState state = level.GetBlockState(pos);
+        if (state.GetBlock() is not GirderBlock)
+            return;
+        BlockState updated = Refresh(level, pos, Refresh(level, pos, state, Direction.East), Direction.South);
+        if (updated != state)
+            level.SetBlock(pos, updated, UpdateAll, false);
+    }
+
     internal static bool IsLoose(Level level, BlockPos pos)
     {
         return level.GetBlockState(pos).GetClipAABB(level, pos) == null;
@@ -218,8 +229,16 @@ public sealed class GirderBlock : BoxedBlock, IWrenchable
         BlockState beside = level.GetBlockState(pos.Relative(side));
         bool isJoined = state.GetValue(Axis) == axis ||
                         beside.GetBlock() is GirderShaftBlock && GirderShaftBlock.Reaches(beside, axis) ||
-                        beside.GetBlock() is GirderBlock && Reaches(beside, axis) || IsFixture(beside, side);
+                        beside.GetBlock() is GirderBlock && Reaches(beside, axis) || IsFixture(beside, side) ||
+                        CarriesTrack(level, pos, axis);
         return isJoined ? state.SetValue(axis == DirectionAxis.X ? AlongX : AlongZ, true) : state;
+    }
+
+    private static bool CarriesTrack(Level level, BlockPos pos, DirectionAxis axis)
+    {
+        Direction across = axis == DirectionAxis.X ? Direction.South : Direction.East;
+        return TrackBlock.RunsAlong(level.GetBlockState(pos.Above().Relative(across)), axis) ||
+               TrackBlock.RunsAlong(level.GetBlockState(pos.Above().Relative(across.GetOpposite())), axis);
     }
 
     private static bool CanExtend(BlockState state, Direction side)

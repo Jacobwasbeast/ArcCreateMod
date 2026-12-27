@@ -5,6 +5,7 @@ using ArcCreate.Relays;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Core;
 using ConsolesForever.Entities;
+using ConsolesForever.Items;
 using ConsolesForever.Nbt;
 
 namespace ArcCreate.ChainConveyors;
@@ -189,7 +190,7 @@ public sealed class ChainConveyorBlockEntity : KineticBlockEntity
     private void Drop(ChainLink link)
     {
         foreach (Vec3 point in link.GetPointsAlongBoth(Pos, ChainLink.GetCost(link.Offset)))
-            Level.AddEntity(new ItemEntity(Level, point.X, point.Y, point.Z, ChainSupply.Split(1)[0]));
+            Level.AddEntity(new ItemEntity(Level, point.X, point.Y, point.Z, new ItemInstance(ChainSupply.Chain)));
     }
 
     private void LoadLinks(CompoundTag tag)

@@ -9,11 +9,11 @@ internal static class RotationClock
     private const double DegreesPerTick = 0.3;
     private const float ToothOffset = 22.5f;
 
-    private static long s_ticks;
+    internal static long Ticks { get; private set; }
 
-    internal static void Tick() => s_ticks++;
+    internal static void Tick() => Ticks++;
 
-    internal static double GetTime(float partialTicks) => s_ticks + (double)partialTicks;
+    internal static double GetTime(float partialTicks) => Ticks + (double)partialTicks;
 
     internal static float GetTurned(float speed, float partialTicks)
     {

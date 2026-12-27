@@ -71,24 +71,12 @@ internal abstract class RecordedPart
             corners[i] = Turn((corner[0] - 0.5f, corner[1] - 0.5f, corner[2] - 0.5f), index);
         }
 
-        (float X, float Y, float Z) a = Subtract(corners[2], corners[0]);
-        (float X, float Y, float Z) b = Subtract(corners[3], corners[1]);
-        float normalX = a.Y * b.Z - a.Z * b.Y;
-        float normalY = a.Z * b.X - a.X * b.Z;
-        float normalZ = a.X * b.Y - a.Y * b.X;
-        float length = MathF.Sqrt(normalX * normalX + normalY * normalY + normalZ * normalZ);
-        if (length == 0.0f)
+        if (!QuadFace.SetNormal(builder, corners))
             return;
-        builder.SetNormal(normalX / length, normalY / length, normalZ / length);
         for (int i = 0; i < corners.Length; i++)
         {
             (float u, float v) = GetUv(quad, i);
             builder.VertexUV(corners[i].X, corners[i].Y, corners[i].Z, u, v);
         }
-    }
-
-    private static (float X, float Y, float Z) Subtract((float X, float Y, float Z) a, (float X, float Y, float Z) b)
-    {
-        return (a.X - b.X, a.Y - b.Y, a.Z - b.Z);
     }
 }

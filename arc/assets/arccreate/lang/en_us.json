@@ -55,6 +55,7 @@
   "arccreate.number.connected_blocks": "Applies to: Connected Blocks",
   "tooltip.arccreate.ride": "Ride",
   "tooltip.arccreate.let_go": "Sneak to let go",
+  "tooltip.arccreate.take_track": "Take Track",
   "tooltip.arccreate.take_chain": "Take Chain",
   "tooltip.arccreate.select": "Select",
   "tooltip.arccreate.connect": "Connect"

@@ -18,6 +18,7 @@ using ArcCreate.Rendering;
 using ArcCreate.Rendering.Carts;
 using ArcCreate.Rendering.Contraptions;
 using ArcCreate.Rendering.Souls;
+using ArcCreate.Rendering.Tracks;
 using ArcCreate.Screens;
 using ArcCreate.Soundscapes;
 using ArcCreate.Steam;
@@ -37,6 +38,7 @@ public sealed class CreateClient : IClientModInitializer
         DecorationRenderers.Register();
         RedstoneRenderers.Register();
         RedstonePrompts.Register();
+        TrackPrompts.Register();
         ControllerControls.Register();
         ScreenRegistry.Register(CreateControllers.MenuType,
             (handler, inventory, title) => new ControllerScreen(handler, inventory, title));
@@ -89,6 +91,7 @@ public sealed class CreateClient : IClientModInitializer
         PipeRenderers.Register(renderers);
         LogisticsRenderers.Register(renderers);
         MachineRenderers.Register(renderers);
+        TrackRenderers.Register(renderers);
         AssemblyTooltip.Register();
         CrafterEdgeOutline.Register();
         ArmOutlines.Register();

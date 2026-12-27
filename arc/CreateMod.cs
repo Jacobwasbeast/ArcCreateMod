@@ -53,6 +53,7 @@ using ArcCreate.Sequencing;
 using ArcCreate.Settings;
 using ArcCreate.Soundscapes;
 using ArcCreate.Steam;
+using ArcCreate.Trains.Tracks;
 using ArcCreate.Wrenches;
 using ConsolesForever.Blocks;
 using ConsolesForever.Core;
@@ -220,6 +221,7 @@ public sealed class CreateMod : IModInitializer
         CreateRotation.Register();
         CreateMachines.Register();
         CreateActors.Register();
+        CreateTracks.Register();
         CreateSteam.Register();
         CreateFluids.Register();
         CreateFoods.Register();
