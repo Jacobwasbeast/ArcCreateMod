@@ -26,7 +26,7 @@ internal sealed class CrafterContainer : SimpleContainer, IWorldlyContainer
             foreach (CrafterBlockEntity crafter in _crafters)
                 if (!crafter.Level.HasChunkAt(crafter.Pos) || crafter.Level.GetBlockEntity(crafter.Pos) != crafter)
                     return false;
-            return _crafters.Count == _crafters[0].Inputs.Count;
+            return _crafters.Count > 0 && _crafters.Count == _crafters[0].Inputs.Count;
         }
     }
 

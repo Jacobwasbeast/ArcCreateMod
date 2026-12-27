@@ -26,15 +26,16 @@ internal sealed class BeltSegmentContainer : SimpleContainer, IWorldlyContainer
 
     public override ItemInstance GetItem(uint slot)
     {
-        return slot == OutSlot && Passing is { } item ? item.Stack : ItemInstance.Empty;
+        if (slot != OutSlot)
+            return ItemInstance.Empty;
+        _taking = Passing;
+        return _taking?.Stack ?? ItemInstance.Empty;
     }
 
     public override ItemInstance RemoveItem(uint slot, int count)
     {
-        if (slot != OutSlot || Passing is not { } item)
-            return ItemInstance.Empty;
-        _taking = item;
-        return item.Stack.Split(count);
+        ItemInstance passing = GetItem(slot);
+        return passing.IsEmpty() ? passing : passing.Split(count);
     }
 
     public override ItemInstance RemoveItemNoUpdate(int slot) => RemoveItem((uint)slot, GetItem((uint)slot).GetCount());
