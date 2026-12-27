@@ -22,11 +22,23 @@ internal abstract class PanelScene : UILegacyScene
 
     protected virtual float SideRoom => 0.0f;
 
+    private float BodyHeight => ListHeight + HeaderHeight;
+
+    public override bool Measure()
+    {
+        float unusable = Frame.Height - Frame.Bottom + 2.0f * CompactMargin;
+        int height = Math.Max(MenuFrame.CompactHeight, (int)MathF.Ceiling(BodyHeight + PanelRoom + unusable));
+        if (Frame.MinHeight == height)
+            return false;
+        Frame.MinHeight = height;
+        return true;
+    }
+
     public override void Draw(MenuPainter painter)
     {
         float width = List.Width + SideRoom + Inset * 2.0f;
         float header = HeaderHeight;
-        float height = ListHeight + header;
+        float height = BodyHeight;
         float x = MathF.Floor((Frame.Width - width) / 2.0f);
         float y = MathF.Floor(CompactTop(height + PanelRoom));
         MenuLegacyArt.Panel(painter, x, y, x + width, y + height + PanelRoom, 1.0f);

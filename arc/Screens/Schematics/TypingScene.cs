@@ -1,4 +1,5 @@
 using System;
+using ConsolesForever.Client.Gui.Components;
 using ConsolesForever.Client.Gui.Components.Keyboard;
 using ConsolesForever.Client.Gui.Scenes;
 using ConsolesForever.Platform;
@@ -19,6 +20,14 @@ internal abstract class TypingScene : PanelScene
     public override bool InputBlocked() => _typingRow != NoRow;
 
     public override void HandleDestroy() => KeyboardDock.Destroy(GetCallbackUniqueId());
+
+    public override void Draw(MenuPainter painter)
+    {
+        bool isIdle = MenuLegacyArt.TouchIdle;
+        MenuLegacyArt.TouchIdle = isIdle && !InputBlocked();
+        base.Draw(painter);
+        MenuLegacyArt.TouchIdle = isIdle;
+    }
 
     protected void RequestText(int row, string title, string text, int limit)
     {
