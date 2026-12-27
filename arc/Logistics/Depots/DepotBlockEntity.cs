@@ -18,7 +18,8 @@ using ConsolesForever.Sounds;
 
 namespace ArcCreate.Logistics.Depots;
 
-public sealed class DepotBlockEntity : BlockEntity, IBlockEntityClientSerializable, ITickable, IBeltTarget, IAirTarget
+public sealed class DepotBlockEntity : BlockEntity, IBlockEntityClientSerializable, ITickable, IBeltTarget, IAirTarget,
+    IItemCarrier
 {
     private const string ItemTag = "HeldItem";
     private const string OutputTag = "OutputBuffer";
@@ -124,6 +125,16 @@ public sealed class DepotBlockEntity : BlockEntity, IBlockEntityClientSerializab
             _drop(Item.Stack);
         Item = null;
         Container.TakeResults(_drop);
+    }
+
+    ItemInstance IItemCarrier.TakeCentred(Predicate<ItemInstance> accepts)
+    {
+        if (Item == null || !accepts(Item.Stack))
+            return ItemInstance.Empty;
+        ItemInstance stack = Item.Stack;
+        Item = null;
+        _changed = true;
+        return stack;
     }
 
     void IAirTarget.Treat(AirTreatment treatment)

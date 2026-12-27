@@ -11,7 +11,7 @@ using ConsolesForever.Nbt;
 
 namespace ArcCreate.Belts;
 
-public sealed class BeltBlockEntity : KineticBlockEntity, IBeltTarget, IAirTarget
+public sealed class BeltBlockEntity : KineticBlockEntity, IBeltTarget, IAirTarget, IItemCarrier
 {
     private const string IndexTag = "Index";
     private const string LengthTag = "Length";
@@ -106,6 +106,11 @@ public sealed class BeltBlockEntity : KineticBlockEntity, IBeltTarget, IAirTarge
     }
 
     void IAirTarget.Treat(AirTreatment treatment) => Controller?.Items.Treat(Index, treatment);
+
+    ItemInstance IItemCarrier.TakeCentred(Predicate<ItemInstance> accepts)
+    {
+        return Controller?.Items.TakeOne(Index + 0.5f, accepts) ?? ItemInstance.Empty;
+    }
 
     internal void MarkItemsChanged()
     {

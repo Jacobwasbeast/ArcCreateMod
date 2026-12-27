@@ -19,6 +19,7 @@ internal sealed class BeltItems
     private const float DropNudge = 1.0f / 16.0f;
     private const float SideOffset = 0.675f;
     private const float Overlap = 0.26f;
+    private const float CentreReach = 0.5f;
     private const float TreatReach = 0.51f;
     private const float SlowestEject = 1.0f / 8.0f;
     private const double EjectLift = 1.0 / 8.0;
@@ -124,6 +125,21 @@ internal sealed class BeltItems
         if (taken)
             _belt.MarkItemsChanged();
         return taken;
+    }
+
+    internal ItemInstance TakeOne(float position, Predicate<ItemInstance> accepts)
+    {
+        for (int i = 0; i < _items.Count; i++)
+        {
+            ItemInstance stack = _items[i].Stack;
+            if (Math.Abs(position - _items[i].Position) >= CentreReach || !accepts(stack))
+                continue;
+            _items.RemoveAt(i);
+            _belt.MarkItemsChanged();
+            return stack;
+        }
+
+        return ItemInstance.Empty;
     }
 
     internal void Treat(int segment, AirTreatment treatment)

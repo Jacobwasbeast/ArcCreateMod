@@ -18,6 +18,7 @@ using ArcCreate.Fluids.Tanks;
 using ArcCreate.Foods;
 using ArcCreate.Generators;
 using ArcCreate.Kinetics;
+using ArcCreate.Logistics.Chutes;
 using ArcCreate.Logistics.Depots;
 using ArcCreate.Machines;
 using ArcCreate.Materials;
@@ -70,8 +71,10 @@ public sealed class CreateMod : IModInitializer
     internal static BlockEntityType<SpoutBlockEntity> SpoutType { get; private set; }
     internal static BlockEntityType<ItemDrainBlockEntity> ItemDrainType { get; private set; }
     internal static BlockEntityType<DepotBlockEntity> DepotType { get; private set; }
+    internal static BlockEntityType<ChuteBlockEntity> ChuteType { get; private set; }
     internal static SoundEvent SpoutSound { get; private set; }
     internal static ParticleType AirFlow { get; private set; }
+    internal static ParticleType ChuteAir { get; private set; }
     internal static ParticleType FluidDrop { get; private set; }
     internal static ShaftBlock Shaft { get; private set; }
     internal static BeltBlock Belt { get; private set; }
@@ -139,6 +142,8 @@ public sealed class CreateMod : IModInitializer
         AddItem("item_drain", new BlockItem(drain));
         DepotBlock depot = AddBlock("depot", SoundType.Stone, new DepotBlock());
         AddItem("depot", new BlockItem(depot));
+        ChuteBlock chute = AddBlock("chute", SoundType.NetheriteBlock, new ChuteBlock());
+        AddItem("chute", new ChuteItem(chute));
         CreateFluids.Register();
         CreateFoods.Register();
         RelayType = AddType("simple_kinetic", () => new RelayBlockEntity(), Shaft, cogwheel, large);
@@ -161,6 +166,7 @@ public sealed class CreateMod : IModInitializer
         SpoutType = AddType("spout", () => new SpoutBlockEntity(), spout);
         ItemDrainType = AddType("item_drain", () => new ItemDrainBlockEntity(), drain);
         DepotType = AddType("depot", () => new DepotBlockEntity(), depot);
+        ChuteType = AddType("chute", () => new ChuteBlockEntity(), chute);
         FluidStorage.Sided.RegisterForBlockEntity(TankType, (entity, side) => entity.Controller?.Storage);
         FluidStorage.Sided.RegisterForBlockEntity(CreativeTankType, (entity, side) => entity.Controller?.Storage);
         FluidStorage.Sided.RegisterForBlockEntity(BasinType, (entity, side) => entity.Fluids);
@@ -174,6 +180,7 @@ public sealed class CreateMod : IModInitializer
         SpoutTargets.RegisterDefaults();
         SpoutSound = Registry.Register(Registry.SoundEvents, Id + ":spout", new SoundEvent(Id + ":spout"));
         AirFlow = Registry.Register(Registry.ParticleTypes, Id + ":air_flow", ArcParticleTypes.WithData(3));
+        ChuteAir = Registry.Register(Registry.ParticleTypes, Id + ":air", ArcParticleTypes.WithData(2));
         FluidDrop = Registry.Register(Registry.ParticleTypes, Id + ":fluid_drop", ArcParticleTypes.WithData(1));
         DroppedItemAir.Register();
         ProcessingRecipes.Register();

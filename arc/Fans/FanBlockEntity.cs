@@ -36,12 +36,17 @@ public sealed class FanBlockEntity : KineticBlockEntity
         return copy;
     }
 
-    internal void ScheduleRebuild() => _untilRebuild = 0;
+    internal void OnNeighborChanged()
+    {
+        ScheduleRebuild();
+        BlowThroughChute();
+    }
 
     protected override void OnSpeedChanged(float before)
     {
         base.OnSpeedChanged(before);
         ScheduleRebuild();
+        BlowThroughChute();
     }
 
     protected override void TickClient() => Blow();
@@ -61,6 +66,14 @@ public sealed class FanBlockEntity : KineticBlockEntity
     {
         base.FromClientTag(tag);
         ScheduleRebuild();
+    }
+
+    private void ScheduleRebuild() => _untilRebuild = 0;
+
+    private void BlowThroughChute()
+    {
+        if (!Level.IsClientSide)
+            FanBlock.BlowThrough(Level, Pos, Facing);
     }
 
     private void Blow()
