@@ -36,12 +36,14 @@ internal static class GadgetUse
             .Rotate(player.XRot, DirectionAxis.X).Rotate(-player.YRot, DirectionAxis.Y);
     }
 
+    internal static bool IsYielding(ItemInstance held) => held.Tag != null && held.Tag.GetBoolean(SwapTag);
+
     internal static bool ShouldYield(Player player, ItemInstance held, InteractionHand hand)
     {
         bool isMain = hand == InteractionHand.MainHand;
         ItemInstance other = player.GetItemInHand(GetOther(hand));
         bool isPaired = other.GetItem() == held.GetItem();
-        bool swaps = held.Tag != null && held.Tag.GetBoolean(SwapTag);
+        bool swaps = IsYielding(held);
         if (isMain && swaps && isPaired)
             return true;
         if (isMain && !swaps && isPaired)

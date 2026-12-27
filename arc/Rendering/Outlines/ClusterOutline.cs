@@ -11,21 +11,29 @@ internal sealed class ClusterOutline
 {
     private const float Lift = 1.0f / 128.0f;
 
-    private readonly HashSet<BlockPos> _cells;
     private readonly BlockPos _origin;
     private readonly List<(BlockPos From, BlockPos To)> _edges = new();
     private readonly List<(BlockPos Pos, Direction Side)> _faces = new();
 
-    internal ClusterOutline(HashSet<BlockPos> cells, BlockPos origin)
+    internal ClusterOutline(IReadOnlyCollection<BlockPos> cells, BlockPos origin)
     {
-        _cells = cells;
         _origin = origin;
+        if (cells.Count == 0)
+            return;
+        CellGrid grid = CellGrid.Of(cells);
+        var surface = new List<BlockPos>();
         foreach (BlockPos cell in cells)
+        {
+            int faces = _faces.Count;
             foreach (Direction side in Direction.Values)
-                if (!cells.Contains(cell.Relative(side)))
+                if (!grid.Contains(cell.Relative(side)))
                     _faces.Add((cell - origin, side));
+            if (_faces.Count > faces)
+                surface.Add(cell);
+        }
+
         foreach (DirectionAxis axis in DirectionAxis.Values)
-            FindEdges(axis);
+            FindEdges(grid, surface, axis);
     }
 
     internal static ClusterOutline Around(BlockPos from, BlockPos to)
@@ -42,9 +50,15 @@ internal sealed class ClusterOutline
 
     internal void Draw(WorldRenderContext context, int color, float width, StandaloneTexture face = null)
     {
-        if (_cells.Count == 0)
+        DrawAt(context, _origin, color, width, face);
+    }
+
+    internal void DrawAt(WorldRenderContext context, BlockPos origin, int color, float width,
+        StandaloneTexture face = null)
+    {
+        if (_faces.Count == 0)
             return;
-        using var scope = new OutlineScope(context, _origin.X, _origin.Y, _origin.Z);
+        using var scope = new OutlineScope(context, origin.X, origin.Y, origin.Z);
         BufferBuilder builder = Tesselator.GetInstance().Builder;
         if (face != null)
         {
@@ -65,22 +79,22 @@ internal sealed class ClusterOutline
         GlStateManager.EnableTexture();
     }
 
-    private void FindEdges(DirectionAxis axis)
+    private void FindEdges(CellGrid grid, List<BlockPos> surface, DirectionAxis axis)
     {
         Direction along = AxisMath.Positive(axis);
         Direction first = AxisMath.Positive(AxisMath.Across(axis, true));
         Direction second = AxisMath.Positive(AxisMath.Across(axis, false));
-        var visited = new HashSet<BlockPos>();
-        foreach (BlockPos cell in _cells)
+        CellGrid visited = grid.MakeEmpty();
+        foreach (BlockPos cell in surface)
             for (int corner = 0; corner < 4; corner++)
             {
                 BlockPos start = cell.Relative(first, corner & 1).Relative(second, corner >> 1);
-                if (!IsEdge(start, first, second) || visited.Contains(start))
+                if (!IsEdge(grid, start, first, second) || visited.Contains(start))
                     continue;
-                while (IsEdge(start.Relative(along, -1), first, second))
+                while (IsEdge(grid, start.Relative(along, -1), first, second))
                     start = start.Relative(along, -1);
                 BlockPos end = start;
-                while (IsEdge(end, first, second))
+                while (IsEdge(grid, end, first, second))
                 {
                     visited.Add(end);
                     end = end.Relative(along);
@@ -90,12 +104,12 @@ internal sealed class ClusterOutline
             }
     }
 
-    private bool IsEdge(BlockPos corner, Direction first, Direction second)
+    private static bool IsEdge(CellGrid grid, BlockPos corner, Direction first, Direction second)
     {
-        bool isOuter = _cells.Contains(corner);
-        bool isAcross = _cells.Contains(corner.Relative(first, -1));
-        bool isBeyond = _cells.Contains(corner.Relative(second, -1));
-        bool isInner = _cells.Contains(corner.Relative(first, -1).Relative(second, -1));
+        bool isOuter = grid.Contains(corner);
+        bool isAcross = grid.Contains(corner.Relative(first, -1));
+        bool isBeyond = grid.Contains(corner.Relative(second, -1));
+        bool isInner = grid.Contains(corner.Relative(first, -1).Relative(second, -1));
         return isOuter ^ isAcross ^ isBeyond ^ isInner || isOuter == isInner && isAcross == isBeyond &&
             isOuter != isAcross;
     }

@@ -3,10 +3,13 @@ using Arc.Api.Client.Screen;
 using Arc.Api.Util;
 using ArcCreate.Contraptions;
 using ArcCreate.Contraptions.Elevators;
+using ArcCreate.Equipment.Symmetry;
+using ArcCreate.Equipment.Worldshaping;
 using ArcCreate.Logistics.Ejectors;
 using ArcCreate.Logistics.Filters;
 using ArcCreate.Redstone.Detectors;
 using ArcCreate.Redstone.DisplayLinks;
+using ArcCreate.Rendering.Equipment;
 using ArcCreate.Screens.Filters;
 using ArcCreate.Sequencing;
 using ArcCreate.Settings;
@@ -14,6 +17,7 @@ using ConsolesForever.Client;
 using ConsolesForever.Client.Players;
 using ConsolesForever.Core;
 using ConsolesForever.Entities.Players;
+using ConsolesForever.Items;
 using ConsolesForever.Util.Text;
 
 namespace ArcCreate.Screens;
@@ -32,6 +36,8 @@ internal static class CreateScreens
     private static ClientScreenType s_floor;
     private static ClientScreenType s_floorChoice;
     private static ClientScreenType s_displayLink;
+    private static ClientScreenType s_symmetry;
+    private static ClientScreenType s_worldshaper;
 
     internal static int NumberId => s_number.SceneId;
     internal static int SequenceId => s_sequence.SceneId;
@@ -40,6 +46,8 @@ internal static class CreateScreens
     internal static int FloorId => s_floor.SceneId;
     internal static int FloorChoiceId => s_floorChoice.SceneId;
     internal static int DisplayLinkId => s_displayLink.SceneId;
+    internal static int SymmetryId => s_symmetry.SceneId;
+    internal static int WorldshaperId => s_worldshaper.SceneId;
 
     internal static void Register()
     {
@@ -59,11 +67,17 @@ internal static class CreateScreens
         FloorTask.Choosing += OpenFloorChoice;
         s_displayLink = ClientScreenType.Register(new Identifier(CreateMod.Id, "display_link"),
             (pad, data, layer) => new DisplayLinkScene(pad, layer, (DisplayLinkRequest)data));
+        s_symmetry = ClientScreenType.Register(new Identifier(CreateMod.Id, "symmetry_wand"),
+            (pad, data, layer) => new SymmetryScene(pad, layer, (SymmetryRequest)data));
+        s_worldshaper = ClientScreenType.Register(new Identifier(CreateMod.Id, "worldshaper"),
+            (pad, data, layer) => new WorldshaperScene(pad, layer, (WorldshaperRequest)data));
         BlockNumbers.Opening += OpenNumber;
         SequencedGearshiftBlock.Opening += OpenSequence;
         ThresholdChannel.Opening += OpenThreshold;
         DisplayLinkChannel.Opening += OpenDisplayLink;
         DisplayLinkItem.Answered += ShowAnswer;
+        SymmetryWandItem.Opening += OpenSymmetry;
+        WorldshaperItem.Opening += OpenWorldshaper;
         ButtonPromptCallback.Event.Register(ShowPrompt);
         ScreenRegistry.Register(CreateFilters.ListMenuType,
             (handler, inventory, title) => new ListFilterScreen(handler, inventory, title));
@@ -114,6 +128,25 @@ internal static class CreateScreens
             s_displayLink.Open(local.UserIndex, new DisplayLinkRequest(pos));
         else
             ShowAnswer(player, "create.display_link.invalid");
+    }
+
+    private static void OpenSymmetry(Player player, InteractionHand hand)
+    {
+        if (player is not LocalPlayer local)
+            return;
+        ItemInstance wand = player.GetItemInHand(hand);
+        PlacedMirror? mirror = PlacedMirror.Of(wand);
+        s_symmetry.Open(local.UserIndex, new SymmetryRequest(hand, wand.GetHoverName(),
+            mirror?.Kind ?? MirrorKind.Plane, mirror?.Orientation ?? 0));
+    }
+
+    private static void OpenWorldshaper(Player player, InteractionHand hand)
+    {
+        if (player is not LocalPlayer local)
+            return;
+        ItemInstance shaper = player.GetItemInHand(hand);
+        s_worldshaper.Open(local.UserIndex, new WorldshaperRequest(hand, shaper.GetHoverName(),
+            WorldshaperRenderer.GetIcon(shaper), ShaperSettings.Of(shaper) ?? ShaperSettings.Start));
     }
 
     private static void ShowAnswer(Player player, string key)

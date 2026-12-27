@@ -85,5 +85,12 @@
   "tooltip.arccreate.category_up": "Move Up",
   "tooltip.arccreate.category_top": "Move to Top",
   "tooltip.arccreate.category_down": "Move Down",
-  "tooltip.arccreate.category_bottom": "Move to Bottom"
+  "tooltip.arccreate.category_bottom": "Move to Bottom",
+  "tooltip.arccreate.place_mirror": "Place Mirror",
+  "tooltip.arccreate.remove_mirror": "Remove Mirror",
+  "tooltip.arccreate.configure": "Settings",
+  "tooltip.arccreate.pick_material": "Pick Block",
+  "arccreate.worldshaper.needs_shape": "Sneak and use to choose a shape",
+  "arccreate.worldshaper.needs_material": "Hit a block to set the material",
+  "arccreate.worldshaper.no_material": "No material"
 }

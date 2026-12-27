@@ -1,14 +1,20 @@
+using System;
 using Arc.Api.Client.Models;
 using Arc.Api.Util;
 using ConsolesForever.Client.Renderer;
 using ConsolesForever.Client.Renderer.Items;
 using ConsolesForever.Client.Renderer.State;
+using ConsolesForever.Entities;
 using ConsolesForever.Items;
 
 namespace ArcCreate.Rendering.Equipment;
 
 internal readonly struct ItemPainter
 {
+    private const float FullLight = 255.0f;
+    private const float LeastSkyLight = 4.0f / 15.0f;
+    private const int LightWidth = 65536;
+
     private readonly ItemRenderer _renderer;
     private readonly ItemInstance _stack;
     private readonly float _alpha;
@@ -37,5 +43,15 @@ internal readonly struct ItemPainter
         GlStateManager.Translatef(-0.5f, -0.5f, -0.5f);
         JavaModelTesselator.RenderItem(ModelLoadingRegistry.GetModel(model), _stack, _renderer.ItemColors, _alpha);
         GlStateManager.PopMatrix();
+    }
+
+    internal void DrawGlowing(Identifier model, LivingEntity holder, float light = 1.0f)
+    {
+        GlStateManager.MultiTexCoord2f(FullLight * light, FullLight * Math.Max(light, LeastSkyLight));
+        Draw(model);
+        if (holder == null)
+            return;
+        int own = holder.GetLightColor();
+        GlStateManager.MultiTexCoord2f(own % LightWidth, own / LightWidth);
     }
 }

@@ -24,5 +24,10 @@ internal static class EquipmentRenderers
         HidingBoxes.Register();
         BoxBlur.Register();
         FertilizerPrompt.Register();
+        SymmetryWandRenderer.Register();
+        SymmetryMirrors.Register();
+        WorldshaperRenderer.Register();
+        ShaperOutline.Register();
+        ShaperBeam.Register();
     }
 }
