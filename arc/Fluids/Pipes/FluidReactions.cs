@@ -13,8 +13,8 @@ internal static class FluidReactions
     internal static void Collide(Level level, BlockPos pos, FluidVariant first, FluidVariant second)
     {
         level.DestroyBlock(pos, true);
-        if (IsPair(first.Fluid, second.Fluid))
-            level.SetBlock(pos, Blocks.Cobblestone.DefaultBlockState, Block.UpdateAll, false);
+        if (Harden(first.Fluid, second.Fluid) is { } made)
+            level.SetBlock(pos, made.DefaultBlockState, Block.UpdateAll, false);
     }
 
     internal static void Spill(Level level, BlockPos pos, FluidVariant fluid)
@@ -22,21 +22,27 @@ internal static class FluidReactions
         if (!level.HasChunkAt(pos))
             return;
         BlockState state = level.GetBlockState(pos);
-        if (WorldFluid.FluidOf(state) is not { } present || !IsPair(present, fluid.Fluid))
+        if (WorldFluid.FluidOf(state) is not { } present || Harden(present, fluid.Fluid) is not { } made)
             return;
-        Block made = Blocks.Cobblestone;
         if (WorldFluid.IsSource(state))
-            made = present == Blocks.Lava ? Blocks.Obsidian : Blocks.Stone;
-        level.SetBlock(pos, made.DefaultBlockState, Block.UpdateAll, false);
+        {
+            if (present == Blocks.Lava)
+                made = fluid.Fluid == Blocks.Water ? Blocks.Obsidian : null;
+            else if (present == Blocks.Water)
+                made = Blocks.Stone;
+        }
+
+        if (made != null)
+            level.SetBlock(pos, made.DefaultBlockState, Block.UpdateAll, false);
     }
 
-    private static bool IsPair(LiquidBlock first, LiquidBlock second)
+    private static Block Harden(LiquidBlock first, LiquidBlock second)
     {
-        return first == Blocks.Lava && HardensLava(second) || second == Blocks.Lava && HardensLava(first);
-    }
-
-    private static bool HardensLava(LiquidBlock fluid)
-    {
-        return fluid == Blocks.Water || fluid is ThickFluidBlock;
+        if (first != Blocks.Lava && second != Blocks.Lava)
+            return null;
+        LiquidBlock cooling = first == Blocks.Lava ? second : first;
+        if (cooling == Blocks.Water)
+            return Blocks.Cobblestone;
+        return (cooling as ThickFluidBlock)?.LavaStone;
     }
 }

@@ -22,11 +22,17 @@ public sealed class ThickFluidBlock : LiquidBlock
     private const double Lift = 0.075;
     private const double SwimLift = 0.04;
 
-    public ThickFluidBlock(MaterialColor color) : base(new LiquidMaterial(color).DestroyOnPush())
+    private readonly Func<Block> _lavaStone;
+
+    public ThickFluidBlock(MaterialColor color, Func<Block> lavaStone)
+        : base(new LiquidMaterial(color).DestroyOnPush())
     {
+        _lavaStone = lavaStone;
         DerivedInit();
         SetTicking(false);
     }
+
+    internal Block LavaStone => _lavaStone();
 
     public override int GetTickDelay(Level level) => FlowDelay;
 
@@ -58,7 +64,7 @@ public sealed class ThickFluidBlock : LiquidBlock
             BlockState lava = level.GetBlockState(beside);
             if (lava.GetMaterial() != Material.Lava)
                 continue;
-            Block made = lava.GetValue(Level) == Source ? Blocks.Obsidian : Blocks.Cobblestone;
+            Block made = lava.GetValue(Level) == Source ? Blocks.Obsidian : LavaStone;
             level.SetBlockAndUpdate(beside, made.DefaultBlockState);
             Fizz(level, beside);
         }

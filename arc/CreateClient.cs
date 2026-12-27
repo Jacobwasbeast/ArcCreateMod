@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Arc;
 using Arc.Api.BlockEntities;
 using Arc.Api.Client.Event.Lifecycle;
@@ -22,8 +23,10 @@ public sealed class CreateClient : IClientModInitializer
     public void OnInitializeClient()
     {
         ModelLoadingRegistry.Register(SpinningParts.Load);
-        foreach (Item item in CreateRegistry.Items)
-            ItemModelRegistry.RegisterModel(item, new Identifier(Item.ItemRegistry.GetKey(item).Prefixed("item")));
+        DecorationRenderers.Register();
+        LinkModels(CreateRegistry.Items);
+        LinkModels(CreateRegistry.BuildingItems);
+        LinkModels(CreateRegistry.UnlistedItems);
         PlacedItem.Register(CreateMod.Wrench, "item/wrench/item", "item/wrench/gear");
         PolishedItem.Register(CreateMod.Sandpaper);
         PolishedItem.Register(CreateMod.RedSandpaper);
@@ -74,5 +77,11 @@ public sealed class CreateClient : IClientModInitializer
         ParticleFactoryRegistry.Instance.Register(CreateMod.AirFlow, sprites => new AirFlowProvider(sprites));
         ParticleFactoryRegistry.Instance.Register(CreateMod.ChuteAir, sprites => new ChuteAirProvider(sprites));
         ParticleFactoryRegistry.Instance.Register(CreateMod.FluidDrop, new FluidDropProvider());
+    }
+
+    private static void LinkModels(List<Item> items)
+    {
+        foreach (Item item in items)
+            ItemModelRegistry.RegisterModel(item, new Identifier(Item.ItemRegistry.GetKey(item).Prefixed("item")));
     }
 }

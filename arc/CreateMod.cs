@@ -12,6 +12,7 @@ using ArcCreate.Belts;
 using ArcCreate.Burners;
 using ArcCreate.Contraptions;
 using ArcCreate.Crushing;
+using ArcCreate.Decoration;
 using ArcCreate.Fans;
 using ArcCreate.Fluids.Drains;
 using ArcCreate.Fluids.Liquids;
@@ -101,6 +102,7 @@ public sealed class CreateMod : IModInitializer
     internal static ShaftBlock Shaft { get; private set; }
     internal static CogwheelBlock Cogwheel { get; private set; }
     internal static CogwheelBlock LargeCogwheel { get; private set; }
+    internal static GearboxBlock Gearbox { get; private set; }
     internal static BeltBlock Belt { get; private set; }
     internal static BurnerBlock BurnerBlock { get; private set; }
     internal static LitBurnerBlock LitBurner { get; private set; }
@@ -122,9 +124,9 @@ public sealed class CreateMod : IModInitializer
         AddItem("cogwheel", new KineticItem(Cogwheel));
         LargeCogwheel = AddBlock("large_cogwheel", SoundType.Wood, new CogwheelBlock(CogSize.Large));
         AddItem("large_cogwheel", new KineticItem(LargeCogwheel));
-        GearboxBlock gearbox = AddBlock("gearbox", SoundType.Wood, new GearboxBlock());
-        AddItem("gearbox", new KineticItem(gearbox));
-        VerticalGearbox = AddItem("vertical_gearbox", new VerticalGearboxItem(gearbox));
+        Gearbox = AddBlock("gearbox", SoundType.Wood, new GearboxBlock());
+        AddItem("gearbox", new KineticItem(Gearbox));
+        VerticalGearbox = AddItem("vertical_gearbox", new VerticalGearboxItem(Gearbox));
         HandCrankBlock crank = AddBlock("hand_crank", SoundType.Wood,
             new HandCrankBlock { StressCapacity = CrankCapacity });
         AddItem("hand_crank", new KineticItem(crank));
@@ -197,7 +199,7 @@ public sealed class CreateMod : IModInitializer
         CreateFluids.Register();
         CreateFoods.Register();
         RelayType = AddType("simple_kinetic", () => new RelayBlockEntity(), CreateRotation.Relays.ToArray());
-        GearboxType = AddType("gearbox", () => new GearboxBlockEntity(), gearbox);
+        GearboxType = AddType("gearbox", () => new GearboxBlockEntity(), Gearbox);
         HandCrankType = AddType("hand_crank", () => new HandCrankBlockEntity(), crank);
         WaterWheelType = AddType("water_wheel", () => new WaterWheelBlockEntity(), wheel);
         CreativeMotorType = AddType("motor", () => new CreativeMotorBlockEntity(), motor);
@@ -242,6 +244,7 @@ public sealed class CreateMod : IModInitializer
         AirFlow = Registry.Register(Registry.ParticleTypes, Id + ":air_flow", ArcParticleTypes.WithData(3));
         ChuteAir = Registry.Register(Registry.ParticleTypes, Id + ":air", ArcParticleTypes.WithData(2));
         FluidDrop = Registry.Register(Registry.ParticleTypes, Id + ":fluid_drop", ArcParticleTypes.WithData(1));
+        CreateDecoration.Register();
         DroppedItemAir.Register();
         CrushedEntities.Register();
         ProcessingRecipes.Register();

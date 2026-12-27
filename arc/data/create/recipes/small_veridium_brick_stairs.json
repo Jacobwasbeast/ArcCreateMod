@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "X  ",
+    "XX ",
+    "XXX"
+  ],
+  "key": {
+    "X": {
+      "item": "create:small_veridium_bricks"
+    }
+  },
+  "result": {
+    "item": "create:small_veridium_brick_stairs",
+    "count": 4
+  }
+}

@@ -15,6 +15,8 @@ internal static class CreateRegistry
     private const float Resistance = 6.0f;
 
     internal static List<Item> Items { get; } = new();
+    internal static List<Item> BuildingItems { get; } = new();
+    internal static List<Item> UnlistedItems { get; } = new();
 
     internal static T AddBlock<T>(string name, SoundType sounds, T block, float hardness = Hardness,
         float resistance = Resistance) where T : Block
@@ -28,11 +30,11 @@ internal static class CreateRegistry
         return Registry.Register(Registry.Blocks, CreateMod.Id + ":" + name, settings.Apply(block));
     }
 
-    internal static Item AddItem(string name, Item item)
-    {
-        Items.Add(item);
-        return Registry.Register(Registry.Items, CreateMod.Id + ":" + name, item);
-    }
+    internal static Item AddItem(string name, Item item) => AddItem(name, item, Items);
+
+    internal static Item AddBuildingItem(string name, Item item) => AddItem(name, item, BuildingItems);
+
+    internal static Item AddUnlistedItem(string name, Item item) => AddItem(name, item, UnlistedItems);
 
     internal static SoundEvent AddSound(string name)
     {
@@ -45,5 +47,11 @@ internal static class CreateRegistry
     {
         return Registry.Register(Registry.BlockEntityTypes, CreateMod.Id + ":" + name,
             ArcBlockEntityTypeBuilder.Create(create, blocks).Build());
+    }
+
+    private static Item AddItem(string name, Item item, List<Item> shelf)
+    {
+        shelf.Add(item);
+        return Registry.Register(Registry.Items, CreateMod.Id + ":" + name, item);
     }
 }

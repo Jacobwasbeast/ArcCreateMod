@@ -1,5 +1,6 @@
 using Arc.Api.ObjectBuilder;
 using Arc.Api.Tool;
+using ArcCreate.Decoration.Casings;
 using ConsolesForever.Blocks;
 using ConsolesForever.Items;
 
@@ -10,6 +11,7 @@ internal static class CreateMaterials
     private const int StoneLevel = 1;
     private const int IronLevel = 2;
     private const float CasingHardness = 1.5f;
+    private const int RadiantLight = 12;
     private const float OreStrength = 3.0f;
     private const float AndesiteHardness = 1.5f;
     private const int FullLight = 15;
@@ -26,13 +28,20 @@ internal static class CreateMaterials
 
     internal static Block AndesiteCasing { get; private set; }
     internal static Block BrassCasing { get; private set; }
+    internal static Block CopperCasing { get; private set; }
+    internal static Block RailwayCasing { get; private set; }
+    internal static Block ShadowCasing { get; private set; }
+    internal static Block RadiantCasing { get; private set; }
 
     internal static void Register()
     {
         CreateRegistry.AddItem("andesite_alloy", new Item());
-        AndesiteCasing = AddCasing("andesite_casing");
-        AddCasing("copper_casing");
-        BrassCasing = AddCasing("brass_casing");
+        AndesiteCasing = AddCasing("andesite_casing", MaterialColor.Podzol, SoundType.Wood);
+        CopperCasing = AddCasing("copper_casing", MaterialColor.TerracottaSilver, SoundType.Metal);
+        BrassCasing = AddCasing("brass_casing", MaterialColor.TerracottaBrown, SoundType.Wood);
+        RailwayCasing = AddCasing("railway_casing", MaterialColor.TerracottaCyan, SoundType.NetheriteBlock);
+        ShadowCasing = AddUnlistedCasing("shadow_steel_casing", MaterialColor.ColorBlack, 0);
+        RadiantCasing = AddUnlistedCasing("refined_radiance_casing", MaterialColor.Snow, RadiantLight);
         Item rawZinc = CreateRegistry.AddItem("raw_zinc", new Item());
         OreGeneration.Add("copper_ore", AddOre("copper_ore", new Block(Material.Stone), StoneLevel), CopperVein,
             CopperVeins, CopperBottom, CopperTop);
@@ -79,10 +88,25 @@ internal static class CreateMaterials
         CreateRegistry.AddItem("electron_tube", new Item());
     }
 
-    private static Block AddCasing(string name)
+    private static Block AddCasing(string name, MaterialColor color, SoundType sounds)
     {
-        return AddCube(name, ArcBlockSettings.Of(Material.Wood).Strength(CasingHardness, MetalResistance)
-            .Sounds(SoundType.Wood));
+        Block casing = MakeCasing(name, color, sounds, 0);
+        CreateRegistry.AddItem(name, new BlockItem(casing));
+        return casing;
+    }
+
+    private static Block AddUnlistedCasing(string name, MaterialColor color, int light)
+    {
+        Block casing = MakeCasing(name, color, SoundType.Wood, light);
+        CreateRegistry.AddUnlistedItem(name, new BlockItem(casing));
+        return casing;
+    }
+
+    private static Block MakeCasing(string name, MaterialColor color, SoundType sounds, int light)
+    {
+        return CreateRegistry.AddBlock(name, new CasingBlock(Material.Stone), ArcBlockSettings.Of(Material.Stone, color)
+            .Strength(CasingHardness, MetalResistance).Sounds(sounds).Luminance(light)
+            .BreakByTool(ArcToolTags.Axes).BreakByTool(ArcToolTags.Pickaxes).BreakByHand(false));
     }
 
     private static Block AddOre(string name, Block block, int level)

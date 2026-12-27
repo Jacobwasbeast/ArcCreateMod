@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "XXX"
+  ],
+  "key": {
+    "X": {
+      "item": "create:small_asurine_bricks"
+    }
+  },
+  "result": {
+    "item": "create:small_asurine_brick_slab",
+    "count": 6
+  }
+}

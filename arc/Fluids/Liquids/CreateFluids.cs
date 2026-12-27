@@ -1,6 +1,8 @@
+using System;
 using Arc.Api.Event.Player;
 using Arc.Api.ObjectBuilder;
 using Arc.Api.Transfer;
+using ArcCreate.Decoration.Palettes;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.Containers;
 using ConsolesForever.Blocks.Liquids;
@@ -19,17 +21,17 @@ internal static class CreateFluids
         LiquidBlock milk = AddFluid("milk", new StoredFluidBlock(MaterialColor.Snow));
         All = new[]
         {
-            AddPourable("honey", MaterialColor.TerracottaYellow),
-            AddPourable("chocolate", MaterialColor.TerracottaBrown),
+            AddPourable("honey", MaterialColor.TerracottaYellow, () => CreatePalettes.Limestone),
+            AddPourable("chocolate", MaterialColor.TerracottaBrown, () => CreatePalettes.Scoria),
             AddFluid("tea", new StoredFluidBlock(MaterialColor.TerracottaOrange)), milk
         };
         AddBucket(Items.MilkBucket, milk);
         UseItemCallback.Event.Register(FluidScooping.Use);
     }
 
-    private static ThickFluidBlock AddPourable(string name, MaterialColor color)
+    private static ThickFluidBlock AddPourable(string name, MaterialColor color, Func<Block> lavaStone)
     {
-        ThickFluidBlock fluid = AddFluid(name, new ThickFluidBlock(color));
+        ThickFluidBlock fluid = AddFluid(name, new ThickFluidBlock(color, lavaStone));
         Item bucket = CreateRegistry.AddItem(name + "_bucket", new FluidBucketItem(fluid));
         AddBucket(bucket, fluid);
         DispenserBlock.DispenserRegistry.Add(bucket, new FluidBucketDispenseBehavior());
