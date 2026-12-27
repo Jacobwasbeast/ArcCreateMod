@@ -41,6 +41,7 @@ using ArcCreate.Relays;
 using ArcCreate.Steam;
 using ArcCreate.Relays.Encased;
 using ArcCreate.Sandpaper;
+using ArcCreate.Soundscapes;
 using ArcCreate.Sequencing;
 using ArcCreate.Settings;
 using ArcCreate.Wrenches;
@@ -255,6 +256,7 @@ public sealed class CreateMod : IModInitializer
         SpoutTargets.RegisterDefaults();
         SpoutSound = AddSound("spout");
         SandingSound = AddSound("sanding_short");
+        MachineNoise.Register();
         AirFlow = Registry.Register(Registry.ParticleTypes, Id + ":air_flow", ArcParticleTypes.WithData(3));
         ChuteAir = Registry.Register(Registry.ParticleTypes, Id + ":air", ArcParticleTypes.WithData(2));
         FluidDrop = Registry.Register(Registry.ParticleTypes, Id + ":fluid_drop", ArcParticleTypes.WithData(1));

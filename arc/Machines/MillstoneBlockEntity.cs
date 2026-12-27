@@ -1,6 +1,7 @@
 using System;
 using ArcCreate.Belts;
 using ArcCreate.Kinetics;
+using ArcCreate.Soundscapes;
 using ArcCreate.Processing;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Core;
@@ -57,8 +58,10 @@ public sealed class MillstoneBlockEntity : KineticBlockEntity, IMachine, IBeltTa
 
     protected override void TickClient()
     {
-        if (Speed != 0.0f && !_grinding.IsEmpty())
-            SpawnParticle();
+        if (Speed == 0.0f || _grinding.IsEmpty())
+            return;
+        MachineNoise.Milling.Make(this, Speed);
+        SpawnParticle();
     }
 
     protected override void TickServer()

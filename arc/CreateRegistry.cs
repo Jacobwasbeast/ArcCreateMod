@@ -14,6 +14,8 @@ internal static class CreateRegistry
     private const float Hardness = 1.5f;
     private const float Resistance = 6.0f;
 
+    private static readonly Dictionary<ulong, BlockEntityTypeBase> s_types = new();
+
     internal static List<Item> Items { get; } = new();
     internal static List<Item> BuildingItems { get; } = new();
     internal static List<Item> UnlistedItems { get; } = new();
@@ -45,9 +47,13 @@ internal static class CreateRegistry
     internal static BlockEntityType<T> AddType<T>(string name, BlockEntityType<T>.Factory create,
         params Block[] blocks) where T : BlockEntity
     {
-        return Registry.Register(Registry.BlockEntityTypes, CreateMod.Id + ":" + name,
+        BlockEntityType<T> type = Registry.Register(Registry.BlockEntityTypes, CreateMod.Id + ":" + name,
             ArcBlockEntityTypeBuilder.Create(create, blocks).Build());
+        s_types.Add(type.GetGameType(), type);
+        return type;
     }
+
+    internal static bool Fits(BlockEntity entity, Block block) => s_types[entity.GetType()].Supports(block);
 
     private static Item AddItem(string name, Item item, List<Item> shelf)
     {

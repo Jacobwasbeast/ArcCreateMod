@@ -1,3 +1,4 @@
+using ArcCreate.Soundscapes;
 using ArcCreate.Wrenches;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.States;
@@ -17,6 +18,8 @@ public abstract class KineticBlock : BaseEntityBlock, IWrenchable
     public float StressImpact { get; init; }
     public float StressCapacity { get; init; }
     public virtual CogSize Cog => CogSize.None;
+    protected virtual bool IsNoisy => true;
+    protected virtual bool HasCogs => Cog != CogSize.None;
 
     public abstract DirectionAxis GetRotationAxis(BlockState state);
 
@@ -61,6 +64,14 @@ public abstract class KineticBlock : BaseEntityBlock, IWrenchable
         if (!level.IsClientSide && level.GetBlockEntity(pos) is KineticBlockEntity entity)
             entity.Disconnect(state);
         base.OnRemove(level, pos, state);
+    }
+
+    internal void MakeNoise(KineticBlockEntity entity)
+    {
+        if (IsNoisy)
+            MachineNoise.Turning.Make(entity, entity.Speed);
+        if (HasCogs)
+            MachineNoise.Cogs.Make(entity, entity.Speed);
     }
 
     internal static CogSize CogOf(BlockState state)

@@ -24,12 +24,15 @@ public abstract class KineticBlockEntity : BlockEntity, IBlockEntityClientSerial
     private const int CheckInterval = 60;
     private const int FlickerPerChange = 5;
 
+    private readonly StressFlash _stressFlash = new();
     private KineticNetwork _network;
     private long? _savedNetwork;
     private bool _connectNeeded = true;
     private bool _networkChanged;
     private bool _syncNeeded;
     private int _untilCheck;
+    private Block _standsIn;
+    private bool _fitsBlock;
     private float _networkCapacity;
     private float _networkStress;
     private int _networkSize;
@@ -42,6 +45,7 @@ public abstract class KineticBlockEntity : BlockEntity, IBlockEntityClientSerial
     internal BlockPos? Source { get; private set; }
     internal TurnTarget? TurnGoal { get; private protected set; }
     internal int Flicker { get; private set; }
+    internal float StressFlash => _stressFlash.Strength;
     internal bool IsGenerating => GeneratedSpeed != 0.0f;
     internal float AppliedStress => _impact * System.Math.Abs(TheoreticalSpeed);
     internal float ProvidedCapacity => _capacity * System.Math.Abs(GeneratedSpeed);
@@ -62,6 +66,21 @@ public abstract class KineticBlockEntity : BlockEntity, IBlockEntityClientSerial
             }
 
             return _network;
+        }
+    }
+
+    internal bool FitsBlock
+    {
+        get
+        {
+            Block block = GetState().GetBlock();
+            if (block != _standsIn)
+            {
+                _standsIn = block;
+                _fitsBlock = CreateRegistry.Fits(this, block);
+            }
+
+            return _fitsBlock;
         }
     }
 
@@ -91,10 +110,18 @@ public abstract class KineticBlockEntity : BlockEntity, IBlockEntityClientSerial
 
     public override void Tick()
     {
-        if (Level.IsClientSide)
-            TickClient();
-        else
+        if (!Level.IsClientSide)
+        {
             TickServer();
+            return;
+        }
+
+        if (!FitsBlock)
+            return;
+        _stressFlash.Tick(Level, Pos, Overstressed);
+        if (Speed != 0.0f)
+            ((KineticBlock)GetState().GetBlock()).MakeNoise(this);
+        TickClient();
     }
 
     protected virtual void TickClient()
@@ -288,7 +315,10 @@ public abstract class KineticBlockEntity : BlockEntity, IBlockEntityClientSerial
     public virtual void FromClientTag(CompoundTag tag)
     {
         TheoreticalSpeed = tag.GetFloat(SpeedTag);
-        Overstressed = tag.GetBoolean(OverstressedTag);
+        bool overstressed = tag.GetBoolean(OverstressedTag);
+        if (overstressed != Overstressed && TheoreticalSpeed != 0.0f)
+            _stressFlash.Trigger();
+        Overstressed = overstressed;
         Source = LoadSource(tag);
     }
 

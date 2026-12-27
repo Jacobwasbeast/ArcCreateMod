@@ -6,6 +6,7 @@ using ArcCreate.Belts;
 using ArcCreate.Breaking;
 using ArcCreate.Machines;
 using ArcCreate.Processing;
+using ArcCreate.Soundscapes;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Core;
 using ConsolesForever.Entities;
@@ -105,6 +106,8 @@ public sealed class CrusherBlockEntity : BlockEntity, IBlockEntityClientSerializ
             StartInput();
         if (_speed == 0.0f || !IsOccupied)
             return;
+        if (Level.IsClientSide)
+            MachineNoise.Crushing.Make(this, _speed);
         if (_entity != null)
             Pull();
         else if (Level.IsClientSide)

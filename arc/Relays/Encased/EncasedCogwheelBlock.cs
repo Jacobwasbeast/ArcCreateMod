@@ -23,6 +23,8 @@ public sealed class EncasedCogwheelBlock : AxisKineticBlock, IEncased
 
     public override CogSize Cog => _cogwheel.Cog;
 
+    protected override bool IsNoisy => false;
+
     private static BooleanProperty TopShaft { get; } = new("top_shaft");
     private static BooleanProperty BottomShaft { get; } = new("bottom_shaft");
 

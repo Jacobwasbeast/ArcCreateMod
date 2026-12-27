@@ -16,6 +16,10 @@ public sealed class GearboxBlock : AxisKineticBlock
     {
     }
 
+    protected override bool IsNoisy => false;
+
+    protected override bool HasCogs => true;
+
     public override BlockFaceShape GetBlockFaceShape(LevelSource levelSource, BlockState state, BlockPos pos,
         Direction direction) => BlockFaceShape.Solid;
 

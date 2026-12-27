@@ -13,6 +13,11 @@
       "create:sanding_short_1"
     ]
   },
+  "cogs": {
+    "sounds": [
+      "create:cogs"
+    ]
+  },
   "steam": {
     "sounds": [
       {

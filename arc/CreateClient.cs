@@ -12,6 +12,7 @@ using ArcCreate.Kinetics;
 using ArcCreate.Rendering;
 using ArcCreate.Rendering.Contraptions;
 using ArcCreate.Screens;
+using ArcCreate.Soundscapes;
 using ArcCreate.Steam;
 using ArcCreate.Steam.Whistles;
 using ArcCreate.Turntables;
@@ -33,7 +34,13 @@ public sealed class CreateClient : IClientModInitializer
         PlacedItem.Register(CreateMod.Wrench, "item/wrench/item", "item/wrench/gear");
         PolishedItem.Register(CreateMod.Sandpaper);
         PolishedItem.Register(CreateMod.RedSandpaper);
-        ClientTickEvents.EndWorldTick.Register(world => RotationClock.Tick());
+        ClientTickEvents.EndClientTick.Register(game =>
+        {
+            if (!game.AppPaused)
+                RotationClock.Tick();
+        });
+        ClientTickEvents.EndClientTick.Register(SoundscapeMixer.Tick);
+        SoundscapeMixer.Start();
         ClientTickEvents.EndClientTick.Register(TurntableView.Tick);
         CreateScreens.Register();
         WhistleBlockEntity.Blowing += WhistleVoices.Sustain;

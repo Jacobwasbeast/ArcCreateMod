@@ -25,6 +25,8 @@ public class ShaftBlock : AxisKineticBlock, IBracketable
     {
     }
 
+    protected override bool IsNoisy => false;
+
     BracketType IBracketable.BracketType => Cog == CogSize.None ? BracketType.Shaft : BracketType.Cog;
 
     DirectionAxis IBracketable.FindBracketAxis(BlockState state) => state.GetValue(Axis);

@@ -14,6 +14,8 @@ internal static class TurntableView
 
     internal static void Tick(Minecraft game)
     {
+        if (game.AppPaused)
+            return;
         foreach (LocalPlayer player in game.LocalPlayers)
             if (player is { OnGround: true })
                 Turn(player);
