@@ -26,9 +26,14 @@ public abstract class KineticBlock : BaseEntityBlock, IWrenchable
 
     public virtual BlockState GetTurned(BlockState state, DirectionAxis around) => state;
 
+    protected virtual BlockState FindTurned(Level level, BlockPos pos, BlockState state, Direction face)
+    {
+        return GetTurned(state, face.Axis);
+    }
+
     public virtual bool Turn(Level level, BlockPos pos, BlockState state, Direction face, Player player)
     {
-        BlockState turned = GetTurned(state, face.Axis);
+        BlockState turned = FindTurned(level, pos, state, face);
         if (turned == state || !CanStand(level, pos, turned) ||
             level.GetBlockEntity(pos) is not KineticBlockEntity entity)
             return false;

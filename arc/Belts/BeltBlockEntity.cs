@@ -153,10 +153,12 @@ public sealed class BeltBlockEntity : KineticBlockEntity, IBeltTarget, IAirTarge
             Controller.Items.Insert(Index, movement, taken);
     }
 
-    internal override bool IsLinkedTo(KineticBlockEntity other)
+    internal override float GetLinkRatio(KineticBlockEntity other)
     {
         return other is BeltBlockEntity belt && IsLinked && belt.Length == Length &&
-               Math.Abs(belt.Index - Index) == 1 && belt.Pos == GetSegmentPos(belt.Index);
+               Math.Abs(belt.Index - Index) == 1 && belt.Pos == GetSegmentPos(belt.Index)
+            ? 1.0f
+            : 0.0f;
     }
 
     internal override void AddFarNeighbours(List<BlockPos> neighbours)

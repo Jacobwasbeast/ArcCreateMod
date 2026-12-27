@@ -72,7 +72,7 @@ public abstract class KineticBlockEntity : BlockEntity, IBlockEntityClientSerial
 
     internal virtual float GetShaftRatio(Direction side) => 1.0f;
 
-    internal virtual bool IsLinkedTo(KineticBlockEntity other) => false;
+    internal virtual float GetLinkRatio(KineticBlockEntity other) => 0.0f;
 
     internal virtual void AddFarNeighbours(List<BlockPos> neighbours)
     {
@@ -138,6 +138,13 @@ public abstract class KineticBlockEntity : BlockEntity, IBlockEntityClientSerial
         Disconnect(GetState());
         RemoveSource();
         Level.SetBlock(Pos, turned, Block.UpdateAll, false);
+        ScheduleConnect();
+    }
+
+    internal void Switch(BlockState changed)
+    {
+        DetachNeighbours();
+        Level.SetBlock(Pos, changed, Block.UpdateClients, false);
         ScheduleConnect();
     }
 

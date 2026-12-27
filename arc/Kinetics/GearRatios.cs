@@ -19,9 +19,8 @@ internal static class GearRatios
         if (direction != null && fromBlock.HasShaftTowards(fromState, direction) &&
             toBlock.HasShaftTowards(toState, direction.GetOpposite()))
             return AlongShaft(from, to, direction);
-        if (from.IsLinkedTo(to))
-            return 1.0f;
-        return BetweenCogs(fromBlock, fromState, toBlock, toState, offset);
+        float link = from.GetLinkRatio(to);
+        return link != 0.0f ? link : BetweenCogs(fromBlock, fromState, toBlock, toState, offset);
     }
 
     private static float AlongShaft(KineticBlockEntity from, KineticBlockEntity to, Direction direction)

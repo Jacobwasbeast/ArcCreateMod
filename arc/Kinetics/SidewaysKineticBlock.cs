@@ -12,14 +12,11 @@ public abstract class SidewaysKineticBlock : FacingKineticBlock
     {
     }
 
-    protected static BooleanProperty AlongFirst { get; } = new("axis_along_first");
+    internal static BooleanProperty AlongFirst { get; } = new("axis_along_first");
 
     public override DirectionAxis GetRotationAxis(BlockState state)
     {
-        DirectionAxis facing = FacingOf(state).Axis;
-        if (state.GetValue(AlongFirst))
-            return facing == DirectionAxis.X ? DirectionAxis.Y : DirectionAxis.X;
-        return facing == DirectionAxis.Z ? DirectionAxis.Y : DirectionAxis.Z;
+        return AxisMath.Across(FacingOf(state).Axis, state.GetValue(AlongFirst));
     }
 
     internal DirectionAxis GetCrossAxis(BlockState state)

@@ -18,6 +18,13 @@ internal static class AxisMath
         return System.Math.Abs(offset.X) + System.Math.Abs(offset.Y) + System.Math.Abs(offset.Z);
     }
 
+    internal static DirectionAxis Across(DirectionAxis axis, bool isFirst)
+    {
+        if (isFirst)
+            return axis == DirectionAxis.X ? DirectionAxis.Y : DirectionAxis.X;
+        return axis == DirectionAxis.Z ? DirectionAxis.Y : DirectionAxis.Z;
+    }
+
     internal static Direction Positive(DirectionAxis axis) => Direction.Get(AxisDirection.Positive, axis);
 
     internal static Direction Turn(Direction direction, DirectionAxis around)

@@ -28,7 +28,7 @@ public sealed class CreateClient : IClientModInitializer
         ClientTickEvents.EndWorldTick.Register(world => KineticRenderer.Tick());
         BlockEntityRendererRegistry renderers = BlockEntityRendererRegistry.Instance;
         renderers.Register(CreateMod.RelayType, dispatcher => new RelayRenderer());
-        renderers.Register(CreateMod.GearboxType, dispatcher => new GearboxRenderer());
+        renderers.Register(CreateMod.GearboxType, dispatcher => new ShaftHalvesRenderer());
         renderers.Register(CreateMod.CreativeMotorType, dispatcher => new MotorRenderer());
         renderers.Register(CreateMod.HandCrankType, dispatcher => new HandCrankRenderer());
         renderers.Register(CreateMod.WaterWheelType, dispatcher => new WaterWheelRenderer());
@@ -51,6 +51,7 @@ public sealed class CreateClient : IClientModInitializer
         BlockEntityRenderData.Register(CreateMod.BrassTunnelType, tunnel => tunnel.JoinedSides);
         BlockEntityRenderData.Register(CreateMod.VaultType, vault => vault.ControllerPos);
         renderers.Register(CreateMod.DepotType, dispatcher => new DepotRenderer());
+        RotationRenderers.Register(renderers);
         foreach (BlockEntityType<TankBlockEntity> type in new[] { CreateMod.TankType, CreateMod.CreativeTankType })
         {
             renderers.Register(type, dispatcher => new TankRenderer());

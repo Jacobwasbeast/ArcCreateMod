@@ -4,7 +4,7 @@ using ConsolesForever.Core;
 
 namespace ArcCreate.Rendering;
 
-internal sealed class GearboxRenderer : KineticRenderer
+internal sealed class ShaftHalvesRenderer : KineticRenderer
 {
     protected override void Draw(KineticBlockEntity entity, BlockState state, KineticBlock block, float x, float y,
         float z, float partialTicks)
