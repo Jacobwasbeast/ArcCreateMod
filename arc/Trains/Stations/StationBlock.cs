@@ -1,17 +1,21 @@
 using ArcCreate.Decoration;
+using ArcCreate.Logistics.Depots;
 using ArcCreate.Settings;
 using ArcCreate.Wrenches;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
+using ConsolesForever.Blocks.Containers;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
+using ConsolesForever.Entities;
 using ConsolesForever.Entities.Ai.Pathfinding;
 using ConsolesForever.Entities.Players;
 using ConsolesForever.Levels;
+using ConsolesForever.Menus.Containers;
 
 namespace ArcCreate.Trains.Stations;
 
-public sealed class StationBlock : BoxedBlock, IWrenchable, IEntityBlock
+public sealed class StationBlock : BoxedBlock, IWrenchable, IEntityBlock, IWorldlyContainerHolder
 {
     private const int FullSignal = 15;
 
@@ -54,15 +58,31 @@ public sealed class StationBlock : BoxedBlock, IWrenchable, IEntityBlock
         if (player.IsSneaking() || player.GetItemInHand(hand).GetItem() is WrenchItem ||
             !SettingRights.MayChange(player))
             return false;
-        if (!level.IsClientSide && level.GetBlockEntity(pos) is StationBlockEntity { Station: not null })
+        if (level.IsClientSide)
+            return true;
+        if (level.GetBlockEntity(pos) is IDepot { Items.IsEmpty: false } shelf)
+            shelf.Items.Use(player, hand);
+        else if (level.GetBlockEntity(pos) is StationBlockEntity { Station: not null })
             StationPackets.Open(player, pos);
         return true;
+    }
+
+    public IWorldlyContainer GetContainer(BlockState state, Level level, BlockPos pos)
+    {
+        return DepotHands.FindContainer(level, pos);
+    }
+
+    public override void UpdateEntityAfterFallOn(Level level, Entity entity)
+    {
+        base.UpdateEntityAfterFallOn(level, entity);
+        DepotHands.Catch(level, entity);
     }
 
     public override void OnRemove(Level level, BlockPos pos, BlockState state)
     {
         if (level.GetBlockEntity(pos) is StationBlockEntity station)
             station.Target.Release();
+        DepotHands.DropItems(level, pos);
         base.OnRemove(level, pos, state);
         level.RemoveBlockEntity(pos);
     }

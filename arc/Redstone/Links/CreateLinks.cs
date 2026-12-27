@@ -13,14 +13,15 @@ internal static class CreateLinks
     private const float Resistance = 3.0f;
 
     internal static BlockEntityType<RedstoneLinkBlockEntity> LinkType { get; private set; }
+    internal static RedstoneLinkBlock Link { get; private set; }
 
     internal static void Register()
     {
-        RedstoneLinkBlock link = CreateRedstone.Add("redstone_link", new RedstoneLinkBlock(),
+        Link = CreateRedstone.Add("redstone_link", new RedstoneLinkBlock(),
             ArcBlockSettings.Of(Material.Wood, MaterialColor.TerracottaBrown).Strength(Hardness, Resistance)
                 .Sounds(SoundType.Wood).BreakByTool(ArcToolTags.Pickaxes).BreakByTool(ArcToolTags.Axes).NonOpaque());
-        LinkType = CreateRegistry.AddType("redstone_link", () => new RedstoneLinkBlockEntity(), link);
-        BlockMovement.Register(link, new SupportedMovement(state => RedstoneLinkBlock.FacingOf(state).GetOpposite()));
+        LinkType = CreateRegistry.AddType("redstone_link", () => new RedstoneLinkBlockEntity(), Link);
+        BlockMovement.Register(Link, new SupportedMovement(state => RedstoneLinkBlock.FacingOf(state).GetOpposite()));
         ServerBlockEntityEvents.BlockEntityUnload.Register((entity, world) =>
         {
             if (entity is RedstoneLinkBlockEntity loaded)

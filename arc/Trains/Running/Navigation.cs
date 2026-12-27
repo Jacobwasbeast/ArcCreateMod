@@ -23,6 +23,9 @@ internal sealed class Navigation
     private const double SlowZone = 10.0;
     private const double AnnouncedTrip = 100.0;
     private const double ShortestView = 32.0;
+    private const double RefreshInterval = 100.0;
+    private const double RefreshWindow = 20.0;
+    private const int CrossRefresh = 100;
 
     private readonly Train _train;
     private readonly SignalScout _scout;
@@ -63,6 +66,12 @@ internal sealed class Navigation
     {
         if (Destination == null)
             return;
+        if (!HasDriver(IsBehind))
+        {
+            Cancel();
+            return;
+        }
+
         Destination.ReserveFor(_train);
         TrainEngine engine = _train.Engine;
         double braking = engine.BrakingDistance;
@@ -112,8 +121,13 @@ internal sealed class Navigation
         if (Destination == null)
             return;
         double covered = distance * Direction;
+        double last = Distance;
         Distance -= covered;
+        bool isCrossWaiting = _scout.IsCross && _scout.TicksWaited % CrossRefresh == CrossRefresh / 2;
         _scout.Advance(covered);
+        if ((isCrossWaiting || PassesRefresh(last)) && !_train.Sections.HasReserved &&
+            _train.Runner.StartStep() is { } route)
+            Start(route);
     }
 
     internal void Arrive()
@@ -132,6 +146,7 @@ internal sealed class Navigation
             return;
         Destination.Release(_train);
         Destination = null;
+        _train.Runner.Interrupt();
         _train.Sections.ForgetReserved();
     }
 
@@ -144,6 +159,8 @@ internal sealed class Navigation
             return false;
         }
 
+        if (Destination != route.Destination && !HasDriver(route.IsBehind))
+            return false;
         Distance = route.Distance;
         IsArrivalAnnounced &= Distance <= AnnouncedTrip;
         Path = route.Path;
@@ -218,6 +235,26 @@ internal sealed class Navigation
 
     private bool CanDriveForward => _train.IsPaused || _train.HasFrontDriver;
     private bool CanDriveBack => _train.IsPaused || _train.IsDoubleEnded && _train.HasBackDriver;
+
+    private bool HasDriver(bool isBehind)
+    {
+        if (_train.IsPaused)
+            return true;
+        if (isBehind ? _train.HasBackDriver : _train.HasFrontDriver)
+        {
+            _train.Status.FindDriver();
+            return true;
+        }
+
+        _train.Status.MissDriver(isBehind ? _train.HasFrontDriver : _train.HasBackDriver);
+        return false;
+    }
+
+    private bool PassesRefresh(double last)
+    {
+        return last > RefreshInterval && last % RefreshInterval > RefreshWindow &&
+               Distance % RefreshInterval <= RefreshWindow;
+    }
 
     private double ChooseSpeed(double distance, double braking)
     {

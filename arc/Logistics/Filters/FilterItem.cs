@@ -11,7 +11,7 @@ using ConsolesForever.Util.Text;
 
 namespace ArcCreate.Logistics.Filters;
 
-internal abstract class FilterItem : Item
+internal abstract class FilterItem : Item, ICopyable
 {
     private const string EditPrompt = "tooltip.arccreate.edit_filter";
     private const string EntryMark = "- ";
@@ -20,7 +20,7 @@ internal abstract class FilterItem : Item
 
     internal abstract string SettingsTag { get; }
 
-    internal bool IsSet(ItemInstance filter) => filter.HasTag() && filter.Tag.Contains(SettingsTag);
+    public bool IsSet(ItemInstance filter) => filter.HasTag() && filter.Tag.Contains(SettingsTag);
 
     internal abstract FilterTest MakeTest(ItemInstance filter);
 

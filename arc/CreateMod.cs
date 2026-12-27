@@ -61,6 +61,7 @@ using ArcCreate.Trains.Bogeys;
 using ArcCreate.Trains.Carriages;
 using ArcCreate.Trains.Driving;
 using ArcCreate.Trains.Graph;
+using ArcCreate.Trains.Schedules;
 using ArcCreate.Trains.Signals;
 using ArcCreate.Trains.Stations;
 using ArcCreate.Trains.Tracks;
@@ -238,6 +239,7 @@ public sealed class CreateMod : IModInitializer
         CreateDriving.Register();
         CreateCarriages.Register();
         CreateStations.Register();
+        CreateSchedules.Register();
         CreateSteam.Register();
         CreateFluids.Register();
         CreateFoods.Register();

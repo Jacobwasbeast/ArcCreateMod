@@ -4,5 +4,6 @@ internal enum StationAction
 {
     StartAssembling,
     StopAssembling,
-    Assemble
+    Assemble,
+    TakeSchedule
 }

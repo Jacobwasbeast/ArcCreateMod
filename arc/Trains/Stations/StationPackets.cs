@@ -80,13 +80,16 @@ internal static class StationPackets
         switch (action)
         {
             case StationAction.StartAssembling:
-                station.StartAssembling();
+                station.StartAssembling(player);
                 break;
             case StationAction.StopAssembling:
                 station.StopAssembling();
                 break;
             case StationAction.Assemble when station.IsAssembling:
                 station.Assemble(player);
+                break;
+            case StationAction.TakeSchedule when station.Station?.PresentTrain is { } train:
+                station.ReturnSchedule(train, player);
                 break;
         }
     }

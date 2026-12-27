@@ -110,6 +110,16 @@ public sealed class CarriageEntity : OrientedContraptionEntity
         return sides;
     }
 
+    internal int CountPlayers()
+    {
+        int count = 0;
+        List<System.WeakReference<Entity>> riders = GetPassengers();
+        for (int i = 0; i < riders.Count; i++)
+            if (riders[i].LockRef() is Player)
+                count++;
+        return count;
+    }
+
     internal override void ChangeBlock(BlockPos local, BlockState state)
     {
         if (Carriage == null)

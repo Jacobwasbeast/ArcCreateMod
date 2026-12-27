@@ -47,10 +47,15 @@ internal static class StockScreens
 
     internal static void Listen(Identifier channel, Action<LocalPlayer, BlockPos, PacketByteBuf> handle)
     {
+        Listen(channel, (player, buffer) => handle(player, buffer.ReadBlockPos(), buffer));
+    }
+
+    internal static void Listen(Identifier channel, Action<LocalPlayer, PacketByteBuf> handle)
+    {
         ClientPlayNetworking.RegisterGlobalReceiver(channel, (client, handler, buffer, sender) =>
         {
             if (FindPlayer(client, handler) is { UserIndex: >= 0 } player)
-                handle(player, buffer.ReadBlockPos(), buffer);
+                handle(player, buffer);
         });
     }
 

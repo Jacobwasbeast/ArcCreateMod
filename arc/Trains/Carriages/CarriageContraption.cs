@@ -196,7 +196,7 @@ internal sealed class CarriageContraption : Contraption
                 _driverSeats[seat] = sides;
     }
 
-    private DriverSides FindControls(BlockPos local)
+    internal DriverSides FindControls(BlockPos local)
     {
         return new DriverSides(IsAtControls(local, Rear.GetOpposite()), IsAtControls(local, Rear));
     }

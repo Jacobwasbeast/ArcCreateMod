@@ -20,6 +20,15 @@ internal static class GuiSheets
                 (v + height) / Size, colour);
     }
 
+    internal static void Stretch(MenuPainter painter, string sheet, int u, int v, int width, int height, float x,
+        float y, float room)
+    {
+        MenuTexture texture = Get(sheet);
+        if (texture.Ready())
+            painter.Image(texture, x, y, x + width, y + room, u / Size, v / Size, (u + width) / Size,
+                (v + height) / Size, White);
+    }
+
     private static MenuTexture Get(string sheet)
     {
         if (s_loaded.TryGetValue(sheet, out MenuTexture texture))

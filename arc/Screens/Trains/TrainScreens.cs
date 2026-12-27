@@ -2,6 +2,7 @@ using Arc.Api.Client.Hints;
 using Arc.Api.Client.Screen;
 using Arc.Api.Util;
 using ArcCreate.Screens.Stock;
+using ArcCreate.Trains.Schedules;
 using ArcCreate.Trains.Stations;
 using ArcCreate.Wrenches;
 using ConsolesForever.Core;
@@ -28,5 +29,8 @@ internal static class TrainScreens
         if (prompts.GetTargetBlock()?.GetBlock() is StationBlock && !prompts.GetPlayer().IsSneaking() &&
             prompts.GetHeldItem().GetItem() is not WrenchItem)
             prompts.SetUse(StringId.TooltipsOpen);
+        if (prompts.GetTargetEntity() is { } entity &&
+            Conductors.GetPrompt(prompts.GetPlayer(), entity) is { } prompt)
+            prompts.SetUse(prompt);
     }
 }

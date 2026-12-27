@@ -48,9 +48,25 @@ internal static class LinkNetworks
             Update(network, link);
     }
 
+    internal static bool IsPowered(FrequencyPair frequencies)
+    {
+        foreach (Dictionary<FrequencyPair, List<ILinked>> networks in s_levels.Values)
+            if (networks.TryGetValue(frequencies, out List<ILinked> network) && IsPowered(network))
+                return true;
+        return false;
+    }
+
     internal static void Forget(Level level) => s_levels.Remove(level);
 
     internal static void Clear() => s_levels.Clear();
+
+    private static bool IsPowered(List<ILinked> network)
+    {
+        for (int i = 0; i < network.Count; i++)
+            if (network[i].IsAlive && network[i].SentPower > 0)
+                return true;
+        return false;
+    }
 
     private static void Update(List<ILinked> network, ILinked link)
     {

@@ -111,17 +111,19 @@ internal class DepotItems
         tag.Put(ItemTag, item.Save());
     }
 
+    protected virtual bool Accepts(ItemInstance stack) => true;
+
     protected virtual bool FeedsFunnel(Direction facing) => true;
 
     internal bool CanMerge(ItemInstance stack)
     {
-        return CanReceive && Incoming.Count == 0 && !Container.HasOutput &&
+        return CanReceive && Accepts(stack) && Incoming.Count == 0 && !Container.HasOutput &&
                (Item == null || SimpleContainer.IsSameItem(Item.Stack, stack));
     }
 
     internal int CountRoom(ItemInstance stack)
     {
-        if (!CanReceive || Item != null && !SimpleContainer.IsSameItem(Item.Stack, stack))
+        if (!CanReceive || !Accepts(stack) || Item != null && !SimpleContainer.IsSameItem(Item.Stack, stack))
             return 0;
         if (!Merges)
             return stack.GetCount();
@@ -176,7 +178,7 @@ internal class DepotItems
             return false;
         ItemInstance held = player.GetItemInHand(hand);
         GiveItems(player);
-        if (held.IsEmpty())
+        if (held.IsEmpty() || !Accepts(held))
             return true;
         player.SetItemInHand(hand, ItemInstance.Empty);
         Item = new BeltItem(held, Level.Random);
@@ -238,14 +240,15 @@ internal class DepotItems
             Process();
     }
 
-    internal void Flush()
+    internal bool Flush()
     {
         if (!_changed)
-            return;
+            return false;
         _changed = false;
         Level.BlockEntityChanged(Pos, _entity);
         Level.UpdateNeighbourForOutputSignal(Pos, Level.GetBlockState(Pos).GetBlock());
         ((IBlockEntityClientSerializable)_entity).Sync();
+        return true;
     }
 
     internal void Load(CompoundTag tag)

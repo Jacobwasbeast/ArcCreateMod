@@ -18,7 +18,7 @@ internal sealed class FilterCopyRecipe : SpecialCraftingRecipe
             ItemInstance stack = grid.GetItem(slot);
             if (stack.IsEmpty())
                 continue;
-            if (stack.GetItem() is not FilterItem item)
+            if (stack.GetItem() is not ICopyable item)
                 return ItemInstance.Empty;
             if (!item.IsSet(stack))
                 blanks++;

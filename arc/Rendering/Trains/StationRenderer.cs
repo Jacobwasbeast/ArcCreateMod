@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using ArcCreate.Contraptions.Geometry;
+using ArcCreate.Logistics.Depots;
 using ArcCreate.Rendering.Tracks;
 using ArcCreate.Trains.Stations;
 using ArcCreate.Trains.Targets;
@@ -32,6 +33,10 @@ internal sealed class StationRenderer : BlockEntityRenderer
         if (breakProgress >= 0)
             return;
         var station = (StationBlockEntity)blockEntity;
+        GlStateManager.PushMatrix();
+        GlStateManager.Translatef((float)x, (float)y, (float)z);
+        DepotRenderer.DrawItems(((IDepot)station).Items, ((float)x, (float)y, (float)z), a);
+        GlStateManager.PopMatrix();
         TrackPick pick = station.Target.Pick;
         BlockState track = station.Level.GetBlockState(pick.Pos);
         if (!TrackBlock.Is(track))

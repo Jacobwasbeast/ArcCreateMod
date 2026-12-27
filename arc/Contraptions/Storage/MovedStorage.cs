@@ -19,6 +19,7 @@ internal sealed class MovedStorage
     private readonly List<IMovedPart> _parts = new();
     private readonly List<IMovedPart> _shown = new();
     private readonly List<CountedInventory> _reachable = new();
+    private readonly CountedStorage _allItems;
     private int _untilSync;
 
     internal MovedStorage(Contraption contraption)
@@ -52,12 +53,13 @@ internal sealed class MovedStorage
         Items = new CountedStorage(shared);
         Fuel = new CountedStorage(fuel);
         _reachable.AddRange(shared);
-        AllItems = new CountedStorage(_reachable);
+        _allItems = new CountedStorage(_reachable);
         Fluids = new JoinedFluids(fluids);
     }
 
     internal ICombinedStorage Items { get; }
-    internal ICombinedStorage AllItems { get; }
+    internal ICombinedStorage AllItems => _allItems;
+    internal int ItemVersion => _allItems.Version;
     internal ICombinedStorage Fuel { get; }
     internal IStorage<FluidVariant> Fluids { get; }
 

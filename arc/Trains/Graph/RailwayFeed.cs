@@ -94,7 +94,7 @@ internal sealed class RailwayFeed
     internal void DescribeTrain(Train train)
     {
         Begin(RailwayChange.DescribeTrain).WriteLong(train.Id).WriteString(train.Name).WriteByte(train.Look)
-            .WriteByte(train.MapColor);
+            .WriteByte(train.MapColor).WriteBoolean(train.IsScheduled);
     }
 
     internal void RemoveTrain(Train train) => Begin(RailwayChange.RemoveTrain).WriteLong(train.Id);

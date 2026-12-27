@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using ArcCreate.Trains.Graph;
+using ArcCreate.Trains.Schedules;
 using ArcCreate.Trains.Signals;
 using ArcCreate.Trains.Stations;
 using ArcCreate.Trains.Travel;
@@ -23,6 +24,7 @@ internal sealed class Train
     private const string BackwardsTag = "Backwards";
     private const string DerailedTag = "Derailed";
     private const string NavigationTag = "Navigation";
+    private const string RunnerTag = "Runtime";
     private const double HighestStretch = 4.0;
     private const double NearStation = 5.0;
     private const double FastestCrash = 0.5;
@@ -44,6 +46,7 @@ internal sealed class Train
         Status = new TrainStatus(this);
         Sections = new TrainSections(this);
         Navigation = new Navigation(this);
+        Runner = new ScheduleRunner(this);
         for (int i = 0; i < carriages.Count; i++)
             carriages[i].Join(this, i);
     }
@@ -58,6 +61,8 @@ internal sealed class Train
     internal TrainStatus Status { get; }
     internal TrainSections Sections { get; }
     internal Navigation Navigation { get; }
+    internal ScheduleRunner Runner { get; }
+    internal bool IsScheduled { get; set; }
     internal TrackGraph Graph { get; set; }
     internal string Name { get; set; } = string.Empty;
     internal int Look { get; set; }
@@ -68,7 +73,7 @@ internal sealed class Train
     internal SteerDirection Steering { get; set; }
     internal Carriage Waiting { get; set; }
     internal long StationId { get; private set; }
-    internal bool IsPaused => true;
+    internal bool IsPaused => Runner.IsPaused;
     internal StationPoint Station => StationId == 0L ? null : Graph?.FindPoint(StationId) as StationPoint;
 
     internal bool HasFrontDriver
@@ -147,6 +152,7 @@ internal sealed class Train
         }
 
         FindDrivers();
+        Runner.Tick();
         Navigation.Tick();
         SlowDown();
         double stretch = MeasureCouplings(out bool isStalled);
@@ -219,8 +225,25 @@ internal sealed class Train
         Railway.MarkChanged();
     }
 
+    internal void ShowSchedule(bool isScheduled)
+    {
+        IsScheduled = isScheduled;
+        Railway.Feed?.DescribeTrain(this);
+        Railway.MarkChanged();
+    }
+
+    internal int CountPlayers()
+    {
+        int count = 0;
+        foreach (Carriage carriage in Carriages)
+            foreach (CarriagePresence presence in carriage.Presences)
+                count += presence.Body?.CountPlayers() ?? 0;
+        return count;
+    }
+
     internal void TakeControl()
     {
+        Runner.Pause();
         Navigation.Cancel();
         Navigation.ForgetSignal();
     }
@@ -333,6 +356,7 @@ internal sealed class Train
         Sections.Save(tag);
         _return.Save(tag);
         tag.Put(NavigationTag, Navigation.Save());
+        tag.Put(RunnerTag, Runner.Save());
         return tag;
     }
 
@@ -365,6 +389,8 @@ internal sealed class Train
         train.Sections.Load(tag);
         train._return.Load(tag);
         train.Navigation.Load(tag.GetCompound(NavigationTag));
+        train.Runner.Load(tag.GetCompound(RunnerTag));
+        train.IsScheduled = train.Runner.Schedule != null;
         train.Station?.ReserveFor(train);
         return train;
     }
@@ -480,6 +506,7 @@ internal sealed class Train
         Navigation.Arrive();
         StayAt(station);
         Sections.ForgetReserved();
+        Runner.Arrive();
         return true;
     }
 }

@@ -25,6 +25,7 @@ internal sealed class TrainStationScene : BoardScene
     private const int BuildButton = 4;
     private const int AssembleButton = 5;
     private const int CancelButton = 6;
+    private const int ScheduleButton = 7;
     private const float Width = 214.0f;
     private const float FieldHeight = 18.0f;
     private const float ButtonHeight = 20.0f;
@@ -53,6 +54,8 @@ internal sealed class TrainStationScene : BoardScene
     }
 
     private bool IsAssembling => _station.IsAssembling;
+
+    private bool HasSchedule => Train != null && _station.Status is { IsPresent: true, IsScheduled: true };
 
     private Train Train => _strip.IsLeaving ? null : _strip.Shown;
 
@@ -87,6 +90,8 @@ internal sealed class TrainStationScene : BoardScene
         }
 
         float train = Train == null ? 0.0f : FieldHeight + ButtonHeight + Gap * 2.0f;
+        if (HasSchedule)
+            train += ButtonHeight + Gap;
         PlacePanel(Width, Inset * 2.0f + LineHeight + FieldHeight + TrainStrip.Height + train + ButtonHeight * 2.0f +
             Gap * 3.0f + _textHeight);
         float y = PanelY + Inset + LineHeight;
@@ -98,6 +103,9 @@ internal sealed class TrainStationScene : BoardScene
             y = Add(TrainField, y, FieldHeight);
             y = Add(LookSlider, y, ButtonHeight);
         }
+
+        if (HasSchedule)
+            y = Add(ScheduleButton, y, ButtonHeight);
 
         y = Add(BuildButton, y, ButtonHeight);
         _textY = y;
@@ -132,6 +140,9 @@ internal sealed class TrainStationScene : BoardScene
                 break;
             case BuildButton when FindRefusal() == null:
                 Do(StationAction.StartAssembling);
+                break;
+            case ScheduleButton:
+                Do(StationAction.TakeSchedule);
                 break;
             case AssembleButton:
                 Do(StationAction.Assemble);
@@ -212,6 +223,10 @@ internal sealed class TrainStationScene : BoardScene
                 DrawButton(painter, cell,
                     L10N.GetString(KeyPrefix + (_strip.Shown == null ? "create_train" : "disassemble_train")),
                     FindRefusal() == null);
+                break;
+            case ScheduleButton:
+                DrawButton(painter, cell, L10N.GetString(KeyPrefix +
+                    (_station.Status.IsAutomatic ? "remove_auto_schedule" : "remove_schedule")));
                 break;
             case AssembleButton:
                 DrawButton(painter, cell, L10N.GetString(KeyPrefix + "assemble_train"));

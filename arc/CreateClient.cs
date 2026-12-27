@@ -26,6 +26,7 @@ using ArcCreate.Rendering.Tracks;
 using ArcCreate.Rendering.Trains;
 using ArcCreate.Screens;
 using ArcCreate.Screens.Gauges;
+using ArcCreate.Screens.Schedules;
 using ArcCreate.Screens.Stock;
 using ArcCreate.Screens.Trains;
 using ArcCreate.Soundscapes;
@@ -73,6 +74,7 @@ public sealed class CreateClient : IClientModInitializer
         StockScreens.Register();
         GaugeScreens.Register();
         TrainScreens.Register();
+        ScheduleScreens.Register();
         StockPrompts.Register();
         WhistleBlockEntity.Blowing += WhistleVoices.Sustain;
         ClientTickEvents.EndWorldTick.Register(SoulPulses.Tick);

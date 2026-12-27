@@ -113,11 +113,13 @@ internal static class RailwayReader
         string name = buffer.ReadString();
         int look = buffer.ReadUnsignedByte();
         int color = buffer.ReadUnsignedByte();
+        bool isScheduled = buffer.ReadBoolean();
         if (train == null)
             return;
         train.Name = name;
         train.Look = look;
         train.MapColor = color;
+        train.IsScheduled = isScheduled;
     }
 
     private static void SplitOff(TrackGraph graph, TrackNode seed, long id)
