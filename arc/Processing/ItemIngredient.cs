@@ -18,6 +18,8 @@ public sealed class ItemIngredient
         _crafting = crafting;
     }
 
+    internal ItemInstance Example => _crafting ?? new ItemInstance(_items[0]);
+
     internal bool Accepts(Item item)
     {
         return _items?.Contains(item) ??

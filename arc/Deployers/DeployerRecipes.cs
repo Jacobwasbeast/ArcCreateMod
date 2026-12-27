@@ -18,7 +18,7 @@ internal static class DeployerRecipes
     {
         if (stack.IsEmpty())
             return null;
-        List<ProcessingRecipe> recipes = book.StartingWith(stack.GetItem());
+        List<ProcessingRecipe> recipes = book.Matching(stack);
         foreach (ProcessingRecipe recipe in recipes)
             if (recipe.Ingredients[1].Matches(held))
                 return recipe;

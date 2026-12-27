@@ -8,16 +8,18 @@ internal sealed class RecipeIndex
     private readonly List<ProcessingRecipe> _recipes;
     private readonly Dictionary<Item, List<ProcessingRecipe>> _byItem = new();
 
-    internal RecipeIndex(List<ProcessingRecipe> recipes, object source, object craftingSource)
+    internal RecipeIndex(List<ProcessingRecipe> recipes, object source, object craftingSource, object assemblySource)
     {
         _recipes = recipes;
         WithoutItems = recipes.FindAll(recipe => recipe.Ingredients.Count == 0);
         Source = source;
         CraftingSource = craftingSource;
+        AssemblySource = assemblySource;
     }
 
     internal object Source { get; }
     internal object CraftingSource { get; }
+    internal object AssemblySource { get; }
     internal List<ProcessingRecipe> WithoutItems { get; }
 
     internal List<ProcessingRecipe> StartingWith(Item item)

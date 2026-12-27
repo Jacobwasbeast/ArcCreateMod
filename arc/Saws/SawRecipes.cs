@@ -11,7 +11,7 @@ internal static class SawRecipes
     internal static List<ProcessingRecipe> Find(ItemInstance stack, ItemFilter filter)
     {
         var found = new List<ProcessingRecipe>();
-        foreach (ProcessingRecipe recipe in ProcessingRecipes.Cutting.StartingWith(stack.GetItem()))
+        foreach (ProcessingRecipe recipe in ProcessingRecipes.Cutting.Matching(stack))
             if (filter.Accepts(recipe.Results[0].Largest))
                 found.Add(recipe);
         foreach (StonecutterRecipesRecipe recipe in StonecutterRecipes.Recipes)

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using ConsolesForever.Items;
 using ConsolesForever.Items.Recipes;
 using ConsolesForever.Packs;
@@ -30,6 +31,22 @@ public sealed class ProcessingResult
         if (count < 1 || count > item.GetMaxStackSize())
             throw new FormatException("Invalid count " + count + " for " + name);
         return new ProcessingResult(new ItemInstance(item, count), (float)JavaData.JsonNumber(json, "chance", 1.0));
+    }
+
+    internal static ItemInstance PickOne(IReadOnlyList<ProcessingResult> results, Random random)
+    {
+        float total = 0.0f;
+        foreach (ProcessingResult result in results)
+            total += result._chance;
+        float left = random.NextFloat() * total;
+        foreach (ProcessingResult result in results)
+        {
+            left -= result._chance;
+            if (left < 0.0f)
+                return result._stack.Copy();
+        }
+
+        return ItemInstance.Empty;
     }
 
     internal ItemInstance Roll(Random random)

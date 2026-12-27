@@ -6,6 +6,7 @@ using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.Liquids;
 using ConsolesForever.Packs;
 using ConsolesForever.Util.Io;
+using ConsolesForever.Util.Text;
 
 namespace ArcCreate.Processing;
 
@@ -22,6 +23,7 @@ public sealed class FluidIngredient
     }
 
     public long Amount { get; }
+    internal string Name => L10N.GetString((_fluid ?? _tag.Values()[0]).GetDescriptionId(-1));
 
     internal static FluidIngredient Read(JsonValue json)
     {

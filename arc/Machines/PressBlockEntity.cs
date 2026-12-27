@@ -225,8 +225,10 @@ public sealed class PressBlockEntity : BasinMachineBlockEntity, IBeltProcessor
         _untilScan = 0;
         ItemInstance stack = target.GetItem().Copy();
         _pressed.Add(stack.Copy());
-        foreach (ProcessingResult result in ProcessingRecipes.Pressing.Find(stack).Results)
-            Drop(target, result.Roll(Level.Random));
+        var results = new List<ItemInstance>();
+        ProcessingRecipes.Pressing.Find(stack).Apply(1, Level.Random, results);
+        foreach (ItemInstance result in results)
+            Drop(target, result);
         stack.Shrink(1);
         if (stack.IsEmpty())
             target.Remove();

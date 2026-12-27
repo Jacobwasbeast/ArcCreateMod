@@ -1,5 +1,6 @@
 using Arc.Api.ObjectBuilder;
 using Arc.Api.Tool;
+using ArcCreate.Assemblies;
 using ArcCreate.Decoration.Casings;
 using ConsolesForever.Blocks;
 using ConsolesForever.Items;
@@ -74,6 +75,9 @@ internal static class CreateMaterials
         CreateRegistry.AddItem("cardboard", new Item());
         CreateRegistry.AddItem("transmitter", new Item());
         CreateRegistry.AddItem("precision_mechanism", new Item());
+        CreateRegistry.AddItem("incomplete_precision_mechanism", new UnfinishedItem());
+        CreateRegistry.AddItem("unprocessed_obsidian_sheet", new UnfinishedItem());
+        CreateRegistry.AddItem("incomplete_track", new UnfinishedItem());
         CreateRegistry.AddItem("brass_hand", new Item());
         CreateRegistry.AddItem("crafter_slot_cover", new Item());
         CreateRegistry.AddItem("wheat_flour", new Item());

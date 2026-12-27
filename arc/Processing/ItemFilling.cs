@@ -9,7 +9,7 @@ internal static class ItemFilling
 {
     internal static bool CanFill(ItemInstance stack)
     {
-        return !stack.IsEmpty() && (ProcessingRecipes.Filling.StartingWith(stack.GetItem()).Count > 0 ||
+        return !stack.IsEmpty() && (ProcessingRecipes.Filling.Matching(stack).Count > 0 ||
                                     new ItemContainer(stack).HasRoom());
     }
 
@@ -36,7 +36,7 @@ internal static class ItemFilling
 
     private static ProcessingRecipe FindRecipe(ItemInstance stack, FluidVariant fluid)
     {
-        foreach (ProcessingRecipe recipe in ProcessingRecipes.Filling.StartingWith(stack.GetItem()))
+        foreach (ProcessingRecipe recipe in ProcessingRecipes.Filling.Matching(stack))
             if (recipe.Fluids.Count > 0 && recipe.Fluids[0].Matches(fluid))
                 return recipe;
         return null;

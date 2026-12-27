@@ -41,6 +41,7 @@ public sealed class ProcessingRecipe
     public int Duration { get; }
     public HeatLevel MinimumHeat { get; }
     internal bool KeepsHeldItem { get; private init; }
+    private bool MakesOneResult { get; init; }
     internal int IngredientCount => Ingredients.Count + Fluids.Count;
 
     internal static ProcessingRecipe Read(JsonValue json)
@@ -82,11 +83,25 @@ public sealed class ProcessingRecipe
             new List<ProcessingResult> { new(StonecutterRecipes.Assemble(recipe), 1.0f) }, 0, HeatLevel.None);
     }
 
+    internal ProcessingRecipe AsStep(ItemIngredient first, List<ProcessingResult> results, bool makesOneResult)
+    {
+        var ingredients = new List<ItemIngredient>(Ingredients) { [0] = first };
+        return new ProcessingRecipe(ingredients, new List<FluidIngredient>(Fluids), results, new List<FluidResult>(),
+            Duration, MinimumHeat)
+        {
+            KeepsHeldItem = KeepsHeldItem,
+            MakesOneResult = makesOneResult
+        };
+    }
+
     internal void Apply(int times, Random random, List<ItemInstance> results)
     {
         for (int i = 0; i < times; i++)
-            foreach (ProcessingResult result in Results)
-                Gather(results, result.Roll(random));
+            if (MakesOneResult)
+                Gather(results, ProcessingResult.PickOne(Results, random));
+            else
+                foreach (ProcessingResult result in Results)
+                    Gather(results, result.Roll(random));
     }
 
     private static void Gather(List<ItemInstance> results, ItemInstance made)
@@ -117,7 +132,7 @@ public sealed class ProcessingRecipe
         };
     }
 
-    private static List<JsonValue> ReadList(JsonValue json, string name)
+    internal static List<JsonValue> ReadList(JsonValue json, string name)
     {
         JsonValue list = JavaData.JsonMember(json, name);
         if (list == null || list.Type != JsonValueType.Array || list.Items.Count == 0)
