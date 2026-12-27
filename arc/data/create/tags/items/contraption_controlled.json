@@ -17,6 +17,7 @@
     "create:train_door",
     "create:framed_glass_door",
     "create:peculiar_bell",
-    "create:haunted_bell"
+    "create:haunted_bell",
+    "create:redstone_contact"
   ]
 }

@@ -1,5 +1,5 @@
 using Arc;
-using ArcCreate.Decoration.Displays;
+using ArcCreate.Redstone;
 using ConsolesForever.Blocks.Redstone;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
@@ -10,8 +10,9 @@ namespace ArcCreate.Hooks;
 public static class DustConnectHooks
 {
     [Inject("ShouldConnectTo", At.Return)]
-    public static void ConnectToTubes(BlockState state, Direction direction, ref CallbackInfo ci, ref bool result)
+    public static void ConnectToFixtures(BlockState state, Direction direction, ref CallbackInfo ci, ref bool result)
     {
-        result |= direction != null && state.GetBlock() is NixieTubeBlock;
+        if (direction != null && state.GetBlock() is IDustFixture fixture)
+            result = fixture.ConnectsToDust(state, direction);
     }
 }

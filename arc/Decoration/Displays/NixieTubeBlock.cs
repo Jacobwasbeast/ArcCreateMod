@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using ArcCreate.Decoration.Metalwork;
+using ArcCreate.Redstone;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.Containers;
@@ -18,7 +19,7 @@ using GameItems = ConsolesForever.Items.Items;
 
 namespace ArcCreate.Decoration.Displays;
 
-public sealed class NixieTubeBlock : HorizontalBlock, IEntityBlock, IGirderFixture
+public sealed class NixieTubeBlock : HorizontalBlock, IEntityBlock, IGirderFixture, IDustFixture
 {
     private static readonly BoxSet s_floorX = new((9.0, 0.0, 5.0, 15.0, 12.0, 11.0),
         (1.0, 0.0, 5.0, 7.0, 12.0, 11.0));
@@ -63,6 +64,8 @@ public sealed class NixieTubeBlock : HorizontalBlock, IEntityBlock, IGirderFixtu
             return Direction.Down;
         return face == TubeFace.WallReversed ? Direction.UP : FacingOf(state);
     }
+
+    public bool ConnectsToDust(BlockState state, Direction direction) => true;
 
     public Direction GetGirderSide(BlockState state)
     {

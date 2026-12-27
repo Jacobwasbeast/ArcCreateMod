@@ -39,6 +39,7 @@ using ArcCreate.Materials;
 using ArcCreate.Multiblocks;
 using ArcCreate.Processing;
 using ArcCreate.Rails;
+using ArcCreate.Redstone;
 using ArcCreate.Relays;
 using ArcCreate.Relays.Encased;
 using ArcCreate.Relays.Placing;
@@ -268,6 +269,7 @@ public sealed class CreateMod : IModInitializer
         ChuteAir = Registry.Register(Registry.ParticleTypes, Id + ":air", ArcParticleTypes.WithData(2));
         FluidDrop = Registry.Register(Registry.ParticleTypes, Id + ":fluid_drop", ArcParticleTypes.WithData(1));
         CreateDecoration.Register();
+        CreateRedstone.Register();
         DroppedItemAir.Register();
         CrushedEntities.Register();
         ProcessingRecipes.Register();
