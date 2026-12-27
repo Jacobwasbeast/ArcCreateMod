@@ -32,21 +32,7 @@ internal sealed class TrackTilt
         if (Angle != null || shape.IsJunction || shape.IsSlope || shape.IsPortal ||
             FindSlopes() is not { } slopes)
             return;
-        (Curve low, Curve high) = slopes;
-        _joint.TakeAll();
-        double length = shape.Axes[0].Length;
-        double rise = (high.Second.Start.Y - low.Second.Start.Y) / (low.Shape.Length + high.Shape.Length);
-        Vector3d across = high.First.Start - low.First.Start;
-        bool isFlipped = across.X + 2.0 * across.Z <= 0.0;
-        Angle = Math.Atan(rise) * DegreesPerRadian * (isFlipped ? -1.0 : 1.0);
-        int lift = Math.Clamp((int)(rise * length * PixelsPerBlock), 0, HighestLift);
-        Vector3d raised = (across.Normalize() + new Vector3d(0.0, Math.Clamp(rise, 0.0, SteepestRise), 0.0))
-            .Normalize() * length;
-        Connect(low.WithFirst(low.First with { Axis = Lean(low, -rise), Lift = 0 }));
-        Connect(high.WithFirst(high.First with
-        {
-            Start = low.First.Start + raised, Axis = Lean(high, rise), Lift = lift
-        }));
+        TrackPropagator.Change(_joint.Level, _joint.Pos, () => Lean(shape, slopes.Low, slopes.High));
     }
 
     internal void Remember()
@@ -62,11 +48,7 @@ internal sealed class TrackTilt
     {
         if (Angle == null || _joint.Curves.Count == 2)
             return;
-        List<Curve> curves = _joint.TakeAll();
-        Angle = null;
-        foreach (Curve curve in curves)
-            Connect(Flatten(curve));
-        _handles.Clear();
+        TrackPropagator.Change(_joint.Level, _joint.Pos, Flatten);
         _joint.Publish();
     }
 
@@ -94,6 +76,33 @@ internal sealed class TrackTilt
     internal void Load(CompoundTag tag)
     {
         Angle = tag.Contains(AngleTag) ? tag.GetDouble(AngleTag) : null;
+    }
+
+    private void Lean(TrackShape shape, Curve low, Curve high)
+    {
+        _joint.TakeAll();
+        double length = shape.Axes[0].Length;
+        double rise = (high.Second.Start.Y - low.Second.Start.Y) / (low.Shape.Length + high.Shape.Length);
+        Vector3d across = high.First.Start - low.First.Start;
+        bool isFlipped = across.X + 2.0 * across.Z <= 0.0;
+        Angle = Math.Atan(rise) * DegreesPerRadian * (isFlipped ? -1.0 : 1.0);
+        int lift = Math.Clamp((int)(rise * length * PixelsPerBlock), 0, HighestLift);
+        Vector3d raised = (across.Normalize() + new Vector3d(0.0, Math.Clamp(rise, 0.0, SteepestRise), 0.0))
+            .Normalize() * length;
+        Connect(low.WithFirst(low.First with { Axis = Lean(low, -rise), Lift = 0 }));
+        Connect(high.WithFirst(high.First with
+        {
+            Start = low.First.Start + raised, Axis = Lean(high, rise), Lift = lift
+        }));
+    }
+
+    private void Flatten()
+    {
+        List<Curve> curves = _joint.TakeAll();
+        Angle = null;
+        foreach (Curve curve in curves)
+            Connect(Flatten(curve));
+        _handles.Clear();
     }
 
     private static Vector3d Lean(Curve curve, double rise)

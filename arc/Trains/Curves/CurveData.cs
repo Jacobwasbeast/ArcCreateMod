@@ -1,3 +1,4 @@
+using Arc.Api.Networking;
 using ArcCreate.Contraptions.Geometry;
 using ConsolesForever.Core;
 using ConsolesForever.Nbt;
@@ -46,6 +47,44 @@ internal static class CurveData
     {
         ListTag list = tag.GetList(name, Tag.TagDouble);
         return new Vector3d(list.GetDouble(0), list.GetDouble(1), list.GetDouble(2));
+    }
+
+    internal static void Write(PacketByteBuf buffer, Curve curve)
+    {
+        Write(buffer, curve.First);
+        Write(buffer, curve.Second);
+        buffer.WriteBoolean(curve.IsPrimary).WriteBoolean(curve.HasGirder);
+    }
+
+    internal static Curve ReadCurve(PacketByteBuf buffer)
+    {
+        CurveEnd first = ReadEnd(buffer);
+        return new Curve(first, ReadEnd(buffer), buffer.ReadBoolean(), buffer.ReadBoolean());
+    }
+
+    internal static void Write(PacketByteBuf buffer, Vector3d vector)
+    {
+        buffer.WriteDouble(vector.X).WriteDouble(vector.Y).WriteDouble(vector.Z);
+    }
+
+    internal static Vector3d ReadVector(PacketByteBuf buffer)
+    {
+        return new Vector3d(buffer.ReadDouble(), buffer.ReadDouble(), buffer.ReadDouble());
+    }
+
+    private static void Write(PacketByteBuf buffer, CurveEnd end)
+    {
+        buffer.WriteBlockPos(end.Block);
+        Write(buffer, end.Start);
+        Write(buffer, end.Axis);
+        Write(buffer, end.Normal);
+        buffer.WriteByte(end.Lift);
+    }
+
+    private static CurveEnd ReadEnd(PacketByteBuf buffer)
+    {
+        return new CurveEnd(buffer.ReadBlockPos(), ReadVector(buffer), ReadVector(buffer), ReadVector(buffer),
+            buffer.ReadByte());
     }
 
     private static CompoundTag Write(CurveEnd end)

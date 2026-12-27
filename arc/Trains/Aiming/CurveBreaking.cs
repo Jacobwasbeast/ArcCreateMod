@@ -2,6 +2,7 @@ using Arc.Api.Client.Networking;
 using ArcCreate.Settings;
 using ArcCreate.Screens;
 using ArcCreate.Trains.Placement;
+using ArcCreate.Trains.Targets;
 using ArcCreate.Trains.Tracks;
 using ArcCreate.Wrenches;
 using ConsolesForever.Blocks;
@@ -53,6 +54,9 @@ internal sealed class CurveBreaking
         else if (player.GetMainHandItem().GetItem() is WrenchItem && player.IsSneaking() &&
                  SettingRights.MayChange(player))
             Send(player, hit, true);
+        else if (player.GetMainHandItem().GetItem() is TargetItem)
+            ClientPlayNetworking.Send(player.PacketListener, TargetPackets.Pick,
+                TargetPackets.Write(TargetAim.Find(hit, TrackBlock.LookOf(player))));
         else
             return false;
         player.Swing(InteractionHand.MainHand);

@@ -72,7 +72,10 @@ public sealed class JointTrackBlockEntity : BlockEntity, ITickable, IBlockEntity
         if (_curves.Count == 0 && !TrackBlock.ShapeOf(State).IsPortal)
             Place(Level, Pos, CreateTracks.Track, State);
         else
+        {
+            Level.AddToTickNextTick(Pos, State.GetBlock(), 1);
             Publish();
+        }
     }
 
     internal List<Curve> TakeAll()
@@ -104,10 +107,7 @@ public sealed class JointTrackBlockEntity : BlockEntity, ITickable, IBlockEntity
 
     public override void Tick()
     {
-        if (Level.IsClientSide)
-            return;
-        Tilt.Undo();
-        if (++_age % RefreshInterval != 0)
+        if (Level.IsClientSide || ++_age % RefreshInterval != 0)
             return;
         foreach (Curve curve in _curves.Values)
             if (curve.IsPrimary)

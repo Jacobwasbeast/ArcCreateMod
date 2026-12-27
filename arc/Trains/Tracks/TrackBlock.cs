@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using ArcCreate.Contraptions.Geometry;
 using ArcCreate.Decoration;
 using ArcCreate.Decoration.Metalwork;
+using ArcCreate.Trains.Graph;
 using ArcCreate.Wrenches;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.States;
@@ -89,15 +90,31 @@ public class TrackBlock : BoxedBlock, IWrenchable, IWideBlock
 
     public override void OnPlace(Level level, BlockPos pos, BlockState state)
     {
+        if (level.IsClientSide)
+            return;
+        level.AddToTickNextTick(pos, this, 1);
+        UpdateGirders(level, pos, ShapeOf(state));
+    }
+
+    public override void Tick(Level level, BlockPos pos, BlockState state, Random random)
+    {
         if (!level.IsClientSide)
-            UpdateGirders(level, pos, ShapeOf(state));
+            TrackPropagator.Add(level, pos);
     }
 
     public override void OnRemove(Level level, BlockPos pos, BlockState state)
     {
         base.OnRemove(level, pos, state);
-        if (!level.IsClientSide)
-            UpdateGirders(level, pos, ShapeOf(state));
+        if (level.IsClientSide)
+            return;
+        BlockState next = level.GetBlockState(pos);
+        List<TrackExit> exits = Is(next) && ShapeOf(next) == ShapeOf(state)
+            ? null
+            : TrackWalker.FindExits(level, pos, state, false);
+        ReleaseCurves(level, pos);
+        if (exits != null)
+            TrackPropagator.Remove(level, pos, exits);
+        UpdateGirders(level, pos, ShapeOf(state));
     }
 
     public override void AddCollisionAABBs(BlockState state, Level level, BlockPos pos, AABB entityBox,
@@ -125,6 +142,10 @@ public class TrackBlock : BoxedBlock, IWrenchable, IWideBlock
     }
 
     public bool Turn(Level level, BlockPos pos, BlockState state, Direction face, Player player) => false;
+
+    protected virtual void ReleaseCurves(Level level, BlockPos pos)
+    {
+    }
 
     protected override BoxSet GetBoxes(BlockState state) => TrackBoxes.GetAimed(ShapeOf(state));
 

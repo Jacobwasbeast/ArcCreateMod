@@ -3,6 +3,7 @@ using Arc.Api.Networking;
 using Arc.Api.Util;
 using ArcCreate.Settings;
 using ArcCreate.Trains.Curves;
+using ArcCreate.Trains.Graph;
 using ArcCreate.Trains.Tracks;
 using ArcCreate.Wrenches;
 using ConsolesForever.Blocks;
@@ -45,8 +46,11 @@ internal static class TrackPackets
             isWrenched && player.GetMainHandItem().GetItem() is not WrenchItem ||
             JointTrackBlockEntity.At(level, pos) is not { } joint || joint.FindCurve(target) is not { } curve)
             return;
-        JointTrackBlockEntity.At(level, target)?.Remove(pos);
-        joint.Remove(target);
+        TrackPropagator.Change(level, pos, () =>
+        {
+            JointTrackBlockEntity.At(level, target)?.Remove(pos);
+            joint.Remove(target);
+        });
         CurveItems.ShowBreaking(level, curve);
         if (!player.Abilities.Instabuild)
         {

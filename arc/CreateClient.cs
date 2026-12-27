@@ -25,6 +25,7 @@ using ArcCreate.Screens;
 using ArcCreate.Soundscapes;
 using ArcCreate.Steam;
 using ArcCreate.Steam.Whistles;
+using ArcCreate.Trains.Graph;
 using ArcCreate.Turntables;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.Liquids;
@@ -42,6 +43,7 @@ public sealed class CreateClient : IClientModInitializer
         EquipmentRenderers.Register();
         RedstonePrompts.Register();
         TrackPrompts.Register();
+        TargetPrompts.Register();
         ControllerControls.Register();
         ScreenRegistry.Register(CreateControllers.MenuType,
             (handler, inventory, title) => new ControllerScreen(handler, inventory, title));
@@ -114,6 +116,7 @@ public sealed class CreateClient : IClientModInitializer
 
         RailTints.Register();
         ClientNotices.Register();
+        ClientRailway.Register();
         ClientContraptions.Register();
         CouplingPainter.Register();
         CouplingSelection.Register();

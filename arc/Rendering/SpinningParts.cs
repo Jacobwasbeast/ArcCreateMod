@@ -2,6 +2,7 @@ using Arc.Api.Client.Models;
 using ArcCreate.Rendering.Carts;
 using ArcCreate.Rendering.Contraptions;
 using ArcCreate.Rendering.Equipment;
+using ArcCreate.Rendering.Tracks;
 using ConsolesForever.Core;
 
 namespace ArcCreate.Rendering;
@@ -60,6 +61,7 @@ internal static class SpinningParts
         ElevatorBelt.Request(context);
         GantryParts.Request(context);
         CouplingParts.Request(context);
+        TrackParts.Request(context);
         BacktankParts.Request(context);
         ObjModels.Load(context);
         WheelPart.Load(context);

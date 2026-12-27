@@ -5,9 +5,13 @@ using ArcCreate.Rendering.Outlines;
 using ArcCreate.Trains.Aiming;
 using ArcCreate.Trains.Curves;
 using ArcCreate.Trains.Placement;
+using ArcCreate.Trains.Targets;
 using ArcCreate.Trains.Tracks;
 using ConsolesForever.Blocks.States;
+using ConsolesForever.Client;
 using ConsolesForever.Client.Players;
+using ConsolesForever.Client.Renderer.State;
+using ConsolesForever.Client.Renderer.Textures;
 using ConsolesForever.Client.Renderer.Vertex;
 using ConsolesForever.Core;
 
@@ -31,6 +35,7 @@ internal static class TrackOutlines
     private const int FailingColor = 0xEA5C2B;
     private const int ChannelMask = 0xFF;
     private const int ChannelBits = 8;
+    private const float PreviewScale = 17.0f / 16.0f;
 
     private static readonly StandaloneTexture s_checkers =
         new("special/thin_checkerboard");
@@ -48,17 +53,39 @@ internal static class TrackOutlines
             return;
         if (TrackAim.Of(player).Curve is { } hit)
         {
-            BufferBuilder buffer = Beams.Begin(context, TrackItem.IsHeldBy(player) ? Unstartable : Aimed, AimedAlpha);
+            BufferBuilder buffer = Beams.Begin(context, FindCurveColor(player), AimedAlpha);
             AddBox(buffer, hit.Box, Vector3d.Zero);
             Beams.End();
         }
 
+        SignalSections.Draw(context, player);
+        DrawTarget(context, player);
         TrackPreview preview = TrackPreview.Of(player);
         if (preview.Plan == null)
             return;
         DrawHints(context, preview.Fitting, FittingColor);
         DrawHints(context, preview.Failing, FailingColor);
         DrawPlan(context, preview.Plan, preview.Fit);
+    }
+
+    private static int FindCurveColor(LocalPlayer player)
+    {
+        if (player.GetMainHandItem().GetItem() is TargetItem)
+            return TargetPreview.Of(player).Shown == null ? Unstartable : Startable;
+        return TrackItem.IsHeldBy(player) ? Unstartable : Aimed;
+    }
+
+    private static void DrawTarget(WorldRenderContext context, LocalPlayer player)
+    {
+        TargetPreview preview = TargetPreview.Of(player);
+        if (preview.Shown is not { } pick)
+            return;
+        Vector3d offset = Vector3d.CornerOf(pick.Pos) - Beams.FindCamera(context);
+        SpinningPart part = TrackParts.FindMarker(preview.Kind);
+        Lighting.TurnOn();
+        GlStateManager.Color4f(1.0f, 1.0f, 1.0f, 1.0f);
+        Minecraft.GetInstance().Textures.BindTexture(Textures.BlocksLocation);
+        TrackMarker.Draw(part, player.Level, pick, (float)offset.X, (float)offset.Y, (float)offset.Z, PreviewScale);
     }
 
     private static bool DrawAimedBlock(WorldRenderContext context, LocalPlayer player, HitResult hit)

@@ -25,6 +25,18 @@ internal static class CurveMath
             (between.X * firstAxis.Z - between.Z * firstAxis.X) / cross);
     }
 
+    internal static (double First, double Second)? IntersectWithin(Vector3d firstStart, Vector3d firstEnd,
+        Vector3d secondStart, Vector3d secondEnd)
+    {
+        Vector3d first = firstEnd - firstStart;
+        Vector3d second = secondEnd - secondStart;
+        return Intersect(firstStart, secondStart, first.Normalize(), second.Normalize(), DirectionAxis.Y) is
+               { First: >= 0.0, Second: >= 0.0 } crossing && crossing.First <= first.Length &&
+               crossing.Second <= second.Length
+            ? crossing
+            : null;
+    }
+
     internal static Vector3d Lerp(double at, Vector3d from, Vector3d to) => from + (to - from) * at;
 
     internal static Vector3d Bezier(Vector3d from, Vector3d to, Vector3d fromHandle, Vector3d toHandle, double at)

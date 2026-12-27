@@ -1,6 +1,7 @@
 using Arc.Api.Tags;
 using Arc.Api.Util;
 using ArcCreate.Trains.Curves;
+using ArcCreate.Trains.Graph;
 using ArcCreate.Trains.Tracks;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.States;
@@ -62,7 +63,8 @@ internal static class TrackLayer
     private static void CrossOver(Level level, BlockPos pos, BlockState existing, TrackShape shape)
     {
         if (TrackShape.Cross(TrackBlock.ShapeOf(existing), shape) is { } crossing)
-            level.SetBlock(pos, existing.SetValue(TrackBlock.Shape, crossing), Block.UpdateAll, false);
+            TrackPropagator.Change(level, pos, () =>
+                level.SetBlock(pos, existing.SetValue(TrackBlock.Shape, crossing), Block.UpdateAll, false));
     }
 
     private static int GetLength(TrackRun run, bool joinsCurve) => joinsCurve ? run.Extent + 1 : run.Extent;

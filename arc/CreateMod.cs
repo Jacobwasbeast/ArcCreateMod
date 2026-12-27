@@ -55,6 +55,8 @@ using ArcCreate.Sequencing;
 using ArcCreate.Settings;
 using ArcCreate.Soundscapes;
 using ArcCreate.Steam;
+using ArcCreate.Trains.Graph;
+using ArcCreate.Trains.Signals;
 using ArcCreate.Trains.Tracks;
 using ArcCreate.Wrenches;
 using ConsolesForever.Blocks;
@@ -224,6 +226,8 @@ public sealed class CreateMod : IModInitializer
         CreateMachines.Register();
         CreateActors.Register();
         CreateTracks.Register();
+        CreateRailway.Register();
+        CreateSignals.Register();
         CreateSteam.Register();
         CreateFluids.Register();
         CreateFoods.Register();

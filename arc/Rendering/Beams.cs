@@ -1,5 +1,6 @@
 using System;
 using Arc.Api.Client.Rendering;
+using ArcCreate.Contraptions.Geometry;
 using ConsolesForever.Client.Renderer.State;
 using ConsolesForever.Client.Renderer.Vertex;
 using ConsolesForever.Core;
@@ -17,13 +18,21 @@ internal static class Beams
     private static float s_y;
     private static float s_z;
 
-    internal static BufferBuilder Begin(WorldRenderContext context, int color, int alpha)
+    internal static Vector3d FindCamera(WorldRenderContext context)
     {
         Entity camera = context.CameraEntity;
         float partialTicks = context.TickDelta();
-        s_x = (float)(camera.XOld + (camera.X - camera.XOld) * partialTicks);
-        s_y = (float)(camera.YOld + (camera.Y - camera.YOld) * partialTicks);
-        s_z = (float)(camera.ZOld + (camera.Z - camera.ZOld) * partialTicks);
+        return new Vector3d(camera.XOld + (camera.X - camera.XOld) * partialTicks,
+            camera.YOld + (camera.Y - camera.YOld) * partialTicks,
+            camera.ZOld + (camera.Z - camera.ZOld) * partialTicks);
+    }
+
+    internal static BufferBuilder Begin(WorldRenderContext context, int color, int alpha)
+    {
+        Vector3d camera = FindCamera(context);
+        s_x = (float)camera.X;
+        s_y = (float)camera.Y;
+        s_z = (float)camera.Z;
         GlStateManager.EnableBlend();
         GlStateManager.BlendFunc(SourceAlpha, OneMinusSourceAlpha);
         GlStateManager.Color4f(1.0f, 1.0f, 1.0f, 1.0f);

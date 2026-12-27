@@ -3,6 +3,8 @@ using Arc.Api.Client.Models;
 using Arc.Api.Client.Rendering;
 using ArcCreate.Trains.Aiming;
 using ArcCreate.Trains.Placement;
+using ArcCreate.Trains.Signals;
+using ArcCreate.Trains.Targets;
 using ArcCreate.Trains.Tracks;
 
 namespace ArcCreate.Rendering.Tracks;
@@ -13,11 +15,13 @@ internal static class TrackRenderers
     {
         ModelLoadingRegistry.Register(TrackModels.Load);
         renderers.Register(CreateTracks.JointType, dispatcher => new JointTrackRenderer());
+        renderers.Register(CreateSignals.SignalType, dispatcher => new SignalRenderer());
         BlockEntityRenderData.Register(CreateTracks.JointType, joint => joint.Tilt.Angle);
         JointTrackRenderer.Register();
         JointIndex.Register();
         TrackOutlines.Register();
         ClientTickEvents.EndClientTick.Register(CurveBreaking.Tick);
         ClientTickEvents.EndClientTick.Register(TrackPreview.Tick);
+        ClientTickEvents.EndClientTick.Register(TargetPreview.Tick);
     }
 }
