@@ -14,6 +14,7 @@ using ArcCreate.Contraptions;
 using ArcCreate.Crushing;
 using ArcCreate.Decoration;
 using ArcCreate.Decoration.Copper;
+using ArcCreate.Deployers;
 using ArcCreate.Fans;
 using ArcCreate.Fluids.Drains;
 using ArcCreate.Fluids.Liquids;
@@ -275,7 +276,15 @@ public sealed class CreateMod : IModInitializer
             if (entity is VaultBlockEntity part)
                 part.Unload();
         });
-        ServerWorldEvents.Unload.Register((server, world) => KineticNetworks.Forget(world));
-        ServerLifecycleEvents.ServerStopped.Register(server => KineticNetworks.Clear());
+        ServerWorldEvents.Unload.Register((server, world) =>
+        {
+            KineticNetworks.Forget(world);
+            DeployerPlayer.Forget(world);
+        });
+        ServerLifecycleEvents.ServerStopped.Register(server =>
+        {
+            KineticNetworks.Clear();
+            DeployerPlayer.Clear();
+        });
     }
 }

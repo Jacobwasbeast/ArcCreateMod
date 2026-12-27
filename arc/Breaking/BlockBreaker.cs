@@ -20,7 +20,7 @@ internal sealed class BlockBreaker
     private const float HitRange = 16.0f;
     private static int s_breakers;
 
-    private readonly int _id = -++s_breakers;
+    private readonly int _id = NextId();
     private readonly Func<BlockPos, BlockState, float, bool> _canBreak;
     private BlockPos _target;
     private int _progress;
@@ -31,6 +31,8 @@ internal sealed class BlockBreaker
     {
         _canBreak = canBreak;
     }
+
+    internal static int NextId() => -++s_breakers;
 
     internal void RetryNextTick() => _wait = 1;
 

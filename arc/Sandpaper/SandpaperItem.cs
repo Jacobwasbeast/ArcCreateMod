@@ -105,22 +105,37 @@ public sealed class SandpaperItem : Item
 
         if (FindDropped(level, player) is not { } dropped)
             return false;
+        TakeUp(level, paper, dropped);
+        return true;
+    }
+
+    internal bool PolishDropped(Level level, Player player, ItemInstance paper, Vec3 at)
+    {
+        if (FindDropped(level, player, at) is not { } dropped)
+            return false;
+        TakeUp(level, paper, dropped);
+        return true;
+    }
+
+    private static void TakeUp(Level level, ItemInstance paper, ItemEntity dropped)
+    {
         ItemInstance rest = dropped.GetItem().Copy();
         paper.AddTagElement(PolishingTag, rest.Split(1).Save(new CompoundTag()));
         if (level.IsClientSide)
-            return true;
+            return;
         if (rest.IsEmpty())
             dropped.Remove();
         else
             dropped.SetItem(rest);
-        return true;
     }
 
     private ItemEntity FindDropped(Level level, Player player)
     {
-        if (GetPlayerPOVHitResult(level, player, false) is not { } hit)
-            return null;
-        Vec3 at = hit.Location;
+        return GetPlayerPOVHitResult(level, player, false) is { } hit ? FindDropped(level, player, hit.Location) : null;
+    }
+
+    private static ItemEntity FindDropped(Level level, Player player, Vec3 at)
+    {
         AABB area = AABB.NewTemp(at.X - GrabRange, at.Y - GrabRange, at.Z - GrabRange, at.X + GrabRange,
             at.Y + GrabRange, at.Z + GrabRange);
         foreach (Entity entity in level.GetEntitiesOfClass(typeof(ItemEntity), area))

@@ -1,9 +1,8 @@
-using ArcCreate.Logistics.Filters;
 using ConsolesForever.Core;
 
-namespace ArcCreate.Contraptions;
+namespace ArcCreate.Logistics.Filters;
 
-internal static class MoverSlots
+internal static class FacingSlots
 {
     private const float Depth = 15.5f;
     private const float Retreat = -2.0f;

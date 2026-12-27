@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using ArcCreate.Deployers;
 using ArcCreate.Processing;
 using ConsolesForever.Blocks;
 using ConsolesForever.Core;
@@ -19,25 +20,44 @@ internal static class CasingApplication
         if (held.IsEmpty() || player.IsSpectator() || !player.Abilities.MayBuild)
             return InteractionResult.Pass;
         BlockPos pos = hit.AsBlockPos;
-        Block made = FindResult(level.GetBlockState(pos).GetBlock(), held);
-        if (made == null)
+        Block block = level.GetBlockState(pos).GetBlock();
+        if (block == Blocks.Air || DeployerRecipes.Find(ProcessingRecipes.ItemApplication,
+                new ItemInstance(Item.ByBlock(block)), held) is not { } recipe)
             return InteractionResult.Pass;
         if (level.IsClientSide)
             return InteractionResult.Success;
-        level.SetBlock(pos, made.DefaultBlockState, Block.UpdateAll, false);
-        SoundType sound = made.GetSoundType();
-        level.PlaySound(null, pos, sound.PlaceSound, SoundSource.Blocks, sound.Volume, sound.Pitch, SoundRange);
-        if (!player.Abilities.Instabuild)
-            held.Shrink(1);
+        level.DestroyBlock(pos, false);
+        foreach (ItemInstance left in Transform(level, pos, recipe))
+            Block.PopResource(level, pos, left);
+        if (!player.Abilities.Instabuild && !recipe.KeepsHeldItem)
+            Spend(player, level, hand, held);
         return InteractionResult.Success;
     }
 
-    private static Block FindResult(Block block, ItemInstance held)
+    private static List<ItemInstance> Transform(Level level, BlockPos pos, ProcessingRecipe recipe)
     {
-        List<ProcessingRecipe> recipes = ProcessingRecipes.ItemApplication.StartingWith(Item.ByBlock(block));
-        foreach (ProcessingRecipe recipe in recipes)
-            if (recipe.Ingredients[1].Matches(held))
-                return Block.ByItem(recipe.Results[0].Largest.GetItem());
-        return null;
+        var results = new List<ItemInstance>();
+        recipe.Apply(1, level.Random, results);
+        if (results.Count == 0 || results[0].GetItem() is not BlockItem made)
+            return results;
+        results.RemoveAt(0);
+        level.SetBlock(pos, made.Block.DefaultBlockState, Block.UpdateAll, false);
+        SoundType sound = made.Block.GetSoundType();
+        level.PlaySound(null, pos, sound.PlaceSound, SoundSource.Blocks, sound.Volume, sound.Pitch, SoundRange);
+        return results;
+    }
+
+    private static void Spend(Player player, Level level, InteractionHand hand, ItemInstance held)
+    {
+        if (held.IsDamageableItem())
+        {
+            held.HurtAndBreak(1, player);
+            return;
+        }
+
+        Item remainder = held.GetItem().CraftingRemainingItem;
+        held.Shrink(1);
+        if (remainder != null)
+            player.Inventory.PlaceItemBackInInventory(level, new ItemInstance(remainder));
     }
 }

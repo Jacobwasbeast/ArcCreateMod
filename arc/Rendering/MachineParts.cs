@@ -12,11 +12,20 @@ internal static class MachineParts
         MakeBlade("vertical_inactive"), MakeBlade("vertical_active"), MakeBlade("vertical_reversed")
     };
 
+    internal static SpinningPart DeployerPole { get; } = new("block/deployer/pole", Direction.South);
+    internal static SpinningPart PunchingHand { get; } = new("block/deployer/hand_punching", Direction.South);
+    internal static SpinningPart PointingHand { get; } = new("block/deployer/hand_pointing", Direction.South);
+    internal static SpinningPart HoldingHand { get; } = new("block/deployer/hand_holding", Direction.South);
+
     internal static void Request(ModelLoadingContext context)
     {
         DrillHead.Request(context);
         foreach (SpinningPart blade in SawBlades)
             blade.Request(context);
+        DeployerPole.Request(context);
+        PunchingHand.Request(context);
+        PointingHand.Request(context);
+        HoldingHand.Request(context);
     }
 
     private static SpinningPart MakeBlade(string name)

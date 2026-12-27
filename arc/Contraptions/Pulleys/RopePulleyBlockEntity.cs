@@ -47,7 +47,7 @@ public sealed class RopePulleyBlockEntity : LinearMoverBlockEntity, IMovedBlockE
 
     private protected override FilterSlot? FindModeSlot(Direction side)
     {
-        return side == Direction.UP ? MoverSlots.FindTop() : null;
+        return side == Direction.UP ? FacingSlots.FindTop() : null;
     }
 
     internal override float GetOffset(float partialTicks)

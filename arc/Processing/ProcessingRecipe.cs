@@ -40,6 +40,7 @@ public sealed class ProcessingRecipe
     public IReadOnlyList<FluidResult> FluidResults { get; }
     public int Duration { get; }
     public HeatLevel MinimumHeat { get; }
+    internal bool KeepsHeldItem { get; private init; }
     internal int IngredientCount => Ingredients.Count + Fluids.Count;
 
     internal static ProcessingRecipe Read(JsonValue json)
@@ -60,7 +61,10 @@ public sealed class ProcessingRecipe
                 results.Add(ProcessingResult.Read(result));
         return new ProcessingRecipe(ingredients, fluids, results, fluidResults,
             (int)JavaData.JsonNumber(json, "processing_time", 0.0),
-            ReadHeat(JavaData.JsonString(json, "heat_requirement", Unheated)));
+            ReadHeat(JavaData.JsonString(json, "heat_requirement", Unheated)))
+        {
+            KeepsHeldItem = JavaData.JsonBool(json, "keep_held_item", false)
+        };
     }
 
     internal static ProcessingRecipe FromCrafting(IReadOnlyList<ItemInstance> crafting, ItemInstance result)

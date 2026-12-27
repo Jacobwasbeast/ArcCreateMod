@@ -40,7 +40,7 @@ public sealed class MechanicalPistonBlockEntity : LinearMoverBlockEntity
     {
         BlockState state = GetState();
         return state.GetBlock() is MechanicalPistonBlock block
-            ? MoverSlots.Find(side, Facing, block.GetRotationAxis(state))
+            ? FacingSlots.Find(side, Facing, block.GetRotationAxis(state))
             : null;
     }
 

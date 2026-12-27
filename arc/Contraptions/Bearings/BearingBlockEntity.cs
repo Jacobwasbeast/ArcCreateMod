@@ -61,7 +61,7 @@ public abstract class BearingBlockEntity : GeneratorBlockEntity, IContraptionCon
             : _angle + (DegreesNow + _angleError / SyncInterval) * partialTicks;
     }
 
-    FilterSlot? INumbered.FindNumberSlot(Direction side) => MoverSlots.Find(side, Facing);
+    FilterSlot? INumbered.FindNumberSlot(Direction side) => FacingSlots.Find(side, Facing);
 
     void INumbered.OnNumberChanged() => OnChoiceChanged();
 
