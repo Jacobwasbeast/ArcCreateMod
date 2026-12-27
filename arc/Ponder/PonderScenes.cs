@@ -14,6 +14,8 @@ internal static class PonderScenes
         RegisterContraptions();
         RegisterMovers();
         RegisterActors();
+        RegisterRedstone();
+        RegisterDisplays();
     }
 
     private static void RegisterKinetics()
@@ -121,6 +123,7 @@ internal static class PonderScenes
             .Add("chassis/linear_attachment", ChassisScenes.LinearAttachement);
         PonderBook.For("radial_chassis").Add("chassis/radial", ChassisScenes.Radial);
         PonderBook.For("super_glue").Add("super_glue", ChassisScenes.SuperGlue);
+        PonderBook.For("sticker").Add("sticker", RedstoneScenes.Sticker);
     }
 
     private static void RegisterMovers()
@@ -167,6 +170,7 @@ internal static class PonderScenes
         PonderBook.For("portable_storage_interface")
             .Add("portable_interface/transfer", MovementActorScenes.PsiTransfer)
             .Add("portable_interface/redstone", MovementActorScenes.PsiRedstone);
+        PonderBook.For("redstone_contact").Add("redstone_contact", RedstoneScenes.Contact);
         PonderBook.For("mechanical_saw")
             .Add("mechanical_saw/processing", MechanicalSawScenes.Processing)
             .Add("mechanical_saw/breaker", MechanicalSawScenes.TreeCutting)
@@ -186,6 +190,29 @@ internal static class PonderScenes
         PonderBook.For("mechanical_roller")
             .Add("mechanical_roller/clear_and_pave", RollerScenes.ClearAndPave)
             .Add("mechanical_roller/fill", RollerScenes.Fill);
+    }
+
+    private static void RegisterRedstone()
+    {
+        PonderBook.For("pulse_extender").Add("pulse_extender", RedstoneScenes.PulseExtender);
+        PonderBook.For("pulse_repeater").Add("pulse_repeater", RedstoneScenes.PulseRepeater);
+        PonderBook.For("powered_latch").Add("powered_latch", RedstoneScenes.PoweredLatch);
+        PonderBook.For("powered_toggle_latch").Add("powered_toggle_latch", RedstoneScenes.PoweredToggleLatch);
+        PonderBook.For("analog_lever").Add("analog_lever", RedstoneScenes.AnalogLever);
+        PonderBook.For("nixie_tube").Add("nixie_tube", RedstoneScenes.NixieTube);
+        PonderBook.For("redstone_link").Add("redstone_link", RedstoneScenes.RedstoneLink);
+        PonderBook.For("rose_quartz_lamp").Add("rose_quartz_lamp", RedstoneScenes2.RoseQuartzLamp);
+        PonderBook.For("pulse_timer").Add("pulse_timer", RedstoneScenes2.PulseTimer);
+        PonderBook.For("content_observer").Add("smart_observer", DetectorScenes.SmartObserver);
+        PonderBook.For("stockpile_switch").Add("threshold_switch", DetectorScenes.ThresholdSwitch);
+    }
+
+    private static void RegisterDisplays()
+    {
+        PonderBook.For("display_link")
+            .Add("display_link", DisplayScenes.Link)
+            .Add("display_link_redstone", DisplayScenes.Redstone);
+        PonderBook.For("display_board").Add("display_board", DisplayScenes.Board);
     }
 
     private static string[] Dyed(string name)

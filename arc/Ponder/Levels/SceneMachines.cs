@@ -1,5 +1,6 @@
 using ArcCreate.Belts;
 using ArcCreate.Crafters;
+using ArcCreate.Decoration.Displays;
 using ArcCreate.Logistics.Chutes;
 using ArcCreate.Logistics.Depots;
 using ArcCreate.Logistics.Ejectors;
@@ -20,5 +21,6 @@ internal static class SceneMachines
             or SawBlockEntity { CarriesFunnels: true };
     }
 
-    internal static bool Assembles(BlockEntity entity) => entity is MultiblockEntity or BeltBlockEntity;
+    internal static bool Assembles(BlockEntity entity) => entity is MultiblockEntity or BeltBlockEntity
+        or DisplayBoardBlockEntity;
 }

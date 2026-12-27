@@ -23,6 +23,8 @@ internal sealed class MachineSteps
     private const string StrengthTag = "RedstoneStrength";
     private const string TextTag = "CustomText";
     private const string TextIndexTag = "CustomTextIndex";
+    private const string FirstTag = "FrequencyFirst";
+    private const string SecondTag = "FrequencyLast";
     private const string TrainTag = "TrainPresent";
     private const string LeverTag = "State";
 
@@ -109,6 +111,11 @@ internal sealed class MachineSteps
     internal void SetLever(Selection selection, int strength)
     {
         _scene.World.ModifyBlockEntityTag(selection, tag => tag.PutInt(LeverTag, strength));
+    }
+
+    internal void TuneLink(Selection selection, bool isFirst, ItemInstance item)
+    {
+        _scene.World.ModifyBlockEntityTag(selection, tag => PutItem(tag, isFirst ? FirstTag : SecondTag, item));
     }
 
     internal void AnimateTrainStation(BlockPos pos, bool hasTrain)
