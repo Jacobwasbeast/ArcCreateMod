@@ -4,7 +4,9 @@ using Arc.Api.Event.Lifecycle;
 using Arc.Api.ObjectBuilder;
 using Arc.Api.Registries;
 using ArcCreate.Contraptions.Bearings;
+using ArcCreate.Contraptions.Movement;
 using ArcCreate.Contraptions.Networking;
+using ArcCreate.Contraptions.Pistons;
 using ArcCreate.Kinetics;
 using ConsolesForever.Blocks;
 
@@ -16,12 +18,17 @@ internal static class CreateContraptions
     private const float BearingResistance = 3.0f;
     private const float BearingImpact = 4.0f;
     private const float WindmillCapacity = 512.0f;
+    private const float PistonImpact = 4.0f;
+    private const float PoleHardness = 1.5f;
     private const int TrackRange = 320;
     private const int UpdateRate = 40;
 
     internal static EntityType<ControlledContraptionEntity> ControlledType { get; private set; }
     internal static BlockEntityType<MechanicalBearingBlockEntity> MechanicalBearingType { get; private set; }
     internal static BlockEntityType<WindmillBearingBlockEntity> WindmillBearingType { get; private set; }
+    internal static BlockEntityType<MechanicalPistonBlockEntity> PistonType { get; private set; }
+    internal static PistonPoleBlock PistonPole { get; private set; }
+    internal static PistonHeadBlock PistonHead { get; private set; }
 
     internal static void Register()
     {
@@ -42,6 +49,7 @@ internal static class CreateContraptions
             () => new MechanicalBearingBlockEntity(), bearing);
         WindmillBearingType = CreateRegistry.AddType("windmill_bearing", () => new WindmillBearingBlockEntity(),
             windmill);
+        RegisterPistons();
         ContraptionPackets.Register();
         var world = new ContraptionWorld();
         ServerEntityEvents.EntityLoad.Register((entity, level) => world.Add(entity));
@@ -52,5 +60,30 @@ internal static class CreateContraptions
             world.Forget(level);
             ContraptionLevel.Forget(level);
         });
+    }
+
+    private static void RegisterPistons()
+    {
+        ContraptionTypes.Register(PistonContraption.Id, () => new PistonContraption());
+        MechanicalPistonBlock sticky = CreateRegistry.AddBlock("sticky_mechanical_piston", SoundType.Stone,
+            new MechanicalPistonBlock(null) { StressImpact = PistonImpact });
+        MechanicalPistonBlock normal = CreateRegistry.AddBlock("mechanical_piston", SoundType.Stone,
+            new MechanicalPistonBlock(sticky) { StressImpact = PistonImpact });
+        CreateRegistry.AddItem("mechanical_piston", new KineticItem(normal));
+        CreateRegistry.AddItem("sticky_mechanical_piston", new KineticItem(sticky));
+        PistonPole = CreateRegistry.AddBlock("piston_extension_pole", SoundType.Scaffolding, new PistonPoleBlock(),
+            PoleHardness, PoleHardness);
+        CreateRegistry.AddItem("piston_extension_pole",
+            new PoleItem(PistonPole, state => PistonPoleBlock.FacingOf(state).Axis));
+        PistonHead = CreateRegistry.AddBlock("mechanical_piston_head", SoundType.Stone,
+            new PistonHeadBlock(PistonPole), PoleHardness, PoleHardness);
+        PistonType = CreateRegistry.AddType("mechanical_piston", () => new MechanicalPistonBlockEntity(), normal,
+            sticky);
+        var parts = new PistonPartMovement();
+        BlockMovement.Register(PistonPole, parts);
+        BlockMovement.Register(PistonHead, parts);
+        var pistons = new PistonMovement();
+        BlockMovement.Register(normal, pistons);
+        BlockMovement.Register(sticky, pistons);
     }
 }

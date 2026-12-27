@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "S",
+    "P"
+  ],
+  "key": {
+    "P": {
+      "item": "create:mechanical_piston"
+    },
+    "S": {
+      "tag": "c:slime_balls"
+    }
+  },
+  "result": {
+    "item": "create:sticky_mechanical_piston"
+  }
+}

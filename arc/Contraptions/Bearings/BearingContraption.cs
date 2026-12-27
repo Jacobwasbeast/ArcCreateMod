@@ -22,8 +22,8 @@ internal sealed class BearingContraption : Contraption
 
     internal static BearingContraption Assemble(Level level, BlockPos bearing, Direction facing, int fewestSails)
     {
-        var contraption = new BearingContraption { Facing = facing };
-        contraption.Search(level, bearing.Relative(facing), null);
+        var contraption = new BearingContraption { Facing = facing, Anchor = bearing.Relative(facing) };
+        contraption.Search(level, null);
         if (contraption.Sails < fewestSails)
             throw new AssemblyException("not_enough_sails", contraption.Sails.ToString(), fewestSails.ToString());
         if (contraption.Blocks.Count == 0)

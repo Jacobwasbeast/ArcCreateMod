@@ -25,11 +25,16 @@ public abstract class Contraption
     internal AABB Bounds { get; set; }
     internal bool IsStalled { get; set; }
     internal int Version { get; private set; }
+    internal virtual BlockPos Origin => Anchor;
     internal abstract string TypeId { get; }
 
     internal virtual bool IsAnchor(BlockPos pos) => pos == Anchor;
 
     internal virtual bool IsGlued(Level level, BlockPos pos, Direction side) => false;
+
+    internal virtual bool KeepsInWorld(Level level, BlockPos pos, BlockState state) => false;
+
+    internal virtual bool MergesIntoWorld(Level level, BlockPos pos, BlockState state) => false;
 
     internal virtual void SaveDetails(CompoundTag tag)
     {
@@ -41,7 +46,7 @@ public abstract class Contraption
 
     internal void AddBlock(Level level, BlockPos pos)
     {
-        BlockPos local = pos - Anchor;
+        BlockPos local = pos - Origin;
         BlockState state = level.GetBlockState(pos);
         BlockEntity entity = level.GetBlockEntity(pos);
         state = BlockMovement.Of(state).Capture(level, pos, state);
@@ -94,7 +99,7 @@ public abstract class Contraption
         }
     }
 
-    internal void RebuildColliders()
+    internal virtual void RebuildColliders()
     {
         Colliders.Clear();
         ContraptionLevel level = ContraptionLevel.Of(Entity.Level);
@@ -102,25 +107,35 @@ public abstract class Contraption
         var boxes = new List<AABB>();
         foreach (MovedBlock block in _blocks.Values)
         {
-            BlockPos pos = block.Pos;
             boxes.Clear();
-            block.State.GetBlock().AddCollisionAABBs(block.State, level, pos,
-                AABB.NewTemp(pos.X, pos.Y, pos.Z, pos.X + 1.0, pos.Y + 2.0, pos.Z + 1.0), boxes, null, false);
+            AddCollision(level, block, boxes);
             foreach (AABB box in boxes)
                 Colliders.Add(box);
         }
+    }
+
+    protected static void AddCollision(Level level, MovedBlock block, List<AABB> boxes)
+    {
+        BlockPos pos = block.Pos;
+        block.State.GetBlock().AddCollisionAABBs(block.State, level, pos,
+            AABB.NewTemp(pos.X, pos.Y, pos.Z, pos.X + 1.0, pos.Y + 2.0, pos.Z + 1.0), boxes, null, false);
     }
 
     protected virtual void OnBlockAdded(BlockState state)
     {
     }
 
-    protected void Search(Level level, BlockPos start, Direction pushed)
+    protected void Search(Level level, Direction pushed)
     {
-        Anchor = start;
-        var search = new StructureSearch(this, level, pushed);
-        BlockState state = level.GetBlockState(start);
+        BlockState state = level.GetBlockState(Anchor);
         if (!BlockMovement.Of(state).IsBrittle(state))
+            Search(level, pushed, new[] { Anchor });
+    }
+
+    protected void Search(Level level, Direction pushed, IReadOnlyList<BlockPos> starts)
+    {
+        var search = new StructureSearch(this, level, pushed);
+        foreach (BlockPos start in starts)
             search.Add(start);
         search.Run();
     }

@@ -10,6 +10,8 @@
     "#minecraft:banners",
     "create:windmill_bearing",
     "create:mechanical_bearing",
-    "create:rotation_speed_controller"
+    "create:rotation_speed_controller",
+    "create:mechanical_piston",
+    "create:sticky_mechanical_piston"
   ]
 }

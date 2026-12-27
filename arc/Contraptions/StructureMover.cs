@@ -19,8 +19,10 @@ internal static class StructureMover
         List<MovedBlock> blocks = SortForRemoval(contraption);
         foreach (MovedBlock block in blocks)
         {
-            BlockPos pos = block.Pos + contraption.Anchor;
+            BlockPos pos = block.Pos + contraption.Origin;
             BlockState state = level.GetBlockState(pos);
+            if (contraption.KeepsInWorld(level, pos, state))
+                continue;
             if (state.GetBlock() != block.State.GetBlock())
                 contraption.Drop(block.Pos);
             if (level.GetBlockEntity(pos) is { } entity)
@@ -34,7 +36,7 @@ internal static class StructureMover
         }
 
         foreach (MovedBlock block in contraption.Blocks.Values)
-            level.BlockUpdated(block.Pos + contraption.Anchor, block.State.GetBlock(), true);
+            level.BlockUpdated(block.Pos + contraption.Origin, block.State.GetBlock(), true);
     }
 
     internal static void Place(Level level, Contraption contraption, StructureTransform transform)
@@ -42,16 +44,17 @@ internal static class StructureMover
         List<MovedBlock> blocks = SortForRemoval(contraption);
         blocks.Reverse();
         foreach (MovedBlock block in blocks)
-            Place(level, block, transform);
+            Place(level, contraption, block, transform);
         foreach (MovedBlock block in blocks)
             level.BlockUpdated(transform.Apply(block.Pos), block.State.GetBlock(), true);
     }
 
-    private static void Place(Level level, MovedBlock block, StructureTransform transform)
+    private static void Place(Level level, Contraption contraption, MovedBlock block,
+        StructureTransform transform)
     {
         BlockPos pos = transform.Apply(block.Pos);
         BlockState state = transform.Apply(block.State);
-        if (level.IsOutsideBuildHeight(pos))
+        if (level.IsOutsideBuildHeight(pos) || contraption.MergesIntoWorld(level, pos, state))
             return;
         BlockState replaced = level.GetBlockState(pos);
         if (replaced.GetBlock().IsIndestructible() || transform.IsTilted && state.GetBlock() is DoorBlock ||

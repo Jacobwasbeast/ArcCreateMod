@@ -120,7 +120,7 @@ public sealed class CreateMod : IModInitializer
     {
         CreateMaterials.Register();
         Shaft = AddBlock("shaft", SoundType.Stone, new ShaftBlock());
-        AddItem("shaft", new KineticItem(Shaft));
+        AddItem("shaft", new PoleItem(Shaft, Shaft.GetRotationAxis));
         Cogwheel = AddBlock("cogwheel", SoundType.Wood, new CogwheelBlock(CogSize.Small));
         AddItem("cogwheel", new KineticItem(Cogwheel));
         LargeCogwheel = AddBlock("large_cogwheel", SoundType.Wood, new CogwheelBlock(CogSize.Large));

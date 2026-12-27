@@ -2,11 +2,18 @@
 
 An unofficial port of Create to ArcLoader, built from this fork. It is not made or supported by the Create team.
 
-So far it has shafts, cogwheels, gearboxes, belts and their casings, depots, chutes, andesite and brass funnels,
-andesite and brass tunnels, the item vault, crushing wheels, the wrench, sandpaper, the hand crank, the water wheel,
-the creative motor, the millstone, the mechanical press, the mechanical mixer, the basin, the encased fan, the blaze
-burner, mechanical and windmill bearings, fluid tanks, fluid pipes, the mechanical pump, the fluid valve, the spout,
-the item drain, honey, chocolate, builder's tea and the foods made with them, copper, zinc, brass and their casings.
+So far it has:
+
+- Rotation: shafts, cogwheels, gearboxes, clutches, gearshifts, chain drives, encased shafts and cogwheels, belts, the
+  speed and stress gauges, the rotation speed controller, the flywheel, the hand crank, the water wheel and the creative
+  motor.
+- Machines: the millstone, crushing wheels, the mechanical press, mixer, drill and saw, the basin, the depot, the encased
+  fan and the blaze burner.
+- Contraptions: mechanical and windmill bearings, mechanical pistons.
+- Items: chutes, andesite and brass funnels and tunnels, the item vault, the wrench and sandpaper.
+- Fluids: tanks, pipes, the mechanical pump, the fluid valve, the spout, the item drain, honey, chocolate, builder's tea
+  and the foods made with them.
+- Building: copper, zinc, brass, casings, stone palettes, windows, framed glass, copper shingles and tiles.
 
 ## Building
 

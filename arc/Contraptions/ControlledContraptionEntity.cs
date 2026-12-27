@@ -39,6 +39,13 @@ public sealed class ControlledContraptionEntity : ContraptionEntity
 
     public override ulong GetType() => CreateContraptions.ControlledType.GetGameType();
 
+    internal void Halt()
+    {
+        Xd = 0.0;
+        Yd = 0.0;
+        Zd = 0.0;
+    }
+
     internal float GetAngle(float partialTicks)
     {
         return partialTicks == 1.0f

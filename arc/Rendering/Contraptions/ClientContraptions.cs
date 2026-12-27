@@ -25,6 +25,8 @@ internal static class ClientContraptions
             dispatcher => new BearingRenderer(SpinningParts.BearingTop));
         BlockEntityRendererRegistry.Instance.Register(CreateContraptions.WindmillBearingType,
             dispatcher => new BearingRenderer(SpinningParts.WoodenBearingTop));
+        BlockEntityRendererRegistry.Instance.Register(CreateContraptions.PistonType,
+            dispatcher => new PistonRenderer());
         var world = new ContraptionWorld();
         ClientEntityEvents.EntityLoad.Register((entity, level) => world.Add(entity));
         ClientEntityEvents.EntityUnload.Register((entity, level) =>
