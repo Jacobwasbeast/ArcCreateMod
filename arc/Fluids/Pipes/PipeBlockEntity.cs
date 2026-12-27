@@ -1,11 +1,12 @@
 using Arc.Api.BlockEntities;
 using Arc.Api.Util;
+using ArcCreate.Brackets;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Nbt;
 
 namespace ArcCreate.Fluids.Pipes;
 
-public sealed class PipeBlockEntity : BlockEntity, IBlockEntityClientSerializable, ITickable, IPipe
+public sealed class PipeBlockEntity : BlockEntity, IBlockEntityClientSerializable, ITickable, IPipe, IBracketed
 {
     private readonly PipeFlow _flow;
     private readonly PipeStreams _streams = new();
@@ -16,6 +17,10 @@ public sealed class PipeBlockEntity : BlockEntity, IBlockEntityClientSerializabl
     }
 
     PipeFlow IPipe.Flow => _flow;
+
+    BracketSlot IBracketed.Bracket => Bracket;
+
+    internal BracketSlot Bracket { get; } = new();
 
     public override ulong GetType() => CreateMod.PipeType.GetGameType();
 
@@ -34,11 +39,16 @@ public sealed class PipeBlockEntity : BlockEntity, IBlockEntityClientSerializabl
             _flow.Tick();
     }
 
-    public void FromClientTag(CompoundTag tag) => _streams.Load(tag);
+    public void FromClientTag(CompoundTag tag)
+    {
+        _streams.Load(tag);
+        Bracket.Load(tag);
+    }
 
     public CompoundTag ToClientTag(CompoundTag tag)
     {
         _flow.SaveShown(tag);
+        Bracket.Save(tag);
         return tag;
     }
 
@@ -46,12 +56,14 @@ public sealed class PipeBlockEntity : BlockEntity, IBlockEntityClientSerializabl
     {
         base.Load(tag);
         _flow.Load(tag);
+        Bracket.Load(tag);
     }
 
     public override CompoundTag Save(CompoundTag tag)
     {
         base.Save(tag);
         _flow.Save(tag);
+        Bracket.Save(tag);
         return tag;
     }
 }

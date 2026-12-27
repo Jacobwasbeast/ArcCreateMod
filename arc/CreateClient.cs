@@ -60,6 +60,8 @@ public sealed class CreateClient : IClientModInitializer
         renderers.Register(CreateMod.TunnelType, dispatcher => new TunnelRenderer());
         renderers.Register(CreateMod.BrassTunnelType, dispatcher => new TunnelRenderer());
         BlockEntityRenderData.Register(CreateMod.BrassTunnelType, tunnel => tunnel.JoinedSides);
+        BlockEntityRenderData.Register(CreateMod.RelayType, relay => relay.Bracket.State);
+        BlockEntityRenderData.Register(CreateMod.PipeType, pipe => pipe.Bracket.State);
         BlockEntityRenderData.Register(CreateMod.VaultType, vault => vault.ControllerPos);
         renderers.Register(CreateMod.DepotType, dispatcher => new DepotRenderer());
         RotationRenderers.Register(renderers);

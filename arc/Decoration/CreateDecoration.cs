@@ -17,7 +17,6 @@ internal static class CreateDecoration
     internal static void Register()
     {
         CreateQuartz.RegisterLamp();
-        CreateMetalwork.RegisterBrackets();
         CreateMetalwork.RegisterFrames();
         CreateDoors.Register();
         CreateMetalwork.RegisterIron();

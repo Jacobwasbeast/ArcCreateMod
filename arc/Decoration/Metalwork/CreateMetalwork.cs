@@ -29,14 +29,6 @@ internal static class CreateMetalwork
             MakeSettings(MaterialColor.ColorGrey, SoundType.NetheriteBlock).NonOpaque());
     }
 
-    internal static void RegisterBrackets()
-    {
-        AddBracket("wooden_bracket", ArcBlockSettings.Of(Material.Decoration).Sounds(SoundType.Scaffolding)
-            .BreakByTool(ArcToolTags.Axes).BreakByTool(ArcToolTags.Pickaxes));
-        AddBracket("metal_bracket", ArcBlockSettings.Of(Material.Decoration).Sounds(SoundType.NetheriteBlock)
-            .BreakByTool(ArcToolTags.Pickaxes));
-    }
-
     internal static void RegisterFrames()
     {
         foreach ((string name, MaterialColor color) in s_metals)
@@ -75,12 +67,6 @@ internal static class CreateMetalwork
         MetalScaffoldBlock scaffold = CreateRegistry.AddBlock(name, new MetalScaffoldBlock(), MakeLight(color));
         CreateRegistry.AddBuildingItem(name, new MetalScaffoldItem(scaffold));
         Scaffolds.Add(metal, scaffold);
-    }
-
-    private static void AddBracket(string name, ArcBlockSettings settings)
-    {
-        BracketBlock bracket = CreateRegistry.AddBlock(name, new BracketBlock(), settings.NonOpaque());
-        CreateRegistry.AddItem(name, new BracketItem(bracket));
     }
 
     private static void AddIron(string name)

@@ -1,4 +1,5 @@
 using Arc.Api.Transfer;
+using ArcCreate.Brackets;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
 using ConsolesForever.Levels;
@@ -19,6 +20,21 @@ internal static class PipeSearch
         return state.GetBlock() is IPipeBlock block && block.IsOpenAt(state, side);
     }
 
+    internal static DirectionAxis FindStraightAxis(BlockState state)
+    {
+        DirectionAxis along = null;
+        foreach (Direction side in Direction.Values)
+        {
+            if (!IsOpenAt(state, side))
+                continue;
+            if (along != null && along != side.Axis || !IsOpenAt(state, side.GetOpposite()))
+                return null;
+            along = side.Axis;
+        }
+
+        return along;
+    }
+
     internal static bool HasStorage(Level level, BlockPos pos, Direction side)
     {
         return FluidStorage.Sided.Find(level, pos, side) != null;
@@ -27,7 +43,9 @@ internal static class PipeSearch
     internal static bool CanConnect(Level level, BlockPos neighbour, Direction side)
     {
         BlockState state = level.GetBlockState(neighbour);
-        return state.GetBlock() is PipeBlock || IsOpenAt(state, side.GetOpposite()) || WorldFluid.IsCauldron(state) ||
+        if (state.GetBlock() is PipeBlock)
+            return !BracketSlot.IsBraced(level, neighbour) || FindStraightAxis(state) == side.Axis;
+        return IsOpenAt(state, side.GetOpposite()) || WorldFluid.IsCauldron(state) ||
                HasStorage(level, neighbour, side.GetOpposite());
     }
 

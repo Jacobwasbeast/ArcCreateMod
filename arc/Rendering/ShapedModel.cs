@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Arc.Api.Client.Models;
+using ArcCreate.Brackets;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Client.Models;
@@ -30,6 +31,12 @@ internal sealed class ShapedModel : JavaBakedModel
 
     public override List<JavaModelQuad> GetBlockQuads(BlockRenderer renderer, BlockState state, BlockPos pos)
     {
-        return state.GetBlock().GetRenderShape(state) == BlockRenderShape.Invisible ? s_nothing : Quads;
+        List<JavaModelQuad> quads =
+            state.GetBlock().GetRenderShape(state) == BlockRenderShape.Invisible ? s_nothing : Quads;
+        if (state.GetBlock() is not IBracketable)
+            return quads;
+        var braced = new List<JavaModelQuad>(quads);
+        BracketQuads.Add(renderer.LevelSource, pos, braced);
+        return braced;
     }
 }

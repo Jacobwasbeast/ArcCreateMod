@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Arc.Api.BlockEntities;
 using Arc.Api.ObjectBuilder;
 using Arc.Api.Tool;
+using ArcCreate.Brackets;
 using ArcCreate.Contraptions.Movement;
 using ArcCreate.Flywheels;
 using ArcCreate.Gauges;
@@ -69,6 +70,7 @@ internal static class CreateRotation
             AddKinetic("adjustable_chain_gearshift", new ChainGearshiftBlock(), Stone());
         ChainGearshiftType = AddType("adjustable_chain_gearshift", () => new ChainGearshiftBlockEntity(),
             chainGearshift);
+        RegisterBrackets();
         RegisterGenerators();
         RegisterRegulators();
         FlywheelBlock flywheel = AddKinetic("flywheel", new FlywheelBlock(), Metal());
@@ -76,6 +78,20 @@ internal static class CreateRotation
         TurntableBlock turntable =
             AddKinetic("turntable", new TurntableBlock { StressImpact = TurntableImpact }, Wood());
         TurntableType = AddType("turntable", () => new TurntableBlockEntity(), turntable);
+    }
+
+    private static void RegisterBrackets()
+    {
+        AddBracket("wooden_bracket", Material.Wood,
+            ForPickaxeAndAxe(ArcBlockSettings.Of(Material.Wood).Sounds(SoundType.Scaffolding)));
+        AddBracket("metal_bracket", Material.Metal,
+            ArcBlockSettings.Of(Material.Metal).Sounds(SoundType.NetheriteBlock).NonOpaque()
+                .BreakByTool(ArcToolTags.Pickaxes));
+    }
+
+    private static void AddBracket(string name, Material material, ArcBlockSettings settings)
+    {
+        AddItem(name, new BracketItem(AddBlock(name, new BracketBlock(material), settings)));
     }
 
     private static void RegisterGenerators()

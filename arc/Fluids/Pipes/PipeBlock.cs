@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using ArcCreate.Brackets;
+using ArcCreate.Kinetics;
 using ArcCreate.Wrenches;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
@@ -13,7 +15,7 @@ using Random = ConsolesForever.Util.Math.Random;
 
 namespace ArcCreate.Fluids.Pipes;
 
-public sealed class PipeBlock : BaseEntityBlock, IPipeBlock, IWrenchable
+public sealed class PipeBlock : BaseEntityBlock, IPipeBlock, IWrenchable, IBracketable
 {
     private const int StraightSides = 2;
     private const double Near = 4.0 / 16.0;
@@ -49,6 +51,10 @@ public sealed class PipeBlock : BaseEntityBlock, IPipeBlock, IWrenchable
     public bool IsOpenAt(BlockState state, Direction side) => state.GetValue(s_open[side.Data3D]);
 
     public bool LetsThrough(BlockState state) => true;
+
+    BracketType IBracketable.BracketType => BracketType.Pipe;
+
+    DirectionAxis IBracketable.FindBracketAxis(BlockState state) => PipeSearch.FindStraightAxis(state);
 
     public override BlockRenderShape GetRenderShape(BlockState state) => BlockRenderShape.Model;
 
@@ -86,7 +92,16 @@ public sealed class PipeBlock : BaseEntityBlock, IPipeBlock, IWrenchable
         return Connect(level, pos, DefaultBlockState, Direction.FromVec3(placer.GetViewVector(1.0f)), null);
     }
 
-    public bool Turn(Level level, BlockPos pos, BlockState state, Direction face, Player player) => false;
+    public bool Turn(Level level, BlockPos pos, BlockState state, Direction face, Player player)
+    {
+        if (!BracketSlot.Detach(level, pos, player))
+            return false;
+        Direction along = PipeSearch.FindStraightAxis(state) is { } axis ? AxisMath.Positive(axis) : Direction.UP;
+        BlockState connected = Connect(level, pos, state, along, null);
+        if (connected != state)
+            level.SetBlockAndUpdate(pos, connected);
+        return false;
+    }
 
     public override void OnPlace(Level level, BlockPos pos, BlockState state)
     {
@@ -123,6 +138,7 @@ public sealed class PipeBlock : BaseEntityBlock, IPipeBlock, IWrenchable
     {
         if (!level.IsClientSide)
             PipePropagator.Rebuild(level, pos, state);
+        BracketSlot.Drop(level, pos);
         base.OnRemove(level, pos, state);
     }
 
@@ -140,6 +156,8 @@ public sealed class PipeBlock : BaseEntityBlock, IPipeBlock, IWrenchable
 
     private BlockState Connect(Level level, BlockPos pos, BlockState state, Direction preferred, Direction ignored)
     {
+        if (BracketSlot.IsBraced(level, pos))
+            return state;
         BlockState connected = state;
         Direction only = null;
         int count = 0;

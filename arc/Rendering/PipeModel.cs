@@ -24,6 +24,7 @@ internal sealed class PipeModel : ContextualBlockModel
             return;
         foreach (Direction side in Direction.Values)
             PipeTrims.Add(quads, PipeTrims.Find(context.View, context.Pos, state, side), side);
+        BracketQuads.Add(context.View, context.Pos, quads);
     }
 
     private static DirectionAxis FirstPart(BlockState state)
