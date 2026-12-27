@@ -60,6 +60,13 @@ public sealed class StationBlock : BoxedBlock, IWrenchable, IEntityBlock, IWorld
             return false;
         if (level.IsClientSide)
             return true;
+        if (StationMaps.IsMap(player.GetItemInHand(hand)))
+        {
+            if (level.GetBlockEntity(pos) is StationBlockEntity { Station: { } station })
+                StationMaps.Toggle(player, player.GetItemInHand(hand), station);
+            return true;
+        }
+
         if (level.GetBlockEntity(pos) is IDepot { Items.IsEmpty: false } shelf)
             shelf.Items.Use(player, hand);
         else if (level.GetBlockEntity(pos) is StationBlockEntity { Station: not null })

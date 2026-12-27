@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Arc.Api.Networking;
 using ArcCreate.Trains.Graph;
 using ArcCreate.Trains.Mail;
@@ -16,6 +17,7 @@ internal sealed class StationPoint : BlockEdgePoint
     private const string NameTag = "Name";
     private const string AssemblingTag = "Assembling";
     private const string PortsTag = "Ports";
+    private const string MapsTag = "Maps";
     private const string DefaultName = "Track Station";
     private const double Imminent = 30.0;
 
@@ -25,6 +27,7 @@ internal sealed class StationPoint : BlockEdgePoint
     internal string Name { get; set; } = DefaultName;
     internal bool IsAssembling { get; set; }
     internal StationMail Mail { get; } = new();
+    internal HashSet<int> Maps { get; } = new();
     private Level Level => MinecraftServer.Instance.GetLevel(BlockDimension);
     internal Train PresentTrain => _nearest?.Station == this ? _nearest : null;
 
@@ -65,6 +68,9 @@ internal sealed class StationPoint : BlockEdgePoint
         tag.PutString(NameTag, Name);
         tag.PutBoolean(AssemblingTag, IsAssembling);
         tag.Put(PortsTag, Mail.Save());
+        var maps = new int[Maps.Count];
+        Maps.CopyTo(maps);
+        tag.PutIntArray(MapsTag, maps);
     }
 
     internal override void LoadSettings(CompoundTag tag)
@@ -72,12 +78,16 @@ internal sealed class StationPoint : BlockEdgePoint
         Name = tag.GetString(NameTag);
         IsAssembling = tag.GetBoolean(AssemblingTag);
         Mail.Load(tag.GetList(PortsTag, Tag.TagCompound));
+        Maps.Clear();
+        Maps.UnionWith(tag.GetIntArray(MapsTag));
     }
 
     internal override void Write(PacketByteBuf buffer)
     {
         base.Write(buffer);
-        buffer.WriteString(Name).WriteBoolean(IsAssembling);
+        buffer.WriteString(Name).WriteBoolean(IsAssembling).WriteVarInt(Maps.Count);
+        foreach (int map in Maps)
+            buffer.WriteVarInt(map);
     }
 
     internal override void Read(PacketByteBuf buffer)
@@ -85,5 +95,8 @@ internal sealed class StationPoint : BlockEdgePoint
         base.Read(buffer);
         Name = buffer.ReadString();
         IsAssembling = buffer.ReadBoolean();
+        Maps.Clear();
+        for (int left = buffer.ReadVarInt(); left > 0; left--)
+            Maps.Add(buffer.ReadVarInt());
     }
 }
