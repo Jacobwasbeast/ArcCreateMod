@@ -15,7 +15,8 @@ public abstract class MovedInteraction
 
     public static MovedInteraction Of(BlockState state)
     {
-        return s_interactions.TryGetValue(state.GetBlock(), out MovedInteraction interaction) ? interaction : null;
+        return s_interactions.TryGetValue(state.GetBlock(), out MovedInteraction interaction) ? interaction
+            : GameInteractions.Find(state.GetBlock());
     }
 
     public virtual string GetPrompt(ContraptionEntity entity, MovedBlock block, Player player)

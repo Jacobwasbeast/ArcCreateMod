@@ -97,10 +97,11 @@ internal class ContraptionRenderer : EntityRenderer
 
     private static ContraptionPicture FindPicture(ContraptionLevel level, ContraptionEntity entity)
     {
-        if (entity.Picture is ContraptionPicture current && current.Version == entity.Contraption.Version)
+        var current = entity.Picture as ContraptionPicture;
+        if (current != null && current.Version == entity.Contraption.Version)
             return current;
         entity.Picture?.Dispose();
-        var picture = new ContraptionPicture(level, entity.Contraption);
+        var picture = new ContraptionPicture(level, entity.Contraption, current);
         entity.Picture = picture;
         return picture;
     }

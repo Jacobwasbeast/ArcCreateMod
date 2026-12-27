@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using ArcCreate.Contraptions;
 using ArcCreate.Contraptions.Actors;
 using ArcCreate.Contraptions.Geometry;
+using ArcCreate.Decoration.Doors;
 using ArcCreate.Rendering.Contraptions.Actors;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
@@ -21,12 +22,12 @@ internal sealed class ContraptionPicture : IContraptionPicture
     private readonly List<RecordedCell> _cells = new();
     private readonly Contraption _contraption;
 
-    internal ContraptionPicture(ContraptionLevel level, Contraption contraption)
+    internal ContraptionPicture(ContraptionLevel level, Contraption contraption, ContraptionPicture before)
     {
         _contraption = contraption;
         Version = contraption.Version;
         AddActors();
-        AddEntities(level);
+        AddEntities(level, before);
         level.ShownEntities = Entities;
         Record(level);
     }
@@ -61,12 +62,13 @@ internal sealed class ContraptionPicture : IContraptionPicture
                 Actors.Add(new PaintedActor(actor, painter));
     }
 
-    private void AddEntities(ContraptionLevel level)
+    private void AddEntities(ContraptionLevel level, ContraptionPicture before)
     {
         foreach (MovedBlock block in _contraption.Blocks.Values)
         {
-            if (ActorPainter.Of(block.State) != null || block.State.GetBlock() is not IEntityBlock kind ||
-                kind.NewBlockEntity(level, 0) is not { } entity)
+            Block kind = block.State.GetBlock();
+            if (ActorPainter.Of(block.State) != null || kind is not IEntityBlock holder ||
+                holder.NewBlockEntity(level, kind.ConvertBlockStateToLegacyData(block.State)) is not { } entity)
                 continue;
             entity.SetLevel(level);
             entity.SetPosition(block.Pos);
@@ -74,6 +76,8 @@ internal sealed class ContraptionPicture : IContraptionPicture
                 continue;
             if (block.ClientData != null)
                 Load(entity, block);
+            if (entity is SlidingDoorBlockEntity door && before?.Find(block.Pos) is SlidingDoorBlockEntity last)
+                door.Continue(last);
             Entities[block.Pos] = entity;
         }
     }

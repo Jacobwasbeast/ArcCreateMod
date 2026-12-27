@@ -20,6 +20,7 @@ internal static class CreateMovedBlocks
     {
         InteractionPackets.Register();
         RegisterContainers();
+        GameInteractions.Register();
     }
 
     internal static void RegisterStorage(VaultBlock vault, DepotBlock depot, TankBlock tank, TankBlock creativeTank)

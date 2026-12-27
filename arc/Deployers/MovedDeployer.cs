@@ -39,6 +39,11 @@ internal sealed class MovedDeployer
 
     internal static DeployerMode GetMode(CompoundTag data) => (DeployerMode)data.GetByte(DeployerBlockEntity.ModeTag);
 
+    internal static void SetMode(CompoundTag data, DeployerMode mode)
+    {
+        data.PutByte(DeployerBlockEntity.ModeTag, (byte)mode);
+    }
+
     internal void TakeItem(ActorContext context)
     {
         if (Hand.Held.IsEmpty())

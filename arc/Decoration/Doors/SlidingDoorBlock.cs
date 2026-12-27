@@ -1,14 +1,13 @@
+using ArcCreate.Contraptions;
 using ArcCreate.Wrenches;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.Building;
-using ConsolesForever.Blocks.Containers;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
 using ConsolesForever.Entities.Players;
 using ConsolesForever.Items;
 using ConsolesForever.Levels;
-using ConsolesForever.Util;
 using ConsolesForever.Util.Text;
 using Random = ConsolesForever.Util.Math.Random;
 
@@ -55,7 +54,7 @@ public sealed class SlidingDoorBlock : DoorBlock, IEntityBlock, IWrenchable
 
     public override AABB GetShape(BlockState state, LevelSource levelSource, BlockPos pos)
     {
-        return !state.GetValue(Open) && state.GetValue(Shown)
+        return !state.GetValue(Open) && (state.GetValue(Shown) || levelSource is ContraptionLevel)
             ? base.GetShape(state, levelSource, pos)
             : SlidingDoorShapes.Get(state.GetValue(Facing), state.GetValue(Hinge), Folds);
     }
@@ -142,7 +141,7 @@ public sealed class SlidingDoorBlock : DoorBlock, IEntityBlock, IWrenchable
         return state.GetValue(Half) == Lower ? pos.Above() : pos.Below();
     }
 
-    private static BlockPos GetBeside(BlockPos pos, BlockState state)
+    internal static BlockPos GetBeside(BlockPos pos, BlockState state)
     {
         Direction facing = state.GetValue(Facing);
         return pos.Relative(state.GetValue(Hinge) == Left ? facing.GetClockWise() : facing.GetCounterClockWise());
@@ -192,7 +191,7 @@ public sealed class SlidingDoorBlock : DoorBlock, IEntityBlock, IWrenchable
         return level.HasNeighborSignal(pos) || level.HasNeighborSignal(GetOther(pos, state));
     }
 
-    private bool IsPair(BlockState state, BlockState other)
+    internal bool IsPair(BlockState state, BlockState other)
     {
         return other.GetBlock() == this && other.GetValue(Hinge) != state.GetValue(Hinge) &&
                other.GetValue(Facing) == state.GetValue(Facing) && other.GetValue(Open) != state.GetValue(Open) &&

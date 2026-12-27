@@ -18,13 +18,25 @@ public abstract class Contraption
 {
     private readonly Dictionary<BlockPos, MovedBlock> _blocks = new();
     private readonly List<ActorContext> _actors = new();
+    private readonly ColliderList _colliders = new();
     private MovedStorage _storage;
+    private bool _hasOldColliders;
 
     internal IReadOnlyDictionary<BlockPos, MovedBlock> Blocks => _blocks;
     internal List<ActorContext> Actors => _actors;
     internal ContraptionGlue Glue { get; } = new();
     internal MovedStorage Storage => _storage ??= new MovedStorage(this);
-    internal ColliderList Colliders { get; } = new();
+
+    internal ColliderList Colliders
+    {
+        get
+        {
+            if (_hasOldColliders)
+                RebuildColliders();
+            return _colliders;
+        }
+    }
+
     internal ContraptionEntity Entity { get; set; }
     internal BlockPos Anchor { get; set; }
     internal AABB Bounds { get; set; }
@@ -77,6 +89,14 @@ public abstract class Contraption
         return true;
     }
 
+    internal ActorContext FindActor(BlockPos local)
+    {
+        foreach (ActorContext actor in _actors)
+            if (actor.Block.Pos == local)
+                return actor;
+        return null;
+    }
+
     internal void Drop(BlockPos local)
     {
         _blocks.Remove(local);
@@ -89,7 +109,7 @@ public abstract class Contraption
             return;
         block.State = state;
         Version++;
-        RebuildColliders();
+        _hasOldColliders = true;
     }
 
     internal void StartActors(Level level)
@@ -113,7 +133,8 @@ public abstract class Contraption
 
     internal virtual void RebuildColliders()
     {
-        Colliders.Clear();
+        _hasOldColliders = false;
+        _colliders.Clear();
         ContraptionLevel level = ContraptionLevel.Of(Entity.Level);
         level.Show(this);
         var boxes = new List<AABB>();
@@ -122,7 +143,7 @@ public abstract class Contraption
             boxes.Clear();
             AddCollision(level, block, boxes);
             foreach (AABB box in boxes)
-                Colliders.Add(box);
+                _colliders.Add(box);
         }
     }
 

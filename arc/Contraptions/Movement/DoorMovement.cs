@@ -5,7 +5,7 @@ using ConsolesForever.Levels;
 
 namespace ArcCreate.Contraptions.Movement;
 
-internal sealed class DoorMovement : BlockMovement
+internal class DoorMovement : BlockMovement
 {
     public override bool IsAttachedTowards(Level level, BlockPos pos, BlockState state, Direction side)
     {

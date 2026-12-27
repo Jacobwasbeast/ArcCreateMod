@@ -4,6 +4,7 @@ using Arc.Api.ObjectBuilder;
 using Arc.Api.Tool;
 using ArcCreate.Arms;
 using ArcCreate.Contraptions.Actors;
+using ArcCreate.Contraptions.Interactions;
 using ArcCreate.Contraptions.Movement;
 using ArcCreate.Crafters;
 using ArcCreate.Deployers;
@@ -50,6 +51,7 @@ internal static class CreateMachines
         ActorBehaviour.Register(Drill, new DrillActor());
         ActorBehaviour.Register(Saw, new SawActor());
         ActorBehaviour.Register(Deployer, new DeployerActor());
+        MovedInteraction.Register(Deployer, new DeployerInteraction());
         AddItem("deployer", new DeployerItem(Deployer));
         CrafterBlock crafter = AddMachine("mechanical_crafter", SoundType.Metal,
             new CrafterBlock { StressImpact = CrafterImpact }, GoldHardness);
