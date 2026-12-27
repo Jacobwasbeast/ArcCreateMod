@@ -21,7 +21,7 @@ internal static class ClientRailway
         });
     }
 
-    private static bool IsMain(Minecraft client, object handler)
+    internal static bool IsMain(Minecraft client, object handler)
     {
         MultiplayerLocalPlayer player = client.LocalPlayers[C4JProfile.Instance.GetPrimaryPad()];
         return player == null || player.PacketListener == handler;

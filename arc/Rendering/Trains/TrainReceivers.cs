@@ -2,6 +2,7 @@ using System;
 using Arc.Api.Client.Networking;
 using Arc.Api.Networking;
 using Arc.Api.Util;
+using ArcCreate.Trains.Aiming;
 using ArcCreate.Trains.Carriages;
 using ArcCreate.Trains.Driving;
 using ArcCreate.Trains.Relocation;
@@ -36,7 +37,7 @@ internal static class TrainReceivers
             if (FindPlayer(client, handler) is { UserIndex: >= 0 } player)
                 TrainNotices.Show(player, buffer);
         });
-        ClientPlayConnectionEvents.Disconnect.Register((handler, client) => DriveSession.StopAll());
+        ClientPlayConnectionEvents.Disconnect.Register((handler, client) => Forget(client, handler));
     }
 
     private static void Listen(Identifier channel, Action<DriveSession, PacketByteBuf> handle)
@@ -46,6 +47,18 @@ internal static class TrainReceivers
             if (FindPlayer(client, handler) is { UserIndex: >= 0 } player)
                 handle(DriveSession.Of(player), buffer);
         });
+    }
+
+    private static void Forget(Minecraft client, ClientPacketListener handler)
+    {
+        for (int pad = 0; pad < client.LocalPlayers.Length; pad++)
+        {
+            if (client.LocalPlayers[pad] is { } player && player.PacketListener != handler)
+                continue;
+            DriveSession.Of(pad).Stop();
+            TrackAim.Forget(pad);
+            CurveBreaking.Forget(pad);
+        }
     }
 
     private static LocalPlayer FindPlayer(Minecraft client, ClientPacketListener handler)

@@ -1,5 +1,6 @@
 using ArcCreate.Materials;
 using ArcCreate.Notices;
+using ArcCreate.Settings;
 using ArcCreate.Trains.Bogeys;
 using ArcCreate.Trains.Graph;
 using ArcCreate.Wrenches;
@@ -21,7 +22,7 @@ internal static class AssemblyBogeys
 
     internal static bool Use(Level level, BlockPos pos, Player player, InteractionHand hand)
     {
-        if (Railway.Of(level) is not { } railway)
+        if (!SettingRights.MayChange(player) || Railway.Of(level) is not { } railway)
             return false;
         int dimension = Railway.GetDimension(level);
         foreach (TrackGraph graph in railway.Graphs)

@@ -26,7 +26,7 @@ internal static class MovingTrains
         {
             long id = buffer.ReadLong();
             bool isHeld = buffer.ReadBoolean();
-            if (s_trains.TryGetValue(id, out MovingTrain train))
+            if (ClientRailway.IsMain(client, handler) && s_trains.TryGetValue(id, out MovingTrain train))
                 train.Whistle.Hold(isHeld);
         });
     }

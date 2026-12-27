@@ -111,6 +111,8 @@ internal sealed class CarriagePresence
         _carriage.Riders.Store(this, isLeaving);
         CarriageEntity body = Body;
         Body = null;
+        if (_carriage.Train.Waiting == _carriage)
+            _carriage.Train.Waiting = null;
         if (!body.Removed)
             body.Remove();
         _carriage.ReleaseContraption(body.Contraption);

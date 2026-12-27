@@ -48,16 +48,14 @@ public sealed class TargetItem : BlockItem
         BlockPos pos = hit.AsBlockPos;
         bool isTrack = TrackBlock.Is(level.GetBlockState(pos));
         TrackPick? pick = TrackPick.Read(held);
-        if (pick != null && !isTrack && !player.IsSneaking())
+        if (!isTrack && (pick == null || !player.IsSneaking()))
             return InteractionResult.Pass;
         if (level.IsClientSide)
             return InteractionResult.Success;
         if (pick != null && player.IsSneaking())
             Clear(player, held);
-        else if (isTrack)
-            item.Select(player, held, TargetAim.Find(level, pos, TrackBlock.LookOf(player)));
         else
-            Tell(player, "missing");
+            item.Select(player, held, TargetAim.Find(level, pos, TrackBlock.LookOf(player)));
         return InteractionResult.Success;
     }
 
@@ -65,6 +63,12 @@ public sealed class TargetItem : BlockItem
         Direction direction, float hitX, float hitY, float hitZ, bool simulate)
     {
         ItemInstance held = player.GetItemInHand(hand);
+        if (!simulate && TrackPick.Read(held) == null)
+        {
+            Tell(player, "missing");
+            return InteractionResult.Fail;
+        }
+
         if (simulate || TrackPick.Read(held) is not { } pick)
             return base.UseOn(player, level, pos, hand, direction, hitX, hitY, hitZ, simulate);
         BlockPos placed = level.GetBlockState(pos).GetBlock().MayReplaceWithPlace(level, pos)

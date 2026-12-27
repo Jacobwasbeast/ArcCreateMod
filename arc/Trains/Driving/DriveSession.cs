@@ -65,12 +65,6 @@ internal sealed class DriveSession
         return null;
     }
 
-    internal static void StopAll()
-    {
-        foreach (DriveSession session in s_sessions)
-            session.Stop();
-    }
-
     internal float GetSpeed(float partialTicks) => _speed.Get(partialTicks);
 
     internal float GetThrottle(float partialTicks) => _throttle.Get(partialTicks);

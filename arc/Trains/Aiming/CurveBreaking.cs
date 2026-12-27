@@ -36,6 +36,8 @@ internal sealed class CurveBreaking
 
     internal static void Hold(LocalPlayer player, bool isPressed) => s_all[player.UserIndex]._isHeld |= isPressed;
 
+    internal static void Forget(int pad) => s_all[pad] = new CurveBreaking();
+
     internal static void Tick(Minecraft game)
     {
         if (game.AppPaused)

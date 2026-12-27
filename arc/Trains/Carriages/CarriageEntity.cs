@@ -41,6 +41,7 @@ public sealed class CarriageEntity : OrientedContraptionEntity
     private long _trainId;
     private int _index;
     private CarriageReport _report;
+    private int _reportedAt;
     private CarriageApproach _approach;
     private bool _hasMoved;
     private bool _isResting;
@@ -81,6 +82,9 @@ public sealed class CarriageEntity : OrientedContraptionEntity
 
     internal void Show(CarriageReport report)
     {
+        if (_reportedAt == TickCount && report.IsSameAs(_report))
+            return;
+        _reportedAt = TickCount;
         _report = report;
         _approach?.Aim(report);
     }

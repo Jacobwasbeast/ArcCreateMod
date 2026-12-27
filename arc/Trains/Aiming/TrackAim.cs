@@ -22,6 +22,8 @@ internal sealed class TrackAim
 
     internal static TrackAim Of(LocalPlayer player) => s_all[player.UserIndex];
 
+    internal static void Forget(int pad) => s_all[pad] = new TrackAim();
+
     internal static void Pick(Minecraft game, Entity camera, float partialTick)
     {
         if (camera is not LocalPlayer { UserIndex: >= 0 } player || game.Level == null)

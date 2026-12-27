@@ -38,7 +38,7 @@ public sealed class TrackItem : BlockItem
             return InteractionResult.Pass;
         BlockState state = level.GetBlockState(hit.AsBlockPos);
         TrackStart? start = TrackStart.Read(held);
-        if (start == null && !TrackBlock.Is(state))
+        if (!TrackBlock.Is(state) && (start == null || !player.IsSneaking()))
             return InteractionResult.Pass;
         if (level.IsClientSide)
             return InteractionResult.Success;
@@ -59,6 +59,18 @@ public sealed class TrackItem : BlockItem
         if (!level.IsClientSide)
             Clear(player, level, held);
         return new InteractionResultHolder(InteractionResult.Success, held);
+    }
+
+    public override InteractionResult UseOn(Player player, Level level, BlockPos pos, InteractionHand hand,
+        Direction direction, float hitX, float hitY, float hitZ, bool simulate)
+    {
+        ItemInstance held = player.GetItemInHand(hand);
+        if (simulate || TrackStart.Read(held) is not { } start)
+            return base.UseOn(player, level, pos, hand, direction, hitX, hitY, hitZ, simulate);
+        if (!level.IsClientSide)
+            Connect(player, level, held, start,
+                new HitResult(new Vec3(pos.X + hitX, pos.Y + hitY, pos.Z + hitZ), direction, pos));
+        return InteractionResult.Success;
     }
 
     public override bool IsFoil(ItemInstance itemInstance)
