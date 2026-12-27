@@ -3,6 +3,7 @@ using Arc.Api.Event.Player;
 using Arc.Api.ObjectBuilder;
 using Arc.Api.Registries;
 using ConsolesForever.Core;
+using ConsolesForever.Items;
 
 namespace ArcCreate.Contraptions.Glue;
 
@@ -11,6 +12,7 @@ internal static class CreateGlue
     private const int TrackRange = 160;
 
     internal static EntityType<SuperGlueEntity> EntityType { get; private set; }
+    internal static Item Glue { get; private set; }
 
     internal static void Register()
     {
@@ -19,7 +21,7 @@ internal static class CreateGlue
                 .Dimensions(EntityDimensions.Fixed(1.0f, 1.0f)).TrackRangeBlocks(TrackRange)
                 .TrackedUpdateRate(int.MaxValue).ForceTrackedVelocityUpdates(false).FireImmune().Build());
         SuperGlueEntity.DefineData();
-        CreateRegistry.AddItem("super_glue", new SuperGlueItem());
+        Glue = CreateRegistry.AddItem("super_glue", new SuperGlueItem());
         GluePackets.Register();
         UseBlockCallback.Event.Register((player, level, hand, hit) =>
             level.IsClientSide ? InteractionResult.Pass : SuperGlueItem.KeepBlock(player, level, hand, hit));

@@ -7,7 +7,7 @@ namespace ArcCreate.Logistics.Filters;
 
 internal sealed class ListFilterItem : FilterItem
 {
-    protected override string SettingsTag => ListFilter.ItemsTag;
+    internal override string SettingsTag => ListFilter.ItemsTag;
 
     internal override FilterTest MakeTest(ItemInstance filter) => new ListTest(new ListFilter(filter));
 

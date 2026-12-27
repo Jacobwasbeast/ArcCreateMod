@@ -18,7 +18,7 @@ internal abstract class FilterItem : Item
     private const string MoreEntries = "- ...";
     private const int ShownEntries = 4;
 
-    protected abstract string SettingsTag { get; }
+    internal abstract string SettingsTag { get; }
 
     internal bool IsSet(ItemInstance filter) => filter.HasTag() && filter.Tag.Contains(SettingsTag);
 

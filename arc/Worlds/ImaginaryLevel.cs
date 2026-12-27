@@ -1,4 +1,5 @@
 using ConsolesForever.Blocks;
+using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
 using ConsolesForever.Entities;
@@ -19,6 +20,17 @@ internal abstract class ImaginaryLevel : Level
     protected Level Real { get; }
 
     protected abstract BlockState StateAt(BlockPos pos);
+
+    internal BlockEntity MakeBlockEntity(BlockState state, BlockPos pos)
+    {
+        Block block = state.GetBlock();
+        if (block is not IEntityBlock holder ||
+            holder.NewBlockEntity(Real, block.ConvertBlockStateToLegacyData(state)) is not { } entity)
+            return null;
+        entity.SetLevel(this);
+        entity.SetPosition(pos);
+        return entity;
+    }
 
     private BlockState StateAt(int x, int y, int z) => StateAt(new BlockPos(x, y, z));
 

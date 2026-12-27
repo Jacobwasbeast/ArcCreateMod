@@ -8,7 +8,7 @@ namespace ArcCreate.Logistics.Filters;
 
 internal sealed class AttributeFilterItem : FilterItem
 {
-    protected override string SettingsTag => AttributeFilter.ChoicesTag;
+    internal override string SettingsTag => AttributeFilter.ChoicesTag;
 
     internal override FilterTest MakeTest(ItemInstance filter) => new AttributeTest(new AttributeFilter(filter));
 

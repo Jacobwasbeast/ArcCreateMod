@@ -52,6 +52,8 @@ public sealed class CartAssemblerBlock : BaseRailBlock, IEntityBlock, ICartRail,
 
     internal static DirectionAxis GetAxis(BlockState state) => StraightRails.GetPointed(state.GetValue(s_shape)).Axis;
 
+    internal static Item GetRailItem(BlockState state) => state.GetValue(s_rail).Item;
+
     internal static Direction GetPush(BlockState state)
     {
         return ControllerRailBlock.GetPush(state.GetValue(s_shape), state.GetValue(Backwards));

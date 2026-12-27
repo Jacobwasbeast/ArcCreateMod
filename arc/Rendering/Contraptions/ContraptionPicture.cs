@@ -67,14 +67,9 @@ internal sealed class ContraptionPicture : IContraptionPicture
     {
         foreach (MovedBlock block in _contraption.Blocks.Values)
         {
-            Block kind = block.State.GetBlock();
             if (_contraption.GetView(block.Pos) != PortalView.Shown || ActorPainter.Of(block.State) != null ||
-                kind is not IEntityBlock holder ||
-                holder.NewBlockEntity(level, kind.ConvertBlockStateToLegacyData(block.State)) is not { } entity)
-                continue;
-            entity.SetLevel(level);
-            entity.SetPosition(block.Pos);
-            if (!BlockEntityRenderDispatcher.Instance.HasRenderer(entity))
+                level.MakeBlockEntity(block.State, block.Pos) is not { } entity ||
+                !BlockEntityRenderDispatcher.Instance.HasRenderer(entity))
                 continue;
             if (block.ClientData != null)
                 Load(entity, block);

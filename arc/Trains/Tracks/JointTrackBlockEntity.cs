@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Arc.Api.BlockEntities;
 using Arc.Api.Util;
+using ArcCreate.Schematics.Printing;
 using ArcCreate.Trains.Curves;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
@@ -10,7 +11,8 @@ using ConsolesForever.Nbt;
 
 namespace ArcCreate.Trains.Tracks;
 
-public sealed class JointTrackBlockEntity : BlockEntity, ITickable, IBlockEntityClientSerializable
+public sealed class JointTrackBlockEntity : BlockEntity, ITickable, IBlockEntityClientSerializable,
+    IMergedBlockEntity
 {
     private const string CurvesTag = "Connections";
     private const int RefreshInterval = 100;
@@ -135,6 +137,13 @@ public sealed class JointTrackBlockEntity : BlockEntity, ITickable, IBlockEntity
     }
 
     public override CompoundTag Save(CompoundTag tag) => base.Save(Write(tag));
+
+    void IMergedBlockEntity.Merge(CompoundTag data)
+    {
+        ListTag curves = data.GetList(CurvesTag, Tag.TagCompound);
+        for (int i = 0; i < curves.Size(); i++)
+            Add(CurveData.Read(curves.GetCompound(i), Pos));
+    }
 
     private static void Place(Level level, BlockPos pos, TrackBlock block, BlockState shaped)
     {

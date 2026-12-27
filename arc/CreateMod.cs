@@ -51,6 +51,7 @@ using ArcCreate.Relays;
 using ArcCreate.Relays.Encased;
 using ArcCreate.Relays.Placing;
 using ArcCreate.Sandpaper;
+using ArcCreate.Schematics;
 using ArcCreate.Sequencing;
 using ArcCreate.Settings;
 using ArcCreate.Soundscapes;
@@ -296,6 +297,7 @@ public sealed class CreateMod : IModInitializer
         CreateEquipment.Register();
         CreatePackages.Register();
         CreateStock.Register();
+        CreateSchematics.Register();
         DroppedItemAir.Register();
         CrushedEntities.Register();
         ProcessingRecipes.Register();

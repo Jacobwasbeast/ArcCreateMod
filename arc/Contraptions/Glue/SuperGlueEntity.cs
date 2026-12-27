@@ -1,4 +1,5 @@
 using System;
+using ArcCreate.Schematics.Requirements;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
 using ConsolesForever.Entities;
@@ -8,7 +9,7 @@ using ConsolesForever.Nbt;
 
 namespace ArcCreate.Contraptions.Glue;
 
-public sealed class SuperGlueEntity : Entity
+public sealed class SuperGlueEntity : Entity, IPrintableEntity
 {
     private const string SizeTag = "Size";
     private const int SizeBits = 8;
@@ -42,6 +43,15 @@ public sealed class SuperGlueEntity : Entity
     {
         s_size = SynchedEntityData.DefineId(CreateGlue.EntityType.GetGameType(), EntityType.Entity,
             EntityDataSerializers.Int);
+    }
+
+    internal SuperGlueEntity Crop(BoundingBox area)
+    {
+        BlockPos from = From;
+        BlockPos to = To;
+        return new SuperGlueEntity(Level,
+            new BlockPos(Math.Max(from.X, area.X0), Math.Max(from.Y, area.Y0), Math.Max(from.Z, area.Z0)),
+            new BlockPos(Math.Min(to.X, area.X1), Math.Min(to.Y, area.Y1), Math.Min(to.Z, area.Z1)));
     }
 
     internal bool Holds(BlockPos pos)
@@ -100,6 +110,18 @@ public sealed class SuperGlueEntity : Entity
     {
         EntityData.Set(s_size, tag.GetInt(SizeTag), true);
         SpreadBox();
+    }
+
+    public override float Rotate(Rotation rotation)
+    {
+        if (rotation == Rotation.Clockwise90 || rotation == Rotation.Counterclockwise90)
+            EntityData.Set(s_size, Pack(SizeZ, SizeY, SizeX), true);
+        return base.Rotate(rotation);
+    }
+
+    ItemRequirement IPrintableEntity.GetCost()
+    {
+        return new ItemRequirement(StackRequirement.WornBy(CreateGlue.Glue));
     }
 
     private void SpreadBox()
