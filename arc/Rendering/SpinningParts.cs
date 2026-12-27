@@ -33,5 +33,6 @@ internal static class SpinningParts
         BeltSurfaces.Request(context);
         BurnerParts.Request(context);
         ObjModels.Load(context);
+        TankModels.Load(context);
     }
 }

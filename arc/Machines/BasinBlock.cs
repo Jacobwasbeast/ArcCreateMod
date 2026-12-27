@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using ArcCreate.Fluids;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.Containers;
@@ -86,16 +87,24 @@ public sealed class BasinBlock : BaseEntityBlock, IWorldlyContainerHolder
 
     public override bool TestUse(Level level, BlockPos pos, BlockState state, Player player)
     {
-        return player.GetMainHandItem().IsEmpty();
+        return player.GetMainHandItem().IsEmpty() || HeldFluid.IsContainer(player, InteractionHand.MainHand);
     }
 
     public override bool Use(Level level, BlockPos pos, BlockState state, Player player, InteractionHand hand,
         Direction direction, float hitX, float hitY, float hitZ, bool clientSide)
     {
-        if (!player.GetItemInHand(hand).IsEmpty())
+        bool isEmptyHanded = player.GetItemInHand(hand).IsEmpty();
+        if (!isEmptyHanded && !HeldFluid.IsContainer(player, hand))
             return false;
         if (level.IsClientSide || level.GetBlockEntity(pos) is not BasinBlockEntity basin)
             return true;
+        if (!isEmptyHanded)
+        {
+            if (HeldFluid.Pour(player, hand, basin.Fluids, player.IsCreative()).IsBlank)
+                HeldFluid.Draw(player, hand, basin.Fluids, player.IsCreative());
+            return true;
+        }
+
         if (basin.Empty(player))
             level.PlaySound(null, pos, SoundEvents.ItemPickup, SoundSource.Players, PickupVolume,
                 1.0f + level.Random.NextFloat(), SoundRange);

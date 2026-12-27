@@ -20,6 +20,7 @@ public sealed class BasinBlockEntity : BlockEntity, IBlockEntityClientSerializab
     IHeatUser
 {
     private const string InventoryTag = "Inventory";
+    private const string FluidsTag = "Fluids";
     private const string SpillTag = "Spill";
     private const int SpoutInterval = 10;
     private const float StirSpeed = 20.0f;
@@ -40,9 +41,11 @@ public sealed class BasinBlockEntity : BlockEntity, IBlockEntityClientSerializab
     {
         _inventory = new BasinInventory(() => _changed = true);
         _used = new int[_inventory.Size];
+        Fluids = new BasinFluids(() => _changed = true);
     }
 
     public MachineInventory Inventory => _inventory;
+    internal BasinFluids Fluids { get; }
     internal bool IsClear => _spill.Count == 0;
     internal bool Stirred { get; set; }
 
@@ -66,6 +69,7 @@ public sealed class BasinBlockEntity : BlockEntity, IBlockEntityClientSerializab
         if (Level.IsClientSide)
         {
             Stir();
+            Fluids.Tick();
             return;
         }
 
@@ -239,11 +243,17 @@ public sealed class BasinBlockEntity : BlockEntity, IBlockEntityClientSerializab
         _turn = _lastTurn + _turnSpeed;
     }
 
-    public void FromClientTag(CompoundTag tag) => _inventory.Load(tag.GetCompound(InventoryTag));
+    public void FromClientTag(CompoundTag tag)
+    {
+        _inventory.Load(tag.GetCompound(InventoryTag));
+        Fluids.Load(tag.GetCompound(FluidsTag));
+        Fluids.Show();
+    }
 
     public CompoundTag ToClientTag(CompoundTag tag)
     {
         tag.Put(InventoryTag, _inventory.Save());
+        tag.Put(FluidsTag, Fluids.Save());
         return tag;
     }
 
@@ -251,6 +261,7 @@ public sealed class BasinBlockEntity : BlockEntity, IBlockEntityClientSerializab
     {
         base.Load(tag);
         _inventory.Load(tag.GetCompound(InventoryTag));
+        Fluids.Load(tag.GetCompound(FluidsTag));
         _spill.Clear();
         ListTag spill = tag.GetList(SpillTag, Tag.TagCompound);
         for (int i = 0; i < spill.Size(); i++)
@@ -261,6 +272,7 @@ public sealed class BasinBlockEntity : BlockEntity, IBlockEntityClientSerializab
     {
         base.Save(tag);
         tag.Put(InventoryTag, _inventory.Save());
+        tag.Put(FluidsTag, Fluids.Save());
         var spill = new ListTag();
         foreach (ItemInstance stack in _spill)
             spill.Add(stack.Save(new CompoundTag()));

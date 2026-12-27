@@ -5,9 +5,11 @@ using Arc.Api.Event.Player;
 using Arc.Api.ItemGroups;
 using Arc.Api.Particles;
 using Arc.Api.Registries;
+using Arc.Api.Transfer;
 using Arc.Api.Util;
 using ArcCreate.Belts;
 using ArcCreate.Burners;
+using ArcCreate.Fluids.Tanks;
 using ArcCreate.Generators;
 using ArcCreate.Kinetics;
 using ArcCreate.Machines;
@@ -49,6 +51,8 @@ public sealed class CreateMod : IModInitializer
     internal static BlockEntityType<FanBlockEntity> FanType { get; private set; }
     internal static BlockEntityType<BeltBlockEntity> BeltType { get; private set; }
     internal static BlockEntityType<BurnerBlockEntity> BurnerType { get; private set; }
+    internal static BlockEntityType<TankBlockEntity> TankType { get; private set; }
+    internal static BlockEntityType<TankBlockEntity> CreativeTankType { get; private set; }
     internal static ParticleType AirFlow { get; private set; }
     internal static ShaftBlock Shaft { get; private set; }
     internal static BeltBlock Belt { get; private set; }
@@ -100,6 +104,10 @@ public sealed class CreateMod : IModInitializer
         LitBurner = AddBlock("lit_blaze_burner", SoundType.Metal, new LitBurnerBlock(), BurnerHardness,
             BurnerResistance);
         CreativeCake = AddItem("creative_blaze_cake", new Item());
+        TankBlock tank = AddBlock("fluid_tank", SoundType.Metal, new TankBlock(false));
+        AddItem("fluid_tank", new TankItem(tank));
+        TankBlock creativeTank = AddBlock("creative_fluid_tank", SoundType.Metal, new TankBlock(true));
+        AddItem("creative_fluid_tank", new TankItem(creativeTank));
         RelayType = AddType("simple_kinetic", () => new RelayBlockEntity(), Shaft, cogwheel, large);
         GearboxType = AddType("gearbox", () => new GearboxBlockEntity(), gearbox);
         HandCrankType = AddType("hand_crank", () => new HandCrankBlockEntity(), crank);
@@ -112,6 +120,11 @@ public sealed class CreateMod : IModInitializer
         FanType = AddType("encased_fan", () => new FanBlockEntity(), fan);
         BeltType = AddType("belt", () => new BeltBlockEntity(), Belt);
         BurnerType = AddType("blaze_heater", () => new BurnerBlockEntity(), BurnerBlock);
+        TankType = AddType("fluid_tank", () => new TankBlockEntity(false), tank);
+        CreativeTankType = AddType("creative_fluid_tank", () => new TankBlockEntity(true), creativeTank);
+        FluidStorage.Sided.RegisterForBlockEntity(TankType, (entity, side) => entity.Controller?.Storage);
+        FluidStorage.Sided.RegisterForBlockEntity(CreativeTankType, (entity, side) => entity.Controller?.Storage);
+        FluidStorage.Sided.RegisterForBlockEntity(BasinType, (entity, side) => entity.Fluids);
         AirFlow = Registry.Register(Registry.ParticleTypes, Id + ":air_flow", ArcParticleTypes.WithData(3));
         DroppedItemAir.Register();
         ProcessingRecipes.Register();

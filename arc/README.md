@@ -3,8 +3,8 @@
 An unofficial port of Create to ArcLoader, built from this fork. It is not made or supported by the Create team.
 
 So far it has shafts, cogwheels, gearboxes, belts, the hand crank, the water wheel, the creative motor, the millstone,
-the mechanical press, the mechanical mixer, the basin, the encased fan, the blaze burner, copper, zinc, brass and their
-casings. Recipes that need fluids are not in yet.
+the mechanical press, the mechanical mixer, the basin, the encased fan, the blaze burner, fluid tanks, copper, zinc,
+brass and their casings. Recipes that need fluids are not in yet.
 
 ## Building
 

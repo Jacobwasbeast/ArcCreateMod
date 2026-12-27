@@ -1,9 +1,11 @@
 using Arc;
+using Arc.Api.BlockEntities;
 using Arc.Api.Client.Event.Lifecycle;
 using Arc.Api.Client.Models;
 using Arc.Api.Client.Particles;
 using Arc.Api.Client.Rendering;
 using Arc.Api.Util;
+using ArcCreate.Fluids.Tanks;
 using ArcCreate.Rendering;
 using ConsolesForever.Items;
 
@@ -30,6 +32,12 @@ public sealed class CreateClient : IClientModInitializer
         renderers.Register(CreateMod.FanType, dispatcher => new FanRenderer());
         renderers.Register(CreateMod.BeltType, dispatcher => new BeltRenderer());
         renderers.Register(CreateMod.BurnerType, dispatcher => new BurnerRenderer());
+        foreach (BlockEntityType<TankBlockEntity> type in new[] { CreateMod.TankType, CreateMod.CreativeTankType })
+        {
+            renderers.Register(type, dispatcher => new TankRenderer());
+            BlockEntityRenderData.Register(type, tank => tank.ControllerPos);
+        }
+
         ParticleFactoryRegistry.Instance.Register(CreateMod.AirFlow, sprites => new AirFlowProvider(sprites));
     }
 }
