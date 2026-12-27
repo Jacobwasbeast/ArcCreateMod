@@ -121,7 +121,11 @@ public sealed class SawBlock : SidewaysKineticBlock, IWorldlyContainerHolder, IP
     public override void OnRemove(Level level, BlockPos pos, BlockState state)
     {
         if (!level.IsClientSide && level.GetBlockEntity(pos) is SawBlockEntity saw)
+        {
+            saw.Filter.Drop(level, pos);
             Containers.DropContents(level, pos, saw.Table.Inventory);
+        }
+
         base.OnRemove(level, pos, state);
     }
 

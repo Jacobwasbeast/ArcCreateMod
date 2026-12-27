@@ -1,4 +1,5 @@
 using Arc.Api.BlockEntities;
+using ArcCreate.Arms;
 using ArcCreate.Deployers;
 using ArcCreate.Notices;
 using ArcCreate.Settings;
@@ -35,8 +36,13 @@ internal static class BlockFilters
             return InteractionResult.Success;
         }
 
-        filtered.FindFilter(hit.Direction).Set(held);
+        ItemFilter filter = filtered.FindFilter(hit.Direction);
+        if (filter.Item.GetItem() is FilterItem && !(player.IsCreative() && Carries(player, filter.Item)))
+            player.Inventory.PlaceItemBackInInventory(level, filter.Item.Copy());
+        filter.Set(held);
         filtered.OnFilterChanged();
+        if (held.GetItem() is FilterItem && !player.IsCreative())
+            held.Shrink(1);
         level.BlockEntityChanged(pos, (BlockEntity)filtered);
         filtered.Sync();
         level.PlaySound(null, pos, SoundEvents.ItemframeAddItem, SoundSource.Blocks, Volume, Pitch, SoundRange);
@@ -46,9 +52,21 @@ internal static class BlockFilters
     internal static IFiltered FindOpened(Player player, LevelSource level, InteractionHand hand, HitResult hit)
     {
         return player.IsSneaking() || !SettingRights.MayChange(player) ||
-               player.GetItemInHand(hand).GetItem() is WrenchItem
+               player.GetItemInHand(hand).GetItem() is WrenchItem or ArmItem
             ? null
             : Find(player, level, hit);
+    }
+
+    private static bool Carries(Player player, ItemInstance filter)
+    {
+        for (uint slot = 0; slot < player.Inventory.GetContainerSize(); slot++)
+        {
+            ItemInstance stack = player.Inventory.GetItem(slot);
+            if (stack.SameItem(filter) && ItemInstance.TagMatches(stack, filter))
+                return true;
+        }
+
+        return false;
     }
 
     private static IFiltered Find(Player player, LevelSource level, HitResult hit)

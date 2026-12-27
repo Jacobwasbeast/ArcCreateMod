@@ -6,6 +6,7 @@ using Arc.Api.Util;
 using ArcCreate.Belts;
 using ArcCreate.Burners;
 using ArcCreate.Kinetics;
+using ArcCreate.Logistics.Filters;
 using ArcCreate.Logistics.Funnels;
 using ArcCreate.Packages.Orders;
 using ArcCreate.Packages.Packagers;
@@ -20,12 +21,15 @@ using ConsolesForever.Nbt;
 
 namespace ArcCreate.Machines;
 
-public sealed class BasinBlockEntity : BlockEntity, IBlockEntityClientSerializable, ITickable, IMachine, IBeltTarget,
-    IHeatUser, IUnpackTarget
+public sealed class BasinBlockEntity : BlockEntity, IFiltered, ITickable, IMachine, IBeltTarget, IHeatUser,
+    IUnpackTarget
 {
     internal const string InventoryTag = "Inventory";
     private const string FluidsTag = "Fluids";
     private const string SpillTag = "Spill";
+    private const string FilterTag = "Filter";
+    private const float SlotHeight = 12.0f;
+    private const float SlotDepth = 16.05f;
     private const int SpoutInterval = 10;
     private const float StirSpeed = 20.0f;
     private const float StirEase = 0.1f;
@@ -58,6 +62,7 @@ public sealed class BasinBlockEntity : BlockEntity, IBlockEntityClientSerializab
 
     public MachineInventory Inventory => _inventory;
     internal BasinFluids Fluids { get; }
+    internal ItemFilter Filter { get; } = new(FilterTag);
     internal bool IsEmpty => _inventory.IsEmpty() && Fluids.IsEmpty;
     internal bool IsClear => _spill.Count == 0;
     internal bool Stirred { get; set; }
@@ -115,9 +120,18 @@ public sealed class BasinBlockEntity : BlockEntity, IBlockEntityClientSerializab
 
     public void Receive(BeltItem item, Direction movement) => _inventory.Insert(item.Stack);
 
+    FilterSlot? IFiltered.FindFilterSlot(Direction side)
+    {
+        return side.Axis == DirectionAxis.Y ? null : new FilterSlot(side, SlotHeight, SlotDepth, 0.0f);
+    }
+
+    ItemFilter IFiltered.FindFilter(Direction side) => Filter;
+
+    void IFiltered.OnFilterChanged() => _changed = true;
+
     internal bool CanMake(ProcessingRecipe recipe)
     {
-        if (!Heat.IsAtLeast(recipe.MinimumHeat) || !Reserve(recipe) || !HasRoom(recipe))
+        if (!IsWanted(recipe) || !Heat.IsAtLeast(recipe.MinimumHeat) || !Reserve(recipe) || !HasRoom(recipe))
             return false;
         using Transaction transaction = Transaction.OpenOuter();
         return Fluids.Exchange(recipe, transaction);
@@ -171,8 +185,16 @@ public sealed class BasinBlockEntity : BlockEntity, IBlockEntityClientSerializab
     internal void Dismantle()
     {
         Operator?.LoseBasin();
+        Filter.Drop(Level, Pos);
         MachineItems.DropContents(Level, Pos);
         DropSpill();
+    }
+
+    private bool IsWanted(ProcessingRecipe recipe)
+    {
+        return recipe.Results.Count == 0 && recipe.FluidResults.Count > 0
+            ? Filter.Accepts(recipe.FluidResults[0].Fluid)
+            : Filter.Accepts(recipe.Results[0].Largest);
     }
 
     private bool Reserve(ProcessingRecipe recipe)
@@ -282,12 +304,14 @@ public sealed class BasinBlockEntity : BlockEntity, IBlockEntityClientSerializab
         _inventory.Load(tag.GetCompound(InventoryTag));
         Fluids.Load(tag.GetCompound(FluidsTag));
         Fluids.Show();
+        Filter.Load(tag);
     }
 
     public CompoundTag ToClientTag(CompoundTag tag)
     {
         tag.Put(InventoryTag, _inventory.Save());
         tag.Put(FluidsTag, Fluids.Save());
+        Filter.Save(tag);
         return tag;
     }
 
@@ -296,6 +320,7 @@ public sealed class BasinBlockEntity : BlockEntity, IBlockEntityClientSerializab
         base.Load(tag);
         _inventory.Load(tag.GetCompound(InventoryTag));
         Fluids.Load(tag.GetCompound(FluidsTag));
+        Filter.Load(tag);
         _spill.Clear();
         ListTag spill = tag.GetList(SpillTag, Tag.TagCompound);
         for (int i = 0; i < spill.Size(); i++)
@@ -307,6 +332,7 @@ public sealed class BasinBlockEntity : BlockEntity, IBlockEntityClientSerializab
         base.Save(tag);
         tag.Put(InventoryTag, _inventory.Save());
         tag.Put(FluidsTag, Fluids.Save());
+        Filter.Save(tag);
         var spill = new ListTag();
         foreach (ItemInstance stack in _spill)
             spill.Add(stack.Save(new CompoundTag()));

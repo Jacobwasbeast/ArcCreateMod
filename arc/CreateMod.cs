@@ -232,6 +232,7 @@ public sealed class CreateMod : IModInitializer
         CreateFluids.Register();
         CreateFoods.Register();
         CreateLogistics.Register();
+        CreateFilters.Register();
         CreateMetalwork.RegisterGirderShaft();
         CreateRotation.Relays.Add(CreateMetalwork.GirderShaft);
         RelayType = AddType("simple_kinetic", () => new RelayBlockEntity(), CreateRotation.Relays.ToArray());

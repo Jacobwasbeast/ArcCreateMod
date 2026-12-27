@@ -67,7 +67,7 @@ public sealed class BrassTunnelBlock : TunnelBlock
     public override void OnRemove(Level level, BlockPos pos, BlockState state)
     {
         if (!level.IsClientSide && level.GetBlockEntity(pos) is BrassTunnelBlockEntity tunnel)
-            tunnel.DropItem();
+            tunnel.DropItems();
         base.OnRemove(level, pos, state);
     }
 

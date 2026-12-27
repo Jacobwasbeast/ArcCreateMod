@@ -16,7 +16,6 @@ public sealed class SmartChuteBlockEntity : ChuteBlockEntity, INumberedFilter
     private const float SlotDepth = 15.5f;
     private const int FullStack = 64;
 
-    private readonly ItemFilter _filter = new(FilterTag);
     private readonly FilterAmount _amount = new();
 
     NumberSetting INumbered.Number => _amount.Setting;
@@ -40,6 +39,8 @@ public sealed class SmartChuteBlockEntity : ChuteBlockEntity, INumberedFilter
         }
     }
 
+    internal ItemFilter Filter { get; } = new(FilterTag);
+
     public override ulong GetType() => CreateLogistics.SmartChuteType.GetGameType();
 
     public override BlockEntity Clone()
@@ -49,15 +50,15 @@ public sealed class SmartChuteBlockEntity : ChuteBlockEntity, INumberedFilter
         return copy;
     }
 
-    internal override bool Accepts(ItemInstance stack) => base.Accepts(stack) && IsActive && _filter.Accepts(stack);
+    internal override bool Accepts(ItemInstance stack) => base.Accepts(stack) && IsActive && Filter.Accepts(stack);
 
     FilterSlot? IFiltered.FindFilterSlot(Direction side) => FindSlot(side);
 
-    ItemFilter IFiltered.FindFilter(Direction side) => _filter;
+    ItemFilter IFiltered.FindFilter(Direction side) => Filter;
 
     void IFiltered.OnFilterChanged()
     {
-        _amount.Fit(_filter.Item);
+        _amount.Fit(Filter.Item);
         Hurry();
     }
 
@@ -68,14 +69,14 @@ public sealed class SmartChuteBlockEntity : ChuteBlockEntity, INumberedFilter
     protected override void Read(CompoundTag tag)
     {
         base.Read(tag);
-        _filter.Load(tag);
-        _amount.Load(tag, _filter.Item);
+        Filter.Load(tag);
+        _amount.Load(tag, Filter.Item);
     }
 
     protected override void Write(CompoundTag tag)
     {
         base.Write(tag);
-        _filter.Save(tag);
+        Filter.Save(tag);
         _amount.Save(tag);
     }
 

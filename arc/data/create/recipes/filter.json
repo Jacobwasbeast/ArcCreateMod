@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ASA"
+  ],
+  "key": {
+    "A": {
+      "tag": "c:nuggets/iron"
+    },
+    "S": {
+      "tag": "minecraft:wool"
+    }
+  },
+  "result": {
+    "item": "create:filter"
+  }
+}

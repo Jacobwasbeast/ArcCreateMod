@@ -1,7 +1,8 @@
 using Arc.Api.Transfer;
-using ArcCreate.Packages;
-using ArcCreate.Processing;
+using ConsolesForever.Blocks;
+using ConsolesForever.Core;
 using ConsolesForever.Items;
+using ConsolesForever.Levels;
 using ConsolesForever.Nbt;
 
 namespace ArcCreate.Logistics.Filters;
@@ -9,8 +10,7 @@ namespace ArcCreate.Logistics.Filters;
 internal sealed class ItemFilter
 {
     private readonly string _tagName;
-    private bool _isEmptied;
-    private FluidVariant _fluid;
+    private FilterTest _test = FilterTest.Of(ItemInstance.Empty);
 
     internal ItemFilter(string tagName)
     {
@@ -19,42 +19,38 @@ internal sealed class ItemFilter
 
     internal ItemInstance Item { get; private set; } = ItemInstance.Empty;
 
-    internal bool Accepts(ItemInstance stack)
-    {
-        return Item.IsEmpty() || Item.SameItemIgnoreDurability(stack) ||
-               PackageItem.IsPackage(Item) && PackageItem.IsPackage(stack);
-    }
+    internal bool Accepts(ItemInstance stack) => _test.Accepts(stack, false);
 
-    internal bool Accepts(FluidVariant fluid)
-    {
-        if (Item.IsEmpty())
-            return true;
-        if (!_isEmptied)
-        {
-            _isEmptied = true;
-            _fluid = EmptiedItem.Of(Item)?.Fluid;
-        }
-
-        return _fluid != null && _fluid.Equals(fluid);
-    }
+    internal bool Accepts(FluidVariant fluid) => _test.Accepts(fluid, true);
 
     internal void Set(ItemInstance item)
     {
-        Item = item.IsEmpty() ? ItemInstance.Empty : item.Copy();
-        if (!Item.IsEmpty())
-            Item.SetCount(1);
-        _isEmptied = false;
+        ItemInstance filter = item.IsEmpty() ? ItemInstance.Empty : item.Copy();
+        if (!filter.IsEmpty())
+            filter.SetCount(1);
+        Use(filter);
+    }
+
+    internal void Drop(Level level, BlockPos pos)
+    {
+        if (Item.GetItem() is FilterItem)
+            Block.PopResource(level, pos, Item.Copy());
     }
 
     internal void Load(CompoundTag tag)
     {
-        Item = tag.Contains(_tagName) ? new ItemInstance(tag.GetCompound(_tagName)) : ItemInstance.Empty;
-        _isEmptied = false;
+        Use(tag.Contains(_tagName) ? new ItemInstance(tag.GetCompound(_tagName)) : ItemInstance.Empty);
     }
 
     internal void Save(CompoundTag tag)
     {
         if (!Item.IsEmpty())
             tag.Put(_tagName, Item.Save(new CompoundTag()));
+    }
+
+    private void Use(ItemInstance filter)
+    {
+        Item = filter;
+        _test = FilterTest.Of(filter);
     }
 }

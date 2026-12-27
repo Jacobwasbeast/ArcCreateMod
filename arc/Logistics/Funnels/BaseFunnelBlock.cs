@@ -72,11 +72,19 @@ public abstract class BaseFunnelBlock : BaseEntityBlock, IWrenchable
         if (settled == state)
             return;
         var before = level.GetBlockEntity(pos) as FunnelBlockEntity;
+        if (settled.GetBlock() != this)
+            level.RemoveBlockEntity(pos);
         level.SetBlock(pos, settled, UpdateAll, false);
         if (settled.GetBlock() != this && before != null)
             (level.GetBlockEntity(pos) as FunnelBlockEntity)?.TakeSettings(before);
         if (isPowered != state.GetValue(Powered))
             (level.GetBlockEntity(pos) as FunnelBlockEntity)?.Hurry();
+    }
+
+    public override void OnRemove(Level level, BlockPos pos, BlockState state)
+    {
+        (level.GetBlockEntity(pos) as FunnelBlockEntity)?.Filter.Drop(level, pos);
+        base.OnRemove(level, pos, state);
     }
 
     public override void GetIdentity(BlockState state, BlockIdentity identity)

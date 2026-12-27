@@ -31,6 +31,7 @@ public sealed class CreativeCrateBlock : TurnableBlock, IEntityBlock, IWorldlyCo
 
     public override void OnRemove(Level level, BlockPos pos, BlockState state)
     {
+        (level.GetBlockEntity(pos) as CreativeCrateBlockEntity)?.Filter.Drop(level, pos);
         base.OnRemove(level, pos, state);
         level.RemoveBlockEntity(pos);
     }

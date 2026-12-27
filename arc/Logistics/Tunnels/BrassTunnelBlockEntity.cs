@@ -141,8 +141,10 @@ public sealed class BrassTunnelBlockEntity : TunnelBlockEntity, IFiltered
         }
     }
 
-    internal void DropItem()
+    internal void DropItems()
     {
+        foreach (ItemFilter filter in _filters)
+            filter.Drop(Level, Pos);
         if (!Held.IsEmpty())
             Block.PopResource(Level, Pos, Held);
         Held = ItemInstance.Empty;

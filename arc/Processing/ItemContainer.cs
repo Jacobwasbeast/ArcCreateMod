@@ -35,6 +35,16 @@ internal sealed class ItemContainer
         return false;
     }
 
+    internal List<FluidVariant> FindFluids()
+    {
+        using Transaction transaction = Transaction.OpenOuter();
+        if (_context.Find(FluidStorage.Item, transaction) is not { } storage)
+            return null;
+        var views = new List<IStorageView<FluidVariant>>();
+        storage.GetViews(transaction, views);
+        return views.ConvertAll(view => view.Resource);
+    }
+
     internal long Fill(FluidVariant fluid)
     {
         using Transaction transaction = Transaction.OpenOuter();

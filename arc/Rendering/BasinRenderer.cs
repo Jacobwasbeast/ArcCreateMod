@@ -38,6 +38,7 @@ internal sealed class BasinRenderer : BlockEntityRenderer
         var basin = (BasinBlockEntity)blockEntity;
         if (breakProgress >= 0)
             return;
+        FilterPainter.DrawSides(basin, (float)x, (float)y, (float)z);
         float surface = DrawFluids(basin, x, y, z, a);
         MachineInventory items = basin.Inventory;
         int stacks = 0;

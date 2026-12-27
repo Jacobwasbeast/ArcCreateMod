@@ -109,6 +109,7 @@ public sealed class ItemHatchBlock : HorizontalBlock, IEntityBlock
 
     public override void OnRemove(Level level, BlockPos pos, BlockState state)
     {
+        (level.GetBlockEntity(pos) as ItemHatchBlockEntity)?.Filter.Drop(level, pos);
         base.OnRemove(level, pos, state);
         level.RemoveBlockEntity(pos);
     }

@@ -111,7 +111,11 @@ public sealed class DeployerBlock : SidewaysKineticBlock, IWorldlyContainerHolde
     public override void OnRemove(Level level, BlockPos pos, BlockState state)
     {
         if (!level.IsClientSide && level.GetBlockEntity(pos) is DeployerBlockEntity deployer)
+        {
+            deployer.Filter.Drop(level, pos);
             Containers.DropContents(level, pos, deployer.Inventory);
+        }
+
         base.OnRemove(level, pos, state);
     }
 

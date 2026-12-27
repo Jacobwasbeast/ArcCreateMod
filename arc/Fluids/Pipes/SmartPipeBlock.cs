@@ -113,6 +113,12 @@ public sealed class SmartPipeBlock : BasePipeBlock
 
     public override int ConvertBlockStateToLegacyData(BlockState state) => 0;
 
+    public override void OnRemove(Level level, BlockPos pos, BlockState state)
+    {
+        (level.GetBlockEntity(pos) as SmartPipeBlockEntity)?.Filter.Drop(level, pos);
+        base.OnRemove(level, pos, state);
+    }
+
     public override void GetIdentity(BlockState state, BlockIdentity identity)
     {
         base.GetIdentity(state, identity);

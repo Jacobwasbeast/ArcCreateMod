@@ -7,6 +7,7 @@ using ArcCreate.Logistics.Ejectors;
 using ArcCreate.Logistics.Filters;
 using ArcCreate.Redstone.Detectors;
 using ArcCreate.Redstone.DisplayLinks;
+using ArcCreate.Screens.Filters;
 using ArcCreate.Sequencing;
 using ArcCreate.Settings;
 using ConsolesForever.Client;
@@ -64,6 +65,10 @@ internal static class CreateScreens
         DisplayLinkChannel.Opening += OpenDisplayLink;
         DisplayLinkItem.Answered += ShowAnswer;
         ButtonPromptCallback.Event.Register(ShowPrompt);
+        ScreenRegistry.Register(CreateFilters.ListMenuType,
+            (handler, inventory, title) => new ListFilterScreen(handler, inventory, title));
+        ScreenRegistry.Register(CreateFilters.AttributeMenuType,
+            (handler, inventory, title) => new AttributeFilterScreen(handler, inventory, title));
     }
 
     private static void OpenNumber(Player player, BlockPos pos)

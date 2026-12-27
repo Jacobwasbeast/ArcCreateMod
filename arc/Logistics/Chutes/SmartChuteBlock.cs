@@ -53,6 +53,7 @@ public sealed class SmartChuteBlock : BaseChuteBlock
 
     public override void OnRemove(Level level, BlockPos pos, BlockState state)
     {
+        (level.GetBlockEntity(pos) as SmartChuteBlockEntity)?.Filter.Drop(level, pos);
         base.OnRemove(level, pos, state);
         ChuteLinks.RefreshAround(level, pos, Direction.Down);
     }

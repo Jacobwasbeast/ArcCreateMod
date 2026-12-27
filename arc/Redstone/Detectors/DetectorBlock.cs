@@ -83,6 +83,7 @@ public abstract class DetectorBlock : PropertyBlock, IWrenchable, IEntityBlock, 
 
     public override void OnRemove(Level level, BlockPos pos, BlockState state)
     {
+        (level.GetBlockEntity(pos) as DetectorBlockEntity)?.Filter.Drop(level, pos);
         base.OnRemove(level, pos, state);
         level.RemoveBlockEntity(pos);
     }
