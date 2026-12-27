@@ -3,6 +3,7 @@ using Arc.Api.Event.Player;
 using Arc.Api.ObjectBuilder;
 using Arc.Api.Tool;
 using ArcCreate.Belts;
+using ArcCreate.Contraptions.Elevators;
 using ArcCreate.Decoration.Clocks;
 using ArcCreate.Decoration.Displays;
 using ArcCreate.Decoration.Seats;
@@ -55,6 +56,7 @@ internal static class CreateDisplayLinks
         Add(CreateClocks.ClockType, new TimeSource());
         Add(CreateClocks.ClockType, new StopwatchSource());
         Add(CreateDisplays.NixieTubeType, new NixieTubeSource());
+        Add(CreateElevators.ContactType, new ElevatorFloorSource());
         Add(CreateDetectors.ObserverType, new ItemCountSource());
         Add(CreateDetectors.ObserverType, new ItemListSource());
         Add(CreateDetectors.ObserverType, new FluidAmountSource());

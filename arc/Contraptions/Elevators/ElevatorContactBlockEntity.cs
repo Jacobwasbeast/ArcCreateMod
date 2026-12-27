@@ -1,6 +1,7 @@
 using Arc.Api.BlockEntities;
 using Arc.Api.Util;
 using ArcCreate.Decoration.Doors;
+using ArcCreate.Redstone.DisplayLinks;
 using ArcCreate.Wrenches;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
@@ -116,6 +117,7 @@ public sealed class ElevatorContactBlockEntity : BlockEntity, ITickable, IBlockE
             return;
         ShownFloor = floor;
         Level.BlockEntityChanged(Pos, this);
+        DisplayLinkBlock.Notify(Level, Pos);
     }
 
     internal void MarkReached()
