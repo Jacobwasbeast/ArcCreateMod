@@ -17,7 +17,7 @@ internal static class ItemStorages
     }
 
     internal static ItemInstance Take(IStorage<ItemVariant> storage, int most, bool exactly,
-        Predicate<ItemInstance> accepts)
+        Predicate<ItemInstance> accepts, bool simulate = false)
     {
         using var transaction = Transaction.OpenOuter();
         var views = new List<IStorageView<ItemVariant>>();
@@ -35,7 +35,8 @@ internal static class ItemStorages
                 ItemInstance stack = Take(storage, view, most, exactly, accepts, transaction);
                 if (stack.IsEmpty())
                     continue;
-                transaction.Commit();
+                if (!simulate)
+                    transaction.Commit();
                 return stack;
             }
         }

@@ -100,7 +100,8 @@ public abstract class Contraption
     {
         foreach (ActorContext actor in _actors)
         {
-            actor.Behaviour.Stop(actor);
+            if (actor.Level != null)
+                actor.Behaviour.Stop(actor);
             actor.Halt();
         }
     }

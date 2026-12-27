@@ -83,6 +83,16 @@ internal sealed class DeployerPlayer : ServerPlayer
         }
     }
 
+    internal void UseTool(ItemInstance tool, HitResult hit)
+    {
+        SetUUID(DefaultName);
+        SetItemInHand(InteractionHand.MainHand, tool);
+        BlockPos pos = hit.AsBlockPos;
+        tool.UseOn(this, Level, pos, InteractionHand.MainHand, hit.Direction, (float)(hit.Location.X - pos.X),
+            (float)(hit.Location.Y - pos.Y), (float)(hit.Location.Z - pos.Z), false);
+        SetItemInHand(InteractionHand.MainHand, ItemInstance.Empty);
+    }
+
     internal void Keep(List<ItemInstance> stacks)
     {
         foreach (ItemInstance stack in stacks)

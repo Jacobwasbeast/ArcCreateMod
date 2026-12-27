@@ -18,6 +18,9 @@
     "create:framed_glass_door",
     "create:peculiar_bell",
     "create:haunted_bell",
-    "create:redstone_contact"
+    "create:redstone_contact",
+    "create:mechanical_harvester",
+    "create:mechanical_plough",
+    "create:mechanical_roller"
   ]
 }

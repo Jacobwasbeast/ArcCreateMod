@@ -24,6 +24,8 @@ internal abstract class BreakingActor : ActorBehaviour
         return BreakRules.IsBreakable(state, state.GetDestroySpeed(level, pos));
     }
 
+    public sealed override bool Clears(Level level, BlockPos pos, BlockState state) => CanBreak(level, pos, state);
+
     protected virtual bool IsPlacedToBreak(ActorContext context) => true;
 
     protected virtual float GetBreakSpeed(ActorContext context)
@@ -39,10 +41,8 @@ internal abstract class BreakingActor : ActorBehaviour
 
     protected virtual void OnBroken(ActorContext context, BlockPos pos, BlockState state)
     {
-        if (state.GetBlock() is not FallingBlock)
-            return;
-        BreakerOf(context).RetryAfter(pos, FallTicks);
-        context.Stalls = true;
+        if (state.GetBlock() is FallingBlock)
+            Revisit(context, pos, FallTicks);
     }
 
     protected virtual void TickClient(ActorContext context)
@@ -55,9 +55,25 @@ internal abstract class BreakingActor : ActorBehaviour
         BlockState state = level.GetBlockState(pos);
         if (!state.IsSolidBlockingCubeAndNotSignalSource())
             ActorContact.Touch(context, pos, Damage, ThrowsEntities);
-        if (level.IsClientSide || !CanBreak(level, pos, state) || !IsPlacedToBreak(context))
-            return;
-        BreakerOf(context).Begin(pos);
+        if (!level.IsClientSide)
+            Clear(context, pos, state);
+    }
+
+    protected virtual void Clear(ActorContext context, BlockPos pos, BlockState state)
+    {
+        if (CanBreak(context.Level, pos, state) && IsPlacedToBreak(context))
+            Begin(context, pos);
+    }
+
+    protected static void Begin(ActorContext context, BlockPos target)
+    {
+        BreakerOf(context).Begin(target);
+        context.Stalls = true;
+    }
+
+    protected static void Revisit(ActorContext context, BlockPos pos, int ticks)
+    {
+        BreakerOf(context).RetryAfter(pos, ticks);
         context.Stalls = true;
     }
 

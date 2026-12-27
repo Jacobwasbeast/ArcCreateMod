@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using ArcCreate.Contraptions.Actors;
 using ArcCreate.Kinetics;
 using ConsolesForever.Blocks.Plants.Crops;
 using ConsolesForever.Blocks.States;
@@ -32,11 +33,19 @@ internal static class PathCheck
                 return true;
             BlockState state = level.GetBlockState(pos);
             if (!state.GetMaterial().IsReplaceable() && state.GetBlock() is not CocoaBlock &&
-                !contraption.PassesInto(local, state, towards) && Collision.Exists(level, pos))
+                !contraption.PassesInto(local, state, towards) && Collision.Exists(level, pos) &&
+                !IsCleared(level, contraption, local, pos, state))
                 return true;
         }
 
         return false;
+    }
+
+    private static bool IsCleared(Level level, TranslatingContraption contraption, BlockPos local, BlockPos pos,
+        BlockState state)
+    {
+        return contraption.Blocks.TryGetValue(local, out MovedBlock moved) &&
+               ActorBehaviour.Of(moved.State) is { } behaviour && behaviour.Clears(level, pos, state);
     }
 
     private static bool IsBlockedByOthers(ContraptionEntity entity, TranslatingContraption contraption,

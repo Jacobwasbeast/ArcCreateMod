@@ -3,6 +3,7 @@ using ArcCreate.Contraptions.Geometry;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
+using ConsolesForever.Levels;
 
 namespace ArcCreate.Contraptions.Actors;
 
@@ -23,6 +24,8 @@ public abstract class ActorBehaviour
     public virtual bool IsActive(ActorContext context) => !context.IsDisabled;
 
     public virtual Vector3d GetReach(ActorContext context) => Vector3d.Zero;
+
+    public virtual bool Clears(Level level, BlockPos pos, BlockState state) => false;
 
     public virtual void Start(ActorContext context)
     {

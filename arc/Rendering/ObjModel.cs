@@ -35,7 +35,7 @@ internal static class ObjModel
                 case "usemtl":
                     sprite = atlas.RegisterIcon(textures[parts[1]]);
                     break;
-                case "f":
+                case "f" when sprite != null:
                     AddFace(mesh, sprite, parts, positions, uvs);
                     break;
             }

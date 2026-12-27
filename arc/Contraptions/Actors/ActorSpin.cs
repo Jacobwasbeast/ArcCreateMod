@@ -1,9 +1,12 @@
+using System;
+
 namespace ArcCreate.Contraptions.Actors;
 
 internal sealed class ActorSpin
 {
     private const float TicksPerSecond = 20.0f;
     private const float FullTurn = 360.0f;
+    private const double RollBoost = 1.25;
 
     private float _angle;
     private float _step;
@@ -17,9 +20,17 @@ internal sealed class ActorSpin
         return spin;
     }
 
-    internal void Turn(float degreesPerSecond)
+    internal void Turn(float degreesPerSecond) => Advance(degreesPerSecond / TicksPerSecond);
+
+    internal void Roll(ActorContext context, double radius)
     {
-        _step = degreesPerSecond / TicksPerSecond;
+        double turned = context.Contraption.IsStalled ? 0.0 : context.Motion.Length / radius;
+        Advance((float)(turned * RollBoost * FullTurn / Math.Tau));
+    }
+
+    private void Advance(float degrees)
+    {
+        _step = degrees;
         _angle = (_angle + _step) % FullTurn;
     }
 

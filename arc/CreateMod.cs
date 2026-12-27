@@ -213,6 +213,7 @@ public sealed class CreateMod : IModInitializer
         RegisterMovements(crank, andesiteFunnel, brassFunnel, tank, creativeTank, vault);
         CreateRotation.Register();
         CreateMachines.Register();
+        CreateActors.Register();
         CreateSteam.Register();
         CreateFluids.Register();
         CreateFoods.Register();

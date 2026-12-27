@@ -6,7 +6,7 @@ internal readonly struct FilterSlot
 {
     private const float Pixels = 16.0f;
     private const float QuarterTurn = 90.0f;
-    private const float Reach = 0.25f;
+    private const float DefaultReach = 0.25f;
 
     internal FilterSlot(Direction side, float height, float depth, float pitch, bool isFlipped = false)
     {
@@ -32,6 +32,7 @@ internal readonly struct FilterSlot
     internal float Z { get; }
     internal float Yaw { get; }
     internal float Pitch { get; }
+    internal float Reach { get; init; } = DefaultReach;
 
     internal static FilterSlot Centred(Direction side, float depth, Direction bottom)
     {
