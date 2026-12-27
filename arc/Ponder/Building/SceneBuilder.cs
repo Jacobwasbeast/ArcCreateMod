@@ -7,6 +7,7 @@ namespace ArcCreate.Ponder.Building;
 internal sealed class SceneBuilder
 {
     private const string KeyStart = "create.ponder.";
+    private const string NeutralStart = "arccreate.neutral.";
     private const int LazyDelay = 6;
 
     private readonly SceneTimeline _timeline;
@@ -49,6 +50,8 @@ internal sealed class SceneBuilder
     internal static string TitleKey(string id) => KeyStart + id + ".header";
 
     internal static string SharedKey(string name) => KeyStart + "shared." + name;
+
+    internal static string NeutralKey(string key) => NeutralStart + key.Substring(KeyStart.Length);
 
     internal void Title(string id) => _id = id;
 

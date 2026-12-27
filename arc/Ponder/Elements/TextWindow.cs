@@ -1,10 +1,12 @@
 using ArcCreate.Contraptions.Geometry;
+using ArcCreate.Ponder.Building;
 
 namespace ArcCreate.Ponder.Elements;
 
 internal sealed class TextWindow : WindowElement
 {
     internal string Key { get; private set; }
+    internal string NeutralKey => SceneBuilder.NeutralKey(Key);
     internal Palette Colour { get; private set; } = Palette.White;
     internal bool IsNearTarget { get; private set; }
     internal int FreeHeight { get; private set; }

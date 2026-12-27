@@ -52,7 +52,7 @@ internal sealed class WindowPainter
             if (!window.IsVisible || fade <= 0.0f)
                 continue;
             if (window is TextWindow text)
-                DrawText(painter, text, stage.Camera, area, scale, fade, partialTicks);
+                DrawText(painter, pad, text, stage.Camera, area, scale, fade, partialTicks);
             else if (window is InputWindow input && input.Target is { } target)
                 DrawInput(painter, pad, input, Find(stage.Camera, target, area, scale, partialTicks), area, fade);
         }
@@ -65,8 +65,8 @@ internal sealed class WindowPainter
         return ((area.X0 + area.X1) / 2.0f + x * scale, (area.Y0 + area.Y1) / 2.0f + y * scale);
     }
 
-    private void DrawText(MenuPainter painter, TextWindow window, SceneCamera camera, MenuRect area, float scale,
-        float fade, float partialTicks)
+    private void DrawText(MenuPainter painter, int pad, TextWindow window, SceneCamera camera, MenuRect area,
+        float scale, float fade, float partialTicks)
     {
         float width = area.X1 - area.X0;
         float middleX = (area.X0 + area.X1) / 2.0f;
@@ -78,7 +78,7 @@ internal sealed class WindowPainter
         float x = width * (FarthestShare + (NearestShare - FarthestShare) * Math.Min(spread * spread, 1.0f));
         if (window.IsNearTarget)
             x = Math.Min(x, at.X - area.X0 + NearDistance * scale);
-        TextBlock block = GetText(window, (int)Math.Min(Math.Max(width - x - EdgeRoom - 2.0f * Padding,
+        TextBlock block = GetText(pad, window, (int)Math.Min(Math.Max(width - x - EdgeRoom - 2.0f * Padding,
             width * LeastTextShare), WidestText));
         float height = block.Lines.Count * LineHeight - 1 + 2.0f * Padding;
         float boxWidth = block.Width + 2.0f * Padding;
@@ -106,11 +106,12 @@ internal sealed class WindowPainter
         painter.Rect(x - LineWidth, y - LineWidth, x + 2.0f * LineWidth, y + 2.0f * LineWidth, colour);
     }
 
-    private TextBlock GetText(TextWindow window, int room)
+    private TextBlock GetText(int pad, TextWindow window, int room)
     {
-        if (_texts.TryGetValue(window, out TextBlock block) && block.Room == room)
+        bool isForMouse = C4JInput.Instance.UsesKeyboard(pad);
+        if (_texts.TryGetValue(window, out TextBlock block) && block.Room == room && block.IsForMouse == isForMouse)
             return block;
-        block = new TextBlock(window, room);
+        block = new TextBlock(window, room, isForMouse);
         _texts[window] = block;
         return block;
     }
@@ -119,6 +120,8 @@ internal sealed class WindowPainter
         MenuRect area, float fade)
     {
         float width = DrawParts(painter, pad, window, 0.0f, 0.0f, fade, false);
+        if (width <= 0.0f)
+            return;
         float boxWidth = width + 2.0f * Padding;
         const float height = PartHeight + 2.0f * Padding;
         float slide = SlideDistance * (1.0f - fade);
