@@ -36,9 +36,9 @@ public sealed class StrataFeature : Feature
     {
         BlockPos centre = origin.Offset(ChunkCentre, 0, ChunkCentre);
         List<StrataBand> bands = Stack(_patterns[random.NextInt(_patterns.Length)], random);
-        if (centre.Y >= level.GetHeightmap(centre.X, centre.Z))
+        if (centre.Y >= level.GetTopSolidBlockPos(centre).Y)
             return false;
-        float upward = MathF.Cbrt(random.NextFloat() * 2.0f - 1.0f);
+        float upward = StrictMathF.Cbrt(random.NextFloat() * 2.0f - 1.0f);
         float sideways = Mth.Sqrt(1.0f - upward * upward);
         float turn = random.NextFloat() * MathF.Tau;
         float leanX = Mth.Cos(turn) * sideways;
@@ -52,13 +52,15 @@ public sealed class StrataFeature : Feature
         {
             float distance = (x * x + y * y + z * z) / (Radius * Radius);
             BlockPos pos = centre.Offset(x, y, z);
-            if (distance > 1.0f || pos.Y < 0 || pos.Y >= Level.MaxBuildHeight || !IsReplaceable(level, pos))
+            if (distance > 1.0f || pos.Y < 0 || pos.Y >= Level.MaxBuildHeight)
                 continue;
             float height = (leanX * x + upward * y + leanZ * z) / Radius +
                            Sample(shift, pos) * (LargestShift / (Size + 1));
             StrataBand band = FindBand(bands, height);
+            if (distance > band.Reach)
+                continue;
             float edge = 1.0f - LargestShrink * (1.0f - Sample(shrink, pos)) * 0.5f;
-            if (distance > band.Reach * edge || band.Layer.Roll(random) is not { } block)
+            if (distance > band.Reach * edge || band.Layer.Roll(random) is not { } block || !IsReplaceable(level, pos))
                 continue;
             level.SetBlockAndData(pos.X, pos.Y, pos.Z, Block.GetId(block),
                 block.ConvertBlockStateToLegacyData(block.DefaultBlockState), PlaceFlags);

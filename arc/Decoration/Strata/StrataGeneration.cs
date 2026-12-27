@@ -8,30 +8,29 @@ namespace ArcCreate.Decoration.Strata;
 
 internal static class StrataGeneration
 {
-    private const int OverworldRarity = 25;
-    private const int OverworldTop = 70;
-    private const int NetherRarity = 18;
+    private const int Rarity = 18;
+    private const int OverworldBottom = -30;
+    private const int OverworldTop = 71;
     private const int NetherBottom = 40;
-    private const int NetherTop = 90;
+    private const int NetherTop = 91;
 
     internal static void Register()
     {
         BiomeModifications.AddFeature(BiomeSelectors.FoundInOverworld(), GenerationStep.Feature.UndergroundOres,
             Add("striated_ores_overworld", new StrataFeature(MakeOverworld(),
-                new[] { Blocks.Stone, Blocks.Granite, Blocks.Diorite, Blocks.Andesite }), OverworldRarity, 0,
+                new[] { Blocks.Stone, Blocks.Granite, Blocks.Diorite, Blocks.Andesite }), OverworldBottom,
                 OverworldTop));
         BiomeModifications.AddFeature(BiomeSelectors.FoundInTheNether(), GenerationStep.Feature.UndergroundOres,
             Add("striated_ores_nether", new StrataFeature(MakeNether(),
-                new[] { Blocks.Netherrack, Blocks.Basalt, Blocks.Blackstone }), NetherRarity, NetherBottom,
-                NetherTop));
+                new[] { Blocks.Netherrack, Blocks.Basalt, Blocks.Blackstone }), NetherBottom, NetherTop));
     }
 
-    private static Identifier Add(string name, StrataFeature feature, int rarity, int bottom, int top)
+    private static Identifier Add(string name, StrataFeature feature, int bottom, int top)
     {
         var id = new Identifier(CreateMod.Id, name);
         Registry.Register(Registry.Features, id, feature);
         Registry.Register(BuiltinRegistries.ConfiguredFeature, id,
-            ConfiguredFeature.Of(feature).ApplyChance(rarity).RangeOf(bottom, top));
+            ConfiguredFeature.Of(feature).ApplyChance(Rarity).RangeOf(bottom, top));
         return id;
     }
 

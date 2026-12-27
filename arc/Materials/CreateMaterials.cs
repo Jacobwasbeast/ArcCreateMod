@@ -22,10 +22,10 @@ internal static class CreateMaterials
     private const int CopperVeins = 2;
     private const int CopperBottom = 40;
     private const int CopperTop = 85;
-    private const int ZincVein = 14;
-    private const int ZincVeins = 4;
-    private const int ZincBottom = 15;
-    private const int ZincTop = 70;
+    private const int ZincVein = 12;
+    private const int ZincVeins = 8;
+    private const int ZincBottom = -63;
+    private const int ZincTop = 71;
 
     internal static Block AndesiteCasing { get; private set; }
     internal static Block BrassCasing { get; private set; }
