@@ -46,6 +46,7 @@ internal static class SpinningParts
                      SpoutNozzle[1], SpoutNozzle[2], BearingTop, WoodenBearingTop
                  })
             part.Request(context);
+        MachineParts.Request(context);
         BeltSurfaces.Request(context);
         BurnerParts.Request(context);
         RotationParts.Request(context);

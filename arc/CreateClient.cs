@@ -56,6 +56,7 @@ public sealed class CreateClient : IClientModInitializer
         BlockEntityRenderData.Register(CreateMod.VaultType, vault => vault.ControllerPos);
         renderers.Register(CreateMod.DepotType, dispatcher => new DepotRenderer());
         RotationRenderers.Register(renderers);
+        MachineRenderers.Register(renderers);
         foreach (BlockEntityType<TankBlockEntity> type in new[] { CreateMod.TankType, CreateMod.CreativeTankType })
         {
             renderers.Register(type, dispatcher => new TankRenderer());

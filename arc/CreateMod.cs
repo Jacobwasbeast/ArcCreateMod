@@ -193,6 +193,7 @@ public sealed class CreateMod : IModInitializer
         Sandpaper = AddItem("sand_paper", new SandpaperItem());
         RedSandpaper = AddItem("red_sand_paper", new SandpaperItem());
         CreateRotation.Register();
+        CreateMachines.Register();
         CreateFluids.Register();
         CreateFoods.Register();
         RelayType = AddType("simple_kinetic", () => new RelayBlockEntity(), CreateRotation.Relays.ToArray());

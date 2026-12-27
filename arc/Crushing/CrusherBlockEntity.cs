@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Arc.Api.BlockEntities;
 using Arc.Api.Util;
 using ArcCreate.Belts;
+using ArcCreate.Breaking;
 using ArcCreate.Machines;
 using ArcCreate.Processing;
 using ConsolesForever.Blocks.BlockEntities;
@@ -254,7 +255,7 @@ public sealed class CrusherBlockEntity : BlockEntity, IBlockEntityClientSerializ
         Vec3 exit = GetExit(output, ExitDistance + Reach);
         if (_entity is LivingEntity living && living.GetHealth() <= Damage && living.HurtTime <= 0)
             living.SetPos(exit.X, exit.Y, exit.Z);
-        _entity.Hurt(CrushDamage.Instance, Damage);
+        _entity.Hurt(MachineDamage.CrushingWheels, Damage);
     }
 
     private void SpawnCrumbs()
