@@ -1,3 +1,4 @@
+using System;
 using System.Threading;
 using ConsolesForever.Items;
 using ConsolesForever.Nbt;
@@ -10,7 +11,7 @@ internal sealed class ChainBox
     private const string ItemTag = "Item";
     private const string IdTag = "NetID";
 
-    private static int s_lastId;
+    private static int s_lastId = new Random().Next();
 
     internal ChainBox(float position, ItemInstance item) : this(position, item, Interlocked.Increment(ref s_lastId))
     {

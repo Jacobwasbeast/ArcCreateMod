@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Diagnostics;
+using Arc.Api.Client.Event.Lifecycle;
 using ArcCreate.Rendering.Contraptions;
 using ArcCreate.Schematics.Templates;
 using ConsolesForever.Blocks;
@@ -62,6 +63,9 @@ internal sealed class SchematicGhost
     {
         DeleteAll(_solid);
         DeleteAll(_translucent);
+        foreach (BlockEntity entity in _entities)
+            ClientBlockEntityEvents.BlockEntityUnload.Invoker()(entity, _level);
+        _entities.Clear();
     }
 
     internal void Build()

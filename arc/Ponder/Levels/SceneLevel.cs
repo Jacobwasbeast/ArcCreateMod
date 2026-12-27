@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Arc.Api.BlockEntities;
+using Arc.Api.Client.Event.Lifecycle;
 using ArcCreate.Schematics.Printing;
 using ArcCreate.Worlds;
 using ConsolesForever.Blocks;
@@ -45,7 +46,7 @@ internal sealed class SceneLevel : ImaginaryLevel
                 return;
             }
 
-            entity.SetRemoved();
+            Drop(entity);
             _entities.Remove(pos);
         }
 
@@ -56,7 +57,7 @@ internal sealed class SceneLevel : ImaginaryLevel
     internal void Forget()
     {
         foreach (BlockEntity entity in _entities.Values)
-            entity.SetRemoved();
+            Drop(entity);
         _entities.Clear();
     }
 
@@ -65,6 +66,13 @@ internal sealed class SceneLevel : ImaginaryLevel
     protected override BlockState StateAt(BlockPos pos)
     {
         return Shown == null || Shown.Contains(pos) ? _world.GetBlock(pos) : Blocks.Air.DefaultBlockState;
+    }
+
+    private void Drop(BlockEntity entity)
+    {
+        entity.SetRemoved();
+        if (IsClientSide)
+            ClientBlockEntityEvents.BlockEntityUnload.Invoker()(entity, this);
     }
 
     private static bool CanStay(BlockEntity entity, Block before, Block block)

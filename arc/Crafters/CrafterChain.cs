@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using ArcCreate.Kinetics;
 using ConsolesForever.Blocks.States;
@@ -8,23 +9,23 @@ namespace ArcCreate.Crafters;
 
 internal static class CrafterChain
 {
-    private static readonly List<CrafterBlockEntity> s_found = new();
-    private static readonly List<CrafterBlockEntity> s_reachedFrom = new();
-    private static readonly HashSet<CrafterBlockEntity> s_seen = new();
+    [ThreadStatic] private static List<CrafterBlockEntity> t_found;
+    [ThreadStatic] private static List<CrafterBlockEntity> t_reachedFrom;
+    [ThreadStatic] private static HashSet<CrafterBlockEntity> t_seen;
 
     internal static List<CrafterBlockEntity> Collect(CrafterBlockEntity root)
     {
-        s_found.Clear();
-        s_reachedFrom.Clear();
-        s_seen.Clear();
-        s_found.Add(root);
-        s_reachedFrom.Add(null);
-        for (int i = 0; i < s_found.Count; i++)
+        (t_found ??= new List<CrafterBlockEntity>()).Clear();
+        (t_reachedFrom ??= new List<CrafterBlockEntity>()).Clear();
+        (t_seen ??= new HashSet<CrafterBlockEntity>()).Clear();
+        t_found.Add(root);
+        t_reachedFrom.Add(null);
+        for (int i = 0; i < t_found.Count; i++)
         {
-            CrafterBlockEntity crafter = s_found[i];
-            if (!s_seen.Add(crafter))
+            CrafterBlockEntity crafter = t_found[i];
+            if (!t_seen.Add(crafter))
                 return null;
-            CrafterBlockEntity from = s_reachedFrom[i];
+            CrafterBlockEntity from = t_reachedFrom[i];
             if (FindTarget(crafter) is { } target && target != from)
                 Reach(target, crafter);
             foreach (Direction side in Direction.Values)
@@ -32,7 +33,7 @@ internal static class CrafterChain
                     Reach(feeder, crafter);
         }
 
-        return s_found;
+        return t_found;
     }
 
     internal static CrafterBlockEntity FindTarget(CrafterBlockEntity crafter)
@@ -60,8 +61,8 @@ internal static class CrafterChain
 
     private static void Reach(CrafterBlockEntity crafter, CrafterBlockEntity from)
     {
-        s_found.Add(crafter);
-        s_reachedFrom.Add(from);
+        t_found.Add(crafter);
+        t_reachedFrom.Add(from);
     }
 
     private static CrafterBlockEntity FindFeeder(CrafterBlockEntity crafter, Direction side)
