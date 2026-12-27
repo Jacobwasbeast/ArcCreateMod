@@ -1,0 +1,63 @@
+using ConsolesForever.Blocks;
+using ConsolesForever.Blocks.States;
+using ConsolesForever.Core;
+using ConsolesForever.Entities.Ai.Pathfinding;
+using ConsolesForever.Items;
+using ConsolesForever.Levels;
+
+namespace ArcCreate.Kinetics;
+
+public abstract class KineticBlock : BaseEntityBlock
+{
+    protected KineticBlock(Material material) : base(material)
+    {
+    }
+
+    public float StressImpact { get; init; }
+    public float StressCapacity { get; init; }
+    public virtual CogSize Cog => CogSize.None;
+
+    public abstract DirectionAxis GetRotationAxis(BlockState state);
+
+    public abstract bool HasShaftTowards(BlockState state, Direction face);
+
+    public virtual bool CanStand(Level level, BlockPos pos, BlockState state) => true;
+
+    public override bool IsCubeShaped(BlockState state) => false;
+
+    public override bool IsSolidRender(BlockState state) => false;
+
+    public override bool IsPathfindable(BlockState state, LevelSource levelSource, BlockPos pos,
+        PathComputationType type) => false;
+
+    public override BlockFaceShape GetBlockFaceShape(LevelSource levelSource, BlockState state, BlockPos pos,
+        Direction direction) => BlockFaceShape.Undefined;
+
+    public override void OnRemove(Level level, BlockPos pos, BlockState state)
+    {
+        if (!level.IsClientSide && level.GetBlockEntity(pos) is KineticBlockEntity entity)
+            entity.Disconnect();
+        base.OnRemove(level, pos, state);
+    }
+
+    internal static CogSize CogOf(BlockState state)
+    {
+        return state.GetBlock() is KineticBlock block ? block.Cog : CogSize.None;
+    }
+
+    internal static Direction FindShaft(LevelSource level, BlockPos pos)
+    {
+        Direction found = null;
+        foreach (Direction side in Direction.Values)
+        {
+            BlockState state = level.GetBlockState(pos.Relative(side));
+            if (state.GetBlock() is not KineticBlock block || !block.HasShaftTowards(state, side.GetOpposite()))
+                continue;
+            if (found != null && found.Axis != side.Axis)
+                return null;
+            found = side;
+        }
+
+        return found;
+    }
+}

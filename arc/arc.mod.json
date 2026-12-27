@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "create",
+  "name": "Create (Arc port)",
+  "version": "0.1.0",
+  "description": "An unofficial port of Create. Built from the fork, never downloaded.",
+  "license": "MIT code, all rights reserved art. See LICENSE.md",
+  "assembly": "ArcCreate.dll",
+  "depends": {
+    "arcloader": ">=0.14.0",
+    "arc-api": ">=0.66.0"
+  }
+}
