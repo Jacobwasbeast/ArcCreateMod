@@ -9,20 +9,24 @@ using Arc.Api.Transfer;
 using Arc.Api.Util;
 using ArcCreate.Belts;
 using ArcCreate.Burners;
+using ArcCreate.Fans;
+using ArcCreate.Fluids.Drains;
 using ArcCreate.Fluids.Pipes;
+using ArcCreate.Fluids.Spouts;
 using ArcCreate.Fluids.Tanks;
 using ArcCreate.Generators;
 using ArcCreate.Kinetics;
 using ArcCreate.Machines;
 using ArcCreate.Materials;
-using ArcCreate.Fans;
 using ArcCreate.Processing;
 using ArcCreate.Relays;
 using ConsolesForever.Blocks;
-using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Core;
 using ConsolesForever.Items;
+using ConsolesForever.Items.Brewing;
+using ConsolesForever.Sounds;
 using static ArcCreate.CreateRegistry;
+using GameItems = ConsolesForever.Items.Items;
 
 namespace ArcCreate;
 
@@ -37,6 +41,7 @@ public sealed class CreateMod : IModInitializer
     private const float PressImpact = 8.0f;
     private const float MixerImpact = 4.0f;
     private const float FanImpact = 2.0f;
+    private const int BottlesPerBucket = 4;
     private const float PumpImpact = 4.0f;
     private const float BurnerHardness = 3.0f;
     private const float BurnerResistance = 6.0f;
@@ -59,6 +64,9 @@ public sealed class CreateMod : IModInitializer
     internal static BlockEntityType<PipeBlockEntity> PipeType { get; private set; }
     internal static BlockEntityType<PumpBlockEntity> PumpType { get; private set; }
     internal static BlockEntityType<ValveBlockEntity> ValveType { get; private set; }
+    internal static BlockEntityType<SpoutBlockEntity> SpoutType { get; private set; }
+    internal static BlockEntityType<ItemDrainBlockEntity> ItemDrainType { get; private set; }
+    internal static SoundEvent SpoutSound { get; private set; }
     internal static ParticleType AirFlow { get; private set; }
     internal static ParticleType FluidDrop { get; private set; }
     internal static ShaftBlock Shaft { get; private set; }
@@ -121,6 +129,10 @@ public sealed class CreateMod : IModInitializer
         AddItem("mechanical_pump", new KineticItem(pump));
         ValveBlock valve = AddBlock("fluid_valve", SoundType.Metal, new ValveBlock());
         AddItem("fluid_valve", new KineticItem(valve));
+        SpoutBlock spout = AddBlock("spout", SoundType.Metal, new SpoutBlock());
+        AddItem("spout", new SpoutItem(spout));
+        ItemDrainBlock drain = AddBlock("item_drain", SoundType.Metal, new ItemDrainBlock());
+        AddItem("item_drain", new BlockItem(drain));
         RelayType = AddType("simple_kinetic", () => new RelayBlockEntity(), Shaft, cogwheel, large);
         GearboxType = AddType("gearbox", () => new GearboxBlockEntity(), gearbox);
         HandCrankType = AddType("hand_crank", () => new HandCrankBlockEntity(), crank);
@@ -138,9 +150,20 @@ public sealed class CreateMod : IModInitializer
         PipeType = AddType("fluid_pipe", () => new PipeBlockEntity(), Pipe);
         PumpType = AddType("mechanical_pump", () => new PumpBlockEntity(), pump);
         ValveType = AddType("fluid_valve", () => new ValveBlockEntity(), valve);
+        SpoutType = AddType("spout", () => new SpoutBlockEntity(), spout);
+        ItemDrainType = AddType("item_drain", () => new ItemDrainBlockEntity(), drain);
         FluidStorage.Sided.RegisterForBlockEntity(TankType, (entity, side) => entity.Controller?.Storage);
         FluidStorage.Sided.RegisterForBlockEntity(CreativeTankType, (entity, side) => entity.Controller?.Storage);
         FluidStorage.Sided.RegisterForBlockEntity(BasinType, (entity, side) => entity.Fluids);
+        FluidStorage.Sided.RegisterForBlockEntity(SpoutType,
+            (entity, side) => side == Direction.Down ? null : entity.Cell);
+        FluidStorage.Sided.RegisterForBlockEntity(ItemDrainType,
+            (entity, side) => side == Direction.UP ? null : entity.Storage);
+        FluidStorage.RegisterContainer(ItemVariant.Of(GameItems.GlassBottle),
+            ItemVariant.Of(PotionUtils.SetPotion(new ItemInstance(GameItems.Potion), Potions.Water)),
+            FluidVariant.Of(Blocks.Water), FluidConstants.Bucket / BottlesPerBucket);
+        SpoutTargets.RegisterDefaults();
+        SpoutSound = Registry.Register(Registry.SoundEvents, Id + ":spout", new SoundEvent(Id + ":spout"));
         AirFlow = Registry.Register(Registry.ParticleTypes, Id + ":air_flow", ArcParticleTypes.WithData(3));
         FluidDrop = Registry.Register(Registry.ParticleTypes, Id + ":fluid_drop", ArcParticleTypes.WithData(1));
         DroppedItemAir.Register();

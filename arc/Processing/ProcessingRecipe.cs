@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Arc.Api.Recipes;
 using ArcCreate.Burners;
+using ArcCreate.Fluids;
 using ConsolesForever.Items;
 using ConsolesForever.Packs;
 using ConsolesForever.Util.Io;
@@ -17,7 +18,15 @@ public sealed class ProcessingRecipe
 
     private ProcessingRecipe(List<ItemIngredient> ingredients, List<ProcessingResult> results, int duration,
         HeatLevel heat)
+        : this(ingredients, new List<FluidIngredient>(), results, new List<FluidResult>(), duration, heat)
     {
+    }
+
+    private ProcessingRecipe(List<ItemIngredient> ingredients, List<FluidIngredient> fluids,
+        List<ProcessingResult> results, List<FluidResult> fluidResults, int duration, HeatLevel heat)
+    {
+        Fluids = fluids;
+        FluidResults = fluidResults;
         Ingredients = ingredients;
         Results = results;
         Duration = duration;
@@ -25,19 +34,31 @@ public sealed class ProcessingRecipe
     }
 
     public IReadOnlyList<ItemIngredient> Ingredients { get; }
+    public IReadOnlyList<FluidIngredient> Fluids { get; }
     public IReadOnlyList<ProcessingResult> Results { get; }
+    public IReadOnlyList<FluidResult> FluidResults { get; }
     public int Duration { get; }
     public HeatLevel MinimumHeat { get; }
+    internal int IngredientCount => Ingredients.Count + Fluids.Count;
 
     internal static ProcessingRecipe Read(JsonValue json)
     {
         var ingredients = new List<ItemIngredient>();
+        var fluids = new List<FluidIngredient>();
         foreach (JsonValue ingredient in ReadList(json, "ingredients"))
-            ingredients.Add(new ItemIngredient(IngredientRegistry.Resolve(ingredient)));
+            if (FluidUnits.IsFluid(ingredient))
+                fluids.Add(FluidIngredient.Read(ingredient));
+            else
+                ingredients.Add(new ItemIngredient(IngredientRegistry.Resolve(ingredient)));
         var results = new List<ProcessingResult>();
+        var fluidResults = new List<FluidResult>();
         foreach (JsonValue result in ReadList(json, "results"))
-            results.Add(ProcessingResult.Read(result));
-        return new ProcessingRecipe(ingredients, results, (int)JavaData.JsonNumber(json, "processing_time", 0.0),
+            if (FluidUnits.IsFluid(result))
+                fluidResults.Add(FluidResult.Read(result));
+            else
+                results.Add(ProcessingResult.Read(result));
+        return new ProcessingRecipe(ingredients, fluids, results, fluidResults,
+            (int)JavaData.JsonNumber(json, "processing_time", 0.0),
             ReadHeat(JavaData.JsonString(json, "heat_requirement", Unheated)));
     }
 

@@ -68,7 +68,7 @@ public abstract class BasinMachineBlockEntity : KineticBlockEntity
 
     private void Check()
     {
-        if (!CanWork || IsRunning || Basin is not { IsClear: true } basin || basin.Inventory.IsEmpty())
+        if (!CanWork || IsRunning || Basin is not { IsClear: true } basin || basin.IsEmpty)
             return;
         CurrentRecipe = FindRecipe(basin);
         if (CurrentRecipe == null)
@@ -86,12 +86,18 @@ public abstract class BasinMachineBlockEntity : KineticBlockEntity
             ItemInstance stack = inventory.GetItem(slot);
             if (stack.IsEmpty())
                 continue;
-            List<ProcessingRecipe> candidates = Recipes.StartingWith(stack.GetItem());
-            foreach (ProcessingRecipe recipe in candidates)
-                if ((best == null || recipe.Ingredients.Count > best.Ingredients.Count) && basin.CanMake(recipe))
-                    best = recipe;
+            best = FindBest(Recipes.StartingWith(stack.GetItem()), basin, best);
         }
 
+        return FindBest(Recipes.WithoutItems(), basin, best);
+    }
+
+    private static ProcessingRecipe FindBest(List<ProcessingRecipe> candidates, BasinBlockEntity basin,
+        ProcessingRecipe best)
+    {
+        foreach (ProcessingRecipe recipe in candidates)
+            if ((best == null || recipe.IngredientCount > best.IngredientCount) && basin.CanMake(recipe))
+                best = recipe;
         return best;
     }
 }

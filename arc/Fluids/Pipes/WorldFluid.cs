@@ -12,7 +12,7 @@ namespace ArcCreate.Fluids.Pipes;
 
 internal static class WorldFluid
 {
-    private const int FullCauldron = 6;
+    internal const int FullCauldron = 6;
     private const int Drying = 7;
     private const int SourcesToRefill = 2;
     private const float FizzVolume = 0.5f;
@@ -51,9 +51,14 @@ internal static class WorldFluid
         if (IsSource(state))
             return FluidVariant.Of(FluidOf(state));
         return IsCauldron(state) && state.GetValue(CauldronBlock.Level) == FullCauldron &&
-               level.GetBlockEntity(pos) is CauldronBlockEntity { HasCustomColor: false, PotionId: "" }
+               HasPlainWater(level, pos)
             ? FluidVariant.Of(Blocks.Water)
             : FluidVariant.Blank;
+    }
+
+    internal static bool HasPlainWater(Level level, BlockPos pos)
+    {
+        return level.GetBlockEntity(pos) is CauldronBlockEntity { HasCustomColor: false, PotionId: "" };
     }
 
     internal static void Take(Level level, BlockPos pos)

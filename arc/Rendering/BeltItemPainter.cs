@@ -1,21 +1,17 @@
 using System;
 using ArcCreate.Belts;
 using ConsolesForever.Blocks;
-using ConsolesForever.Blocks.States;
 using ConsolesForever.Client;
 using ConsolesForever.Client.Renderer;
-using ConsolesForever.Client.Renderer.Blocks;
 using ConsolesForever.Client.Renderer.Items;
 using ConsolesForever.Client.Renderer.State;
-using ConsolesForever.Core;
-using ConsolesForever.Entities;
 using ConsolesForever.Items;
 
 namespace ArcCreate.Rendering;
 
 internal static class BeltItemPainter
 {
-    private const float Height = 15.0f / 16.0f;
+    internal const float Height = 15.0f / 16.0f;
     private const float SlopeLift = 1.0f / 8.0f;
     private const float SlopeAngle = 45.0f;
     private const float ItemScale = 0.5f;
@@ -51,14 +47,20 @@ internal static class BeltItemPainter
         x += 0.5f + path.Facing.StepX * along + (path.AlongX ? 0.0f : aside);
         y += Height + path.GetHeight(position, segment.Length) - path.Slope.Rise * segment.Index;
         z += 0.5f + path.Facing.StepZ * along - (path.AlongX ? aside : 0.0f);
+        GlStateManager.PushMatrix();
+        GlStateManager.Translatef(x, y, z);
+        if (path.IsOnSlope(position, segment.Length))
+            Tilt(path, BeltItem.IsUpright(item.Stack));
+        DrawStack(item, x, y, z);
+        GlStateManager.PopMatrix();
+    }
+
+    internal static void DrawStack(BeltItem item, float x, float y, float z)
+    {
         bool upright = BeltItem.IsUpright(item.Stack);
         bool solid = IsSolid(item.Stack);
         bool detailed = x * x + y * y + z * z < DetailDistance * DetailDistance;
         int copies = detailed ? (int)MathF.Log2(item.Stack.GetCount()) / 2 : 0;
-        GlStateManager.PushMatrix();
-        GlStateManager.Translatef(x, y, z);
-        if (path.IsOnSlope(position, segment.Length))
-            Tilt(path, upright);
         if (upright)
         {
             GlStateManager.Rotatef(MathF.Atan2(x, z) * DegreesPerRadian + 180.0f, 0.0f, 1.0f, 0.0f);
@@ -95,8 +97,6 @@ internal static class BeltItemPainter
                 GlStateManager.Rotatef(FlatTurn, 0.0f, 1.0f, 0.0f);
             GlStateManager.Translatef(0.0f, solid ? SolidLayer : FlatLayer, 0.0f);
         }
-
-        GlStateManager.PopMatrix();
     }
 
     private static void Tilt(BeltPath path, bool upright)

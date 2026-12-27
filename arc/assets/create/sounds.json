@@ -1,0 +1,10 @@
+{
+  "spout": {
+    "sounds": [
+      "create:spout",
+      "create:spout_1",
+      "create:spout_2",
+      "create:spout_3"
+    ]
+  }
+}

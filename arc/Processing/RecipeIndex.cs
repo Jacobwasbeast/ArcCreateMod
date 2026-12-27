@@ -11,12 +11,14 @@ internal sealed class RecipeIndex
     internal RecipeIndex(List<ProcessingRecipe> recipes, object source, object craftingSource)
     {
         _recipes = recipes;
+        WithoutItems = recipes.FindAll(recipe => recipe.Ingredients.Count == 0);
         Source = source;
         CraftingSource = craftingSource;
     }
 
     internal object Source { get; }
     internal object CraftingSource { get; }
+    internal List<ProcessingRecipe> WithoutItems { get; }
 
     internal List<ProcessingRecipe> StartingWith(Item item)
     {
@@ -26,7 +28,7 @@ internal sealed class RecipeIndex
                 return found;
             found = new List<ProcessingRecipe>();
             foreach (ProcessingRecipe recipe in _recipes)
-                if (recipe.Ingredients[0].Accepts(item))
+                if (recipe.Ingredients.Count > 0 && recipe.Ingredients[0].Accepts(item))
                     found.Add(recipe);
             _byItem.Add(item, found);
             return found;

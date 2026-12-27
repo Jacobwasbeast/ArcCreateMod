@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Arc.Api.BlockEntities;
+using Arc.Api.Transfer;
 using Arc.Api.Util;
 using ArcCreate.Belts;
 using ArcCreate.Burners;
@@ -46,6 +47,7 @@ public sealed class BasinBlockEntity : BlockEntity, IBlockEntityClientSerializab
 
     public MachineInventory Inventory => _inventory;
     internal BasinFluids Fluids { get; }
+    internal bool IsEmpty => _inventory.IsEmpty() && Fluids.IsEmpty;
     internal bool IsClear => _spill.Count == 0;
     internal bool Stirred { get; set; }
 
@@ -98,13 +100,22 @@ public sealed class BasinBlockEntity : BlockEntity, IBlockEntityClientSerializab
 
     internal bool CanMake(ProcessingRecipe recipe)
     {
-        return Heat.IsAtLeast(recipe.MinimumHeat) && Reserve(recipe) && HasRoom(recipe);
+        if (!Heat.IsAtLeast(recipe.MinimumHeat) || !Reserve(recipe) || !HasRoom(recipe))
+            return false;
+        using Transaction transaction = Transaction.OpenOuter();
+        return Fluids.Exchange(recipe, transaction);
     }
 
     internal bool Make(ProcessingRecipe recipe)
     {
         if (!CanMake(recipe))
             return false;
+        using (Transaction transaction = Transaction.OpenOuter())
+        {
+            Fluids.Exchange(recipe, transaction);
+            transaction.Commit();
+        }
+
         for (int slot = 0; slot < _used.Length; slot++)
             for (int i = 0; i < _used[slot]; i++)
             {

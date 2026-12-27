@@ -25,8 +25,6 @@ public sealed class TankBlockEntity : BlockEntity, IBlockEntityClientSerializabl
     private const string HeightTag = "Height";
     private const string ContentTag = "Content";
     private const int SyncInterval = 8;
-    private const int LowestSignal = 1;
-    private const int SignalRange = 14;
 
     private readonly bool _isCreative;
     private BlockPos _offset = BlockPos.Zero;
@@ -53,7 +51,7 @@ public sealed class TankBlockEntity : BlockEntity, IBlockEntityClientSerializabl
     internal int Size => Width * Width * Height;
     internal bool IsController => _offset.Equals(BlockPos.Zero);
     internal BlockPos ControllerPos => Pos.Offset(_offset);
-    internal int Signal => Cell.IsEmpty ? 0 : (int)(Cell.Fill * SignalRange) + LowestSignal;
+    internal int Signal => Cell.Signal;
 
     internal TankBlockEntity Controller
     {

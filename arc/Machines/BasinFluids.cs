@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Arc.Api.Transfer;
 using ArcCreate.Fluids;
+using ArcCreate.Processing;
 using ConsolesForever.Nbt;
 
 namespace ArcCreate.Machines;
@@ -41,7 +42,7 @@ public sealed class BasinFluids : IStorage<FluidVariant>
         return Insert(resource, maxAmount, transaction, 0, Inputs);
     }
 
-    internal long InsertResult(FluidVariant resource, long maxAmount, Transaction transaction)
+    private long InsertResult(FluidVariant resource, long maxAmount, Transaction transaction)
     {
         return Insert(resource, maxAmount, transaction, Inputs, Cells.Length);
     }
@@ -59,6 +60,26 @@ public sealed class BasinFluids : IStorage<FluidVariant>
         for (int i = Cells.Length - 1; i >= 0; i--)
             if (!Cells[i].IsEmpty)
                 views.Add(Cells[i]);
+    }
+
+    internal bool Exchange(ProcessingRecipe recipe, Transaction transaction)
+    {
+        foreach (FluidIngredient ingredient in recipe.Fluids)
+            if (!Use(ingredient, transaction))
+                return false;
+        foreach (FluidResult result in recipe.FluidResults)
+            if (InsertResult(result.Fluid, result.Amount, transaction) != result.Amount)
+                return false;
+        return true;
+    }
+
+    private bool Use(FluidIngredient ingredient, Transaction transaction)
+    {
+        long left = ingredient.Amount;
+        foreach (FluidCell cell in Cells)
+            if (left > 0 && ingredient.Matches(cell.Resource))
+                left -= cell.Extract(cell.Resource, left, transaction);
+        return left == 0;
     }
 
     internal float GetShown(int cell, float partialTicks) => _shown[cell].Get(partialTicks);

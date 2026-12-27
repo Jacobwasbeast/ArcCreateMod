@@ -28,7 +28,11 @@ public sealed class RecipeBook
         return found.Count == 0 ? null : found[0];
     }
 
-    internal List<ProcessingRecipe> StartingWith(Item item)
+    internal List<ProcessingRecipe> StartingWith(Item item) => GetIndex().StartingWith(item);
+
+    internal List<ProcessingRecipe> WithoutItems() => GetIndex().WithoutItems;
+
+    private RecipeIndex GetIndex()
     {
         IReadOnlyDictionary<Identifier, ProcessingRecipe> entries = _registry.Entries;
         List<Recipe> crafting = _convert == null
@@ -37,7 +41,7 @@ public sealed class RecipeBook
         RecipeIndex index = _index;
         if (index == null || index.Source != entries || index.CraftingSource != crafting)
             _index = index = new RecipeIndex(Collect(entries, crafting), entries, crafting);
-        return index.StartingWith(item);
+        return index;
     }
 
     private List<ProcessingRecipe> Collect(IReadOnlyDictionary<Identifier, ProcessingRecipe> entries,

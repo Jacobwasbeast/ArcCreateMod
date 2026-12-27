@@ -1,4 +1,3 @@
-using ConsolesForever.Blocks;
 using ConsolesForever.Core;
 using ConsolesForever.Levels;
 using ConsolesForever.Nbt;
@@ -22,13 +21,13 @@ internal sealed class ShownStream
 
     private readonly Direction _side;
     private readonly bool _isInbound;
-    private readonly int[] _fluid;
+    private readonly FluidDrops _drops;
 
     internal ShownStream(CompoundTag tag)
     {
         _side = Direction.From3DDataValue(tag.GetInt(SideTag));
         _isInbound = tag.GetBoolean(InboundTag);
-        _fluid = new[] { (int)Block.GetStateId(FluidTags.Load(tag.GetCompound(FluidTag)).Fluid.DefaultBlockState) };
+        _drops = new FluidDrops(FluidTags.Load(tag.GetCompound(FluidTag)));
     }
 
     internal static CompoundTag Save(PipeConnection connection)
@@ -60,8 +59,7 @@ internal sealed class ShownStream
             paceZ = (_side.StepZ * Start - z) * InwardPace;
         }
 
-        level.AddParticle(CreateMod.FluidDrop, pos.X + 0.5 + x, pos.Y + 0.5 + y - Drop, pos.Z + 0.5 + z, paceX, paceY,
-            paceZ, _fluid);
+        _drops.Add(level, new Vec3(pos.X + 0.5 + x, pos.Y + 0.5 + y - Drop, pos.Z + 0.5 + z), paceX, paceY, paceZ);
     }
 
     private static float Scatter(Random random) => (random.NextFloat() - 0.5f) * 2.0f * Radius;

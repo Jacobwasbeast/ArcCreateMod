@@ -7,6 +7,8 @@ namespace ArcCreate.Fluids;
 public sealed class FluidCell : SingleVariantStorage<FluidVariant>
 {
     private const string AmountTag = "Amount";
+    private const int LowestSignal = 1;
+    private const int SignalRange = 14;
 
     private readonly Action _changed;
     private long _limit;
@@ -19,6 +21,7 @@ public sealed class FluidCell : SingleVariantStorage<FluidVariant>
 
     internal bool IsEmpty => Amount == 0;
     internal float Fill => (float)Amount / _limit;
+    internal int Signal => IsEmpty ? 0 : (int)(Fill * SignalRange) + LowestSignal;
 
     protected override long GetCapacity(FluidVariant resource) => _limit;
 
