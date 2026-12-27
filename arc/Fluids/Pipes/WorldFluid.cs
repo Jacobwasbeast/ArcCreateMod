@@ -1,0 +1,113 @@
+using Arc.Api.Transfer;
+using ConsolesForever.Blocks;
+using ConsolesForever.Blocks.BlockEntities;
+using ConsolesForever.Blocks.Crafting;
+using ConsolesForever.Blocks.Liquids;
+using ConsolesForever.Blocks.States;
+using ConsolesForever.Core;
+using ConsolesForever.Levels;
+using ConsolesForever.Sounds;
+
+namespace ArcCreate.Fluids.Pipes;
+
+internal static class WorldFluid
+{
+    private const int FullCauldron = 6;
+    private const int Drying = 7;
+    private const int SourcesToRefill = 2;
+    private const float FizzVolume = 0.5f;
+    private const float FizzPitch = 2.6f;
+    private const float FizzPitchSpread = 0.8f;
+    private const float SoundRange = 16.0f;
+
+    internal static bool IsCauldron(BlockState state) => state.GetBlock() is CauldronBlock;
+
+    internal static bool IsOpen(Level level, BlockPos pos, BlockState state)
+    {
+        return IsCauldron(state) || state.GetBlock().MayReplaceWithPlace(level, pos);
+    }
+
+    internal static LiquidBlock FluidOf(BlockState state)
+    {
+        return state.GetBlock() switch
+        {
+            LiquidBlock water when water.Material == Material.Water => Blocks.Water,
+            LiquidBlock lava when lava.Material == Material.Lava => Blocks.Lava,
+            LiquidBlock other => other,
+            _ => null
+        };
+    }
+
+    internal static bool IsSource(BlockState state)
+    {
+        return state.GetBlock() is LiquidBlock && state.GetValue(LiquidBlock.Level) == 0;
+    }
+
+    internal static FluidVariant At(Level level, BlockPos pos)
+    {
+        if (!level.HasChunkAt(pos))
+            return FluidVariant.Blank;
+        BlockState state = level.GetBlockState(pos);
+        if (IsSource(state))
+            return FluidVariant.Of(FluidOf(state));
+        return IsCauldron(state) && state.GetValue(CauldronBlock.Level) == FullCauldron &&
+               level.GetBlockEntity(pos) is CauldronBlockEntity { HasCustomColor: false, PotionId: "" }
+            ? FluidVariant.Of(Blocks.Water)
+            : FluidVariant.Blank;
+    }
+
+    internal static void Take(Level level, BlockPos pos)
+    {
+        BlockState state = level.GetBlockState(pos);
+        if (state.GetBlock() is CauldronBlock cauldron)
+            cauldron.SetWaterLevel(level, pos, state, 0);
+        else if (!Refills(level, pos, state))
+            level.SetBlock(pos, GetFlowing(FluidOf(state)).DefaultBlockState.SetValue(LiquidBlock.Level, Drying),
+                Block.UpdateAll, false);
+    }
+
+    internal static bool CanSpill(Level level, BlockPos pos, FluidVariant fluid)
+    {
+        if (!level.HasChunkAt(pos))
+            return false;
+        BlockState state = level.GetBlockState(pos);
+        if (!state.GetBlock().MayReplaceWithPlace(level, pos))
+            return false;
+        return FluidOf(state) is not { } present || present == fluid.Fluid && !IsSource(state);
+    }
+
+    internal static void Spill(Level level, BlockPos pos, FluidVariant fluid)
+    {
+        if (fluid.Fluid.Material == Material.Water && level.Dimension.IsUltraWarm())
+        {
+            level.PlaySound(null, pos, SoundEvents.FireExtinguish, SoundSource.Blocks, FizzVolume,
+                FizzPitch + (level.Random.NextFloat() - level.Random.NextFloat()) * FizzPitchSpread, SoundRange);
+            return;
+        }
+
+        level.SetBlock(pos, GetFlowing(fluid.Fluid).DefaultBlockState, Block.UpdateAll, false);
+    }
+
+    private static LiquidBlock GetFlowing(LiquidBlock fluid)
+    {
+        return fluid == Blocks.Water ? Blocks.FlowingWater : fluid == Blocks.Lava ? Blocks.FlowingLava : fluid;
+    }
+
+    private static bool Refills(Level level, BlockPos pos, BlockState state)
+    {
+        if (state.GetMaterial() != Material.Water)
+            return false;
+        BlockState below = level.GetBlockState(pos.Below());
+        if (!below.GetMaterial().IsSolid() && !(below.GetMaterial() == Material.Water && IsSource(below)))
+            return false;
+        int sources = 0;
+        foreach (Direction side in DirectionPlane.Horizontal.Iterator())
+        {
+            BlockState beside = level.GetBlockState(pos.Relative(side));
+            if (beside.GetMaterial() == Material.Water && IsSource(beside))
+                sources++;
+        }
+
+        return sources >= SourcesToRefill;
+    }
+}

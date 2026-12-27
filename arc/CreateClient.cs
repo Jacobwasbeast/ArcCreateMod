@@ -32,6 +32,8 @@ public sealed class CreateClient : IClientModInitializer
         renderers.Register(CreateMod.FanType, dispatcher => new FanRenderer());
         renderers.Register(CreateMod.BeltType, dispatcher => new BeltRenderer());
         renderers.Register(CreateMod.BurnerType, dispatcher => new BurnerRenderer());
+        renderers.Register(CreateMod.PumpType, dispatcher => new PumpRenderer());
+        renderers.Register(CreateMod.ValveType, dispatcher => new ValveRenderer());
         foreach (BlockEntityType<TankBlockEntity> type in new[] { CreateMod.TankType, CreateMod.CreativeTankType })
         {
             renderers.Register(type, dispatcher => new TankRenderer());
@@ -39,5 +41,6 @@ public sealed class CreateClient : IClientModInitializer
         }
 
         ParticleFactoryRegistry.Instance.Register(CreateMod.AirFlow, sprites => new AirFlowProvider(sprites));
+        ParticleFactoryRegistry.Instance.Register(CreateMod.FluidDrop, new FluidDropProvider());
     }
 }

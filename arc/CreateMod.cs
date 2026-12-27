@@ -9,6 +9,7 @@ using Arc.Api.Transfer;
 using Arc.Api.Util;
 using ArcCreate.Belts;
 using ArcCreate.Burners;
+using ArcCreate.Fluids.Pipes;
 using ArcCreate.Fluids.Tanks;
 using ArcCreate.Generators;
 using ArcCreate.Kinetics;
@@ -36,6 +37,7 @@ public sealed class CreateMod : IModInitializer
     private const float PressImpact = 8.0f;
     private const float MixerImpact = 4.0f;
     private const float FanImpact = 2.0f;
+    private const float PumpImpact = 4.0f;
     private const float BurnerHardness = 3.0f;
     private const float BurnerResistance = 6.0f;
 
@@ -53,7 +55,12 @@ public sealed class CreateMod : IModInitializer
     internal static BlockEntityType<BurnerBlockEntity> BurnerType { get; private set; }
     internal static BlockEntityType<TankBlockEntity> TankType { get; private set; }
     internal static BlockEntityType<TankBlockEntity> CreativeTankType { get; private set; }
+    internal static PipeBlock Pipe { get; private set; }
+    internal static BlockEntityType<PipeBlockEntity> PipeType { get; private set; }
+    internal static BlockEntityType<PumpBlockEntity> PumpType { get; private set; }
+    internal static BlockEntityType<ValveBlockEntity> ValveType { get; private set; }
     internal static ParticleType AirFlow { get; private set; }
+    internal static ParticleType FluidDrop { get; private set; }
     internal static ShaftBlock Shaft { get; private set; }
     internal static BeltBlock Belt { get; private set; }
     internal static BurnerBlock BurnerBlock { get; private set; }
@@ -108,6 +115,12 @@ public sealed class CreateMod : IModInitializer
         AddItem("fluid_tank", new TankItem(tank));
         TankBlock creativeTank = AddBlock("creative_fluid_tank", SoundType.Metal, new TankBlock(true));
         AddItem("creative_fluid_tank", new TankItem(creativeTank));
+        Pipe = AddBlock("fluid_pipe", SoundType.Metal, new PipeBlock());
+        AddItem("fluid_pipe", new BlockItem(Pipe));
+        PumpBlock pump = AddBlock("mechanical_pump", SoundType.Metal, new PumpBlock { StressImpact = PumpImpact });
+        AddItem("mechanical_pump", new KineticItem(pump));
+        ValveBlock valve = AddBlock("fluid_valve", SoundType.Metal, new ValveBlock());
+        AddItem("fluid_valve", new KineticItem(valve));
         RelayType = AddType("simple_kinetic", () => new RelayBlockEntity(), Shaft, cogwheel, large);
         GearboxType = AddType("gearbox", () => new GearboxBlockEntity(), gearbox);
         HandCrankType = AddType("hand_crank", () => new HandCrankBlockEntity(), crank);
@@ -122,10 +135,14 @@ public sealed class CreateMod : IModInitializer
         BurnerType = AddType("blaze_heater", () => new BurnerBlockEntity(), BurnerBlock);
         TankType = AddType("fluid_tank", () => new TankBlockEntity(false), tank);
         CreativeTankType = AddType("creative_fluid_tank", () => new TankBlockEntity(true), creativeTank);
+        PipeType = AddType("fluid_pipe", () => new PipeBlockEntity(), Pipe);
+        PumpType = AddType("mechanical_pump", () => new PumpBlockEntity(), pump);
+        ValveType = AddType("fluid_valve", () => new ValveBlockEntity(), valve);
         FluidStorage.Sided.RegisterForBlockEntity(TankType, (entity, side) => entity.Controller?.Storage);
         FluidStorage.Sided.RegisterForBlockEntity(CreativeTankType, (entity, side) => entity.Controller?.Storage);
         FluidStorage.Sided.RegisterForBlockEntity(BasinType, (entity, side) => entity.Fluids);
         AirFlow = Registry.Register(Registry.ParticleTypes, Id + ":air_flow", ArcParticleTypes.WithData(3));
+        FluidDrop = Registry.Register(Registry.ParticleTypes, Id + ":fluid_drop", ArcParticleTypes.WithData(1));
         DroppedItemAir.Register();
         ProcessingRecipes.Register();
         ArcItemGroupBuilder.Create(new Identifier(Id, "base")).Icon(() => new ItemInstance(wheelItem))
@@ -139,6 +156,8 @@ public sealed class CreateMod : IModInitializer
         {
             if (entity is KineticBlockEntity kinetic)
                 kinetic.Unload();
+            if (entity is IPipe holder)
+                holder.Flow.Unload();
         });
         ServerWorldEvents.Unload.Register((server, world) => KineticNetworks.Forget(world));
         ServerLifecycleEvents.ServerStopped.Register(server => KineticNetworks.Clear());

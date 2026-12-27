@@ -1,17 +1,12 @@
 using System;
 using Arc.Api.Transfer;
-using ConsolesForever.Blocks;
-using ConsolesForever.Blocks.Liquids;
-using ConsolesForever.Core;
 using ConsolesForever.Nbt;
 
 namespace ArcCreate.Fluids;
 
 public sealed class FluidCell : SingleVariantStorage<FluidVariant>
 {
-    private const string FluidTag = "Fluid";
     private const string AmountTag = "Amount";
-    private const string DataTag = "Data";
 
     private readonly Action _changed;
     private long _limit;
@@ -41,25 +36,13 @@ public sealed class FluidCell : SingleVariantStorage<FluidVariant>
         ReadSnapshot(kept > 0 ? (fluid, kept) : (FluidVariant.Blank, 0));
     }
 
-    internal void Load(CompoundTag tag)
-    {
-        string name = tag.GetString(FluidTag);
-        if (name.Length > 0 && Block.BlockRegistry.Get(new ResourceLocation(name)) is LiquidBlock fluid)
-            Set(FluidVariant.Of(fluid, tag.Contains(DataTag) ? tag.GetCompound(DataTag) : null),
-                tag.GetLong(AmountTag));
-        else
-            Set(FluidVariant.Blank, 0);
-    }
+    internal void Load(CompoundTag tag) => Set(FluidTags.Load(tag), tag.GetLong(AmountTag));
 
     internal CompoundTag Save()
     {
-        var tag = new CompoundTag();
-        if (IsEmpty)
-            return tag;
-        tag.PutString(FluidTag, Block.BlockRegistry.GetKey(Resource.Fluid).ToString());
-        tag.PutLong(AmountTag, Amount);
-        if (Resource.Tag is { } data)
-            tag.Put(DataTag, data);
+        CompoundTag tag = FluidTags.Save(Resource);
+        if (!IsEmpty)
+            tag.PutLong(AmountTag, Amount);
         return tag;
     }
 }
