@@ -1,5 +1,6 @@
 using System;
 using Arc.Api.Client.Models;
+using ArcCreate.Rendering.Copycats;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
 
@@ -61,8 +62,8 @@ internal abstract class TextureJoining
     {
         BlockPos over = beside.Relative(face);
         BlockState cover = context.View.GetBlockState(over);
-        return Matches(context.State, cover, face) &&
-               cover.GetBlockFaceShape(context.View, over, face.GetOpposite()) == BlockFaceShape.Solid;
+        return Matches(context.State, CopycatLooks.Resolve(context.View, over, face.GetOpposite(), context.Pos),
+                   face) && cover.GetBlockFaceShape(context.View, over, face.GetOpposite()) == BlockFaceShape.Solid;
     }
 
     protected virtual Direction GetUp(BlockState state, Direction face)
@@ -93,7 +94,7 @@ internal abstract class TextureJoining
             beside = beside.Relative(across);
         if (along != null)
             beside = beside.Relative(along);
-        BlockState other = context.View.GetBlockState(beside);
+        BlockState other = CopycatLooks.Resolve(context.View, beside, face, context.Pos);
         return Joins(context, other, beside, face, across, along) ? joined : TileJoins.None;
     }
 }

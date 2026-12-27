@@ -2,6 +2,7 @@ using Arc.Api.ItemGroups;
 using Arc.Api.Util;
 using ArcCreate.Decoration.Cardboard;
 using ArcCreate.Decoration.Copper;
+using ArcCreate.Decoration.Copycats;
 using ArcCreate.Decoration.Doors;
 using ArcCreate.Decoration.Glass;
 using ArcCreate.Decoration.Metalwork;
@@ -18,6 +19,7 @@ internal static class CreateDecoration
     {
         CreateQuartz.RegisterLamp();
         CreateMetalwork.RegisterFrames();
+        CreateCopycats.Register();
         CreateDoors.Register();
         CreateMetalwork.RegisterIron();
         CreateCardboard.Register();
