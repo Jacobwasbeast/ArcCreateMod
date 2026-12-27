@@ -8,11 +8,11 @@ using ConsolesForever.Util.Text;
 
 namespace ArcCreate.Screens.Filters;
 
-public sealed class ListFilterScreen : FilterScreen<ListFilterMenu>
+public sealed class ListFilterScreen : GhostScreen<ListFilterMenu>
 {
     private const SceneSection Deny = FilterSections.Button + ListFilterMenu.DenyButton;
     private const SceneSection Data = FilterSections.Button + ListFilterMenu.DataButton;
-    private const SceneSection Clear = FilterSections.Button + FilterMenu.ClearButton;
+    private const SceneSection Clear = FilterSections.Button + GhostMenu.ClearButton;
     private const int Columns = 9;
     private const int Rows = ListFilter.Size / Columns;
     private const float ButtonDrop = Rows * StageSlot + 10.0f;

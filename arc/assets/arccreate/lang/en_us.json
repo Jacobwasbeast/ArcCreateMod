@@ -219,5 +219,8 @@
   "tooltip.arccreate.copy_entries": "Copy Entries",
   "tooltip.arccreate.copy_settings": "Copy Settings",
   "tooltip.arccreate.paste_settings": "Paste Settings",
+  "tooltip.arccreate.set_recipe": "Set Recipe",
+  "tooltip.arccreate.craft": "Craft",
+  "tooltip.arccreate.clear_recipe": "Clear Recipe",
   "arccreate.clipboard.new_entry": "New Entry"
 }

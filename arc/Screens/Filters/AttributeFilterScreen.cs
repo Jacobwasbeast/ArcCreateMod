@@ -15,9 +15,9 @@ using ConsolesForever.Util.Text;
 
 namespace ArcCreate.Screens.Filters;
 
-public sealed class AttributeFilterScreen : FilterScreen<AttributeFilterMenu>
+public sealed class AttributeFilterScreen : GhostScreen<AttributeFilterMenu>
 {
-    private const SceneSection Clear = FilterSections.Button + FilterMenu.ClearButton;
+    private const SceneSection Clear = FilterSections.Button + GhostMenu.ClearButton;
     private const SceneSection Mode = FilterSections.Button + AttributeFilterMenu.ModeButton;
     private const SceneSection Add = Mode + 1;
     private const SceneSection AddOpposite = Mode + 2;

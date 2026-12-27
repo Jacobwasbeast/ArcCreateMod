@@ -7,7 +7,7 @@ using ConsolesForever.Menus;
 
 namespace ArcCreate.Screens.Filters;
 
-public abstract class FilterScreen<TMenu> : InventoryPanelScreen<TMenu> where TMenu : FilterMenu
+public abstract class GhostScreen<TMenu> : InventoryPanelScreen<TMenu> where TMenu : GhostMenu
 {
     protected const string ClearText = "arccreate.filter.clear";
     private const string RemovePrompt = "tooltip.arccreate.remove";
@@ -17,16 +17,18 @@ public abstract class FilterScreen<TMenu> : InventoryPanelScreen<TMenu> where TM
     private int _origin = NoSlot;
     private bool _showsRemove;
 
-    private protected FilterScreen(TMenu handler, Inventory inventory, string title) : base(handler, inventory, title)
+    private protected GhostScreen(TMenu handler, Inventory inventory, string title) : base(handler, inventory, title)
     {
     }
 
     protected override int OwnSlots => handler.GhostCount;
     protected override SceneSection EndSection => FilterSections.End;
 
-    private bool Removes => CurrentSection == FilterSections.Ghosts && playerInventory.Carried.IsEmpty() &&
+    private bool Removes => IsGhosts(CurrentSection) && playerInventory.Carried.IsEmpty() &&
                             CurrentSlotX >= 0 && CurrentSlotY >= 0 &&
                             handler.GetSlot(GetCurrentIndex(CurrentSection)) is { } slot && slot.HasItem();
+
+    protected virtual bool IsGhosts(SceneSection section) => section == FilterSections.Ghosts;
 
     public override void Tick()
     {
@@ -37,7 +39,7 @@ public abstract class FilterScreen<TMenu> : InventoryPanelScreen<TMenu> where TM
 
     public override void HandleSlotListClicked(SceneSection section, int buttonNum, int quickKeyHeld)
     {
-        if (section != FilterSections.Ghosts)
+        if (!IsGhosts(section))
         {
             base.HandleSlotListClicked(section, buttonNum, quickKeyHeld);
             return;
@@ -66,7 +68,7 @@ public abstract class FilterScreen<TMenu> : InventoryPanelScreen<TMenu> where TM
         ref ToolTipItem buttonY, ref ToolTipItem buttonRT, ref ToolTipItem buttonBack, ref ToolTipItem buttonLB,
         ref ToolTipItem buttonRB)
     {
-        bool isGhost = section == FilterSections.Ghosts;
+        bool isGhost = IsGhosts(section);
         if (IsChoice(section))
             buttonA = ToolTipItem.Select;
         if (!isGhost && (section != FilterSections.Hotbar || CurrentSlotX != playerInventory.Selected))

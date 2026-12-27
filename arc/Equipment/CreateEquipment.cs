@@ -1,4 +1,5 @@
 using ArcCreate.Equipment.Backtanks;
+using ArcCreate.Equipment.Blueprints;
 using ArcCreate.Equipment.Cannons;
 using ArcCreate.Equipment.Cardboard;
 using ArcCreate.Equipment.Clipboards;
@@ -25,5 +26,6 @@ internal static class CreateEquipment
         WorldshaperItem.Register();
         CreateToolboxes.Register();
         CreateClipboards.Register();
+        CreateBlueprints.Register();
     }
 }

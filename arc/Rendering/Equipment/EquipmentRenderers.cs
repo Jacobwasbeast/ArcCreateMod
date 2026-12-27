@@ -21,6 +21,7 @@ internal static class EquipmentRenderers
             if (renderer.GetModel() is HumanoidModel)
                 helper.Register(new WornBacktankLayer(renderer));
         });
+        PlayerAims.Register();
         AirReadout.Register();
         GripRenderer.Register();
         GadgetHands.Register();
@@ -36,6 +37,9 @@ internal static class EquipmentRenderers
         ShaperOutline.Register();
         ShaperBeam.Register();
         ToolbeltMarkers.Register();
+        BlueprintRenderer.Register();
+        BlueprintReadout.Register();
+        BlueprintPrompt.Register();
         ItemModelRegistry.RegisterPredicate(CreateClipboards.Clipboard, new Identifier(CreateMod.Id, "clipboard_type"),
             (stack, level, holder) => (float)ClipboardContent.GetKind(stack));
     }

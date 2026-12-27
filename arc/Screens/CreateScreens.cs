@@ -3,6 +3,7 @@ using Arc.Api.Client.Screen;
 using Arc.Api.Util;
 using ArcCreate.Contraptions;
 using ArcCreate.Contraptions.Elevators;
+using ArcCreate.Equipment.Blueprints;
 using ArcCreate.Equipment.Clipboards;
 using ArcCreate.Equipment.Symmetry;
 using ArcCreate.Equipment.Worldshaping;
@@ -98,6 +99,8 @@ internal static class CreateScreens
             (handler, inventory, title) => new ListFilterScreen(handler, inventory, title));
         ScreenRegistry.Register(CreateFilters.AttributeMenuType,
             (handler, inventory, title) => new AttributeFilterScreen(handler, inventory, title));
+        ScreenRegistry.Register(CreateBlueprints.MenuType,
+            (handler, inventory, title) => new BlueprintScreen(handler, inventory, title));
     }
 
     private static void OpenNumber(Player player, BlockPos pos)
