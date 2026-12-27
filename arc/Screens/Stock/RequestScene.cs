@@ -16,7 +16,7 @@ using ConsolesForever.Util.Text;
 
 namespace ArcCreate.Screens.Stock;
 
-internal sealed class RequestScene : BoardScene
+internal sealed class RequestScene : AddressBoardScene
 {
     private const string KeyPrefix = "create.gui.stock_keeper.";
     private const string OwnPrefix = "arccreate.stock.";
@@ -29,6 +29,7 @@ internal sealed class RequestScene : BoardScene
     private const int OrderCell = 4;
     private const int AddressField = 5;
     private const int SendButton = 6;
+    private const int SavedButton = 7;
     private const int RefreshTicks = 16;
     private const int SentTicks = 40;
     private const int LongestQuery = 50;
@@ -75,13 +76,15 @@ internal sealed class RequestScene : BoardScene
         _mayLock = opening.MayLock;
         _isLocked = opening.IsLocked;
         _ticker = Player.Level.GetBlockEntity(_pos) as TickerBlockEntity;
-        _stock = new StockView(_ticker?.GetHidden(Player));
+        _stock = new StockView(_ticker?.GetHidden(Player), ListedItems.Read(Player.GetMainHandItem()));
         _address = _ticker?.Address ?? "";
         _isProgramming = ProgrammedOrder.CanProgram(Player.GetMainHandItem());
         FocusOn(StockCell, 0);
     }
 
     private string SendLabel => L10N.GetString(_isProgramming ? OwnPrefix + "program" : KeyPrefix + "send");
+
+    private bool CanSend => _stock.IsList ? _stock.Found.Count > 0 : !_order.IsEmpty;
 
     private float GridWidth => _cell * StockView.Across;
 
@@ -120,6 +123,9 @@ internal sealed class RequestScene : BoardScene
         bool isOrdered = FindFocused() is { } item && _order.Find(item.Stack) != null;
         switch (Focus.Kind)
         {
+            case StockCell when _stock.IsList:
+                SetPrompts(null, null, null);
+                break;
             case StockCell:
                 SetPrompts(PromptPrefix + "stock_add", PromptPrefix + "stock_add_stack",
                     isOrdered ? PromptPrefix + "stock_take" : null);
@@ -156,7 +162,8 @@ internal sealed class RequestScene : BoardScene
         bool isSmall = IsSmall;
         _cell = isSmall ? SmallCell : Cell;
         float top = isSmall ? 0.0f : LineHeight;
-        float fixedHeight = Inset * 2.0f + top + FieldHeight + Gap + LineHeight + Gap + _cell + Gap + ButtonHeight;
+        float order = _stock.IsList ? 0.0f : _cell + Gap;
+        float fixedHeight = Inset * 2.0f + top + FieldHeight + Gap + LineHeight + Gap + order + ButtonHeight;
         _rows = Math.Clamp((int)((RoomHeight - fixedHeight) / _cell), 1, MostRows);
         _first = Math.Clamp(_first, 0, MostFirst);
         PlacePanel(GridWidth + BarRoom + Inset * 2.0f, fixedHeight + _rows * _cell);
@@ -170,10 +177,10 @@ internal sealed class RequestScene : BoardScene
             AddRow(_first + row, _gridY + row * _cell);
         _lineY = _gridY + _rows * _cell + Gap / 2.0f;
         y = _lineY + LineHeight;
-        for (int i = 0; i < StockView.Across; i++)
+        for (int i = 0; i < StockView.Across && !_stock.IsList; i++)
             Add(OrderCell, i, Left + i * _cell, y, _cell, _cell);
-        y += _cell + Gap;
-        Add(AddressField, 0, Left, y + 1.0f, Right - Left - _sendWidth - Gap / 2.0f, FieldHeight);
+        y += order;
+        ArrangeAddress(AddressField, SavedButton, Left, y + 1.0f, Right - Left - _sendWidth - Gap / 2.0f, FieldHeight);
         Add(SendButton, 0, Right - _sendWidth, y, _sendWidth, ButtonHeight);
     }
 
@@ -201,7 +208,7 @@ internal sealed class RequestScene : BoardScene
     {
         switch (cell.Kind)
         {
-            case StockCell when _stock.Find(cell.Index) is { } item:
+            case StockCell when !_stock.IsList && _stock.Find(cell.Index) is { } item:
                 if (press == BoardPress.Fourth)
                     Take(item.Stack, Step);
                 else
@@ -296,8 +303,11 @@ internal sealed class RequestScene : BoardScene
             case AddressField:
                 DrawField(painter, cell, _address, L10N.GetString(KeyPrefix + "package_address"));
                 break;
+            case SavedButton:
+                DrawSaved(painter, cell);
+                break;
             case SendButton:
-                DrawButton(painter, cell, sendLabel, !_order.IsEmpty);
+                DrawButton(painter, cell, sendLabel, CanSend);
                 break;
         }
     }
@@ -341,7 +351,8 @@ internal sealed class RequestScene : BoardScene
     {
         string key = !_stock.HasArrived ? "checking_stocks" :
             _stock.Links == 0 ? "no_packagers_linked" :
-            _stock.IsEmpty ? "inventories_empty" : "no_search_results";
+            _stock.IsEmpty ? "inventories_empty" :
+            _stock.IsList && _stock.Found.Count == 0 ? "schematic_list.no_results" : "no_search_results";
         painter.Centred(L10N.GetString(KeyPrefix + key), (int)(Left + GridWidth / 2.0f),
             (int)(_gridY + _rows * _cell / 2.0f - TextRise), MenuLegacyArt.DefaultLabel, false);
     }
@@ -361,9 +372,16 @@ internal sealed class RequestScene : BoardScene
             return;
         }
 
+        if (Focus.Kind == SavedButton)
+        {
+            DrawLine(painter, L10N.GetString(SavedKey), Left, _lineY, GridWidth);
+            return;
+        }
+
         if (FindFocused() is not { } item)
         {
-            DrawLine(painter, L10N.GetString(OwnPrefix + "order"), Left, _lineY, GridWidth);
+            DrawLine(painter, L10N.GetString(OwnPrefix + (_stock.IsList ? "send_list" : "order")), Left, _lineY,
+                GridWidth);
             return;
         }
 
@@ -420,7 +438,10 @@ internal sealed class RequestScene : BoardScene
                 RequestText(AddressField, L10N.GetString(KeyPrefix + "package_address"), _address,
                     PackageAddress.Longest);
                 break;
-            case SendButton when !_order.IsEmpty:
+            case SavedButton:
+                _address = PickSaved(_address);
+                break;
+            case SendButton when CanSend:
                 SendOrder();
                 break;
         }
@@ -429,8 +450,9 @@ internal sealed class RequestScene : BoardScene
     private void SendOrder()
     {
         Play(SoundEvents.UIPress);
-        Send(TickerPackets.WriteOrder(_pos, PackageOrder.OfItems(_order.Items), _address, _isProgramming));
-        if (_isProgramming)
+        Send(TickerPackets.WriteOrder(_pos, PackageOrder.OfItems(_stock.IsList ? _stock.Found : _order.Items),
+            _address, _isProgramming));
+        if (_isProgramming || _stock.IsList)
         {
             NavigateBack();
             return;

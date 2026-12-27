@@ -76,6 +76,8 @@ internal sealed class GaugeWords
                 return L10N.GetString(OldPrefix + "address_missing");
             case AddressField:
                 return L10N.GetString(KeyPrefix + "address");
+            case SavedButton:
+                return L10N.GetString("arccreate.address.saved");
             case PromiseCell when _panel.Stock.Promised > 0:
                 return Fill(KeyPrefix + "promised", Count(_panel.Item, _panel.Stock.Promised));
             case PromiseCell:

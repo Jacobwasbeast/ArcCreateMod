@@ -12,7 +12,7 @@ using ConsolesForever.Util.Text;
 
 namespace ArcCreate.Screens.Stock;
 
-internal sealed class RequesterScene : BoardScene
+internal sealed class RequesterScene : AddressBoardScene
 {
     private const string KeyPrefix = "create.gui.redstone_requester.";
     private const string PromptPrefix = "tooltip.arccreate.";
@@ -20,6 +20,7 @@ internal sealed class RequesterScene : BoardScene
     private const int AddressField = 1;
     private const int PartialButton = 2;
     private const int InventoryCell = 3;
+    private const int SavedButton = 4;
     private const float Cell = 22.0f;
     private const float SmallCell = 20.0f;
     private const float FieldHeight = 18.0f;
@@ -92,7 +93,7 @@ internal sealed class RequesterScene : BoardScene
             Cells.Add(new BoardCell(OrderCell, i, Left + i * cell, y, cell, cell));
         _lineY = y + cell + Gap / 2.0f;
         y = _lineY + LineHeight;
-        Cells.Add(new BoardCell(AddressField, 0, Left, y, width, FieldHeight));
+        ArrangeAddress(AddressField, SavedButton, Left, y, width, FieldHeight);
         y += FieldHeight + Gap;
         Cells.Add(new BoardCell(PartialButton, 0, Left, y, width, ButtonHeight));
         _inventoryY = y + ButtonHeight + Gap;
@@ -138,6 +139,9 @@ internal sealed class RequesterScene : BoardScene
                 RequestText(AddressField, L10N.GetString(KeyPrefix + "requester_address"), _address,
                     PackageAddress.Longest);
                 break;
+            case SavedButton when press == BoardPress.Use && !isHeld:
+                TakeText(AddressField, PickSaved(_address));
+                break;
         }
 
         UpdateTooltips();
@@ -163,6 +167,9 @@ internal sealed class RequesterScene : BoardScene
             case AddressField:
                 DrawField(painter, cell, _address, L10N.GetString(KeyPrefix + "requester_address"));
                 break;
+            case SavedButton:
+                DrawSaved(painter, cell);
+                break;
             case PartialButton:
                 DrawButton(painter, cell,
                     L10N.GetString(KeyPrefix + (_allowsPartial ? "allow_partial" : "dont_allow_partial")));
@@ -175,6 +182,8 @@ internal sealed class RequesterScene : BoardScene
 
     private string Describe()
     {
+        if (Focus.Kind == SavedButton)
+            return L10N.GetString(SavedKey);
         if (Focus.Kind == OrderCell && Focus.Index < _order.Items.Count)
         {
             CountedItem item = _order.Items[Focus.Index];

@@ -41,6 +41,8 @@ internal sealed class ClipboardEntry
 
     internal string Shown => IsAddress ? Text.AsSpan(1).TrimStart().ToString() : Text;
 
+    internal static string MarkAddress(string address) => AddressMark + address;
+
     internal static ClipboardEntry Load(CompoundTag tag) => new(tag);
 
     internal CompoundTag Save()

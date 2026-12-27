@@ -14,7 +14,8 @@ public sealed class PortScreen : AddressScreen<PortMenu>
     private const string Prefix = "create.gui.package_port.";
     private const SceneSection Boxes = FilterSections.Ghosts;
     private const SceneSection Typed = Boxes + 1;
-    private const SceneSection Receives = Typed + 1;
+    private const SceneSection Saved = Typed + 1;
+    private const SceneSection Receives = Saved + 1;
     private const int Columns = 9;
     private const int Rows = PortInventory.Slots / Columns;
     private const float RowGap = 10.0f;
@@ -34,6 +35,7 @@ public sealed class PortScreen : AddressScreen<PortMenu>
     protected override int OwnSlots => PortMenu.InventoryStart;
     protected override SceneSection EndSection => Receives + 1;
     protected override SceneSection AddressSection => Typed;
+    protected override SceneSection SavedSection => Saved;
     protected override string AddressPrompt => L10N.GetString(Prefix + "catch_packages");
     protected override string AddressHint => L10N.GetString(Prefix + "catch_packages_empty") + ". " +
                                              L10N.GetString(Prefix + "catch_packages_wildcard") + ".";
@@ -43,7 +45,7 @@ public sealed class PortScreen : AddressScreen<PortMenu>
 
     protected override void LayoutBody()
     {
-        StageButton(Typed, ListX, BodyY, ListRight, BodyY + ButtonHeight);
+        base.LayoutBody();
         StageSlots(Boxes, ListX, BodyY + SlotDrop, Columns, Rows, StageSlot);
         float top = BodyY + ReceivesDrop;
         StageButton(Receives, ListX, top, ListRight, top + ButtonHeight);
@@ -59,18 +61,21 @@ public sealed class PortScreen : AddressScreen<PortMenu>
 
     protected override void PressButton(SceneSection section)
     {
-        if (section == Typed)
+        if (section != Receives)
         {
-            RequestAddress();
+            base.PressButton(section);
         }
-        else if (section == Receives && HasTarget)
+        else if (HasTarget)
         {
             _receives = !_receives;
             SendSettings();
         }
     }
 
-    protected override bool IsChoice(SceneSection section) => section == Typed || section == Receives && HasTarget;
+    protected override bool IsChoice(SceneSection section)
+    {
+        return section == Receives ? HasTarget : base.IsChoice(section);
+    }
 
     protected override void OnAddressChanged() => SendSettings();
 

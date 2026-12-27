@@ -12,7 +12,8 @@ namespace ArcCreate.Screens.Packages;
 public sealed class PackageFilterScreen : AddressScreen<PackageFilterMenu>
 {
     private const SceneSection Typed = FilterSections.Button;
-    private const SceneSection Clear = Typed + 1;
+    private const SceneSection Saved = Typed + 1;
+    private const SceneSection Clear = Saved + 1;
     private const float RowGap = 10.0f;
 
     internal PackageFilterScreen(PackageFilterMenu handler, Inventory inventory, string title) : base(handler,
@@ -25,13 +26,14 @@ public sealed class PackageFilterScreen : AddressScreen<PackageFilterMenu>
     protected override int OwnSlots => 0;
     protected override SceneSection EndSection => Clear + 1;
     protected override SceneSection AddressSection => Typed;
+    protected override SceneSection SavedSection => Saved;
     protected override string AddressPrompt => L10N.GetString("arccreate.filter.package_address");
     protected override string AddressHint => L10N.GetString("arccreate.filter.package_address_hint");
     protected override string MissingAddress => L10N.GetString("arccreate.port.no_address");
 
     protected override void LayoutBody()
     {
-        StageButton(Typed, ListX, BodyY, ListRight, BodyY + ButtonHeight);
+        base.LayoutBody();
         float top = BodyY + ButtonHeight + RowGap;
         StageButton(Clear, ListX, top, ListRight, top + ButtonHeight);
     }
@@ -44,15 +46,15 @@ public sealed class PackageFilterScreen : AddressScreen<PackageFilterMenu>
 
     protected override void PressButton(SceneSection section)
     {
-        if (section == Typed)
-            RequestAddress();
-        else if (section == Clear)
+        if (section == Clear)
             SetAddress("");
+        else
+            base.PressButton(section);
     }
 
     protected override bool IsChoice(SceneSection section)
     {
-        return section == Typed || section == Clear && Address.Length > 0;
+        return section == Clear ? Address.Length > 0 : base.IsChoice(section);
     }
 
     protected override void OnAddressChanged()

@@ -102,6 +102,16 @@ internal sealed class ClipboardContent
         return tag;
     }
 
+    internal bool AddAddress(string address)
+    {
+        string text = ClipboardEntry.MarkAddress(address);
+        if (Has(text) || Has(ClipboardEntry.MarkAddress(" " + address)))
+            return false;
+        FindFreePage().Add(new ClipboardEntry(text));
+        Kind = ClipboardKind.Written;
+        return true;
+    }
+
     internal void AddMissing(ClipboardContent source)
     {
         var missing = new List<ClipboardEntry>();

@@ -14,4 +14,5 @@ internal static class GaugeCells
     internal const int LinkCell = 9;
     internal const int ExpirySlider = 10;
     internal const int ResetButton = 11;
+    internal const int SavedButton = 12;
 }

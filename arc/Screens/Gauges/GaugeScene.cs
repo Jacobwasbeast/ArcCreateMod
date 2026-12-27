@@ -14,7 +14,7 @@ using ConsolesForever.Util.Text;
 
 namespace ArcCreate.Screens.Gauges;
 
-internal sealed class GaugeScene : BoardScene
+internal sealed class GaugeScene : AddressBoardScene
 {
     private const string OldPrefix = "create.gui.factory_panel.";
     private const string KeyPrefix = "arccreate.gauge.";
@@ -115,7 +115,7 @@ internal sealed class GaugeScene : BoardScene
         Cells.Add(new BoardCell(TargetSlider, 0, Left, y, wide, RowHeight));
         Cells.Add(new BoardCell(UnitButton, 0, side, y, SideWidth, RowHeight));
         y += RowStep;
-        Cells.Add(new BoardCell(AddressField, 0, Left, y, wide, RowHeight));
+        ArrangeAddress(AddressField, SavedButton, Left, y, wide, RowHeight);
         Cells.Add(new BoardCell(PromiseCell, 0, side, y - 1.0f, Cell, Cell));
         if (_panel.Links.Count > 0)
             Cells.Add(new BoardCell(LinkCell, 0, side + Cell + Gap, y - 1.0f, Cell, Cell));
@@ -229,6 +229,9 @@ internal sealed class GaugeScene : BoardScene
                 RequestText(AddressField, L10N.GetString(AddressKey), _draft.Settings.Address,
                     PackageAddress.Longest);
                 break;
+            case SavedButton:
+                _draft.SetAddress(PickSaved(_draft.Settings.Address));
+                break;
             case PromiseCell when _panel.Stock.Promised > 0:
                 Act(GaugeAction.ForgetPromises);
                 break;
@@ -325,6 +328,9 @@ internal sealed class GaugeScene : BoardScene
                 break;
             case AddressField:
                 DrawField(painter, cell, settings.Address, L10N.GetString(AddressKey));
+                break;
+            case SavedButton:
+                DrawSaved(painter, cell);
                 break;
             case PromiseCell:
                 Pen.Slot(painter, cell, IsFocused(cell), s_box, _panel.Stock.Promised);

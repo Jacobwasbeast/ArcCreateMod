@@ -18,11 +18,14 @@ internal sealed class StockView
     private readonly List<CountedItem> _arriving = new();
     private readonly List<StockGroup> _groups = new();
     private readonly HashSet<int> _hidden = new();
+    private readonly List<CountedItem> _listed;
+    private readonly List<CountedItem> _found = new();
     private ItemSummary _stock = new();
     private string _query = "";
 
-    internal StockView(int[] hidden)
+    internal StockView(int[] hidden, List<CountedItem> listed)
     {
+        _listed = listed;
         if (hidden != null)
             _hidden.UnionWith(hidden);
     }
@@ -45,6 +48,9 @@ internal sealed class StockView
             Search();
         }
     }
+
+    internal bool IsList => _listed != null;
+    internal IReadOnlyList<CountedItem> Found => _found;
 
     internal int CountOf(ItemInstance stack) => _stock.CountOf(stack);
 
@@ -90,9 +96,30 @@ internal sealed class StockView
         _stock = new ItemSummary();
         foreach (CountedItem item in _arriving)
             _stock.Add(item.Stack, item.Count);
+        Find();
         Sort(categories);
         Search();
         return true;
+    }
+
+    private void Find()
+    {
+        _found.Clear();
+        if (_listed == null)
+        {
+            _found.AddRange(_arriving);
+            return;
+        }
+
+        foreach (CountedItem item in _listed)
+        {
+            int count = Math.Min(item.Count, _stock.CountOf(item.Stack));
+            if (count > 0)
+                _found.Add(new CountedItem(item.Stack, count));
+        }
+
+        if (_found.Count > PackageOrder.MostKinds)
+            _found.RemoveRange(PackageOrder.MostKinds, _found.Count - PackageOrder.MostKinds);
     }
 
     private void Sort(IReadOnlyList<ItemInstance> categories)
@@ -107,7 +134,7 @@ internal sealed class StockView
         }
 
         AddGroup(StockGroup.Unsorted, L10N.GetString("create.gui.stock_keeper.unsorted_category"));
-        foreach (CountedItem item in _arriving)
+        foreach (CountedItem item in _found)
         {
             int group = 0;
             while (group < filters.Length && !filters[group].Accepts(item.Stack))

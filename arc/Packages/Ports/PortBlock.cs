@@ -1,5 +1,7 @@
 using Arc.Api.ScreenHandler;
 using ArcCreate.Decoration;
+using ArcCreate.Equipment.Clipboards;
+using ArcCreate.Notices;
 using ArcCreate.Wrenches;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
@@ -20,6 +22,9 @@ namespace ArcCreate.Packages.Ports;
 
 public abstract class PortBlock : BoxedBlock, IEntityBlock, IWorldlyContainerHolder, IWrenchable
 {
+    private const string CopyPrompt = "tooltip.arccreate.copy_address";
+    private const string AddedKey = "create.clipboard.address_added";
+
     private protected PortBlock(Material material, params Property[] properties) : base(material, properties)
     {
         BlockEntity = true;
@@ -49,14 +54,21 @@ public abstract class PortBlock : BoxedBlock, IEntityBlock, IWorldlyContainerHol
 
     public override bool TestUse(Level level, BlockPos pos, BlockState state, Player player) => !player.IsSneaking();
 
-    public override string GetInteractTooltip(BlockTooltipDataHolder tooltipData) => StringId.TooltipsOpen;
+    public override string GetInteractTooltip(BlockTooltipDataHolder tooltipData)
+    {
+        return tooltipData.ItemInstance?.GetItem() is ClipboardItem ? CopyPrompt : StringId.TooltipsOpen;
+    }
 
     public override bool Use(Level level, BlockPos pos, BlockState state, Player player, InteractionHand hand,
         Direction direction, float hitX, float hitY, float hitZ, bool clientSide)
     {
         if (player.IsSneaking() || level.GetBlockEntity(pos) is not PortBlockEntity port)
             return false;
-        if (player is ServerPlayer { Connection: not null } server)
+        if (player is not ServerPlayer { Connection: not null } server)
+            return true;
+        if (player.GetItemInHand(hand).GetItem() is ClipboardItem)
+            CopyAddress(player, player.GetItemInHand(hand), port.Address);
+        else
             server.OpenHandledScreen(new PortMenuOpening(port));
         return true;
     }
@@ -76,5 +88,14 @@ public abstract class PortBlock : BoxedBlock, IEntityBlock, IWorldlyContainerHol
         return level.GetBlockEntity(pos) is PortBlockEntity port
             ? AbstractContainerMenu.GetRedstoneSignalFromContainer(port.Contents)
             : 0;
+    }
+
+    private static void CopyAddress(Player player, ItemInstance clipboard, string address)
+    {
+        ClipboardContent content = ClipboardContent.Of(clipboard) ?? new ClipboardContent();
+        if (string.IsNullOrWhiteSpace(address) || !content.AddAddress(address))
+            return;
+        ClipboardContent.Put(clipboard, content);
+        PlayerNotice.Tell(player, AddedKey, address);
     }
 }
