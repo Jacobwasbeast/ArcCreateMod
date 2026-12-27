@@ -62,10 +62,12 @@ public sealed class RepackagerBlockEntity : PackagerBlockEntity
                 continue;
             ItemVariant resource = view.Resource;
             ItemInstance box = resource.ToStack();
+            using Transaction trial = transaction.OpenNested();
+            if (view.Extract(resource, 1, trial) == 0)
+                continue;
             if (PackageFragment.Of(box) is not { } part)
             {
-                if (view.Extract(resource, 1, transaction) == 0)
-                    continue;
+                trial.Commit();
                 transaction.Commit();
                 return box;
             }

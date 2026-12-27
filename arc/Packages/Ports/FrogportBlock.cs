@@ -30,7 +30,7 @@ public sealed class FrogportBlock : PortBlock
     public override void SetPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer,
         ItemInstance itemInstance)
     {
-        if (!level.IsClientSide && level.GetBlockEntity(pos) is FrogportBlockEntity port)
+        if (placer != null && !level.IsClientSide && level.GetBlockEntity(pos) is FrogportBlockEntity port)
         {
             float yaw = LoopAngle.Of(pos.X + 0.5 - placer.X, pos.Z + 0.5 - placer.Z);
             port.PlacedYaw = MathF.Floor(yaw / YawStep + 0.5f) * YawStep;

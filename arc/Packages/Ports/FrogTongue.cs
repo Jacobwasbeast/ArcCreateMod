@@ -24,6 +24,7 @@ internal sealed class FrogTongue
     }
 
     internal bool IsMoving { get; private set; }
+    internal bool IsBusy => IsMoving || _isWaiting;
     internal bool IsSending { get; private set; }
     internal ItemInstance Box { get; private set; } = ItemInstance.Empty;
 

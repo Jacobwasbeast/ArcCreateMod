@@ -60,7 +60,7 @@ public sealed class FrogportBlockEntity : PortBlockEntity, IChainPort
 
     public bool Catch(ItemInstance box)
     {
-        if (Tongue.IsMoving || !Contents.HasEmptySlot)
+        if (Tongue.IsBusy || !Contents.HasEmptySlot)
             return false;
         Tongue.Start(box, false);
         LogisticsAdvancements.Frogport.AwardTo(this);
@@ -69,7 +69,7 @@ public sealed class FrogportBlockEntity : PortBlockEntity, IChainPort
 
     public void Expect()
     {
-        if (_isExpecting || Tongue.IsMoving || !Contents.HasEmptySlot)
+        if (_isExpecting || Tongue.IsBusy || !Contents.HasEmptySlot)
             return;
         _isExpecting = true;
         this.Sync();
@@ -93,7 +93,7 @@ public sealed class FrogportBlockEntity : PortBlockEntity, IChainPort
 
     internal void Collect()
     {
-        if (Tongue.IsMoving || Target?.CanSend(this) != true)
+        if (Tongue.IsBusy || Target?.CanSend(this) != true)
             return;
         ItemInstance box = ItemStorages.Take(Contents.Storage, 1, false, _isForOthers);
         if (box.IsEmpty() && FindStorageBelow() is { } below)
@@ -132,7 +132,7 @@ public sealed class FrogportBlockEntity : PortBlockEntity, IChainPort
 
     protected override void Check()
     {
-        if (Tongue.IsMoving || Level is SceneLevel)
+        if (Tongue.IsBusy || Level is SceneLevel)
             return;
         Deliver();
         Collect();
