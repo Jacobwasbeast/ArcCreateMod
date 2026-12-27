@@ -37,7 +37,7 @@ internal static class CreateMaterials
     {
         CreateRegistry.AddItem("andesite_alloy", new Item());
         AndesiteCasing = AddCasing("andesite_casing", MaterialColor.Podzol, SoundType.Wood);
-        CopperCasing = AddCasing("copper_casing", MaterialColor.TerracottaSilver, SoundType.Metal);
+        CopperCasing = AddCasing("copper_casing", MaterialColor.TerracottaSilver, CreateSoundTypes.Copper);
         BrassCasing = AddCasing("brass_casing", MaterialColor.TerracottaBrown, SoundType.Wood);
         RailwayCasing = AddCasing("railway_casing", MaterialColor.TerracottaCyan, SoundType.NetheriteBlock);
         ShadowCasing = AddUnlistedCasing("shadow_steel_casing", MaterialColor.ColorBlack, 0);

@@ -1,5 +1,6 @@
 using Arc.Api.ItemGroups;
 using Arc.Api.Util;
+using ArcCreate.Decoration.Copper;
 using ArcCreate.Decoration.Glass;
 using ArcCreate.Decoration.Metalwork;
 using ArcCreate.Decoration.Palettes;
@@ -13,6 +14,7 @@ internal static class CreateDecoration
     internal static void Register()
     {
         CreateMetalwork.RegisterIron();
+        CreateCopper.Register();
         CreateGlass.Register();
         CreatePalettes.Register();
         StrataGeneration.Register();

@@ -21,13 +21,14 @@ internal static class BuildingBlocks
 
     internal static SlabBlock AddSlab(string name, Block full, ArcBlockSettings settings)
     {
-        return AddSlab(name, new SlabBlock(full.Material, full.MaterialColor, LegacyFamily.None, 0), settings);
+        var half = new SlabBlock(full.Material, full.MaterialColor, LegacyFamily.None, 0);
+        return AddSlab(name, half, new SlabBlock(half, null), settings);
     }
 
-    internal static SlabBlock AddSlab(string name, SlabBlock half, ArcBlockSettings settings)
+    internal static SlabBlock AddSlab(string name, SlabBlock half, SlabBlock whole, ArcBlockSettings settings)
     {
         CreateRegistry.AddBlock(name, half, settings);
-        SlabBlock whole = CreateRegistry.AddBlock("double_" + name, new SlabBlock(half, null), settings);
+        CreateRegistry.AddBlock("double_" + name, whole, settings);
         whole.SetIdentity(CreateMod.Id + ":" + name, "");
         CreateRegistry.AddBuildingItem(name, new SlabBlockItem(half));
         return half;

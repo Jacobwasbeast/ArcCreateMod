@@ -1,3 +1,4 @@
+using ArcCreate.Decoration.Copper;
 using ArcCreate.Decoration.Glass;
 using ArcCreate.Decoration.Palettes;
 using ArcCreate.Materials;
@@ -13,6 +14,8 @@ internal static class DecorationJoinings
     internal static void Register()
     {
         JoinCasings();
+        JoinRoof(CreateCopper.Shingles);
+        JoinRoof(CreateCopper.Tiles);
         JoinGlass();
         foreach (PaletteStone stone in CreatePalettes.Stones)
             JoinStone(stone);
@@ -31,6 +34,16 @@ internal static class DecorationJoinings
             new CasingJoining(CasingSheets.Andesite,
                 (state, face) => state.GetValue(RotatedPillarBlock.RotatedPillarBlockAxisProperty) == face.Axis),
             CreateMod.Gearbox);
+    }
+
+    private static void JoinRoof(CopperRoof roof)
+    {
+        for (int stage = 0; stage < CopperRoof.StageCount; stage++)
+        {
+            string prefix = "copper/" + CopperRoof.GetPrefix(stage);
+            JoinedTextures.Register(new RoofJoining(prefix + "copper_roof_top", prefix + roof.Texture),
+                roof.GetBlocks(stage));
+        }
     }
 
     private static void JoinGlass()

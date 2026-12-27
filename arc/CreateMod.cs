@@ -13,6 +13,7 @@ using ArcCreate.Burners;
 using ArcCreate.Contraptions;
 using ArcCreate.Crushing;
 using ArcCreate.Decoration;
+using ArcCreate.Decoration.Copper;
 using ArcCreate.Fans;
 using ArcCreate.Fluids.Drains;
 using ArcCreate.Fluids.Liquids;
@@ -258,6 +259,7 @@ public sealed class CreateMod : IModInitializer
         UseBlockCallback.Event.Register(BlockNumbers.Use);
         UseBlockCallback.Event.Register(CasingApplication.Use);
         UseBlockCallback.Event.Register(Encasings.Use);
+        UseBlockCallback.Event.Register(CopperCare.Use);
         UseBlockCallback.Event.Register(FunnelItem.Use);
         ServerBlockEntityEvents.BlockEntityUnload.Register((entity, world) =>
         {
