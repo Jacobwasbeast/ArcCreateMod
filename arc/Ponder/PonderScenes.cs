@@ -280,6 +280,7 @@ internal static class PonderScenes
             .Add("train_signal/placement", TrainSignalScenes.Placement)
             .Add("train_signal/signaling", TrainSignalScenes.Signaling)
             .Add("train_signal/redstone", TrainSignalScenes.Redstone);
+        PonderBook.For("track_observer").Add("train_observer", TrackObserverScenes.Observe);
         PonderBook.For("schedule").Add("train_schedule", TrainScenes.Schedule);
         PonderBook.For("controls").Add("train_controls", TrainScenes.Controls);
     }
