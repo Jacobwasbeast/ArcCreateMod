@@ -17,9 +17,13 @@ internal static class ClientOptions
     private static readonly SliderOption s_soundVolume = new(NameOf("ambient_volume"), 10, 0, 100, 5);
     private static readonly SliderOption s_fanParticles = new(NameOf("fan_particles"), 50, 0, 100, 10);
     private static readonly SliderOption s_filterDistance = new(NameOf("filter_distance"), 10, 1, 64);
+    private static readonly ToggleOption s_turnsWithSeat = new(NameOf("turn_with_seat"), true);
+    private static readonly SliderOption s_trainCamera = new(NameOf("train_camera"), 3, 1, 8);
 
     internal static float LoudestSound => s_soundVolume.Get(Pad) / Percent;
     internal static int FilterDistance => s_filterDistance.Get(Pad);
+    internal static bool TurnsWithSeat => s_turnsWithSeat.Get(Pad);
+    internal static int TrainCameraDistance => s_trainCamera.Get(Pad);
 
     private static int Pad => Math.Max(0, Minecraft.GetInstance().Player?.UserIndex ?? 0);
 
@@ -28,6 +32,8 @@ internal static class ClientOptions
         ModOptions.Register(s_soundVolume);
         ModOptions.Register(s_fanParticles);
         ModOptions.Register(s_filterDistance);
+        ModOptions.Register(s_turnsWithSeat);
+        ModOptions.Register(s_trainCamera);
         AirCurrent.FindParticleChance = () => s_fanParticles.Get(Pad) / Percent;
         ClientPlayNetworking.RegisterGlobalReceiver(ServerSettings.Channel,
             (client, handler, buffer, sender) => ServerSettings.Read(buffer));

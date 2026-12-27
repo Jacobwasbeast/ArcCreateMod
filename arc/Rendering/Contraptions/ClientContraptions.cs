@@ -63,6 +63,7 @@ internal static class ClientContraptions
         GlueOutlines.Register();
         ActorPainters.Register();
         ClientControls.Register();
+        RidingView.Register();
         var world = new ContraptionWorld();
         MovedBlockAim.Register(world);
         ClientEntityEvents.EntityLoad.Register((entity, level) => world.Add(entity));
