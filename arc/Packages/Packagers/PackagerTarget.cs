@@ -4,6 +4,7 @@ using Arc.Api.Transfer;
 using ArcCreate.Logistics;
 using ArcCreate.Packages.Orders;
 using ArcCreate.Portable;
+using ArcCreate.Stock.Networks;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Core;
 using ConsolesForever.Items;
@@ -36,6 +37,14 @@ internal sealed class PackagerTarget
         BlockPos pos = Pos;
         return Level.HasChunkAt(pos) && CanServe(Level.GetBlockEntity(pos))
             ? ItemStorage.Sided.Find(Level, pos, _packager.Facing)
+            : null;
+    }
+
+    internal InventoryPlace? FindPlace()
+    {
+        BlockPos pos = Pos;
+        return Level.HasChunkAt(pos) && CanServe(Level.GetBlockEntity(pos))
+            ? InventoryPlace.Find(Level, pos, _packager.Facing)
             : null;
     }
 

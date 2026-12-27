@@ -3,6 +3,8 @@ using Arc.Api.BlockEntities;
 using Arc.Api.Transfer;
 using Arc.Api.Util;
 using ArcCreate.Packages.Orders;
+using ArcCreate.Stock.Links;
+using ArcCreate.Stock.Networks;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Core;
@@ -27,12 +29,14 @@ public class PackagerBlockEntity : BlockEntity, IBlockEntityClientSerializable, 
     private const int Late = 5;
     private const int CheckInterval = 10;
     private const int PulseCooldown = 40;
+    private const int MostPackages = 100;
     private const float OpenVolume = 0.5f;
     private const float OpenPitch = 0.75f;
     private const float CloseVolume = 0.25f;
     private const float ClosePitch = 0.75f;
     private const float SoundRange = 16.0f;
 
+    private readonly PackagerFixtures _fixtures;
     private readonly List<CountedItem> _queue = new();
     private ItemInstance _unpacked = ItemInstance.Empty;
     private ItemSummary _summary;
@@ -47,6 +51,7 @@ public class PackagerBlockEntity : BlockEntity, IBlockEntityClientSerializable, 
     {
         Slot = new PackagerSlot(this);
         Target = new PackagerTarget(this);
+        _fixtures = new PackagerFixtures(this);
     }
 
     internal PackagerSlot Slot { get; }
@@ -58,6 +63,9 @@ public class PackagerBlockEntity : BlockEntity, IBlockEntityClientSerializable, 
     internal bool IsOccupied => IsMoving || !Box.IsEmpty();
     internal bool HasQueue => _queue.Count > 0;
     internal bool IsCoolingDown => _cooldown > 0;
+    internal virtual bool ServesStock => true;
+
+    private bool ObeysSignal => !PackagerBlock.IsLinked(Level.GetBlockState(Pos));
 
     internal bool IsHatchOpen => _ticks > (_isInward ? 1 : Late) && _ticks < Cycle - (_isInward ? Late : 1);
 
@@ -117,14 +125,41 @@ public class PackagerBlockEntity : BlockEntity, IBlockEntityClientSerializable, 
             return _summary;
         ItemSummary counted = Target.Count(storage);
         Target.Remember(storage);
+        if (_summary != null)
+            _fixtures.Announce(_summary, counted);
         _summary = counted;
         return counted;
+    }
+
+    internal bool IsTooBusy(int longestQueue) => _queue.Count >= longestQueue;
+
+    internal void Fulfil(List<PackagingRequest> requests)
+    {
+        StockLinkBlockEntity link = _fixtures.FindLink();
+        link?.Flash();
+        IStorage<ItemVariant> storage = Target.FindStorage();
+        for (int i = 0; i < MostPackages && requests.Count > 0 && storage != null; i++)
+        {
+            var packing = new Packing(storage);
+            ItemInstance box = packing.Pack(requests, Level.Random);
+            if (box.IsEmpty())
+                continue;
+            if (link != null)
+                StockSummaries.Take(link.Network, packing.Load.Stacks);
+            Release(box);
+        }
+
+        CountItems();
+        MarkChanged();
     }
 
     internal void Activate()
     {
         _isPowered = true;
         SetChanged();
+        UpdateLinked();
+        if (!ObeysSignal)
+            return;
         SendOnSignal();
         if (_cooldown <= 0)
             _cooldown = PulseCooldown;
@@ -241,10 +276,20 @@ public class PackagerBlockEntity : BlockEntity, IBlockEntityClientSerializable, 
 
     private void Check()
     {
+        UpdateLinked();
+        if (_fixtures.HasPromises())
+            CountItems();
         if (!_isPowered)
             return;
         _isPowered = PackagerBlock.IsPowered(Level.GetBlockState(Pos));
-        SendOnSignal();
+        if (ObeysSignal)
+            SendOnSignal();
+    }
+
+    private void UpdateLinked()
+    {
+        if (ServesStock)
+            PackagerBlock.SetLinked(Level, Pos, _fixtures.FindLink() != null);
     }
 
     private void SendNext()

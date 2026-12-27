@@ -79,5 +79,20 @@
     "sounds": [
       "create:cardboard_bonk"
     ]
+  },
+  "stock_link": {
+    "sounds": [
+      "create:stock_link"
+    ]
+  },
+  "stock_ticker_request": {
+    "sounds": [
+      "create:stock_ticker_request"
+    ]
+  },
+  "stock_ticker_trade": {
+    "sounds": [
+      "create:stock_ticker_trade"
+    ]
   }
 }

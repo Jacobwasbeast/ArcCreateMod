@@ -10,6 +10,8 @@ public sealed class RepackagerBlockEntity : PackagerBlockEntity
 {
     private readonly List<IStorageView<ItemVariant>> _views = new();
 
+    internal override bool ServesStock => false;
+
     public override ulong GetType() => CreatePackages.RepackagerType.GetGameType();
 
     public override BlockEntity Clone()

@@ -55,6 +55,7 @@ using ArcCreate.Sequencing;
 using ArcCreate.Settings;
 using ArcCreate.Soundscapes;
 using ArcCreate.Steam;
+using ArcCreate.Stock;
 using ArcCreate.Trains.Bogeys;
 using ArcCreate.Trains.Carriages;
 using ArcCreate.Trains.Driving;
@@ -294,6 +295,7 @@ public sealed class CreateMod : IModInitializer
         CreateRedstone.Register();
         CreateEquipment.Register();
         CreatePackages.Register();
+        CreateStock.Register();
         DroppedItemAir.Register();
         CrushedEntities.Register();
         ProcessingRecipes.Register();

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using ArcCreate.Decoration;
 using ArcCreate.Kinetics;
 using ArcCreate.Machines;
+using ArcCreate.Stock.Links;
 using ArcCreate.Wrenches;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
@@ -57,6 +58,15 @@ public class PackagerBlock : PropertyBlock, IEntityBlock, IWorldlyContainerHolde
     internal static bool IsPowered(BlockState state)
     {
         return state.GetBlock() is PackagerBlock && state.GetValue(Powered);
+    }
+
+    internal static bool IsLinked(BlockState state) => state.GetBlock() is PackagerBlock block && block.HasLink(state);
+
+    internal static void SetLinked(Level level, BlockPos pos, bool isLinked)
+    {
+        BlockState state = level.GetBlockState(pos);
+        if (state.GetBlock() is PackagerBlock && state.GetValue(Linked) != isLinked)
+            level.SetBlockAndUpdate(pos, state.SetValue(Linked, isLinked));
     }
 
     internal static Direction FindFacing(LevelSource level, BlockPos pos, Direction clicked, LivingEntity placer)
@@ -181,7 +191,13 @@ public class PackagerBlock : PropertyBlock, IEntityBlock, IWorldlyContainerHolde
         return state.SetValue(Facing, mirror.Apply(FacingOf(state)));
     }
 
-    protected virtual bool CanAttach(BlockState state, ItemInstance held) => s_attachable.Contains(held.GetItem());
+    protected virtual bool HasLink(BlockState state) => state.GetValue(Linked);
+
+    protected virtual bool CanAttach(BlockState state, ItemInstance held)
+    {
+        return s_attachable.Contains(held.GetItem()) &&
+               !(held.GetItem() is BlockItem { Block: StockLinkBlock } && HasLink(state));
+    }
 
     private static bool CanFeed(PackagerBlockEntity packager, ItemInstance held)
     {

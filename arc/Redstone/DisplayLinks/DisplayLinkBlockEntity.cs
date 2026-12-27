@@ -4,7 +4,7 @@ using Arc.Api.BlockEntities;
 using Arc.Api.Util;
 using ArcCreate.Contraptions;
 using ArcCreate.Redstone.DisplayLinks.Sources;
-using ArcCreate.Redstone.DisplayLinks.Targets;
+using ArcCreate.Redstone.Links;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
@@ -19,15 +19,12 @@ public sealed class DisplayLinkBlockEntity : BlockEntity, ITickable, IBlockEntit
     private const string SourceTag = "Source";
     private const string NameTag = "Id";
     private const string PulseTag = "Pulse";
-    private const float PulseGlow = 2.0f;
-    private const float GlowPace = 0.5f;
 
     private BlockPos _offset;
     private int _refreshTicks;
     private bool _isPulsing;
-    private float _glow;
-    private float _lastGlow;
 
+    internal LinkGlow Glow { get; } = new();
     internal DisplaySource Source { get; private set; }
     internal CompoundTag Config { get; private set; } = new();
     internal int TargetLine { get; private set; }
@@ -63,8 +60,6 @@ public sealed class DisplayLinkBlockEntity : BlockEntity, ITickable, IBlockEntit
         Update();
     }
 
-    internal float GetGlow(float partialTicks) => _lastGlow + (_glow - _lastGlow) * partialTicks;
-
     internal void Aim(BlockPos target)
     {
         _offset = target - Pos;
@@ -92,8 +87,7 @@ public sealed class DisplayLinkBlockEntity : BlockEntity, ITickable, IBlockEntit
     {
         if (Level.IsClientSide)
         {
-            _lastGlow = _glow;
-            _glow -= _glow * GlowPace;
+            Glow.Tick();
         }
         else if (Source != null && ++_refreshTicks >= Source.RefreshTicks)
             Refresh();
@@ -151,7 +145,7 @@ public sealed class DisplayLinkBlockEntity : BlockEntity, ITickable, IBlockEntit
     {
         Read(tag);
         if (tag.GetBoolean(PulseTag))
-            _glow = _lastGlow = PulseGlow;
+            Glow.Flash();
     }
 
     public CompoundTag ToClientTag(CompoundTag tag)

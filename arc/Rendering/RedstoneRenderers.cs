@@ -16,7 +16,7 @@ internal static class RedstoneRenderers
         ModelLoadingRegistry.Register(PulseRenderer.Load);
         ModelLoadingRegistry.Register(LecternControllerRenderer.Load);
         ControllerItemRenderer.Register();
-        ModelLoadingRegistry.Register(DisplayLinkRenderer.Load);
+        ModelLoadingRegistry.Register(LinkBulb.Load);
         ControllerOutline.Register();
         DisplayTargetOutline.Register();
         BlockEntityRendererRegistry renderers = BlockEntityRendererRegistry.Instance;
