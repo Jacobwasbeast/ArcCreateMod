@@ -58,7 +58,8 @@ internal sealed class ContraptionPicture : IContraptionPicture
     private void AddActors()
     {
         foreach (ActorContext actor in _contraption.Actors)
-            if (ActorPainter.Of(actor.State) is { } painter)
+            if (_contraption.GetView(actor.Block.Pos) == PortalView.Shown &&
+                ActorPainter.Of(actor.State) is { } painter)
                 Actors.Add(new PaintedActor(actor, painter));
     }
 
@@ -67,7 +68,8 @@ internal sealed class ContraptionPicture : IContraptionPicture
         foreach (MovedBlock block in _contraption.Blocks.Values)
         {
             Block kind = block.State.GetBlock();
-            if (ActorPainter.Of(block.State) != null || kind is not IEntityBlock holder ||
+            if (_contraption.GetView(block.Pos) != PortalView.Shown || ActorPainter.Of(block.State) != null ||
+                kind is not IEntityBlock holder ||
                 holder.NewBlockEntity(level, kind.ConvertBlockStateToLegacyData(block.State)) is not { } entity)
                 continue;
             entity.SetLevel(level);
@@ -99,18 +101,20 @@ internal sealed class ContraptionPicture : IContraptionPicture
         var groups = new Dictionary<(BlockPos Cell, int Layer, int Glow), List<MovedBlock>>();
         foreach (MovedBlock block in _contraption.Blocks.Values)
         {
-            if (ActorBehaviour.Of(block.State) is { DrawsItself: true })
+            PortalView view = _contraption.GetView(block.Pos);
+            if (view == PortalView.Hidden || ActorBehaviour.Of(block.State) is { DrawsItself: true })
                 continue;
-            Block kind = block.State.GetBlock();
+            MovedBlock shown = view == PortalView.Seam ? MakeSeam(block) : block;
+            Block kind = shown.State.GetBlock();
             var cell = new BlockPos(block.Pos.X >> CellBits, block.Pos.Y >> CellBits, block.Pos.Z >> CellBits);
-            var key = (cell, kind.GetRenderLayer(), kind.GetLightEmission(block.State));
+            var key = (cell, kind.GetRenderLayer(), kind.GetLightEmission(shown.State));
             if (!groups.TryGetValue(key, out List<MovedBlock> group))
             {
                 group = new List<MovedBlock>();
                 groups.Add(key, group);
             }
 
-            group.Add(block);
+            group.Add(shown);
         }
 
         level.IsRecording = true;
@@ -118,6 +122,11 @@ internal sealed class ContraptionPicture : IContraptionPicture
             if (Record(level, group) is int list)
                 _cells.Add(new RecordedCell(list, FindCentre(cell), layer != 0, glow));
         level.IsRecording = false;
+    }
+
+    private static MovedBlock MakeSeam(MovedBlock block)
+    {
+        return new MovedBlock(block.Pos, Blocks.PurpleStainedGlass.DefaultBlockState, null, null);
     }
 
     private static Vector3d FindCentre(BlockPos cell)

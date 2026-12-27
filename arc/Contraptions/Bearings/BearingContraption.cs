@@ -39,7 +39,7 @@ internal sealed class BearingContraption : Contraption
         return facing.Axis == Facing.Axis && (facing != Facing.GetOpposite() || local != BlockPos.Zero);
     }
 
-    protected override void OnBlockAdded(BlockState state)
+    protected override void OnBlockAdded(BlockPos local, BlockState state)
     {
         if (s_sails.Contains(state.GetBlock()))
             Sails++;

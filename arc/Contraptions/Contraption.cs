@@ -74,6 +74,8 @@ public abstract class Contraption
 
     internal virtual bool Stabilizes(Direction facing, BlockPos local) => false;
 
+    internal virtual PortalView GetView(BlockPos local) => PortalView.Shown;
+
     internal virtual DoorControl? FindDoorControl(Level level) => null;
 
     internal virtual void SaveDetails(CompoundTag tag)
@@ -99,7 +101,7 @@ public abstract class Contraption
             Seats.Board(local, rider);
         var cell = new AABB(local.X, local.Y, local.Z, local.X + 1.0, local.Y + 1.0, local.Z + 1.0);
         Bounds = Bounds == null ? cell : AABB.NewPermanent(Bounds.Minmax(cell));
-        OnBlockAdded(state);
+        OnBlockAdded(local, state);
     }
 
     internal bool Add(MovedBlock block)
@@ -130,8 +132,19 @@ public abstract class Contraption
         if (!_blocks.TryGetValue(local, out MovedBlock block))
             return;
         block.State = state;
+        MarkChanged();
+    }
+
+    protected void MarkChanged()
+    {
         Version++;
         _hasOldColliders = true;
+    }
+
+    internal void ShareStorage(Contraption other)
+    {
+        _storage = other.Storage;
+        _storage.Join(this);
     }
 
     internal void StartActors(Level level)
@@ -178,7 +191,7 @@ public abstract class Contraption
             AABB.NewTemp(pos.X, pos.Y, pos.Z, pos.X + 1.0, pos.Y + 2.0, pos.Z + 1.0), boxes, null, false);
     }
 
-    protected virtual void OnBlockAdded(BlockState state)
+    protected virtual void OnBlockAdded(BlockPos local, BlockState state)
     {
     }
 

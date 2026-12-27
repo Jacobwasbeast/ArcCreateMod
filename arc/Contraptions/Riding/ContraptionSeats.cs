@@ -44,6 +44,8 @@ internal sealed class ContraptionSeats
         _boarding.Clear();
     }
 
+    internal BlockPos? FindSeat(Entity rider) => _taken.TryGetValue(rider.Id, out BlockPos seat) ? seat : null;
+
     internal Entity FindRider(BlockPos seat)
     {
         List<System.WeakReference<Entity>> riders = _contraption.Entity.GetPassengers();
@@ -146,6 +148,9 @@ internal sealed class ContraptionSeats
     internal void Save(CompoundTag tag, bool forClients)
     {
         var riders = new ListTag();
+        tag.Put(RidersTag, riders);
+        if (_contraption.Entity == null)
+            return;
         foreach (System.WeakReference<Entity> reference in _contraption.Entity.GetPassengers())
         {
             if (reference.LockRef() is not { } rider || !_taken.TryGetValue(rider.Id, out BlockPos seat))
@@ -157,8 +162,6 @@ internal sealed class ContraptionSeats
                 saved.PutString(IdTag, rider.GetUUID());
             riders.Add(saved);
         }
-
-        tag.Put(RidersTag, riders);
     }
 
     internal void Load(CompoundTag tag, bool onClient)

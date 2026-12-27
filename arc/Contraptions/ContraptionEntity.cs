@@ -24,7 +24,6 @@ public abstract class ContraptionEntity : Entity
     private const double PlacementLift = 1.0 / 16.0;
 
     private readonly Dictionary<Entity, int> _touching = new();
-    private Vector3d _previous;
     private Vector3d? _exit;
     private bool _isStarted;
     private bool _isStopped;
@@ -41,10 +40,12 @@ public abstract class ContraptionEntity : Entity
     internal bool IsStalled => Contraption is { IsStalled: true };
     internal Vector3d Position => new(X, Y, Z);
     internal virtual Vector3d Anchor => Position;
-    internal virtual Vector3d PreviousAnchor => _previous;
-    internal Vector3d Moved => Position - _previous;
+    internal virtual Vector3d PreviousAnchor => PreviousPosition;
+    internal Vector3d Moved => Position - PreviousPosition;
     internal abstract ContraptionRotation Rotation { get; }
     internal abstract float StalledAngle { get; }
+    protected Vector3d PreviousPosition { get; private set; }
+    protected virtual bool AllowsActors => true;
 
     internal abstract Vector3d ApplyRotation(Vector3d local, float partialTicks);
 
@@ -112,7 +113,7 @@ public abstract class ContraptionEntity : Entity
         }
 
         ForgetTouching();
-        _previous = Position;
+        StartStep();
         if (!_isStarted)
             StartMoving();
         if (!Level.IsClientSide)
@@ -149,7 +150,9 @@ public abstract class ContraptionEntity : Entity
         }
     }
 
-    internal void ResetPrevious() => _previous = Position;
+    internal void ResetPrevious() => PreviousPosition = Position;
+
+    protected virtual void StartStep() => ResetPrevious();
 
     protected void TickActors()
     {
@@ -183,7 +186,7 @@ public abstract class ContraptionEntity : Entity
         bool visits = !actor.Stalls && VisitsNewCell(actor, position, cell);
         actor.Level = Level;
         actor.Position = position;
-        if (!behaviour.IsActive(actor) && !behaviour.TicksWhileDisabled)
+        if (!(AllowsActors && behaviour.IsActive(actor)) && !behaviour.TicksWhileDisabled)
             return;
         if (visits)
         {
@@ -213,7 +216,7 @@ public abstract class ContraptionEntity : Entity
     {
     }
 
-    internal void ChangeBlock(BlockPos local, BlockState state)
+    internal virtual void ChangeBlock(BlockPos local, BlockState state)
     {
         Contraption.SetState(local, state);
         ContraptionPackets.SendBlock(this, local, state);
@@ -300,7 +303,7 @@ public abstract class ContraptionEntity : Entity
             ContraptionData.Load(tag.GetCompound(ContraptionTag), Level.IsClientSide) is not { } loaded)
             return;
         SetContraption(loaded);
-        _previous = Position;
+        ResetPrevious();
     }
 
     public override bool CanAddPassenger(Entity passenger)

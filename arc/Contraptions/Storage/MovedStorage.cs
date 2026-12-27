@@ -14,7 +14,7 @@ internal sealed class MovedStorage
 {
     private const int SyncInterval = 8;
 
-    private readonly Contraption _contraption;
+    private readonly List<Contraption> _holders = new();
     private readonly Dictionary<BlockPos, MovedItems> _items = new();
     private readonly List<IMovedPart> _parts = new();
     private readonly List<IMovedPart> _shown = new();
@@ -23,7 +23,7 @@ internal sealed class MovedStorage
 
     internal MovedStorage(Contraption contraption)
     {
-        _contraption = contraption;
+        _holders.Add(contraption);
         var shared = new List<CountedInventory>();
         var fuel = new List<CountedInventory>();
         var fluids = new List<IStorage<FluidVariant>>();
@@ -68,6 +68,10 @@ internal sealed class MovedStorage
 
     internal MovedItems Find(BlockPos local) => _items.TryGetValue(local, out MovedItems items) ? items : null;
 
+    internal void Join(Contraption holder) => _holders.Add(holder);
+
+    internal void Leave(Contraption holder) => _holders.Remove(holder);
+
     internal void Borrow(IContainer owner) => _reachable.Add(new BorrowedInventory(owner));
 
     internal void Tick()
@@ -107,9 +111,16 @@ internal sealed class MovedStorage
             wrote = true;
             part.Write();
             if (part.IsShown)
-                ContraptionPackets.SendBlockData(_contraption.Entity, part.Block);
+                Show(part.Block);
         }
 
         return wrote;
+    }
+
+    private void Show(MovedBlock block)
+    {
+        foreach (Contraption holder in _holders)
+            if (holder.Entity != null)
+                ContraptionPackets.SendBlockData(holder.Entity, block);
     }
 }
