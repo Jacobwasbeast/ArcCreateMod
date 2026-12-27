@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using ArcCreate.Trains.Graph;
+using ArcCreate.Trains.Observers;
 using ArcCreate.Trains.Signals;
 using ArcCreate.Trains.Travel;
 using ConsolesForever.Nbt;
@@ -69,6 +70,7 @@ internal sealed class TrainSections
             return;
         _occupied.Clear();
         _reserved.Clear();
+        _train.Observers.Forget();
         long first = last.Edge.Data.GetGroupAt(_train.Graph, last.Position);
         var finder = new SectionFinder(this, last);
         finder.Meet(_train.Railway, first);
@@ -160,6 +162,8 @@ internal sealed class TrainSections
 
         internal override bool StopsAt(double distance, EdgePoint point, TrackNode from, TrackNode to)
         {
+            if (point is ObserverPoint observer)
+                _sections._train.Observers.Meet(observer);
             if (point is not SignalBoundary signal)
                 return false;
             Meet(_sections._train.Railway, signal.GetGroup(from));

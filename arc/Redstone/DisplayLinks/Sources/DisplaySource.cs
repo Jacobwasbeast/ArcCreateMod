@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using ConsolesForever.Nbt;
 using ConsolesForever.Util.Text;
 
 namespace ArcCreate.Redstone.DisplayLinks.Sources;
@@ -20,6 +21,12 @@ internal abstract class DisplaySource
     internal virtual bool IsSingleLine => false;
 
     internal virtual IReadOnlyList<DisplayOption> GetOptions(DisplayContext context) => Array.Empty<DisplayOption>();
+
+    internal virtual void Prepare(DisplayContext context, CompoundTag settings)
+    {
+        foreach (DisplayOption option in GetOptions(context))
+            option.Copy(settings, settings);
+    }
 
     internal abstract IReadOnlyList<DisplayRow> Read(DisplayContext context, DisplaySpace space);
 

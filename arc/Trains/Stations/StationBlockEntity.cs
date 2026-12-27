@@ -8,6 +8,7 @@ using ArcCreate.Decoration.Doors;
 using ArcCreate.Fans;
 using ArcCreate.Fans.Treatments;
 using ArcCreate.Logistics.Depots;
+using ArcCreate.Redstone.DisplayLinks;
 using ArcCreate.Trains.Graph;
 using ArcCreate.Trains.Running;
 using ArcCreate.Trains.Schedules;
@@ -109,12 +110,15 @@ public sealed class StationBlockEntity : BlockEntity, ITickable, IBlockEntityCli
         var status = new StationStatus(train?.Id ?? 0L, isPresent, isPresent && train.CanDisassemble,
             train is { IsBackwards: true }, train is { IsScheduled: true }, train is { Runner.IsAutomatic: true });
         bool arrives = isPresent && !Status.IsPresent;
+        bool isPresenceNew = isPresent != Status.IsPresent;
         if (status != Status)
         {
             Status = status;
             Publish();
         }
 
+        if (isPresenceNew)
+            DisplayLinkBlock.Notify(Level, Pos);
         if (isPresent && (arrives || isShelfChanged))
             HandOver(train);
     }

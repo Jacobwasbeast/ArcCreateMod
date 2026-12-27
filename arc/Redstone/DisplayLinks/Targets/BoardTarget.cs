@@ -16,7 +16,7 @@ internal sealed class BoardTarget : DisplayTarget
             return new DisplaySpace(1, 1);
         return new DisplaySpace(board.Lines.Length, board.CountLetters(0))
         {
-            GappedColumns = board.CountLetters(1), BarShare = BarShare, IsBoard = true
+            GappedColumns = board.CountLetters(1), BarShare = BarShare, BoardWidth = board.Width
         };
     }
 

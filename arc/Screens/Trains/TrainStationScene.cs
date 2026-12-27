@@ -208,7 +208,7 @@ internal sealed class TrainStationScene : BoardScene
                 DrawField(painter, cell, _station.Station.Name, "");
                 break;
             case TrainField:
-                DrawField(painter, cell, GetTrainName(Train), "");
+                DrawField(painter, cell, Train.ShownName, "");
                 break;
             case LookSlider:
                 DrawSlider(painter, cell, Fill("arccreate.train.look", L10N.GetString(TrainLooks.GetKey(Train.Look))),
@@ -327,10 +327,5 @@ internal sealed class TrainStationScene : BoardScene
     {
         Send(StationPackets.WriteAction(_pos, action));
         Play(SoundEvents.UIPress);
-    }
-
-    private static string GetTrainName(Train train)
-    {
-        return train.Name.Length > 0 ? train.Name : L10N.GetString("create.train.unnamed");
     }
 }

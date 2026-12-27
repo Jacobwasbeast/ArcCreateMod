@@ -166,7 +166,7 @@ public sealed class DisplayBoardBlockEntity : KineticBlockEntity
         return lines;
     }
 
-    private static int CountLetters(int width, int gaps)
+    internal static int CountLetters(int width, int gaps)
     {
         return (int)((width * PixelsPerBlock - BorderPixels - PixelsPerGap * gaps) / PixelsPerLetter);
     }

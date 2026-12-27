@@ -8,8 +8,6 @@ namespace ArcCreate.Trains.Schedules;
 
 internal sealed class CargoWatch
 {
-    private readonly List<IStorageView<FluidVariant>> _views = new();
-
     internal int State { get; private set; }
     internal int IdleTicks { get; private set; }
 
@@ -26,17 +24,18 @@ internal sealed class CargoWatch
         State = state;
     }
 
-    private int Measure(Train train)
+    internal static int Measure(Train train)
     {
         var state = new HashCode();
+        var views = new List<IStorageView<FluidVariant>>();
         using Transaction transaction = Transaction.OpenOuter();
         foreach (Carriage carriage in train.Carriages)
         {
             MovedStorage storage = carriage.Contraption.Storage;
             state.Add(storage.ItemVersion);
-            _views.Clear();
-            storage.Fluids.GetViews(transaction, _views);
-            foreach (IStorageView<FluidVariant> view in _views)
+            views.Clear();
+            storage.Fluids.GetViews(transaction, views);
+            foreach (IStorageView<FluidVariant> view in views)
                 state.Add(view.Amount);
         }
 

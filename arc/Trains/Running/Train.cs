@@ -1,11 +1,13 @@
 using System;
 using System.Collections.Generic;
 using ArcCreate.Trains.Graph;
+using ArcCreate.Trains.Observers;
 using ArcCreate.Trains.Schedules;
 using ArcCreate.Trains.Signals;
 using ArcCreate.Trains.Stations;
 using ArcCreate.Trains.Travel;
 using ConsolesForever.Nbt;
+using ConsolesForever.Util.Text;
 
 namespace ArcCreate.Trains.Running;
 
@@ -47,6 +49,7 @@ internal sealed class Train
         _return = new TrackReturn(this);
         Status = new TrainStatus(this);
         Sections = new TrainSections(this);
+        Observers = new TrainObservers(this);
         Navigation = new Navigation(this);
         Runner = new ScheduleRunner(this);
         for (int i = 0; i < carriages.Count; i++)
@@ -62,11 +65,13 @@ internal sealed class Train
     internal TrainEngine Engine { get; } = new();
     internal TrainStatus Status { get; }
     internal TrainSections Sections { get; }
+    internal TrainObservers Observers { get; }
     internal Navigation Navigation { get; }
     internal ScheduleRunner Runner { get; }
     internal bool IsScheduled { get; set; }
     internal TrackGraph Graph { get; set; }
     internal string Name { get; set; } = string.Empty;
+    internal string ShownName => Name.Length > 0 ? Name : L10N.GetString("create.train.unnamed");
     internal int Look { get; set; }
     internal int MapColor { get; set; }
     internal bool IsDerailed { get; set; }
@@ -141,6 +146,8 @@ internal sealed class Train
         if (Graph == null)
             _return.Tick();
         Sections.Tick();
+        if (Graph != null)
+            Observers.Tick();
     }
 
     internal void Tick()
@@ -179,6 +186,8 @@ internal sealed class Train
     {
         if (point is StationPoint station)
             return Navigation.Destination == station && station.CanApproachFrom(to) && Arrive(station);
+        if (point is ObserverPoint observer)
+            Observers.Meet(observer);
         if (point is not SignalBoundary signal)
             return false;
         if (Navigation.IsWaitingFor(signal))
@@ -200,6 +209,8 @@ internal sealed class Train
     {
         if (point is SignalBoundary signal)
             Sections.Leave(signal.GetGroup(from));
+        else if (point is ObserverPoint observer)
+            Observers.Leave(observer);
     }
 
     internal void Approach(double strength)

@@ -94,8 +94,10 @@ public sealed class DisplayLinkBlockEntity : BlockEntity, ITickable, IBlockEntit
             if (source != Source)
                 Config = new CompoundTag();
             Source = source;
-            foreach (DisplayOption option in source.GetOptions(new DisplayContext(this)))
+            var context = new DisplayContext(this);
+            foreach (DisplayOption option in source.GetOptions(context))
                 option.Copy(settings, Config);
+            source.Prepare(context, Config);
         }
 
         TargetLine = Math.Max(line, 0);

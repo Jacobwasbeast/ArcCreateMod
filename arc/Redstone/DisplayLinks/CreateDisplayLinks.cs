@@ -12,6 +12,8 @@ using ArcCreate.Redstone.Detectors;
 using ArcCreate.Redstone.DisplayLinks.Sources;
 using ArcCreate.Redstone.DisplayLinks.Targets;
 using ArcCreate.Relays;
+using ArcCreate.Trains.Observers;
+using ArcCreate.Trains.Stations;
 using ConsolesForever.Blocks;
 using GameEntityType = ConsolesForever.Entities.BlockEntityType;
 
@@ -63,6 +65,9 @@ internal static class CreateDisplayLinks
         Add(CreateDetectors.ObserverType, new FluidAmountSource());
         Add(CreateDetectors.ObserverType, new FluidListSource());
         Add(CreateDetectors.ThresholdType, new FillLevelSource());
+        Add(CreateStations.StationType, new DeparturesSource());
+        Add(CreateStations.StationType, new TrainStatusSource());
+        Add(CreateObservers.ObserverType, new TrainNameSource());
         var boiler = new BoilerSource();
         Add(CreateMod.TankType, boiler);
         Add(CreateMod.CreativeTankType, boiler);

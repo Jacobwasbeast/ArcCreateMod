@@ -96,7 +96,10 @@ internal sealed class DisplayLinkScene : PanelScene
 
     public override void OnListSlide(int id, int value)
     {
-        _line = value;
+        if (id >= OptionRow)
+            _settings.PutInt(Options[id - OptionRow].Name, value);
+        else
+            _line = value;
         ShowValues();
     }
 
@@ -175,16 +178,23 @@ internal sealed class DisplayLinkScene : PanelScene
             List.AddLabel(LabelRow, L10N.GetString(Source.NameKey));
         else
             List.AddButton(SourceRow, L10N.GetString(Source.NameKey));
+        Source?.Prepare(new DisplayContext(_link), _settings);
         IReadOnlyList<DisplayOption> options = Options;
         for (int i = 0; i < options.Count; i++)
         {
-            if (options[i].IsText)
+            if (options[i].IsNumber)
+            {
+                List.AddSlider(OptionRow + i, "", options[i].Least, options[i].Most, options[i].Read(_settings), true);
+            }
+            else if (options[i].IsText)
             {
                 List.AddLabel(LabelRow + OptionRow + i, L10N.GetString(options[i].TitleKey) + ":");
                 List.AddTextInput(OptionRow + i, "", _settings.GetString(options[i].Name));
             }
             else
+            {
                 List.AddButton(OptionRow + i, "");
+            }
         }
 
         if (_target == null)
@@ -204,7 +214,8 @@ internal sealed class DisplayLinkScene : PanelScene
             DisplayOption option = options[i];
             if (option.IsText)
                 continue;
-            string choice = L10N.GetString(option.ChoiceKeys[GetChoice(option)]);
+            int value = option.Read(_settings);
+            string choice = option.IsNumber ? option.Print(value) : L10N.GetString(option.ChoiceKeys[value]);
             List.SetLabel(OptionRow + i,
                 option.TitleKey == null ? choice : L10N.GetString(option.TitleKey) + ": " + choice);
         }
@@ -218,16 +229,11 @@ internal sealed class DisplayLinkScene : PanelScene
         List.SetLabel(LineRow, L10N.GetString(KeyPrefix + title) + " " + line);
     }
 
-    private int GetChoice(DisplayOption option)
-    {
-        return Math.Clamp(_settings.GetInt(option.Name), 0, option.ChoiceKeys.Length - 1);
-    }
-
     private void ChangeOption(int row, DisplayOption option)
     {
         if (!option.IsText)
         {
-            _settings.PutInt(option.Name, (GetChoice(option) + 1) % option.ChoiceKeys.Length);
+            _settings.PutInt(option.Name, (option.Read(_settings) + 1) % option.ChoiceKeys.Length);
             ShowValues();
             return;
         }

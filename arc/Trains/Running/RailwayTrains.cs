@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using ArcCreate.Trains.Graph;
+using ArcCreate.Trains.Schedules;
 using ConsolesForever.Nbt;
 
 namespace ArcCreate.Trains.Running;
@@ -15,9 +16,11 @@ internal sealed class RailwayTrains
     internal RailwayTrains(Railway railway)
     {
         _railway = railway;
+        Timetable = new Timetable(this);
     }
 
     internal Dictionary<long, Train>.ValueCollection All => _trains.Values;
+    internal Timetable Timetable { get; }
 
     internal Train Find(long id) => _trains.GetValueOrDefault(id);
 
@@ -43,6 +46,7 @@ internal sealed class RailwayTrains
 
     internal void Tick()
     {
+        Timetable.Tick();
         if (_trains.Count == 0)
             return;
         foreach (Train train in _waiting)

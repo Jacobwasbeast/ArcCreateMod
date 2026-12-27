@@ -20,7 +20,9 @@ internal static class TrackParts
 
     internal static SpinningPart FindMarker(EdgePointKind kind)
     {
-        return kind == EdgePointKind.Signal ? SignalMarker : StationMarker;
+        if (kind == EdgePointKind.Signal)
+            return SignalMarker;
+        return kind == EdgePointKind.Observer ? ObserverMarker : StationMarker;
     }
 
     internal static void Request(ModelLoadingContext context)

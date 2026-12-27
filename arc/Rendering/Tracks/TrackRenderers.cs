@@ -2,6 +2,7 @@ using Arc.Api.Client.Event.Lifecycle;
 using Arc.Api.Client.Models;
 using Arc.Api.Client.Rendering;
 using ArcCreate.Trains.Aiming;
+using ArcCreate.Trains.Observers;
 using ArcCreate.Trains.Placement;
 using ArcCreate.Trains.Signals;
 using ArcCreate.Trains.Targets;
@@ -16,6 +17,7 @@ internal static class TrackRenderers
         ModelLoadingRegistry.Register(TrackModels.Load);
         renderers.Register(CreateTracks.JointType, dispatcher => new JointTrackRenderer());
         renderers.Register(CreateSignals.SignalType, dispatcher => new SignalRenderer());
+        renderers.Register(CreateObservers.ObserverType, dispatcher => new ObserverRenderer());
         BlockEntityRenderData.Register(CreateTracks.JointType, joint => joint.Tilt.Angle);
         JointTrackRenderer.Register();
         JointIndex.Register();
