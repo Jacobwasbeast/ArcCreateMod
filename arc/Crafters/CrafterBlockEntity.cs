@@ -281,7 +281,7 @@ public sealed class CrafterBlockEntity : KineticBlockEntity, IUnpackTarget
         return true;
     }
 
-    private void TryBegin(bool isForced)
+    internal void TryBegin(bool isForced)
     {
         if (Speed == 0.0f || CrafterChain.Collect(this) is not { } chain)
             return;
@@ -424,7 +424,7 @@ public sealed class CrafterBlockEntity : KineticBlockEntity, IUnpackTarget
         return true;
     }
 
-    private void EjectAll()
+    internal void EjectAll()
     {
         if (CrafterChain.Collect(this) is not { } chain)
             return;

@@ -90,6 +90,21 @@ internal sealed class ProcessingSteps
         _scene.World.ModifyBlockEntity<CrafterBlockEntity>(pos, crafter => crafter.Fill(item.Copy()));
     }
 
+    internal void FillCrafters(BlockPos pos, ItemInstance item)
+    {
+        _scene.World.ModifyBlockEntity<CrafterBlockEntity>(pos, crafter => crafter.Container.Insert(item.Copy()));
+    }
+
+    internal void StartCrafters(BlockPos pos)
+    {
+        _scene.World.ModifyBlockEntity<CrafterBlockEntity>(pos, crafter => crafter.TryBegin(true));
+    }
+
+    internal void EjectCrafters(BlockPos pos)
+    {
+        _scene.World.ModifyBlockEntity<CrafterBlockEntity>(pos, crafter => crafter.EjectAll());
+    }
+
     internal void ConnectCrafters(BlockPos first, BlockPos second)
     {
         _scene.World.ModifyBlockEntity<CrafterBlockEntity>(first, crafter =>

@@ -6,7 +6,7 @@ using ConsolesForever.Levels;
 
 namespace ArcCreate.Ponder.Elements;
 
-internal sealed class ParrotElement : EntityElement
+internal class ParrotElement : EntityElement
 {
     private const float FirstYaw = 180.0f;
     private const int Colours = 5;

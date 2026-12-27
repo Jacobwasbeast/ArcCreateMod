@@ -98,6 +98,18 @@ public class PackagerBlockEntity : BlockEntity, IBlockEntityClientSerializable, 
         return progress * progress;
     }
 
+    internal void Show(ItemInstance box, bool isInward)
+    {
+        if (isInward)
+            _unpacked = box;
+        else
+            Box = box;
+        _isInward = isInward;
+        _ticks = Cycle;
+    }
+
+    internal void HideBox() => Box = ItemInstance.Empty;
+
     internal ItemInstance TakeBox()
     {
         ItemInstance box = Box;

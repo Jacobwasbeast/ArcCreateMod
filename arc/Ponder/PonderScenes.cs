@@ -1,6 +1,7 @@
 using System;
 using ArcCreate.Ponder.Scenes;
 using ArcCreate.Ponder.Scenes.Fluids;
+using ArcCreate.Ponder.Scenes.Logistics;
 using ConsolesForever.Items;
 
 namespace ArcCreate.Ponder;
@@ -17,6 +18,7 @@ internal static class PonderScenes
         RegisterActors();
         RegisterFluids();
         RegisterRedstone();
+        RegisterPackages();
         RegisterDisplays();
         RegisterSteam();
     }
@@ -237,6 +239,30 @@ internal static class PonderScenes
         PonderBook.For("pulse_timer").Add("pulse_timer", RedstoneScenes2.PulseTimer);
         PonderBook.For("content_observer").Add("smart_observer", DetectorScenes.SmartObserver);
         PonderBook.For("stockpile_switch").Add("threshold_switch", DetectorScenes.ThresholdSwitch);
+    }
+
+    private static void RegisterPackages()
+    {
+        PonderBook.For("chain_conveyor").Add("high_logistics/chain_conveyor", FrogAndConveyorScenes.Conveyor);
+        PonderBook.For("package_frogport").Add("high_logistics/package_frogport", FrogAndConveyorScenes.FrogPort);
+        PonderBook.For(Dyed("postbox")).Add("high_logistics/package_postbox", PostboxScenes.Postbox);
+        PonderBook.For("packager")
+            .Add("high_logistics/packager", PackagerScenes.Packager)
+            .Add("high_logistics/packager_address", PackagerScenes.PackagerAddress);
+        PonderBook.For("stock_link").Add("high_logistics/stock_link", StockLinkScenes.StockLink);
+        PonderBook.For("stock_ticker")
+            .Add("high_logistics/stock_ticker", StockTickerScenes.StockTicker)
+            .Add("high_logistics/stock_ticker_address", StockTickerScenes.StockTickerAddress);
+        PonderBook.For("redstone_requester").Add("high_logistics/redstone_requester", RequesterAndShopScenes.Requester);
+        PonderBook.For("repackager").Add("high_logistics/repackager", RepackagerScenes.Repackager);
+        PonderBook.For(Dyed("table_cloth")).Add("high_logistics/table_cloth", TableClothScenes.TableCloth);
+        PonderBook.For("andesite_table_cloth", "brass_table_cloth", "copper_table_cloth")
+            .Add("high_logistics/table_cloth", TableClothScenes.TableCloth);
+        PonderBook.For("factory_gauge")
+            .Add("high_logistics/factory_gauge_restocker", FactoryGaugeScenes.Restocker)
+            .Add("high_logistics/factory_gauge_recipe", FactoryGaugeScenes.Recipe)
+            .Add("high_logistics/factory_gauge_crafting", FactoryGaugeScenes.Crafting)
+            .Add("high_logistics/factory_gauge_links", FactoryGaugeScenes.Links);
     }
 
     private static void RegisterDisplays()

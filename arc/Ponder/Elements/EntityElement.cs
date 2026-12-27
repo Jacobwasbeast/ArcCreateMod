@@ -49,8 +49,13 @@ internal abstract class EntityElement : ModelElement
         GlStateManager.Rotatef((float)turn.Z, 0.0f, 0.0f, 1.0f);
         GlStateManager.Rotatef((float)turn.Y, 0.0f, 1.0f, 0.0f);
         GlStateManager.Color4f(1.0f, 1.0f, 1.0f, 1.0f);
+        DrawEntity(partialTicks);
+        GlStateManager.PopMatrix();
+    }
+
+    protected virtual void DrawEntity(float partialTicks)
+    {
         Minecraft.GetInstance().EntityRenderDispatcher.Render(Entity, 0.0, 0.0, 0.0, GetYaw(partialTicks),
             partialTicks, false, false, false, false);
-        GlStateManager.PopMatrix();
     }
 }

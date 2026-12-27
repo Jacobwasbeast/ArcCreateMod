@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using Arc.Api.BlockEntities;
-using ArcCreate.Advancements;
 using ArcCreate.Decoration.Jutting;
 using ArcCreate.Logistics.Filters;
 using ArcCreate.Settings;
@@ -48,11 +47,10 @@ public sealed class TableClothBlockEntity : BlockEntity, INumberedFilter, ISelec
         return copy;
     }
 
-    internal void OpenShop(ProgrammedOrder programmed, Player player)
+    internal void OpenShop(ProgrammedOrder programmed, string owner, Direction facing)
     {
-        Shop.Open(programmed, player);
-        LogisticsAdvancements.TableClothShop.AwardTo(player);
-        Facing = player.GetDirection().GetOpposite();
+        Shop.Open(programmed, owner);
+        Facing = facing;
         Level.BlockEntityChanged(Pos, this);
         this.Sync();
     }

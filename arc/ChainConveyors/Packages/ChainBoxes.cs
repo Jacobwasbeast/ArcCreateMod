@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using ArcCreate.Contraptions.Geometry;
 using ArcCreate.Packages;
+using ArcCreate.Ponder.Levels;
 using ArcCreate.Settings.Server;
 using ConsolesForever.Core;
 using ConsolesForever.Items;
@@ -50,6 +51,17 @@ internal sealed class ChainBoxes
         (link is { } lane ? FindLane(lane) ?? AddLane(lane) : _loop).Boxes.Add(box);
         _conveyor.OnBoxesChanged();
         return true;
+    }
+
+    internal void SendAlong(BlockPos link)
+    {
+        foreach (ChainBox box in _loop.Boxes)
+        {
+            box.Position = 0.0f;
+            Add(box, link);
+        }
+
+        _loop.Boxes.Clear();
     }
 
     internal float Clamp(float position, BlockPos? link)
@@ -255,7 +267,7 @@ internal sealed class ChainBoxes
             float before = box.Position;
             box.Position = LoopAngle.Wrap(before + step);
             if (isServer && (IsCaughtOnLoop(box, before, LoopAngle.Wrap(box.Position + step * LookAhead)) ||
-                             Leaves(box, before)))
+                             Level is not SceneLevel && Leaves(box, before)))
                 _loop.Boxes.RemoveAt(i--);
         }
     }

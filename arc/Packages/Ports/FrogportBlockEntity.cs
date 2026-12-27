@@ -7,6 +7,7 @@ using ArcCreate.ChainConveyors.Packages;
 using ArcCreate.Contraptions.Geometry;
 using ArcCreate.Logistics;
 using ArcCreate.Packages.Packagers;
+using ArcCreate.Ponder.Levels;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Core;
 using ConsolesForever.Items;
@@ -131,7 +132,7 @@ public sealed class FrogportBlockEntity : PortBlockEntity, IChainPort
 
     protected override void Check()
     {
-        if (Tongue.IsMoving)
+        if (Tongue.IsMoving || Level is SceneLevel)
             return;
         Deliver();
         Collect();

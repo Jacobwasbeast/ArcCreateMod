@@ -48,10 +48,10 @@ internal sealed class ClothShop
 
     internal bool IsOwnedBy(Player player) => _owner.Length == 0 || _owner == player.GetUUID();
 
-    internal void Open(ProgrammedOrder programmed, Player player)
+    internal void Open(ProgrammedOrder programmed, string owner)
     {
         _programmed = programmed;
-        _owner = player.GetUUID();
+        _owner = owner;
     }
 
     internal int CountTrades(ShoppingList others)

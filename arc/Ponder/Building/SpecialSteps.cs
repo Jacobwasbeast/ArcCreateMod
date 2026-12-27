@@ -25,6 +25,13 @@ internal sealed class SpecialSteps
         return parrot;
     }
 
+    internal ParrotElement HangBirb(Vector3d at, ParrotPose pose)
+    {
+        var parrot = new HangingParrotElement(at, pose, Named.Item("wrench"));
+        _scene.Add(new ShowModelStep(parrot, 0));
+        return parrot;
+    }
+
     internal ParrotElement BirbOnTurntable(BlockPos pos)
     {
         return CreateBirb(Points.CenterOf(pos), ParrotPose.SpinOn(pos));

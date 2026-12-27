@@ -19,10 +19,11 @@ internal sealed class ChainTarget : PortTarget
     private BlockPos? _link;
     private bool _isFlipped;
 
-    internal ChainTarget(BlockPos offset, BlockPos? link, float position) : base(offset)
+    internal ChainTarget(BlockPos offset, BlockPos? link, float position, bool isFlipped = false) : base(offset)
     {
         _link = link;
         _position = position;
+        _isFlipped = isFlipped;
     }
 
     internal ChainTarget(CompoundTag tag) : base(tag)

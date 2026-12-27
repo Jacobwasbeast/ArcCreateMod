@@ -1,4 +1,5 @@
 using ArcCreate.Belts;
+using ArcCreate.ChainConveyors;
 using ArcCreate.Crafters;
 using ArcCreate.Decoration.Displays;
 using ArcCreate.Fluids.Drains;
@@ -12,6 +13,7 @@ using ArcCreate.Logistics.Ejectors;
 using ArcCreate.Logistics.Tunnels;
 using ArcCreate.Machines;
 using ArcCreate.Multiblocks;
+using ArcCreate.Packages.Ports;
 using ArcCreate.Saws;
 using ConsolesForever.Blocks.BlockEntities;
 
@@ -24,7 +26,8 @@ internal static class SceneMachines
         return entity is BeltBlockEntity or BrassTunnelBlockEntity or DepotBlockEntity or ChuteBlockEntity
             or EjectorBlockEntity or PressBlockEntity or MixerBlockEntity or MillstoneBlockEntity or CrafterBlockEntity
             or SawBlockEntity { CarriesFunnels: true } or TankBlockEntity or IPipe or SpoutBlockEntity
-            or ItemDrainBlockEntity or HosePulleyBlockEntity;
+            or ItemDrainBlockEntity or HosePulleyBlockEntity or ChainConveyorBlockEntity
+            or FrogportBlockEntity;
     }
 
     internal static bool Assembles(BlockEntity entity) => entity is MultiblockEntity or BeltBlockEntity

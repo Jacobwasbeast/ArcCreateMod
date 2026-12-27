@@ -92,6 +92,14 @@ public sealed class ChainConveyorBlockEntity : KineticBlockEntity
         other.Add(Pos - other.Pos);
     }
 
+    internal void ShowLink(BlockPos offset, bool isLinked)
+    {
+        _offsets.Remove(offset);
+        if (isLinked)
+            _offsets.Add(offset);
+        _links = null;
+    }
+
     internal void Unlink(BlockPos offset)
     {
         ChainPackets.SendBreak(Level, Pos, FindLink(offset));

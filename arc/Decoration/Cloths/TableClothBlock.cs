@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using ArcCreate.Advancements;
 using ArcCreate.Stock.Requesters;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
@@ -83,7 +84,10 @@ public sealed class TableClothBlock : BoxedBlock, IEntityBlock
         base.SetPlacedBy(level, pos, state, placer, itemInstance);
         if (!level.IsClientSide && placer is Player player && ProgrammedOrder.Read(itemInstance) is { } programmed &&
             level.GetBlockEntity(pos) is TableClothBlockEntity cloth)
-            cloth.OpenShop(programmed.Place(cloth, player), player);
+        {
+            cloth.OpenShop(programmed.Place(cloth, player), player.GetUUID(), player.GetDirection().GetOpposite());
+            LogisticsAdvancements.TableClothShop.AwardTo(player);
+        }
     }
 
     public override void SpawnResources(Level level, BlockPos pos, BlockState state, float chance, int lootBonus)

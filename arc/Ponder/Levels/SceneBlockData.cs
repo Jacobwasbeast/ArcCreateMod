@@ -18,7 +18,10 @@ internal static class SceneBlockData
         ["creative_fluid_tank"] = SavedTankData.ReadTank,
         ["item_vault"] = SavedTankData.ReadShape,
         ["spout"] = SavedTankData.ReadSpout,
-        ["hose_pulley"] = SavedTankData.ReadPulley
+        ["hose_pulley"] = SavedTankData.ReadPulley,
+        ["chain_conveyor"] = SavedPackageData.ReadConveyor,
+        ["package_frogport"] = SavedPackageData.ReadPort,
+        ["factory_gauge"] = SavedPackageData.ReadGauge
     };
 
     private static readonly SchematicPlacement s_unturned = new(BlockPos.Zero, Rotation.None, Mirror.None);
