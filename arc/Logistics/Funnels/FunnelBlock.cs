@@ -13,7 +13,7 @@ public sealed class FunnelBlock : BaseFunnelBlock
 {
     private const float FlapOffset = -1.0f / 16.0f;
 
-    public FunnelBlock()
+    public FunnelBlock(bool hasFilter = false) : base(hasFilter)
     {
         DerivedInit();
         RegisterDefaultState(StateDefinition.Any().SetValue(Facing, Direction.North).SetValue(Extracting, false)
@@ -75,12 +75,15 @@ public sealed class FunnelBlock : BaseFunnelBlock
 
     public override bool TestUse(Level level, BlockPos pos, BlockState state, Player player)
     {
-        return GetMode(level, pos, state) == FunnelMode.Collect && CanPutIn(player.GetMainHandItem());
+        return base.TestUse(level, pos, state, player) ||
+               GetMode(level, pos, state) == FunnelMode.Collect && CanPutIn(player.GetMainHandItem());
     }
 
     public override bool Use(Level level, BlockPos pos, BlockState state, Player player, InteractionHand hand,
         Direction direction, float hitX, float hitY, float hitZ, bool clientSide)
     {
+        if (base.Use(level, pos, state, player, hand, direction, hitX, hitY, hitZ, clientSide))
+            return true;
         ItemInstance held = player.GetItemInHand(hand);
         if (direction != FacingOf(state) || !CanPutIn(held) || GetMode(level, pos, state) != FunnelMode.Collect)
             return false;

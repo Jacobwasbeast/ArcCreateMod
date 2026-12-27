@@ -155,6 +155,9 @@ public sealed class CreateMod : IModInitializer
         FunnelBlock andesiteFunnel = AddBlock("andesite_funnel", SoundType.Stone, new FunnelBlock());
         AddBlock("andesite_belt_funnel", SoundType.Stone, andesiteFunnel.BeltForm);
         AddItem("andesite_funnel", new FunnelItem(andesiteFunnel));
+        FunnelBlock brassFunnel = AddBlock("brass_funnel", SoundType.Metal, new FunnelBlock(true));
+        AddBlock("brass_belt_funnel", SoundType.Metal, brassFunnel.BeltForm);
+        AddItem("brass_funnel", new FunnelItem(brassFunnel));
         Wrench = AddItem("wrench", new WrenchItem());
         Sandpaper = AddItem("sand_paper", new SandpaperItem());
         RedSandpaper = AddItem("red_sand_paper", new SandpaperItem());
@@ -180,7 +183,8 @@ public sealed class CreateMod : IModInitializer
         SpoutType = AddType("spout", () => new SpoutBlockEntity(), spout);
         ItemDrainType = AddType("item_drain", () => new ItemDrainBlockEntity(), drain);
         DepotType = AddType("depot", () => new DepotBlockEntity(), depot);
-        FunnelType = AddType("funnel", () => new FunnelBlockEntity(), andesiteFunnel, andesiteFunnel.BeltForm);
+        FunnelType = AddType("funnel", () => new FunnelBlockEntity(), andesiteFunnel, andesiteFunnel.BeltForm,
+            brassFunnel, brassFunnel.BeltForm);
         ChuteType = AddType("chute", () => new ChuteBlockEntity(), chute);
         FluidStorage.Sided.RegisterForBlockEntity(TankType, (entity, side) => entity.Controller?.Storage);
         FluidStorage.Sided.RegisterForBlockEntity(CreativeTankType, (entity, side) => entity.Controller?.Storage);

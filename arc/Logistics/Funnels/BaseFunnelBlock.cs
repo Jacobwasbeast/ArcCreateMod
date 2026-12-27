@@ -7,16 +7,25 @@ using ConsolesForever.Core;
 using ConsolesForever.Entities;
 using ConsolesForever.Entities.Ai.Pathfinding;
 using ConsolesForever.Entities.Players;
+using ConsolesForever.Items;
 using ConsolesForever.Levels;
+using ConsolesForever.Sounds;
 
 namespace ArcCreate.Logistics.Funnels;
 
 public abstract class BaseFunnelBlock : BaseEntityBlock, IWrenchable
 {
-    protected BaseFunnelBlock() : base(Material.Stone)
+    private const float FilterVolume = 0.25f;
+    private const float FilterPitch = 0.1f;
+    private const float SoundRange = 16.0f;
+
+    protected BaseFunnelBlock(bool hasFilter) : base(Material.Stone)
     {
+        HasFilter = hasFilter;
         StoresAllStates = true;
     }
+
+    internal bool HasFilter { get; }
 
     internal static BooleanProperty Powered { get; } = new("powered");
 
@@ -64,9 +73,32 @@ public abstract class BaseFunnelBlock : BaseEntityBlock, IWrenchable
         BlockState settled = Settle(level, pos, state).SetValue(Powered, isPowered);
         if (settled == state)
             return;
+        ItemInstance filter = (level.GetBlockEntity(pos) as FunnelBlockEntity)?.Filter.Item;
         level.SetBlock(pos, settled, UpdateAll, false);
+        if (settled.GetBlock() != this && filter is { } kept && !kept.IsEmpty())
+            (level.GetBlockEntity(pos) as FunnelBlockEntity)?.SetFilter(kept);
         if (isPowered != state.GetValue(Powered))
             (level.GetBlockEntity(pos) as FunnelBlockEntity)?.Hurry();
+    }
+
+    public override bool TestUse(Level level, BlockPos pos, BlockState state, Player player)
+    {
+        return HasFilter && player.GetMainHandItem().GetItem() is not WrenchItem;
+    }
+
+    public override bool Use(Level level, BlockPos pos, BlockState state, Player player, InteractionHand hand,
+        Direction direction, float hitX, float hitY, float hitZ, bool clientSide)
+    {
+        ItemInstance held = player.GetItemInHand(hand);
+        if (!HasFilter || !player.Abilities.MayBuild || held.GetItem() is WrenchItem ||
+            FunnelFilterSlots.Find(state, direction) is not { } slot || !slot.Contains(hitX, hitY, hitZ))
+            return false;
+        if (level.IsClientSide || level.GetBlockEntity(pos) is not FunnelBlockEntity funnel)
+            return true;
+        funnel.SetFilter(held);
+        level.PlaySound(null, pos, SoundEvents.ItemframeAddItem, SoundSource.Blocks, FilterVolume, FilterPitch,
+            SoundRange);
+        return true;
     }
 
     public override void GetIdentity(BlockState state, BlockIdentity identity)

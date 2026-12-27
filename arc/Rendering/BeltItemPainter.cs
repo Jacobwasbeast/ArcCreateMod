@@ -121,7 +121,7 @@ internal static class BeltItemPainter
         GlStateManager.Translatef(0.0f, SlopeLift, 0.0f);
     }
 
-    private static bool IsSolid(ItemInstance stack)
+    internal static bool IsSolid(ItemInstance stack)
     {
         ItemIcons icons = ItemIcons.Get(stack.GetItem());
         if (icons is ModelItemIcons models)

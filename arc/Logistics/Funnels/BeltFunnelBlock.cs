@@ -17,7 +17,7 @@ public sealed class BeltFunnelBlock : BaseFunnelBlock
 
     private readonly FunnelBlock _wallForm;
 
-    internal BeltFunnelBlock(FunnelBlock wallForm)
+    internal BeltFunnelBlock(FunnelBlock wallForm) : base(wallForm.HasFilter)
     {
         _wallForm = wallForm;
         DerivedInit();

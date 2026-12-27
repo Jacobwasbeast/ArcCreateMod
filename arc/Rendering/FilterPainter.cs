@@ -1,0 +1,39 @@
+using ArcCreate.Logistics.Filters;
+using ConsolesForever.Client;
+using ConsolesForever.Client.Renderer.Items;
+using ConsolesForever.Client.Renderer.State;
+using ConsolesForever.Items;
+
+namespace ArcCreate.Rendering;
+
+internal static class FilterPainter
+{
+    private const float SlotScale = 0.5f;
+    private const float Raise = 1.0f / 64.0f;
+    private const float FlatScale = 0.5f;
+    private const float FlatDepth = -0.15f;
+    private const float SeenDistance = 10.0f;
+
+    internal static bool IsSeen(double x, double y, double z)
+    {
+        x += 0.5;
+        y += 0.5;
+        z += 0.5;
+        return x * x + y * y + z * z < SeenDistance * SeenDistance;
+    }
+
+    internal static void Draw(ItemInstance item, FilterSlot slot, float x, float y, float z)
+    {
+        bool solid = BeltItemPainter.IsSolid(item);
+        float scale = SlotScale * ((solid ? 1.0f : FlatScale) + Raise);
+        GlStateManager.PushMatrix();
+        GlStateManager.Translatef(x + slot.X, y + slot.Y, z + slot.Z);
+        GlStateManager.Rotatef(slot.Yaw, 0.0f, 1.0f, 0.0f);
+        GlStateManager.Rotatef(slot.Pitch, 1.0f, 0.0f, 0.0f);
+        GlStateManager.Scalef(scale, scale, scale);
+        if (!solid)
+            GlStateManager.Translatef(0.0f, 0.0f, FlatDepth);
+        Minecraft.GetInstance().ItemRenderer.RenderStatic(item, null, TransformType.Fixed, 1.0f, false, null);
+        GlStateManager.PopMatrix();
+    }
+}

@@ -1,0 +1,34 @@
+using ConsolesForever.Core;
+
+namespace ArcCreate.Logistics.Filters;
+
+internal readonly struct FilterSlot
+{
+    private const float Pixels = 16.0f;
+    private const float QuarterTurn = 90.0f;
+    private const float Reach = 0.25f;
+
+    internal FilterSlot(Direction side, float height, float depth, float pitch, bool isFlipped = false)
+    {
+        float reach = (depth - Pixels / 2.0f) / Pixels;
+        X = 0.5f + side.StepX * reach;
+        Y = height / Pixels;
+        Z = 0.5f + side.StepZ * reach;
+        Yaw = -QuarterTurn * side.Data2D + (isFlipped ? 0.0f : 2.0f * QuarterTurn);
+        Pitch = pitch;
+    }
+
+    internal float X { get; }
+    internal float Y { get; }
+    internal float Z { get; }
+    internal float Yaw { get; }
+    internal float Pitch { get; }
+
+    internal bool Contains(float x, float y, float z)
+    {
+        float dx = x - X;
+        float dy = y - Y;
+        float dz = z - Z;
+        return dx * dx + dy * dy + dz * dz < Reach * Reach;
+    }
+}

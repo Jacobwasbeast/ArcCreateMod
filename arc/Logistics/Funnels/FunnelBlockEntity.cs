@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
+using Arc.Api.BlockEntities;
 using Arc.Api.Transfer;
 using Arc.Api.Util;
 using ArcCreate.Belts;
+using ArcCreate.Logistics.Filters;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
@@ -14,9 +16,11 @@ using ConsolesForever.Sounds;
 
 namespace ArcCreate.Logistics.Funnels;
 
-public sealed class FunnelBlockEntity : BlockEntity, ITickable, IBeltTarget
+public sealed class FunnelBlockEntity : BlockEntity, ITickable, IBeltTarget, IBlockEntityClientSerializable
 {
     private const string WaitTag = "TransferCooldown";
+    private const string FilterTag = "Filter";
+    private const int FullStack = 64;
     private const int FlapEvent = 1;
     private const int MoveInterval = 8;
     private const int RetryInterval = 5;
@@ -39,10 +43,12 @@ public sealed class FunnelBlockEntity : BlockEntity, ITickable, IBeltTarget
 
     public FunnelBlockEntity()
     {
-        _accepts = Accepts;
+        _accepts = Filter.Accepts;
     }
 
     public bool CarriesFunnels => false;
+
+    internal ItemFilter Filter { get; } = new(FilterTag);
 
     private BlockState State => Level.GetBlockState(Pos);
 
@@ -59,12 +65,21 @@ public sealed class FunnelBlockEntity : BlockEntity, ITickable, IBeltTarget
 
     internal void Hurry() => _wait = 0;
 
+    internal void SetFilter(ItemInstance item)
+    {
+        Filter.Set(item);
+        _insertAfter = 0;
+        Hurry();
+        SetChanged();
+        this.Sync();
+    }
+
     internal bool Insert(ItemInstance stack)
     {
         BlockState state = State;
         long now = Level.GetGameTime();
         if (now < _insertAfter || BaseFunnelBlock.FindFacing(state) is not { } facing ||
-            state.GetValue(BaseFunnelBlock.Powered) || !Accepts(stack))
+            state.GetValue(BaseFunnelBlock.Powered) || !Filter.Accepts(stack))
             return false;
         if (FindStorage(facing) is not { } storage || !ItemStorages.Insert(storage, stack, false, out int moved))
         {
@@ -133,8 +148,6 @@ public sealed class FunnelBlockEntity : BlockEntity, ITickable, IBeltTarget
         return true;
     }
 
-    private bool Accepts(ItemInstance stack) => true;
-
     private IStorage<ItemVariant> FindStorage(Direction facing)
     {
         return ItemStorage.Sided.Find(Level, Pos.Relative(facing.GetOpposite()), facing);
@@ -142,7 +155,8 @@ public sealed class FunnelBlockEntity : BlockEntity, ITickable, IBeltTarget
 
     private ItemInstance Take(IStorage<ItemVariant> storage)
     {
-        ItemInstance taken = ItemStorages.Take(storage, 1, false, _accepts);
+        int most = State.GetBlock() is BaseFunnelBlock { HasFilter: true } ? FullStack : 1;
+        ItemInstance taken = ItemStorages.Take(storage, most, false, _accepts);
         _wait = taken.IsEmpty() ? RetryInterval : MoveInterval;
         return taken;
     }
@@ -214,15 +228,25 @@ public sealed class FunnelBlockEntity : BlockEntity, ITickable, IBeltTarget
             Level.BlockEvent(Pos, State.GetBlock(), FlapEvent, inward ? 1 : 0);
     }
 
+    public void FromClientTag(CompoundTag tag) => Filter.Load(tag);
+
+    public CompoundTag ToClientTag(CompoundTag tag)
+    {
+        Filter.Save(tag);
+        return tag;
+    }
+
     public override void Load(CompoundTag tag)
     {
         base.Load(tag);
+        Filter.Load(tag);
         _wait = tag.GetInt(WaitTag);
     }
 
     public override CompoundTag Save(CompoundTag tag)
     {
         base.Save(tag);
+        Filter.Save(tag);
         tag.PutInt(WaitTag, _wait);
         return tag;
     }
