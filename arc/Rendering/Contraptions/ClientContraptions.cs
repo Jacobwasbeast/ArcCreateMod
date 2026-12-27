@@ -1,0 +1,97 @@
+using Arc.Api.Client.Event.Lifecycle;
+using Arc.Api.Client.Networking;
+using Arc.Api.Client.Rendering;
+using Arc.Api.Networking;
+using Arc.Api.Util;
+using ArcCreate.Contraptions;
+using ArcCreate.Contraptions.Collisions;
+using ArcCreate.Contraptions.Geometry;
+using ArcCreate.Contraptions.Networking;
+using ConsolesForever.Blocks;
+using ConsolesForever.Blocks.States;
+using ConsolesForever.Client.Players;
+using ConsolesForever.Core;
+using ConsolesForever.Entities;
+
+namespace ArcCreate.Rendering.Contraptions;
+
+internal static class ClientContraptions
+{
+    internal static void Register()
+    {
+        EntityRendererRegistry.Instance.Register(CreateContraptions.ControlledType,
+            (dispatcher, context) => new ContraptionRenderer(dispatcher));
+        BlockEntityRendererRegistry.Instance.Register(CreateContraptions.MechanicalBearingType,
+            dispatcher => new BearingRenderer(SpinningParts.BearingTop));
+        BlockEntityRendererRegistry.Instance.Register(CreateContraptions.WindmillBearingType,
+            dispatcher => new BearingRenderer(SpinningParts.WoodenBearingTop));
+        var world = new ContraptionWorld();
+        ClientEntityEvents.EntityLoad.Register((entity, level) => world.Add(entity));
+        ClientEntityEvents.EntityUnload.Register((entity, level) =>
+        {
+            world.Remove(entity);
+            Forget(entity);
+        });
+        ClientTickEvents.EndWorldTick.Register(world.Tick);
+        ClientPlayConnectionEvents.Disconnect.Register((handler, client) =>
+        {
+            ContraptionDownloads.Clear();
+            ContraptionLevel.ForgetClient();
+        });
+        ContraptionCollider.SendMotion = SendMotion;
+        RegisterReceivers();
+    }
+
+    private static void RegisterReceivers()
+    {
+        ClientPlayNetworking.RegisterGlobalReceiver(ContraptionPackets.Data, (client, handler, buf, sender) =>
+        {
+            int id = buf.ReadVarInt();
+            int part = buf.ReadVarInt();
+            int parts = buf.ReadVarInt();
+            if (handler.GetEntity(id) is not ContraptionEntity { Contraption: not null })
+                ContraptionDownloads.Add(id, part, parts, buf.GetReadableBytes());
+        });
+        Receive(ContraptionPackets.Stall, (entity, buf) =>
+        {
+            entity.Contraption.IsStalled = buf.ReadBoolean();
+            entity.FollowServer(new Vector3d(buf.ReadDouble(), buf.ReadDouble(), buf.ReadDouble()), buf.ReadFloat());
+        });
+        Receive(ContraptionPackets.Block, (entity, buf) =>
+        {
+            BlockPos pos = buf.ReadBlockPos();
+            BlockState state = Block.StateById(buf.ReadVarInt());
+            entity.Contraption.SetState(pos, state);
+        });
+        Receive(ContraptionPackets.Disassembly, (entity, buf) => entity.CarryTouching(StructureTransform.Read(buf)));
+    }
+
+    private static void Receive(Identifier channel, System.Action<ContraptionEntity, PacketByteBuf> apply)
+    {
+        ClientPlayNetworking.RegisterGlobalReceiver(channel, (client, handler, buf, sender) =>
+        {
+            if (handler.GetEntity(buf.ReadVarInt()) is ContraptionEntity { Contraption: not null } entity)
+                apply(entity, buf);
+        });
+    }
+
+    private static void SendMotion(Entity entity, Vector3d motion, float limbSwing)
+    {
+        if (entity is not LocalPlayer player)
+            return;
+        PacketByteBuf buf = PacketByteBufs.Create();
+        buf.WriteDouble(motion.X);
+        buf.WriteDouble(motion.Y);
+        buf.WriteDouble(motion.Z);
+        buf.WriteFloat(limbSwing);
+        ClientPlayNetworking.Send(player.PacketListener, ContraptionPackets.Motion, buf);
+    }
+
+    private static void Forget(Entity entity)
+    {
+        if (entity is not ContraptionEntity contraption)
+            return;
+        contraption.Picture?.Dispose();
+        contraption.Picture = null;
+    }
+}

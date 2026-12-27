@@ -1,0 +1,238 @@
+using System;
+using ArcCreate.Contraptions.Geometry;
+using ArcCreate.Kinetics;
+using ConsolesForever.Core;
+using ConsolesForever.Nbt;
+
+namespace ArcCreate.Contraptions.Bearings;
+
+public abstract class BearingBlockEntity : GeneratorBlockEntity, IContraptionController, IMovedBlockEntity
+{
+    private const string RunningTag = "Running";
+    private const string AngleTag = "Angle";
+    private const float DegreesPerTick = 0.3f;
+    private const float FullTurn = 360.0f;
+    private const float ReturnedAngle = 22.5f;
+    private const int SyncInterval = 3;
+
+    private float _angle;
+    private float _angleError;
+    private int _untilSync;
+
+    internal AssemblyException Error { get; private set; }
+    internal bool IsRunning { get; private set; }
+    internal ControlledContraptionEntity Moved { get; private set; }
+    protected bool AssembleNextTick { get; set; }
+    protected virtual float TurningSpeed => Speed;
+    protected virtual int FewestSails => 0;
+    protected virtual bool NeedsRotation => true;
+    private Direction Facing => FacingKineticBlock.FacingOf(GetState());
+    private float DegreesNow => Speed == 0.0f ? 0.0f : TurningSpeed * DegreesPerTick;
+    private bool IsReturned => System.Math.Abs(_angle) is < ReturnedAngle or > FullTurn - ReturnedAngle;
+
+    protected abstract bool PlacesWhenStopped(bool isReturned);
+
+    internal void Toggle()
+    {
+        if (IsRunning)
+            Disassemble();
+        else
+            AssembleNextTick = true;
+    }
+
+    internal float GetAngle(float partialTicks)
+    {
+        return Moved == null || Moved.IsStalled || !IsRunning
+            ? _angle
+            : _angle + (DegreesNow + _angleError / SyncInterval) * partialTicks;
+    }
+
+    protected override void TickServer()
+    {
+        base.TickServer();
+        if (IsRemoved())
+            return;
+        if (AssembleNextTick)
+        {
+            AssembleNextTick = false;
+            if (!FollowRotation())
+                return;
+        }
+
+        if (Moved != null && ++_untilSync >= SyncInterval)
+        {
+            _untilSync = 0;
+            RequestSync();
+        }
+
+        Turn(DegreesNow);
+    }
+
+    protected override void TickClient()
+    {
+        _angleError /= 2.0f;
+        Turn(DegreesNow + _angleError / SyncInterval);
+    }
+
+    private bool FollowRotation()
+    {
+        if (!IsRunning)
+        {
+            if (Speed != 0.0f || !NeedsRotation)
+                Assemble();
+            return true;
+        }
+
+        if (Speed != 0.0f || Moved != null && Moved.Contraption.Blocks.Count > 0 && !PlacesWhenStopped(IsReturned))
+            return true;
+        Disassemble();
+        return false;
+    }
+
+    private void Turn(float degrees)
+    {
+        if (!IsRunning)
+            return;
+        if (Moved is not { IsStalled: true })
+            _angle = (_angle + degrees) % FullTurn;
+        ApplyAngle();
+    }
+
+    private void ApplyAngle()
+    {
+        if (Moved == null)
+            return;
+        Moved.Angle = _angle;
+        Moved.Axis = Facing.Axis;
+    }
+
+    private void Assemble()
+    {
+        BearingContraption contraption;
+        try
+        {
+            contraption = BearingContraption.Assemble(Level, Pos, Facing, FewestSails);
+        }
+        catch (AssemblyException error)
+        {
+            Error = error;
+            RequestSync();
+            return;
+        }
+
+        if (contraption == null)
+            return;
+        Error = null;
+        StructureMover.Take(Level, contraption);
+        BlockPos anchor = Pos.Relative(Facing);
+        Moved = new ControlledContraptionEntity(Level, Pos, contraption) { Axis = Facing.Axis };
+        Moved.SetPos(anchor.X, anchor.Y, anchor.Z);
+        Level.AddEntity(Moved);
+        ContraptionSounds.PlayAssembled(Level, Pos);
+        IsRunning = true;
+        _angle = 0.0f;
+        RequestSync();
+        UpdateGeneratedSpeed();
+    }
+
+    internal virtual void Disassemble()
+    {
+        if (!IsRunning && Moved == null)
+            return;
+        _angle = 0.0f;
+        if (!NeedsRotation)
+            ApplyAngle();
+        Moved?.Disassemble();
+        Moved = null;
+        IsRunning = false;
+        UpdateGeneratedSpeed();
+        AssembleNextTick = false;
+        RequestSync();
+    }
+
+    protected override void OnSpeedChanged(float before)
+    {
+        base.OnSpeedChanged(before);
+        AssembleNextTick = true;
+        if (Moved?.Contraption == null || before == 0.0f || System.Math.Sign(before) == System.Math.Sign(Speed))
+            return;
+        if (!Moved.IsStalled)
+        {
+            _angle = MathF.Round(_angle);
+            ApplyAngle();
+        }
+
+        Moved.Contraption.StopActors();
+    }
+
+    bool IContraptionController.IsAttachedTo(ControlledContraptionEntity entity) => Moved == entity;
+
+    void IContraptionController.Attach(ControlledContraptionEntity entity)
+    {
+        if (entity.Contraption is not BearingContraption || GetState().GetBlock() is not BearingBlock)
+            return;
+        Moved = entity;
+        BlockPos anchor = Pos.Relative(Facing);
+        entity.SetPos(anchor.X, anchor.Y, anchor.Z);
+        if (Level.IsClientSide)
+            return;
+        IsRunning = true;
+        MarkUnsaved();
+        RequestSync();
+    }
+
+    void IContraptionController.OnStalled() => RequestSync();
+
+    void IMovedBlockEntity.OnPlacedByContraption(StructureTransform transform)
+    {
+        IsRunning = false;
+        _angle = 0.0f;
+    }
+
+    public override void Load(CompoundTag tag)
+    {
+        base.Load(tag);
+        LoadState(tag);
+        _angle = tag.GetFloat(AngleTag);
+    }
+
+    public override CompoundTag Save(CompoundTag tag)
+    {
+        base.Save(tag);
+        SaveState(tag);
+        return tag;
+    }
+
+    public override void FromClientTag(CompoundTag tag)
+    {
+        base.FromClientTag(tag);
+        LoadState(tag);
+        float angle = tag.GetFloat(AngleTag);
+        if (!IsRunning)
+            Moved = null;
+        if (IsRunning && Moved is { IsStalled: false })
+            _angleError = Angles.Shortest(_angle, angle);
+        else
+            _angle = angle;
+    }
+
+    public override CompoundTag ToClientTag(CompoundTag tag)
+    {
+        base.ToClientTag(tag);
+        SaveState(tag);
+        return tag;
+    }
+
+    private void LoadState(CompoundTag tag)
+    {
+        IsRunning = tag.GetBoolean(RunningTag);
+        Error = AssemblyException.Load(tag);
+    }
+
+    private void SaveState(CompoundTag tag)
+    {
+        tag.PutBoolean(RunningTag, IsRunning);
+        tag.PutFloat(AngleTag, _angle);
+        AssemblyException.Save(tag, Error);
+    }
+}

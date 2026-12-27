@@ -61,6 +61,13 @@ public abstract class KineticBlockEntity : BlockEntity, IBlockEntityClientSerial
         }
     }
 
+    internal static void ForgetRotation(CompoundTag tag)
+    {
+        tag.Remove(SpeedTag);
+        tag.Remove(SourceTag);
+        tag.Remove(NetworkTag);
+    }
+
     internal BlockState GetState() => Level.GetBlockState(Pos);
 
     internal virtual float GetShaftRatio(Direction side) => 1.0f;

@@ -10,6 +10,7 @@ using Arc.Api.Transfer;
 using Arc.Api.Util;
 using ArcCreate.Belts;
 using ArcCreate.Burners;
+using ArcCreate.Contraptions;
 using ArcCreate.Crushing;
 using ArcCreate.Fans;
 using ArcCreate.Fluids.Drains;
@@ -228,6 +229,7 @@ public sealed class CreateMod : IModInitializer
         FluidStorage.RegisterContainer(ItemVariant.Of(GameItems.GlassBottle),
             ItemVariant.Of(PotionUtils.SetPotion(new ItemInstance(GameItems.Potion), Potions.Water)),
             FluidVariant.Of(Blocks.Water), FluidConstants.Bucket / BottlesPerBucket);
+        CreateContraptions.Register();
         SpoutTargets.RegisterDefaults();
         SpoutSound = AddSound("spout");
         SandingSound = AddSound("sanding_short");

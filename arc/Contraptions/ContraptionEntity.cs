@@ -1,0 +1,291 @@
+using System;
+using System.Collections.Generic;
+using ArcCreate.Contraptions.Actors;
+using ArcCreate.Contraptions.Geometry;
+using ArcCreate.Contraptions.Networking;
+using ConsolesForever.Blocks.States;
+using ConsolesForever.Core;
+using ConsolesForever.Entities.Damage;
+using ConsolesForever.Entities;
+using ConsolesForever.Entities.Decoration;
+using ConsolesForever.Entities.Players;
+using ConsolesForever.Entities.Projectiles;
+using ConsolesForever.Levels;
+using ConsolesForever.Nbt;
+
+namespace ArcCreate.Contraptions;
+
+public abstract class ContraptionEntity : Entity
+{
+    private const string ContraptionTag = "Contraption";
+    private const string StartedTag = "Initialized";
+    private const int TouchTicks = 3;
+    private const double PlacementLift = 1.0 / 16.0;
+
+    private readonly Dictionary<Entity, int> _touching = new();
+    private Vector3d _previous;
+    private bool _isStarted;
+    private bool _isStopped;
+
+    protected ContraptionEntity(Level level) : base(level, true)
+    {
+        SetSize(1.0f, 1.0f);
+        NoPhysics = true;
+        BlocksSpawning = false;
+    }
+
+    internal Contraption Contraption { get; private set; }
+    internal IDisposable Picture { get; set; }
+    internal bool IsStalled => Contraption is { IsStalled: true };
+    internal Vector3d Position => new(X, Y, Z);
+    internal virtual Vector3d Anchor => Position;
+    internal virtual Vector3d PreviousAnchor => _previous;
+    internal Vector3d Moved => Position - _previous;
+    internal abstract ContraptionRotation Rotation { get; }
+    internal abstract float StalledAngle { get; }
+
+    internal abstract Vector3d ApplyRotation(Vector3d local, float partialTicks);
+
+    internal abstract Vector3d ReverseRotation(Vector3d world, float partialTicks);
+
+    internal abstract void FollowServer(Vector3d position, float angle);
+
+    protected abstract void TickContraption();
+
+    protected abstract StructureTransform CreateTransform();
+
+    internal virtual void SetContraption(Contraption contraption)
+    {
+        Contraption = contraption;
+        contraption.Entity = this;
+        SetPos(X, Y, Z);
+    }
+
+    internal Vector3d ToWorld(Vector3d local, float partialTicks, bool fromPrevious = false)
+    {
+        Vector3d anchor = fromPrevious ? PreviousAnchor : Anchor;
+        return ApplyRotation(local - Vector3d.Half, partialTicks) + Vector3d.Half + anchor;
+    }
+
+    internal Vector3d ToLocal(Vector3d world, float partialTicks, bool fromPrevious = false)
+    {
+        Vector3d anchor = fromPrevious ? PreviousAnchor : Anchor;
+        return ReverseRotation(world - anchor - Vector3d.Half, partialTicks) + Vector3d.Half;
+    }
+
+    internal virtual Vector3d GetMotionAt(Vector3d world)
+    {
+        return ToWorld(ToLocal(world, 0.0f, true), 1.0f, true) - world + Moved;
+    }
+
+    internal void MarkTouching(Entity entity) => _touching[entity] = 0;
+
+    internal bool IsTouching(Entity entity) => _touching.ContainsKey(entity);
+
+    internal virtual bool CanCollideWith(Entity entity)
+    {
+        if (entity == this || entity.NoPhysics || entity.GetVehicle() != null || entity.Removed)
+            return false;
+        if (entity is Player player && player.IsSpectator())
+            return false;
+        return entity is not (HangingEntity or IProjectile or Fireball or ContraptionEntity);
+    }
+
+    public override void Tick()
+    {
+        if (Contraption == null && Level.IsClientSide)
+            ContraptionDownloads.Finish(this);
+        if (Contraption == null)
+        {
+            if (!Level.IsClientSide)
+                Remove();
+            return;
+        }
+
+        ForgetTouching();
+        _previous = Position;
+        if (!_isStarted)
+            StartMoving();
+        TickContraption();
+        base.Tick();
+    }
+
+    private void StartMoving()
+    {
+        _isStarted = true;
+        Contraption.RebuildColliders();
+        Contraption.StartActors(Level);
+    }
+
+    private void ForgetTouching()
+    {
+        if (_touching.Count == 0)
+            return;
+        foreach (Entity entity in new List<Entity>(_touching.Keys))
+        {
+            if (_touching[entity] >= TouchTicks)
+                _touching.Remove(entity);
+            else
+                _touching[entity]++;
+        }
+    }
+
+    internal void ResetPrevious() => _previous = Position;
+
+    protected void TickActors()
+    {
+        bool wasStalled = Contraption.IsStalled;
+        bool stalls = false;
+        foreach (ActorContext actor in Contraption.Actors)
+        {
+            TickActor(actor);
+            if (Removed)
+                break;
+            stalls |= actor.Stalls;
+        }
+
+        if (Level.IsClientSide || Removed)
+            return;
+        Contraption.IsStalled = stalls;
+        if (wasStalled == stalls)
+            return;
+        if (stalls)
+            OnStalled();
+        ContraptionPackets.SendStall(this);
+    }
+
+    private void TickActor(ActorContext actor)
+    {
+        ActorBehaviour behaviour = actor.Behaviour;
+        Vector3d before = actor.Motion;
+        Vector3d position = ToWorld(Vector3d.CentreOf(actor.Block.Pos) + behaviour.GetReach(actor), 1.0f);
+        BlockPos cell = position.ToBlockPos();
+        bool visits = !actor.Stalls && VisitsNewCell(actor, position, cell);
+        actor.Level = Level;
+        actor.Position = position;
+        if (!behaviour.IsActive(actor) && !behaviour.TicksWhileDisabled)
+            return;
+        if (visits)
+        {
+            behaviour.Visit(actor, cell);
+            if (Removed)
+                return;
+            actor.IsFirstMovement = false;
+        }
+
+        if (before != actor.Motion)
+            behaviour.OnMotionChanged(actor, before);
+        if (!Removed)
+            behaviour.Tick(actor);
+    }
+
+    protected virtual bool VisitsNewCell(ActorContext actor, Vector3d position, BlockPos cell)
+    {
+        if (actor.Position is not Vector3d before)
+            return false;
+        actor.Motion = position - before;
+        actor.LocalMotion = ReverseRotation(actor.Motion, 1.0f);
+        return before.ToBlockPos() != cell || actor.IsFirstMovement && actor.LocalMotion != Vector3d.Zero;
+    }
+
+    protected virtual void OnStalled()
+    {
+    }
+
+    internal void ChangeBlock(BlockPos local, BlockState state)
+    {
+        Contraption.SetState(local, state);
+        ContraptionPackets.SendBlock(this, local, state);
+    }
+
+    internal void Disassemble()
+    {
+        if (Removed || Contraption == null)
+            return;
+        StructureTransform transform = CreateTransform();
+        StopActors();
+        ContraptionPackets.SendDisassembly(this, transform);
+        StructureMover.Place(Level, Contraption, transform);
+        Remove();
+        EjectPassengers();
+        CarryTouching(transform);
+        ContraptionSounds.PlayDisassembled(Level, Anchor.ToBlockPos());
+    }
+
+    internal void CarryTouching(StructureTransform transform)
+    {
+        foreach (Entity entity in _touching.Keys)
+        {
+            Vector3d placed = transform.Apply(ToLocal(new Vector3d(entity.X, entity.Y, entity.Z), 0.0f));
+            if (Level.IsClientSide)
+                entity.SetPos(placed.X, placed.Y + PlacementLift, placed.Z);
+            else
+                entity.TeleportTo(placed.X, placed.Y + PlacementLift, placed.Z);
+        }
+    }
+
+    private void StopActors()
+    {
+        if (_isStopped)
+            return;
+        _isStopped = true;
+        Contraption.StopActors();
+    }
+
+    public override void Remove()
+    {
+        if (!Level.IsClientSide && !Removed && Contraption != null)
+            StopActors();
+        base.Remove();
+    }
+
+    public override void SetPos(double x, double y, double z)
+    {
+        base.SetPos(x, y, z);
+        if (Contraption?.Bounds is not { } bounds)
+            return;
+        Vector3d anchor = Anchor;
+        SetBoundingBox(bounds.Move(anchor.X, anchor.Y, anchor.Z));
+    }
+
+    public sealed override void AddAdditonalSaveData(CompoundTag tag) => SaveMoved(tag, false);
+
+    public sealed override void ReadAdditionalSaveData(CompoundTag tag) => LoadMoved(tag);
+
+    internal virtual void SaveMoved(CompoundTag tag, bool forClients)
+    {
+        if (Contraption != null)
+            tag.Put(ContraptionTag, ContraptionData.Save(Contraption, forClients));
+        tag.PutBoolean(StartedTag, _isStarted);
+    }
+
+    internal virtual void LoadMoved(CompoundTag tag)
+    {
+        if (!tag.Contains(ContraptionTag) || ContraptionData.Load(tag.GetCompound(ContraptionTag)) is not { } loaded)
+            return;
+        SetContraption(loaded);
+        _previous = Position;
+    }
+
+    public override void DefineSynchedData()
+    {
+    }
+
+    public override bool Hurt(DamageSource source, float amount) => false;
+
+    public override bool IsPickable() => false;
+
+    public override bool IsIgnoringBlockTriggers() => true;
+
+    public override bool UpdateInWaterState() => false;
+
+    public override void DoWaterSplashEffect()
+    {
+    }
+
+    public override void OutOfWorld()
+    {
+        EjectPassengers();
+        base.OutOfWorld();
+    }
+}

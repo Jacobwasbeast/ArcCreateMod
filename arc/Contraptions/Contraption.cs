@@ -1,0 +1,164 @@
+using System.Collections.Generic;
+using Arc.Api.BlockEntities;
+using ArcCreate.Contraptions.Actors;
+using ArcCreate.Contraptions.Collisions;
+using ArcCreate.Contraptions.Movement;
+using ArcCreate.Kinetics;
+using ConsolesForever.Blocks.BlockEntities;
+using ConsolesForever.Blocks.States;
+using ConsolesForever.Core;
+using ConsolesForever.Levels;
+using ConsolesForever.Nbt;
+
+namespace ArcCreate.Contraptions;
+
+public abstract class Contraption
+{
+    private readonly Dictionary<BlockPos, MovedBlock> _blocks = new();
+    private readonly List<ActorContext> _actors = new();
+
+    internal IReadOnlyDictionary<BlockPos, MovedBlock> Blocks => _blocks;
+    internal List<ActorContext> Actors => _actors;
+    internal ColliderList Colliders { get; } = new();
+    internal ContraptionEntity Entity { get; set; }
+    internal BlockPos Anchor { get; set; }
+    internal AABB Bounds { get; set; }
+    internal bool IsStalled { get; set; }
+    internal int Version { get; private set; }
+    internal abstract string TypeId { get; }
+
+    internal virtual bool IsAnchor(BlockPos pos) => pos == Anchor;
+
+    internal virtual bool IsGlued(Level level, BlockPos pos, Direction side) => false;
+
+    internal virtual void SaveDetails(CompoundTag tag)
+    {
+    }
+
+    internal virtual void LoadDetails(CompoundTag tag)
+    {
+    }
+
+    internal void AddBlock(Level level, BlockPos pos)
+    {
+        BlockPos local = pos - Anchor;
+        BlockState state = level.GetBlockState(pos);
+        BlockEntity entity = level.GetBlockEntity(pos);
+        state = BlockMovement.Of(state).Capture(level, pos, state);
+        if (!Add(new MovedBlock(local, state, SaveEntity(entity), SaveForClients(entity))))
+            return;
+        var cell = new AABB(local.X, local.Y, local.Z, local.X + 1.0, local.Y + 1.0, local.Z + 1.0);
+        Bounds = Bounds == null ? cell : AABB.NewPermanent(Bounds.Minmax(cell));
+        OnBlockAdded(state);
+    }
+
+    internal bool Add(MovedBlock block)
+    {
+        if (!_blocks.TryAdd(block.Pos, block))
+            return false;
+        if (ActorBehaviour.Of(block.State) is { } behaviour)
+            _actors.Add(new ActorContext(this, block, behaviour));
+        return true;
+    }
+
+    internal void Drop(BlockPos local)
+    {
+        _blocks.Remove(local);
+        _actors.RemoveAll(actor => actor.Block.Pos == local);
+    }
+
+    internal void SetState(BlockPos local, BlockState state)
+    {
+        if (!_blocks.TryGetValue(local, out MovedBlock block))
+            return;
+        block.State = state;
+        Version++;
+        RebuildColliders();
+    }
+
+    internal void StartActors(Level level)
+    {
+        foreach (ActorContext actor in _actors)
+        {
+            actor.Level = level;
+            actor.Behaviour.Start(actor);
+        }
+    }
+
+    internal void StopActors()
+    {
+        foreach (ActorContext actor in _actors)
+        {
+            actor.Behaviour.Stop(actor);
+            actor.Halt();
+        }
+    }
+
+    internal void RebuildColliders()
+    {
+        Colliders.Clear();
+        ContraptionLevel level = ContraptionLevel.Of(Entity.Level);
+        level.Show(this);
+        var boxes = new List<AABB>();
+        foreach (MovedBlock block in _blocks.Values)
+        {
+            BlockPos pos = block.Pos;
+            boxes.Clear();
+            block.State.GetBlock().AddCollisionAABBs(block.State, level, pos,
+                AABB.NewTemp(pos.X, pos.Y, pos.Z, pos.X + 1.0, pos.Y + 2.0, pos.Z + 1.0), boxes, null, false);
+            foreach (AABB box in boxes)
+                Colliders.Add(box);
+        }
+    }
+
+    protected virtual void OnBlockAdded(BlockState state)
+    {
+    }
+
+    protected void Search(Level level, BlockPos start, Direction pushed)
+    {
+        Anchor = start;
+        var search = new StructureSearch(this, level, pushed);
+        BlockState state = level.GetBlockState(start);
+        if (!BlockMovement.Of(state).IsBrittle(state))
+            search.Add(start);
+        search.Run();
+    }
+
+    protected void WidenBoundsAround(DirectionAxis axis)
+    {
+        int furthest = 0;
+        foreach (BlockPos pos in _blocks.Keys)
+        {
+            int along = AxisMath.Along(axis, pos);
+            furthest = System.Math.Max(furthest, pos.X * pos.X + pos.Y * pos.Y + pos.Z * pos.Z - along * along);
+        }
+
+        int radius = (int)System.Math.Ceiling(System.Math.Sqrt(furthest));
+        double low = -radius - 1.0;
+        double high = radius + 2.0;
+        Bounds = new AABB(axis == DirectionAxis.X ? Bounds.MinX : low, axis == DirectionAxis.Y ? Bounds.MinY : low,
+            axis == DirectionAxis.Z ? Bounds.MinZ : low, axis == DirectionAxis.X ? Bounds.MaxX : high,
+            axis == DirectionAxis.Y ? Bounds.MaxY : high, axis == DirectionAxis.Z ? Bounds.MaxZ : high);
+    }
+
+    private static CompoundTag SaveEntity(BlockEntity entity)
+    {
+        if (entity == null)
+            return null;
+        CompoundTag tag = entity.Save(new CompoundTag());
+        KineticBlockEntity.ForgetRotation(tag);
+        return tag;
+    }
+
+    private static CompoundTag SaveForClients(BlockEntity entity)
+    {
+        if (entity == null)
+            return null;
+        CompoundTag tag = entity is IBlockEntityClientSerializable synced
+            ? synced.ToClientTag(new CompoundTag())
+            : entity.GetUpdateTag() ?? new CompoundTag();
+        KineticBlockEntity.ForgetRotation(tag);
+        return tag;
+    }
+}

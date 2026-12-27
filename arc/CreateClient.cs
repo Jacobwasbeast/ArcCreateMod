@@ -8,6 +8,7 @@ using Arc.Api.Util;
 using ArcCreate.Fluids.Liquids;
 using ArcCreate.Fluids.Tanks;
 using ArcCreate.Rendering;
+using ArcCreate.Rendering.Contraptions;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.Liquids;
 using ConsolesForever.Items;
@@ -63,6 +64,7 @@ public sealed class CreateClient : IClientModInitializer
                 new FluidRenderHandler(new Identifier(art + "_still"), new Identifier(art + "_flow")), fluid);
         }
 
+        ClientContraptions.Register();
         ParticleFactoryRegistry.Instance.Register(CreateMod.AirFlow, sprites => new AirFlowProvider(sprites));
         ParticleFactoryRegistry.Instance.Register(CreateMod.ChuteAir, sprites => new ChuteAirProvider(sprites));
         ParticleFactoryRegistry.Instance.Register(CreateMod.FluidDrop, new FluidDropProvider());
