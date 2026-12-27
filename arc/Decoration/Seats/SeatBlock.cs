@@ -11,7 +11,6 @@ using ConsolesForever.Entities.Players;
 using ConsolesForever.Items;
 using ConsolesForever.Items.Materials;
 using ConsolesForever.Levels;
-using ConsolesForever.Util;
 using ConsolesForever.Util.Text;
 
 namespace ArcCreate.Decoration.Seats;
@@ -36,6 +35,16 @@ public sealed class SeatBlock : BoxedBlock
     }
 
     internal static bool IsTaken(Level level, BlockPos pos) => FindSeat(level, pos) != null;
+
+    internal static Entity FindRider(Level level, BlockPos pos)
+    {
+        if (FindSeat(level, pos) is not { } seat)
+            return null;
+        foreach (System.WeakReference<Entity> passenger in seat.GetPassengers())
+            if (passenger.LockRef() is { } rider)
+                return rider;
+        return null;
+    }
 
     internal static bool CanSeat(Entity entity)
     {
@@ -134,7 +143,7 @@ public sealed class SeatBlock : BoxedBlock
         return null;
     }
 
-    private static Entity FindLeashed(Level level, Player player)
+    internal static Entity FindLeashed(Level level, Player player)
     {
         foreach (Entity entity in level.GetEntitiesOfClass(typeof(Mob), player.BoundingBox.Grow(LeashReach)))
             if (((Mob)entity).GetLeashHolder() == player && CanSeat(entity))

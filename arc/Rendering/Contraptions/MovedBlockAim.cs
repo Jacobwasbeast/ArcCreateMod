@@ -45,8 +45,8 @@ internal static class MovedBlockAim
             return;
         }
 
-        if (entity.FindInteraction(block, player) is { } interaction)
-            prompts.SetUse(interaction.GetPrompt(entity, block, player));
+        if (entity.FindInteraction(block, player)?.GetPrompt(entity, block, player) is { } prompt)
+            prompts.SetUse(prompt);
         else
             prompts.ClearUse();
     }

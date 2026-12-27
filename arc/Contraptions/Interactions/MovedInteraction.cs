@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
+using ConsolesForever.Entities;
 using ConsolesForever.Entities.Players;
 using ConsolesForever.Util.Text;
 
@@ -22,6 +23,10 @@ public abstract class MovedInteraction
     public virtual string GetPrompt(ContraptionEntity entity, MovedBlock block, Player player)
     {
         return StringId.TooltipsUse;
+    }
+
+    public virtual void Touch(ContraptionEntity entity, MovedBlock block, Entity other)
+    {
     }
 
     public abstract bool Use(ContraptionEntity entity, MovedBlock block, Player player, InteractionHand hand);

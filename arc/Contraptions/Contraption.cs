@@ -4,7 +4,9 @@ using ArcCreate.Contraptions.Actors;
 using ArcCreate.Contraptions.Collisions;
 using ArcCreate.Contraptions.Glue;
 using ArcCreate.Contraptions.Movement;
+using ArcCreate.Contraptions.Riding;
 using ArcCreate.Contraptions.Storage;
+using ArcCreate.Decoration.Seats;
 using ArcCreate.Kinetics;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
@@ -22,6 +24,11 @@ public abstract class Contraption
     private MovedStorage _storage;
     private bool _hasOldColliders;
 
+    protected Contraption()
+    {
+        Seats = new ContraptionSeats(this);
+    }
+
     internal IReadOnlyDictionary<BlockPos, MovedBlock> Blocks => _blocks;
     internal List<ActorContext> Actors => _actors;
     internal ContraptionGlue Glue { get; } = new();
@@ -37,6 +44,7 @@ public abstract class Contraption
         }
     }
 
+    internal ContraptionSeats Seats { get; }
     internal ContraptionEntity Entity { get; set; }
     internal BlockPos Anchor { get; set; }
     internal AABB Bounds { get; set; }
@@ -75,6 +83,8 @@ public abstract class Contraption
             entity = null;
         if (!Add(new MovedBlock(local, state, SaveEntity(entity), SaveForClients(entity))))
             return;
+        if (state.GetBlock() is SeatBlock && SeatBlock.FindRider(level, pos) is { } rider)
+            Seats.Board(local, rider);
         var cell = new AABB(local.X, local.Y, local.Z, local.X + 1.0, local.Y + 1.0, local.Z + 1.0);
         Bounds = Bounds == null ? cell : AABB.NewPermanent(Bounds.Minmax(cell));
         OnBlockAdded(state);

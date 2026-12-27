@@ -2,6 +2,8 @@ using Arc.Api.Entity;
 using Arc.Api.ObjectBuilder;
 using Arc.Api.Registries;
 using Arc.Api.Tool;
+using ArcCreate.Contraptions.Actors;
+using ArcCreate.Contraptions.Interactions;
 using ConsolesForever.Blocks;
 using ConsolesForever.Items;
 
@@ -23,6 +25,8 @@ internal static class CreateSeats
             ArcEntityTypeBuilder.Create<SeatEntity>(SpawnGroup.Misc, (type, level) => new SeatEntity(level))
                 .Dimensions(EntityDimensions.Fixed(SeatEntity.Width, SeatEntity.Height)).TrackRangeBlocks(TrackRange)
                 .TrackedUpdateRate(int.MaxValue).ForceTrackedVelocityUpdates(false).Build());
+        var interaction = new SeatInteraction();
+        var actor = new SeatActor();
         foreach (DyeColor color in DyeColor.ByBlockData)
         {
             string name = color.GetJavaName() + Suffix;
@@ -31,6 +35,8 @@ internal static class CreateSeats
                 ArcBlockSettings.Of(Material.Wood, MaterialColor.GetDyeMaterial(color))
                     .Strength(Hardness, Resistance).Sounds(SoundType.Wood).BreakByTool(ArcToolTags.Axes).NonOpaque());
             Seats[color.BlockData] = seat;
+            MovedInteraction.Register(seat, interaction);
+            ActorBehaviour.Register(seat, actor);
             if (color == DyeColor.Red)
                 CreateRegistry.AddBuildingItem(name, new BlockItem(seat));
             else

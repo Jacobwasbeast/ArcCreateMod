@@ -24,6 +24,7 @@ public abstract class ContraptionEntity : Entity
 
     private readonly Dictionary<Entity, int> _touching = new();
     private Vector3d _previous;
+    private Vector3d? _exit;
     private bool _isStarted;
     private bool _isStopped;
 
@@ -122,6 +123,8 @@ public abstract class ContraptionEntity : Entity
         _isStarted = true;
         Contraption.RebuildColliders();
         Contraption.StartActors(Level);
+        if (!Level.IsClientSide)
+            Contraption.Seats.SeatBoarding();
     }
 
     private void ForgetTouching()
@@ -222,6 +225,7 @@ public abstract class ContraptionEntity : Entity
         StopActors();
         ContraptionPackets.SendDisassembly(this, transform);
         StructureMover.Place(Level, Contraption, transform);
+        Contraption.Seats.PlaceInWorld(Level, transform);
         Remove();
         EjectPassengers();
         CarryTouching(transform);
@@ -264,7 +268,11 @@ public abstract class ContraptionEntity : Entity
         SetBoundingBox(bounds.Move(anchor.X, anchor.Y, anchor.Z));
     }
 
-    public sealed override void AddAdditonalSaveData(CompoundTag tag) => SaveMoved(tag, false);
+    public sealed override void AddAdditonalSaveData(CompoundTag tag)
+    {
+        Contraption?.Seats.GatherForSaving();
+        SaveMoved(tag, false);
+    }
 
     public sealed override void ReadAdditionalSaveData(CompoundTag tag) => LoadMoved(tag);
 
@@ -277,10 +285,50 @@ public abstract class ContraptionEntity : Entity
 
     internal virtual void LoadMoved(CompoundTag tag)
     {
-        if (!tag.Contains(ContraptionTag) || ContraptionData.Load(tag.GetCompound(ContraptionTag)) is not { } loaded)
+        if (!tag.Contains(ContraptionTag) ||
+            ContraptionData.Load(tag.GetCompound(ContraptionTag), Level.IsClientSide) is not { } loaded)
             return;
         SetContraption(loaded);
         _previous = Position;
+    }
+
+    public override bool CanAddPassenger(Entity passenger)
+    {
+        return Contraption != null && Contraption.Seats.Expects(passenger);
+    }
+
+    public override void AddPassenger(Entity passenger)
+    {
+        base.AddPassenger(passenger);
+        if (!Level.IsClientSide)
+            Contraption?.Seats.Welcome(passenger);
+    }
+
+    public override void RemovePassenger(Entity passenger)
+    {
+        bool isLeaving = passenger != null && !Level.IsClientSide && Contraption != null;
+        _exit = isLeaving ? Contraption.Seats.FindPlace(passenger) : null;
+        base.RemovePassenger(passenger);
+        if (isLeaving)
+            Contraption.Seats.Release(passenger);
+    }
+
+    public override void PositionRider(Entity passenger)
+    {
+        if (HasPassenger(passenger))
+            Contraption?.Seats.Carry(passenger);
+    }
+
+    public override bool GetDismountLocationForPassenger(LivingEntity passenger, ref double x, ref double y,
+        ref double z)
+    {
+        if (_exit is not { } exit)
+            return false;
+        x = exit.X;
+        y = exit.Y;
+        z = exit.Z;
+        passenger.OnGround = false;
+        return true;
     }
 
     public override void DefineSynchedData()

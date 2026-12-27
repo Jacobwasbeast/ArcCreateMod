@@ -1,4 +1,5 @@
 using System;
+using ArcCreate.Contraptions.Riding;
 using ConsolesForever.Core;
 using ConsolesForever.Items;
 using ConsolesForever.Nbt;
@@ -16,7 +17,9 @@ internal static class PackedStructure
 
     internal static bool Pack(CartContraptionEntity entity, ItemInstance item)
     {
-        byte[] data = NbtIo.Compress(ContraptionData.Save(entity.Contraption, false));
+        CompoundTag structure = ContraptionData.Save(entity.Contraption, false);
+        structure.Remove(ContraptionSeats.RidersTag);
+        byte[] data = NbtIo.Compress(structure);
         if (data.Length > LargestUnpacked)
             return false;
         Compression compression = Compression.GetCompression();
@@ -47,6 +50,6 @@ internal static class PackedStructure
         uint unpacked = (uint)size;
         if (Compression.GetCompression().Decompress(data, ref unpacked, tag.GetByteArray(PartsTag)) != 0)
             return null;
-        return ContraptionData.Load(NbtIo.Decompress(data)) as CartContraption;
+        return ContraptionData.Load(NbtIo.Decompress(data), false) as CartContraption;
     }
 }

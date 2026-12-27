@@ -102,6 +102,7 @@ internal static class ClientContraptions
             if (buf.ReadNbt() is { } data)
                 entity.ShowBlockData(pos, data);
         });
+        Receive(ContraptionPackets.Seats, (entity, buf) => entity.Contraption.Seats.Read(buf));
         Receive(ContraptionPackets.Disassembly, (entity, buf) => entity.CarryTouching(StructureTransform.Read(buf)));
     }
 
@@ -109,7 +110,11 @@ internal static class ClientContraptions
     {
         ClientPlayNetworking.RegisterGlobalReceiver(channel, (client, handler, buf, sender) =>
         {
-            if (handler.GetEntity(buf.ReadVarInt()) is ContraptionEntity { Contraption: not null } entity)
+            if (handler.GetEntity(buf.ReadVarInt()) is not ContraptionEntity entity)
+                return;
+            if (entity.Contraption == null)
+                ContraptionDownloads.Finish(entity);
+            if (entity.Contraption != null)
                 apply(entity, buf);
         });
     }

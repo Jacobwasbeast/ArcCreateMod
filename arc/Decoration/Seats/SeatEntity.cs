@@ -12,7 +12,6 @@ public sealed class SeatEntity : Entity
     internal const float Height = 0.35f;
 
     private const double Base = 1.0 / 16.0;
-    private const double SittingDrop = 0.25;
     private const double StandingRise = 0.5;
 
     public SeatEntity(Level level) : base(level, true)
@@ -46,8 +45,7 @@ public sealed class SeatEntity : Entity
     {
         if (!HasPassenger(passenger))
             return;
-        double drop = passenger.GetRidingHeight();
-        double height = Height + (drop < 0.0 ? drop - SittingDrop : 0.0);
+        double height = Height - SeatHeights.GetAttachment(passenger);
         passenger.SetPos(X, Y + Base + height + SeatHeights.Get(passenger), Z);
     }
 

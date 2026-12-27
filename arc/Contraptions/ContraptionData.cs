@@ -47,11 +47,12 @@ internal static class ContraptionData
         tag.Put(ActorsTag, actors);
         if (!forClients)
             contraption.Glue.Save(tag);
+        contraption.Seats.Save(tag, forClients);
         contraption.SaveDetails(tag);
         return tag;
     }
 
-    internal static Contraption Load(CompoundTag tag)
+    internal static Contraption Load(CompoundTag tag, bool onClient)
     {
         Contraption contraption = ContraptionTypes.Create(tag.GetString(TypeTag));
         if (contraption == null)
@@ -73,6 +74,7 @@ internal static class ContraptionData
         }
 
         contraption.Glue.Load(tag);
+        contraption.Seats.Load(tag, onClient);
         contraption.LoadDetails(tag);
         return contraption;
     }

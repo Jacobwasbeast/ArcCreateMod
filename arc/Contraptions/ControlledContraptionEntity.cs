@@ -17,6 +17,7 @@ public sealed class ControlledContraptionEntity : ContraptionEntity
     private const double FullTurn = 360.0;
 
     private BlockPos? _controller;
+    private float _angle;
     private float _previousAngle;
     private float _turned;
 
@@ -32,11 +33,33 @@ public sealed class ControlledContraptionEntity : ContraptionEntity
     }
 
     internal DirectionAxis Axis { get; set; }
-    internal float Angle { get; set; }
+
+    internal float Angle
+    {
+        get => _angle;
+        set
+        {
+            _angle = value;
+            CarryRiders();
+        }
+    }
+
     internal override float StalledAngle => Angle;
     internal override ContraptionRotation Rotation => ContraptionRotation.Around(Axis, Angle);
 
     public override ulong GetType() => CreateContraptions.ControlledType.GetGameType();
+
+    public override void SetPos(double x, double y, double z)
+    {
+        base.SetPos(x, y, z);
+        CarryRiders();
+    }
+
+    private void CarryRiders()
+    {
+        if (Contraption != null && Level.IsClientSide)
+            Contraption.Seats.CarryAll();
+    }
 
     internal void Halt()
     {

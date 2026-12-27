@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using ArcCreate.Contraptions.Geometry;
+using ArcCreate.Contraptions.Interactions;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.Decoration;
 using ConsolesForever.Blocks.States;
@@ -102,6 +103,10 @@ internal sealed class ContraptionCollider
                 { } touched)
             {
                 Block block = touched.State.GetBlock();
+                if (!entity.Level.IsClientSide)
+                    MovedInteraction.Of(touched.State)?.Touch(contraption, touched, entity);
+                if (entity.GetVehicle() == contraption)
+                    return;
                 bounce = block == Blocks.SlimeBlock ? SlimeBounce : block is BedBlock ? BedBounce : 0.0;
                 slide = System.Math.Max(0.0f, block.Friction - OrdinaryFriction);
             }
