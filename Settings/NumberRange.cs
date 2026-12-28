@@ -48,6 +48,7 @@ internal sealed class NumberRange
     internal NumberSides Sides { get; init; }
     internal string CopyKey { get; init; } = CopyKeys.Number;
     internal NumberWord Word { get; init; }
+    internal int? Ink { get; init; }
 
     internal int Clamp(int value)
     {

@@ -15,11 +15,15 @@ public abstract class PulseBlockEntity : BlockEntity, ITickable, INumbered
     private const int StepsPerUnit = 60;
     private const float SlotHeight = 2.6f;
     private const string ElapsedTag = "State";
+    private const int DarkInk = unchecked((int)0xFF592424);
 
     private static readonly NumberRange s_range = new("create.logistics.redstone_interval", StepsPerUnit,
         new NumberUnit("create.generic.unit.ticks", "t", 1),
         new NumberUnit("create.generic.unit.seconds", "s", 20),
-        new NumberUnit("create.generic.unit.minutes", "m", 1200)) { Lowest = ShortestDelay, CopyKey = CopyKeys.Timing };
+        new NumberUnit("create.generic.unit.minutes", "m", 1200))
+    {
+        Lowest = ShortestDelay, CopyKey = CopyKeys.Timing, Ink = DarkInk
+    };
 
     private readonly NumberSetting _delay;
 

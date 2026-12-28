@@ -40,10 +40,10 @@ internal static class GaugeLabel
         SlotCanvas.Open(slot, x, y, z);
         GlStateManager.Translatef(-width * TextScale / 2.0f, Drop, SlotCanvas.AboveItem);
         GlStateManager.Scalef(TextScale, TextScale, TextScale);
-        font.DrawShadow(stored, 0, 0, isPlain ? PlainColour
+        OutlinedText.Draw(font, stored, 0, 0, isPlain ? PlainColour
             : stock.IsEnough ? EnoughColour : stock.IsPromised ? PromisedColour : MissingColour);
-        font.DrawShadow(divider, font.Width(stored), 0, DividerColour);
-        font.DrawShadow(target, font.Width(stored) + font.Width(divider), 0, PlainColour);
+        OutlinedText.Draw(font, divider, font.Width(stored), 0, DividerColour);
+        OutlinedText.Draw(font, target, font.Width(stored) + font.Width(divider), 0, PlainColour);
         SlotCanvas.Close();
     }
 
