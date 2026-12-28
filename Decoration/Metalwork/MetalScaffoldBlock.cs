@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using ArcCreate.Shapes;
 using ArcCreate.Wrenches;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.States;
@@ -58,10 +59,7 @@ public sealed class MetalScaffoldBlock : PropertyBlock, IWrenchable
     public override bool CanContainLiquid(BlockState state) => true;
 
     public override BlockFaceShape GetBlockFaceShape(LevelSource levelSource, BlockState state, BlockPos pos,
-        Direction direction)
-    {
-        return direction == Direction.UP ? BlockFaceShape.Solid : BlockFaceShape.Undefined;
-    }
+        Direction direction) => FaceSupport.Find(state, direction);
 
     public override bool ShouldRenderFace(BlockState state, LevelSource levelSource, BlockPos pos, Direction direction)
     {

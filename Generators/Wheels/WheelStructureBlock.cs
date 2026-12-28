@@ -1,5 +1,6 @@
 using ArcCreate.Equipment.Goggles.Info;
 using ArcCreate.Relays;
+using ArcCreate.Shapes;
 using ArcCreate.Wrenches;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.States;
@@ -96,7 +97,7 @@ public sealed class WheelStructureBlock : Block, IWrenchTarget, IInfoProxy
         PathComputationType type) => false;
 
     public override BlockFaceShape GetBlockFaceShape(LevelSource levelSource, BlockState state, BlockPos pos,
-        Direction direction) => BlockFaceShape.Undefined;
+        Direction direction) => FaceSupport.Find(state, direction);
 
     public override PistonPushReaction GetPistonPushReaction(BlockState state) => PistonPushReaction.Block;
 

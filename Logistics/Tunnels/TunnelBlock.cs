@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using ArcCreate.Belts;
 using ArcCreate.Kinetics;
 using ArcCreate.Logistics.Funnels;
+using ArcCreate.Shapes;
 using ArcCreate.Wrenches;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
@@ -83,10 +84,9 @@ public class TunnelBlock : BaseEntityBlock, IWorldlyContainerHolder, IWrenchable
         PathComputationType type) => false;
 
     public override BlockFaceShape GetBlockFaceShape(LevelSource levelSource, BlockState state, BlockPos pos,
-        Direction direction)
-    {
-        return direction == Direction.UP ? BlockFaceShape.Solid : BlockFaceShape.Undefined;
-    }
+        Direction direction) => FaceSupport.Find(state, direction);
+
+    public override bool IsTopSolidBlocking(BlockState state) => FaceSupport.IsTopFull(state);
 
     public override AABB GetShape(BlockState state, LevelSource levelSource, BlockPos pos) => TunnelBoxes.Outline;
 

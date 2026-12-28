@@ -80,9 +80,6 @@ public sealed class ElevatorContactBlock : TurnableBlock, IEntityBlock, IDustFix
 
     public override bool IsSolidRender(BlockState state) => true;
 
-    public override BlockFaceShape GetBlockFaceShape(LevelSource levelSource, BlockState state, BlockPos pos,
-        Direction direction) => BlockFaceShape.Solid;
-
     public override int GetLightEmission(BlockState state) => state.GetValue(Powering) ? ReachedLight : 0;
 
     public override BlockStateDefinition CreateBlockStateDefinition()

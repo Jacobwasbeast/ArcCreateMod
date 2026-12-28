@@ -50,9 +50,6 @@ public abstract class GateBlock : HorizontalBlock, IDustFixture
         return direction.Axis == FacingOf(state).Axis;
     }
 
-    public override BlockFaceShape GetBlockFaceShape(LevelSource levelSource, BlockState state, BlockPos pos,
-        Direction direction) => direction == Direction.Down ? BlockFaceShape.Solid : BlockFaceShape.Undefined;
-
     public override BlockState GetStateForPlacement(Level level, BlockPos pos, Direction direction, float hitX,
         float hitY, float hitZ, int auxValue, LivingEntity placer)
     {

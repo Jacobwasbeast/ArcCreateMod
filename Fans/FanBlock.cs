@@ -15,9 +15,6 @@ public sealed class FanBlock : FacingKineticBlock
     {
     }
 
-    public override BlockFaceShape GetBlockFaceShape(LevelSource levelSource, BlockState state, BlockPos pos,
-        Direction direction) => BlockFaceShape.Solid;
-
     public override BlockRenderShape GetRenderShape(BlockState state) => BlockRenderShape.Model;
 
     public override bool HasShaftTowards(BlockState state, Direction face) => face == FacingOf(state).GetOpposite();

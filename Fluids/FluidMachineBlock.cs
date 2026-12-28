@@ -1,3 +1,4 @@
+using ArcCreate.Shapes;
 using ArcCreate.Wrenches;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.States;
@@ -29,7 +30,9 @@ public abstract class FluidMachineBlock : BaseEntityBlock, IWrenchable
         PathComputationType type) => false;
 
     public override BlockFaceShape GetBlockFaceShape(LevelSource levelSource, BlockState state, BlockPos pos,
-        Direction direction) => BlockFaceShape.Undefined;
+        Direction direction) => FaceSupport.Find(state, direction);
+
+    public override bool IsTopSolidBlocking(BlockState state) => FaceSupport.IsTopFull(state);
 
     public bool Turn(Level level, BlockPos pos, BlockState state, Direction face, Player player) => false;
 

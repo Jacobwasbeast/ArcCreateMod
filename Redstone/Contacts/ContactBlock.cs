@@ -37,9 +37,6 @@ public sealed class ContactBlock : TurnableBlock, IDustFixture
 
     public override bool IsSolidRender(BlockState state) => true;
 
-    public override BlockFaceShape GetBlockFaceShape(LevelSource levelSource, BlockState state, BlockPos pos,
-        Direction direction) => BlockFaceShape.Solid;
-
     public override BlockStateDefinition CreateBlockStateDefinition()
     {
         return new BlockStateDefinition(this, new Property[] { Facing, Powered }, 2);

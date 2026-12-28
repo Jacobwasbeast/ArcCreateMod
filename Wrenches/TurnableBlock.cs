@@ -1,4 +1,5 @@
 using ArcCreate.Kinetics;
+using ArcCreate.Shapes;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
@@ -29,7 +30,9 @@ public abstract class TurnableBlock : Block, IWrenchable
         PathComputationType type) => false;
 
     public override BlockFaceShape GetBlockFaceShape(LevelSource levelSource, BlockState state, BlockPos pos,
-        Direction direction) => BlockFaceShape.Undefined;
+        Direction direction) => FaceSupport.Find(state, direction);
+
+    public override bool IsTopSolidBlocking(BlockState state) => FaceSupport.IsTopFull(state);
 
     public override BlockState GetStateForPlacement(Level level, BlockPos pos, Direction direction, float hitX,
         float hitY, float hitZ, int auxValue, LivingEntity placer)

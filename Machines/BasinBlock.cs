@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using ArcCreate.Fluids;
+using ArcCreate.Shapes;
 using ArcCreate.Wrenches;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
@@ -45,7 +46,7 @@ public sealed class BasinBlock : BaseEntityBlock, IWorldlyContainerHolder, IWren
         PathComputationType type) => false;
 
     public override BlockFaceShape GetBlockFaceShape(LevelSource levelSource, BlockState state, BlockPos pos,
-        Direction direction) => BlockFaceShape.Undefined;
+        Direction direction) => FaceSupport.Find(state, direction);
 
     public override BlockEntity NewBlockEntity(Level level, int data) => CreateMod.BasinType.Instantiate();
 

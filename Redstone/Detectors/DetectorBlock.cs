@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using ArcCreate.Decoration;
 using ArcCreate.Kinetics;
 using ArcCreate.Logistics.Filters;
+using ArcCreate.Shapes;
 using ArcCreate.Wrenches;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
@@ -57,6 +58,8 @@ public abstract class DetectorBlock : PropertyBlock, IWrenchable, IEntityBlock, 
     public abstract bool ConnectsToDust(BlockState state, Direction direction);
 
     public override bool IsCubeShaped(BlockState state) => false;
+
+    public override bool IsTopSolidBlocking(BlockState state) => FaceSupport.IsTopFull(state);
 
     public override bool IsSolidRender(BlockState state) => false;
 

@@ -1,3 +1,4 @@
+using ArcCreate.Shapes;
 using ArcCreate.Wrenches;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
@@ -34,10 +35,7 @@ public sealed class DepotBlock : BaseEntityBlock, IWorldlyContainerHolder, IWren
         PathComputationType type) => false;
 
     public override BlockFaceShape GetBlockFaceShape(LevelSource levelSource, BlockState state, BlockPos pos,
-        Direction direction)
-    {
-        return direction == Direction.Down ? BlockFaceShape.Solid : BlockFaceShape.Undefined;
-    }
+        Direction direction) => FaceSupport.Find(state, direction);
 
     public override AABB GetShape(BlockState state, LevelSource levelSource, BlockPos pos) => s_shape;
 

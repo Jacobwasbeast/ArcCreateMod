@@ -22,9 +22,6 @@ public sealed class SmartChuteBlock : BaseChuteBlock
 
     public override BlockEntity NewBlockEntity(Level level, int data) => CreateLogistics.SmartChuteType.Instantiate();
 
-    public override BlockFaceShape GetBlockFaceShape(LevelSource levelSource, BlockState state, BlockPos pos,
-        Direction direction) => BlockFaceShape.Solid;
-
     public override BlockState GetStateForPlacement(Level level, BlockPos pos, Direction direction, float hitX,
         float hitY, float hitZ, int auxValue, LivingEntity placer)
     {

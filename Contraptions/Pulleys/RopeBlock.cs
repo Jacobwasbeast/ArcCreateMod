@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using ArcCreate.Kinetics;
+using ArcCreate.Shapes;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
@@ -30,6 +31,9 @@ public sealed class RopeBlock : Block
     public override bool IsSolidRender(BlockState state) => false;
 
     public override bool IsCubeShaped(BlockState state) => false;
+
+    public override BlockFaceShape GetBlockFaceShape(LevelSource levelSource, BlockState state, BlockPos pos,
+        Direction direction) => FaceSupport.Find(state, direction);
 
     public override PistonPushReaction GetPistonPushReaction(BlockState state) => PistonPushReaction.Block;
 

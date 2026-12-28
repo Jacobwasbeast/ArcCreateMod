@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using ArcCreate.Shapes;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
@@ -38,5 +39,7 @@ public abstract class BoxedBlock : PropertyBlock
     public override bool IsSolidRender(BlockState state) => false;
 
     public override BlockFaceShape GetBlockFaceShape(LevelSource levelSource, BlockState state, BlockPos pos,
-        Direction direction) => BlockFaceShape.Undefined;
+        Direction direction) => FaceSupport.Find(state, direction);
+
+    public override bool IsTopSolidBlocking(BlockState state) => FaceSupport.IsTopFull(state);
 }

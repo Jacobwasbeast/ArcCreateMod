@@ -44,12 +44,6 @@ public sealed class InterfaceBlock : TurnableBlock, IEntityBlock
         s_shape.Collide(pos, entityBox, collidingBoxes, facing, AxisMath.Across(facing.Axis, true));
     }
 
-    public override BlockFaceShape GetBlockFaceShape(LevelSource levelSource, BlockState state, BlockPos pos,
-        Direction direction)
-    {
-        return direction == FacingOf(state).GetOpposite() ? BlockFaceShape.Solid : BlockFaceShape.Undefined;
-    }
-
     public override void NeighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos)
     {
         base.NeighborChanged(state, level, pos, block, fromPos);

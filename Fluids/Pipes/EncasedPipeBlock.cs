@@ -20,9 +20,6 @@ public sealed class EncasedPipeBlock : SixWayPipeBlock, IEncased
 
     public override bool IsCubeShaped(BlockState state) => true;
 
-    public override BlockFaceShape GetBlockFaceShape(LevelSource levelSource, BlockState state, BlockPos pos,
-        Direction direction) => BlockFaceShape.Solid;
-
     public override BlockEntity NewBlockEntity(Level level, int data) => CreateMod.PipeType.Instantiate();
 
     public BlockState GetEncased(Level level, BlockPos pos, BlockState bare) => CopyOpen(bare);

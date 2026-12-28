@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using ArcCreate.Logistics;
+using ArcCreate.Shapes;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.Containers;
@@ -60,7 +61,7 @@ public sealed class CrusherBlock : BaseEntityBlock, IWorldlyContainerHolder, IPa
         PathComputationType type) => false;
 
     public override BlockFaceShape GetBlockFaceShape(LevelSource levelSource, BlockState state, BlockPos pos,
-        Direction direction) => BlockFaceShape.Undefined;
+        Direction direction) => FaceSupport.Find(state, direction);
 
     public override PistonPushReaction GetPistonPushReaction(BlockState state) => PistonPushReaction.Block;
 

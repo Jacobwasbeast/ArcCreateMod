@@ -1,5 +1,6 @@
 using ArcCreate.Decoration;
 using ArcCreate.Materials;
+using ArcCreate.Shapes;
 using ArcCreate.Wrenches;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
@@ -44,6 +45,9 @@ public sealed class BogeyBlock : PropertyBlock, IWrenchable, IEntityBlock
     public override BlockRenderShape GetRenderShape(BlockState state) => BlockRenderShape.Model;
 
     public override bool IsCubeShaped(BlockState state) => false;
+
+    public override BlockFaceShape GetBlockFaceShape(LevelSource levelSource, BlockState state, BlockPos pos,
+        Direction direction) => FaceSupport.Find(state, direction);
 
     public override bool IsSolidRender(BlockState state) => false;
 

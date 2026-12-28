@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using ArcCreate.Shapes;
 using ArcCreate.Wrenches;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.States;
@@ -42,7 +43,7 @@ public sealed class WhistleExtensionBlock : Block, IWrenchable, IStrippable
         PathComputationType type) => false;
 
     public override BlockFaceShape GetBlockFaceShape(LevelSource levelSource, BlockState state, BlockPos pos,
-        Direction direction) => BlockFaceShape.Undefined;
+        Direction direction) => FaceSupport.Find(state, direction);
 
     public override AABB GetShape(BlockState state, LevelSource levelSource, BlockPos pos)
     {

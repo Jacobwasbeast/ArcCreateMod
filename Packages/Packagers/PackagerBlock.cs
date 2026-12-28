@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using ArcCreate.Decoration;
 using ArcCreate.Kinetics;
 using ArcCreate.Machines;
+using ArcCreate.Shapes;
 using ArcCreate.Stock.Links;
 using ArcCreate.Wrenches;
 using ConsolesForever.Blocks;
@@ -93,6 +94,8 @@ public class PackagerBlock : PropertyBlock, IEntityBlock, IWorldlyContainerHolde
     public override BlockRenderShape GetRenderShape(BlockState state) => BlockRenderShape.Model;
 
     public override bool IsCubeShaped(BlockState state) => false;
+
+    public override bool IsTopSolidBlocking(BlockState state) => FaceSupport.IsTopFull(state);
 
     public override bool IsSolidRender(BlockState state) => false;
 

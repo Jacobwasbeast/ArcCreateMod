@@ -1,3 +1,4 @@
+using ArcCreate.Shapes;
 using ArcCreate.Soundscapes;
 using ArcCreate.Wrenches;
 using ConsolesForever.Blocks;
@@ -60,7 +61,9 @@ public abstract class KineticBlock : BaseEntityBlock, IWrenchable
         PathComputationType type) => false;
 
     public override BlockFaceShape GetBlockFaceShape(LevelSource levelSource, BlockState state, BlockPos pos,
-        Direction direction) => BlockFaceShape.Undefined;
+        Direction direction) => FaceSupport.Find(state, direction);
+
+    public override bool IsTopSolidBlocking(BlockState state) => FaceSupport.IsTopFull(state);
 
     public override void OnRemove(Level level, BlockPos pos, BlockState state)
     {

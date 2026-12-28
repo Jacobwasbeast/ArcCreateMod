@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using ArcCreate.Decoration;
 using ArcCreate.Notices;
+using ArcCreate.Shapes;
 using ArcCreate.Wrenches;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
@@ -43,6 +44,8 @@ public sealed class SignalBlock : PropertyBlock, IWrenchable, IEntityBlock
     public BlockEntity NewBlockEntity(Level level, int data) => CreateSignals.SignalType.Instantiate();
 
     public override bool IsCubeShaped(BlockState state) => false;
+
+    public override bool IsTopSolidBlocking(BlockState state) => FaceSupport.IsTopFull(state);
 
     public override bool IsSolidRender(BlockState state) => false;
 

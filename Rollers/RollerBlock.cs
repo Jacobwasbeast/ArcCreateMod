@@ -45,8 +45,5 @@ public sealed class RollerBlock : AttachedActorBlock, IEntityBlock
 
     public override bool CanSurvive(Level level, BlockPos pos, BlockState state) => true;
 
-    public override BlockFaceShape GetBlockFaceShape(LevelSource levelSource, BlockState state, BlockPos pos,
-        Direction direction) => BlockFaceShape.Solid;
-
     protected override BoxSet GetBoxes(BlockState state) => s_shape;
 }

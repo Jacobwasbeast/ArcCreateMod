@@ -1,3 +1,4 @@
+using ArcCreate.Shapes;
 using ArcCreate.Wrenches;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.States;
@@ -29,7 +30,7 @@ public abstract class BasePipeBlock : BaseEntityBlock, IPipeBlock, IWrenchable
         PathComputationType type) => false;
 
     public override BlockFaceShape GetBlockFaceShape(LevelSource levelSource, BlockState state, BlockPos pos,
-        Direction direction) => BlockFaceShape.Undefined;
+        Direction direction) => FaceSupport.Find(state, direction);
 
     public override void OnPlace(Level level, BlockPos pos, BlockState state)
     {

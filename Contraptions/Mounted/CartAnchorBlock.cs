@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using ArcCreate.Decoration;
+using ArcCreate.Shapes;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.Portals;
 using ConsolesForever.Blocks.States;
@@ -26,6 +27,9 @@ public sealed class CartAnchorBlock : PropertyBlock
     public override AABB GetClipAABB(BlockState state, LevelSource levelSource, BlockPos pos) => NullAABB;
 
     public override bool IsCubeShaped(BlockState state) => false;
+
+    public override BlockFaceShape GetBlockFaceShape(LevelSource levelSource, BlockState state, BlockPos pos,
+        Direction direction) => FaceSupport.Find(state, direction);
 
     public override bool IsSolidRender(BlockState state) => false;
 }

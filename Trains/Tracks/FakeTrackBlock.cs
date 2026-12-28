@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using ArcCreate.Decoration;
+using ArcCreate.Shapes;
 using ArcCreate.Trains.Curves;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.States;
@@ -63,7 +64,7 @@ public sealed class FakeTrackBlock : PropertyBlock
     }
 
     public override BlockFaceShape GetBlockFaceShape(LevelSource levelSource, BlockState state, BlockPos pos,
-        Direction direction) => BlockFaceShape.Undefined;
+        Direction direction) => FaceSupport.Find(state, direction);
 
     public override void RandomTick(Level level, BlockPos pos, BlockState state, Random random)
     {

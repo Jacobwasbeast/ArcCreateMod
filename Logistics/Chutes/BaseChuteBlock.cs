@@ -2,6 +2,7 @@ using ArcCreate.Advancements;
 using ArcCreate.Belts;
 using ArcCreate.Machines;
 using ArcCreate.Packages;
+using ArcCreate.Shapes;
 using ArcCreate.Wrenches;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.Containers;
@@ -41,7 +42,9 @@ public abstract class BaseChuteBlock : BaseEntityBlock, IWorldlyContainerHolder,
         PathComputationType type) => false;
 
     public override BlockFaceShape GetBlockFaceShape(LevelSource levelSource, BlockState state, BlockPos pos,
-        Direction direction) => BlockFaceShape.Undefined;
+        Direction direction) => FaceSupport.Find(state, direction);
+
+    public override bool IsTopSolidBlocking(BlockState state) => FaceSupport.IsTopFull(state);
 
     public IWorldlyContainer GetContainer(BlockState state, Level level, BlockPos pos)
     {
