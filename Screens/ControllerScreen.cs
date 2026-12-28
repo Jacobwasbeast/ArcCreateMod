@@ -70,7 +70,7 @@ public sealed class ControllerScreen : HandledScreen<ControllerMenu>
     public override void DrawScene(MenuPainter painter)
     {
         DrawInventoryPanel(painter);
-        StageLabel(painter, title, ListX, TitleY, ClearX, false);
+        StageLabel(painter, title, BackButtonRoom.ClearX(this, ListX, TitleY), TitleY, ClearX, false);
         DrawClear(painter);
         for (int button = 0; button < MoveButtons.Count; button++)
         {

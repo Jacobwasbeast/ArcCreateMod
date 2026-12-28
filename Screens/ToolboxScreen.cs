@@ -87,7 +87,7 @@ public sealed class ToolboxScreen : HandledScreen<ToolboxMenu>
     public override void DrawScene(MenuPainter painter)
     {
         DrawInventoryPanel(painter);
-        StageLabel(painter, title, ListX, TitleY, ListRight, false);
+        StageLabel(painter, title, BackButtonRoom.ClearX(this, ListX, TitleY), TitleY, ListRight, false);
         DrawPicture();
         for (SceneSection section = ToolboxSections.Top; section < ToolboxSections.End; section++)
             DrawCompartments(painter, section);

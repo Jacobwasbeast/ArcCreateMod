@@ -72,7 +72,8 @@ public abstract class InventoryPanelScreen<TMenu> : HandledScreen<TMenu> where T
     public override void DrawScene(MenuPainter painter)
     {
         DrawInventoryPanel(painter);
-        StageLabel(painter, PanelTitle, ListX, PanelY0 + TitleDrop, ListRight, false);
+        float titleY = PanelY0 + TitleDrop;
+        StageLabel(painter, PanelTitle, BackButtonRoom.ClearX(this, ListX, titleY), titleY, ListRight, false);
         DrawBody(painter);
         StageInventoryLabel(painter, ListX, ListY - LabelRise, ListRight);
         DrawSection(painter, FilterSections.Inventory);
