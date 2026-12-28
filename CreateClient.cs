@@ -67,6 +67,7 @@ public sealed class CreateClient : IClientModInitializer
         LinkModels(CreateRegistry.Items);
         LinkModels(CreateRegistry.BuildingItems);
         LinkModels(CreateRegistry.UnlistedItems);
+        ItemViews.Register();
         PlacedItem.Register(CreateMod.Wrench, "item/wrench/item", "item/wrench/gear");
         PolishedItem.Register(CreateMod.Sandpaper);
         PolishedItem.Register(CreateMod.RedSandpaper);
@@ -163,6 +164,10 @@ public sealed class CreateClient : IClientModInitializer
     private static void LinkModels(List<Item> items)
     {
         foreach (Item item in items)
-            ItemModelRegistry.RegisterModel(item, new Identifier(Item.ItemRegistry.GetKey(item).Prefixed("item")));
+        {
+            var model = new Identifier(Item.ItemRegistry.GetKey(item).Prefixed("item"));
+            ItemModelRegistry.RegisterModel(item, model);
+            ItemViews.Add(item, model);
+        }
     }
 }

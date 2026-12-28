@@ -10,10 +10,9 @@ namespace ArcCreate.Rendering;
 internal static class ObjModel
 {
     private const float ModelSize = 16.0f;
-    private const float Centre = 0.5f;
 
     internal static List<JavaModelQuad> Read(IEnumerable<string> lines, IIconRegister atlas,
-        IReadOnlyDictionary<string, string> textures, float scale)
+        IReadOnlyDictionary<string, string> textures)
     {
         var positions = new List<float[]>();
         var uvs = new List<float[]>();
@@ -27,7 +26,7 @@ internal static class ObjModel
             switch (parts[0])
             {
                 case "v":
-                    positions.Add(Array.ConvertAll(Numbers(parts), at => (at - Centre) * scale + Centre));
+                    positions.Add(Numbers(parts));
                     break;
                 case "vt":
                     uvs.Add(Numbers(parts));

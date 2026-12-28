@@ -15,12 +15,6 @@ internal static class ObjModels
     private const string Loader = "neoforge:obj";
     private const string Library = "mtllib ";
 
-    private static readonly Dictionary<Identifier, float> s_itemScales = new()
-    {
-        [new Identifier(CreateMod.Id, "item/water_wheel")] = 0.8f,
-        [new Identifier(CreateMod.Id, "item/large_water_wheel")] = 0.4f
-    };
-
     internal static void Load(ModelLoadingContext context)
     {
         context.ModifyAfterBake((variant, atlas, model) =>
@@ -52,8 +46,7 @@ internal static class ObjModels
         if (file == null)
             return;
         List<string> lines = ReadLines(context, file);
-        model.Quads = ObjModel.Read(lines, atlas, ReadMaterials(context, file, lines, textures),
-            s_itemScales.GetValueOrDefault(id, 1.0f));
+        model.Quads = ObjModel.Read(lines, atlas, ReadMaterials(context, file, lines, textures));
     }
 
     private static Dictionary<string, string> ReadMaterials(ModelLoadingContext context, string file,
