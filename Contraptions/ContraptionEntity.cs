@@ -324,8 +324,19 @@ public abstract class ContraptionEntity : Entity
     public override void AddPassenger(Entity passenger)
     {
         base.AddPassenger(passenger);
+        if (Level.IsClientSide)
+            return;
+        Contraption?.Seats.Welcome(passenger);
+        RiderPackets.SendRidersOf(this);
+    }
+
+    public override bool StartRiding(Entity vehicle, bool force)
+    {
+        if (!base.StartRiding(vehicle, force))
+            return false;
         if (!Level.IsClientSide)
-            Contraption?.Seats.Welcome(passenger);
+            RiderPackets.SendRidersOf(vehicle);
+        return true;
     }
 
     public override void RemovePassenger(Entity passenger)

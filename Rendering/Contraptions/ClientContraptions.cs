@@ -92,6 +92,14 @@ internal static class ClientContraptions
             if (handler.GetEntity(id) is not ContraptionEntity { Contraption: not null })
                 ContraptionDownloads.Add(id, part, parts, buf.GetReadableBytes());
         });
+        ClientPlayNetworking.RegisterGlobalReceiver(RiderPackets.Channel, (client, handler, buf, sender) =>
+        {
+            if (handler.GetEntity(buf.ReadVarInt()) is not { } vehicle)
+                return;
+            for (int left = buf.ReadVarInt(); left > 0; left--)
+                if (handler.GetEntity(buf.ReadVarInt()) is { } rider && rider.GetVehicle() != vehicle)
+                    rider.StartRiding(vehicle, true);
+        });
         Receive(ContraptionPackets.Stall, (entity, buf) =>
         {
             entity.Contraption.IsStalled = buf.ReadBoolean();

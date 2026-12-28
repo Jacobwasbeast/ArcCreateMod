@@ -83,6 +83,7 @@ internal static class CreateContraptions
         CreateGlue.Register();
         RegisterSticker();
         ContraptionPackets.Register();
+        RiderPackets.Register();
         var world = new ContraptionWorld();
         ServerEntityEvents.EntityLoad.Register((entity, level) => world.Add(entity));
         ServerEntityEvents.EntityUnload.Register((entity, level) => world.Remove(entity));

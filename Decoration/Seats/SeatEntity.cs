@@ -1,3 +1,4 @@
+using ArcCreate.Contraptions.Networking;
 using ConsolesForever.Core;
 using ConsolesForever.Entities;
 using ConsolesForever.Entities.Mobs.Animals;
@@ -50,6 +51,13 @@ public sealed class SeatEntity : Entity
     }
 
     public override void OnPassengerTurned(Entity passenger) => passenger.SetYHeadRot(passenger.YRot);
+
+    public override void AddPassenger(Entity passenger)
+    {
+        base.AddPassenger(passenger);
+        if (!Level.IsClientSide)
+            RiderPackets.SendRidersOf(this);
+    }
 
     public override void RemovePassenger(Entity passenger)
     {
