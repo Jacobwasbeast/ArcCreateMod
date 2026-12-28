@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "RCT",
+    "SSS"
+  ],
+  "key": {
+    "C": {
+      "tag": "c:plates/brass"
+    },
+    "R": {
+      "item": "minecraft:quartz"
+    },
+    "S": {
+      "tag": "c:stones"
+    },
+    "T": {
+      "item": "minecraft:redstone_torch"
+    }
+  },
+  "result": {
+    "item": "create:pulse_timer"
+  }
+}

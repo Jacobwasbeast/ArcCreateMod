@@ -62,7 +62,8 @@ Create's translations are used when the game runs in one of its languages. Words
 ## What is missing
 
 - Things made from blocks Minecraft 1.16.5 doesn't have: deepslate zinc ore, the calcite, deepslate, dripstone and tuff
-  sets, the bamboo, cherry and mangrove windows, armour trims and the pulse timer's recipe.
+  sets, the bamboo, cherry and mangrove windows and armour trims. The pulse timer is made with nether quartz, because
+  there is no amethyst.
 - Links to other mods, such as JEI and ComputerCraft.
 
 ## Building
