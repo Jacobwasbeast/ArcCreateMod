@@ -57,6 +57,15 @@ internal abstract class BoardScene : UILegacyScene
 
     public override void HandleDestroy() => KeyboardDock.Destroy(GetCallbackUniqueId());
 
+    public override bool Measure()
+    {
+        float missing = PanelHeight - RoomHeight;
+        if (missing <= 0.0f)
+            return false;
+        Frame.MinHeight = Frame.Height + (int)MathF.Ceiling(missing);
+        return true;
+    }
+
     public override void Tick()
     {
         base.Tick();
