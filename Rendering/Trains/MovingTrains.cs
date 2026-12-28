@@ -15,7 +15,7 @@ internal static class MovingTrains
 
     internal static void Register()
     {
-        ClientTickEvents.EndClientTick.Register(Tick);
+        ClientTickEvents.StartClientTick.Register(Tick);
         ClientPlayConnectionEvents.Disconnect.Register((handler, client) =>
         {
             foreach (MovingTrain train in s_trains.Values)
