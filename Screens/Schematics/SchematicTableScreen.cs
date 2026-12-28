@@ -72,7 +72,7 @@ public sealed class SchematicTableScreen : StationScreen<SchematicTableMenu>
         DrawSection(painter, FirstSlot + SchematicTableBlockEntity.OutputSlot);
         if (handler.Table.IsUploading)
             DrawBar(painter, ButtonX, BodyY + SlotDrop + ButtonDrop, ButtonRight,
-                BodyY + SlotDrop + ButtonDrop + ButtonHeight, _progress.Get(1.0f),
+                BodyY + SlotDrop + ButtonDrop + ButtonHeight, _progress.Get(GameTicks.Partial),
                 SchematicNames.GetTitle(handler.Table.Uploading));
         else
             DrawButton(painter, Upload, L10N.GetString("arccreate.schematic.upload"), CanUpload);
@@ -82,7 +82,8 @@ public sealed class SchematicTableScreen : StationScreen<SchematicTableMenu>
     {
         base.Tick();
         _progress.Aim(handler.Table.Progress);
-        _progress.Tick();
+        for (int i = 0; i < GameTicks.Elapsed; i++)
+            _progress.Tick();
     }
 
     public override bool HandleKeyDown(int pad, int action, bool repeat)

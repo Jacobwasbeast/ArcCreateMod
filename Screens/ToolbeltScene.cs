@@ -16,7 +16,7 @@ namespace ArcCreate.Screens;
 
 internal sealed class ToolbeltScene : UILegacyScene
 {
-    private const int TapTicks = 8;
+    private const int TapTicks = 3;
     private const float FadeTicks = 10.0f;
     private const float LineHeight = 11.0f;
     private const float StickReach = 0.5f;
@@ -57,7 +57,7 @@ internal sealed class ToolbeltScene : UILegacyScene
     public override void Tick()
     {
         base.Tick();
-        _ticks++;
+        _ticks += GameTicks.Elapsed;
         if (Player == null || _toolbox != null && _toolbox.IsRemoved())
         {
             NavigateBack();
@@ -162,7 +162,7 @@ internal sealed class ToolbeltScene : UILegacyScene
 
     public override void Draw(MenuPainter painter)
     {
-        float fade = Math.Clamp((_ticks + Minecraft.GetInstance().Timer.RenderPartialTicks) / FadeTicks, 0.0f, 1.0f);
+        float fade = Math.Clamp((_ticks + GameTicks.Partial) / FadeTicks, 0.0f, 1.0f);
         var wheel = new ToolbeltWheel(Frame);
         ToolbeltPainter.DrawDim(painter, Frame, fade);
         if (_request.IsLost)

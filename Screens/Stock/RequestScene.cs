@@ -101,9 +101,9 @@ internal sealed class RequestScene : AddressBoardScene
             return;
         }
 
-        if (_sentTicks > 0)
-            _sentTicks--;
-        if (_untilRefresh-- > 0)
+        _sentTicks = Math.Max(0, _sentTicks - GameTicks.Elapsed);
+        _untilRefresh -= GameTicks.Elapsed;
+        if (_untilRefresh > 0)
             return;
         _untilRefresh = RefreshTicks;
         Send(TickerPackets.WriteRefresh(_pos));

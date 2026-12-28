@@ -4,8 +4,8 @@ using ArcCreate.Ponder.Building;
 using ArcCreate.Ponder.Drawing;
 using ArcCreate.Ponder.Levels;
 using ArcCreate.Ponder.Playback;
+using ArcCreate.Screens;
 using ArcCreate.Screens.Boards;
-using ConsolesForever.Client;
 using ConsolesForever.Client.Gui.Components;
 using ConsolesForever.Client.Gui.Scenes;
 using ConsolesForever.Items;
@@ -54,6 +54,7 @@ internal sealed class PonderScene : BoardScene
     private ScenePlayer _player;
     private int _index;
     private bool _isPaused;
+    private float _pausedPartialTicks;
     private bool _wasOver;
 
     internal PonderScene(int pad, UILayer layer, PonderRequest request) : base(pad, layer)
@@ -97,8 +98,11 @@ internal sealed class PonderScene : BoardScene
             return;
         }
 
-        if (!_isPaused || _player.IsSeeking)
+        if (_player.IsSeeking)
             _player.Tick();
+        else if (!_isPaused)
+            for (int i = 0; i < GameTicks.Elapsed; i++)
+                _player.Tick();
         if (_player.IsOver == _wasOver)
             return;
         _wasOver = _player.IsOver;
@@ -257,6 +261,7 @@ internal sealed class PonderScene : BoardScene
     private void SetPaused(bool isPaused)
     {
         _isPaused = isPaused;
+        _pausedPartialTicks = GameTicks.Partial;
         UpdateTooltips();
     }
 
@@ -277,7 +282,7 @@ internal sealed class PonderScene : BoardScene
     private void DrawScene(MenuPainter painter, MenuRect view)
     {
         float scale = MathF.Min((view.X1 - view.X0) / SceneWidth, (view.Y1 - view.Y0) / SceneHeight);
-        float partialTicks = _isPaused ? 1.0f : Minecraft.GetInstance().Timer.RenderPartialTicks;
+        float partialTicks = _isPaused ? _pausedPartialTicks : GameTicks.Partial;
         Frame.Clip(view.X0, view.Y0, view.X1, view.Y1);
         _player.Draw(painter, (view.X0 + view.X1) / 2.0f, (view.Y0 + view.Y1) / 2.0f, scale, partialTicks);
         _windows.Draw(painter, PlayerId, _player.Stage, view, scale, partialTicks);

@@ -42,9 +42,10 @@ internal sealed class TrainStrip
         float middle = (width - length) / 2.0f - Math.Max(0, length - LongestShown);
         if (_leaving > 0)
         {
-            float share = 1.0f - _leaving / (float)LeavingTicks;
+            _leaving = Math.Max(0, _leaving - GameTicks.Elapsed);
+            float share = Math.Min(1.0f, 1.0f - (_leaving - GameTicks.Partial) / LeavingTicks);
             _position = middle + share * share * share * (width - middle);
-            if (--_leaving == 0)
+            if (_leaving == 0)
                 Shown = null;
             return;
         }
