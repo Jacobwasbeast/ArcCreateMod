@@ -13,6 +13,7 @@ internal sealed class CarriageApproach
     private readonly List<WheelApproach> _wheels = new();
     private CarriageReport _report;
     private LoosePlace? _loosely;
+    private LoosePlace? _loosePace;
     private double _distance;
     private int _ticks;
     private bool _isResting;
@@ -30,19 +31,20 @@ internal sealed class CarriageApproach
     {
         Train train = _carriage.Train;
         bool isFirst = !_presence.IsPlaced;
-        bool wasLoose = _report?.Loose != null;
+        LoosePlace? before = _report?.Loose;
         _isResting = report.IsSameAs(_report);
         _report = report;
         _ticks = 0;
         _loosely = null;
+        _loosePace = null;
         train.IsDerailed = report.Graph == 0L;
         train.Graph = train.IsDerailed ? null : train.Railway.FindGraph(report.Graph) ?? train.Graph;
         if (report.Loose is { } loose)
         {
-            AimLoosely(loose);
+            AimLoosely(loose, before);
             return;
         }
-        if (train.Graph is not { } graph || !AimWheels(graph, report.Wheels, isFirst || wasLoose))
+        if (train.Graph is not { } graph || !AimWheels(graph, report.Wheels, isFirst || before != null))
             return;
         _presence.IsPlaced = true;
         if (isFirst)
@@ -54,21 +56,22 @@ internal sealed class CarriageApproach
     {
         if (_report == null || _isResting && _ticks >= CarriagePackets.Interval)
             return;
+        bool hasArrived = _ticks >= CarriagePackets.Interval;
         double share = 1.0 / CarriagePackets.Interval;
         if (_ticks >= LongestWait)
             share /= _ticks - LongestWait + 1;
         _ticks++;
         if (_report.Loose is { } target)
         {
-            Drift(target, share);
+            Drift(target, hasArrived ? _loosePace : _loosely, share);
             return;
         }
         if (_carriage.Train.Graph == null)
             return;
-        if (_distance != 0.0)
+        if (_distance != 0.0 && !hasArrived)
             _carriage.Train.Navigation.ShowDistance(_carriage.Train.Navigation.Distance + share * _distance);
         foreach (WheelApproach wheel in _wheels)
-            wheel.Step(share);
+            wheel.Step(share, hasArrived);
     }
 
     private void Add(TrainBogey bogey)
@@ -87,19 +90,20 @@ internal sealed class CarriageApproach
         return isKnown;
     }
 
-    private void AimLoosely(LoosePlace target)
+    private void AimLoosely(LoosePlace target, LoosePlace? before)
     {
         if (!_presence.IsPlaced || _presence.Place is not { } place || _presence.FrontAnchor is not { } front ||
             _presence.BackAnchor is not { } back)
             MoveTo(target);
         else
-            _loosely = new LoosePlace(target.Place - place, target.Front - front, target.Back - back);
+            _loosely = target.Since(new LoosePlace(place, front, back));
+        _loosePace = before is { } old ? target.Since(old) : new LoosePlace();
         _presence.IsPlaced = true;
     }
 
-    private void Drift(LoosePlace target, double share)
+    private void Drift(LoosePlace target, LoosePlace? distance, double share)
     {
-        if (_loosely is not { } step || _presence.Place is not { } place ||
+        if (distance is not { } step || _presence.Place is not { } place ||
             _presence.FrontAnchor is not { } front || _presence.BackAnchor is not { } back)
         {
             MoveTo(target);
