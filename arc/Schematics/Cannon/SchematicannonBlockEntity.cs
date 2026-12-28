@@ -9,6 +9,7 @@ using ArcCreate.Schematics.Printing;
 using ArcCreate.Schematics.Stations;
 using ArcCreate.Schematics.Templates;
 using ArcCreate.Settings.Server;
+using ArcCreate.Worlds;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
@@ -430,6 +431,7 @@ public sealed class SchematicannonBlockEntity : StationBlockEntity, ITickable, I
 
     private void EndJob()
     {
+        _needsSync |= _job != null || _savedProgress != null || _target != null || Placed != 0 || Total != 0;
         _job = null;
         _savedProgress = null;
         _target = null;
@@ -437,7 +439,6 @@ public sealed class SchematicannonBlockEntity : StationBlockEntity, ITickable, I
         _paperTicks = 0;
         Placed = 0;
         Total = 0;
-        _needsSync = true;
     }
 
     public override BlockEntity Clone()
@@ -491,7 +492,7 @@ public sealed class SchematicannonBlockEntity : StationBlockEntity, ITickable, I
     public override CompoundTag ToClientTag(CompoundTag tag)
     {
         WriteShown(tag, false);
-        return tag;
+        return ClientTag.Fit(tag);
     }
 
     private void ReadShown(CompoundTag tag)
