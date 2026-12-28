@@ -34,6 +34,8 @@ internal abstract class BoardScene : UILegacyScene
     private int _typingLimit;
     private int _held;
     private int _repeats;
+    private int _leastHeight;
+    private (int Viewport, int Width, int Height, int Bar) _area;
 
     protected BoardScene(int pad, UILayer layer) : base(pad, layer)
     {
@@ -59,6 +61,16 @@ internal abstract class BoardScene : UILegacyScene
 
     public override bool Measure()
     {
+        (int, int, int, int) area = (Frame.Viewport, Frame.AreaWidth, Frame.AreaHeight, Frame.TopBar);
+        if (area != _area)
+        {
+            _area = area;
+            _leastHeight = _leastHeight == 0 ? Frame.MinHeight : _leastHeight;
+            Frame.MinHeight = _leastHeight;
+            PanelHeight = 0.0f;
+            return true;
+        }
+
         float missing = PanelHeight - RoomHeight;
         if (missing <= 0.0f)
             return false;

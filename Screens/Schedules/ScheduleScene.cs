@@ -33,6 +33,7 @@ internal sealed class ScheduleScene : BoardScene
     private int _first;
     private int _rows = 1;
     private float _pageWidth;
+    private float _shownWidth;
     private float _listY;
 
     internal ScheduleScene(int pad, UILayer layer) : base(pad, layer)
@@ -141,12 +142,13 @@ internal sealed class ScheduleScene : BoardScene
 
     private void Refresh()
     {
-        if (_shownEdits == _draft.Edits)
+        if (_shownEdits == _draft.Edits && _shownWidth == _pageWidth)
             return;
         ScheduleChip? focused = Focus.Kind <= (int)ChipKind.AddStep && Focus.Index < _page.Chips.Count
             ? _page.Chips[Focus.Index]
             : null;
         _page.Write(_draft.Schedule, _pageWidth);
+        _shownWidth = _pageWidth;
         _shownEdits = _draft.Edits;
         if (_draft.Edited is { } edited)
         {
