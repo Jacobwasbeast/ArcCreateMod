@@ -1,6 +1,7 @@
 using Arc.Api.BlockEntities;
 using Arc.Api.Util;
 using ArcCreate.Logistics.Filters;
+using ArcCreate.Worlds;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
@@ -33,7 +34,7 @@ public abstract class DetectorBlockEntity : BlockEntity, ITickable, IFiltered, I
     public virtual CompoundTag ToClientTag(CompoundTag tag)
     {
         Filter.Save(tag);
-        return tag;
+        return ClientTag.Fit(tag);
     }
 
     public override void Load(CompoundTag tag)

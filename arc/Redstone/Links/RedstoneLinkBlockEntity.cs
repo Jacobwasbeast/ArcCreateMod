@@ -1,6 +1,7 @@
 using Arc.Api.BlockEntities;
 using Arc.Api.Util;
 using ArcCreate.Stock.Gauges;
+using ArcCreate.Worlds;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
@@ -138,7 +139,7 @@ public sealed class RedstoneLinkBlockEntity : BlockEntity, ITickable, IBlockEnti
     public CompoundTag ToClientTag(CompoundTag tag)
     {
         WriteFrequencies(tag);
-        return tag;
+        return ClientTag.Fit(tag);
     }
 
     public override void Load(CompoundTag tag)

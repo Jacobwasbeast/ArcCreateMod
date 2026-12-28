@@ -1,4 +1,5 @@
 using Arc.Api.BlockEntities;
+using ArcCreate.Worlds;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Items;
 using ConsolesForever.Nbt;
@@ -32,7 +33,7 @@ public sealed class PlacardBlockEntity : BlockEntity, IBlockEntityClientSerializ
     public CompoundTag ToClientTag(CompoundTag tag)
     {
         Write(tag);
-        return tag;
+        return ClientTag.Fit(tag);
     }
 
     public override void Load(CompoundTag tag)

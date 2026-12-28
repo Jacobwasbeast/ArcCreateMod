@@ -1,4 +1,5 @@
 using ArcCreate.Logistics.Filters;
+using ArcCreate.Worlds;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Core;
 using ConsolesForever.Menus.Containers;
@@ -44,7 +45,7 @@ public sealed class CreativeCrateBlockEntity : BlockEntity, IFiltered
     public CompoundTag ToClientTag(CompoundTag tag)
     {
         Filter.Save(tag);
-        return tag;
+        return ClientTag.Fit(tag);
     }
 
     public override void Load(CompoundTag tag)

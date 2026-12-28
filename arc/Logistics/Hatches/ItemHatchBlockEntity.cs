@@ -1,4 +1,5 @@
 using ArcCreate.Logistics.Filters;
+using ArcCreate.Worlds;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
@@ -47,7 +48,7 @@ public sealed class ItemHatchBlockEntity : BlockEntity, IFiltered
     public CompoundTag ToClientTag(CompoundTag tag)
     {
         Filter.Save(tag);
-        return tag;
+        return ClientTag.Fit(tag);
     }
 
     public override void Load(CompoundTag tag)

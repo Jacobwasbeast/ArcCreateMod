@@ -8,6 +8,7 @@ using ArcCreate.Belts;
 using ArcCreate.Logistics.Filters;
 using ArcCreate.Settings;
 using ArcCreate.Settings.Server;
+using ArcCreate.Worlds;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
@@ -318,7 +319,7 @@ public sealed class FunnelBlockEntity : BlockEntity, ITickable, IBeltTarget, INu
     {
         Filter.Save(tag);
         _amount.Save(tag);
-        return tag;
+        return ClientTag.Fit(tag);
     }
 
     public override void Load(CompoundTag tag)
