@@ -89,7 +89,7 @@ public abstract class ContraptionEntity : Entity
         return MovedInteraction.Of(block.State);
     }
 
-    internal virtual Vector3d Strike(Entity entity, Vector3d motion) => motion;
+    internal virtual Vector3d Strike(Entity entity, Vector3d motion, Vector3d ridden) => motion;
 
     internal virtual void ShareSwitch(ItemInstance filter, bool isOn)
     {
@@ -100,6 +100,8 @@ public abstract class ContraptionEntity : Entity
     internal bool IsTouching(Entity entity) => _touching.ContainsKey(entity);
 
     internal bool IsCarrying(Entity entity) => _touching.TryGetValue(entity, out int ticks) && ticks <= 1;
+
+    internal bool HasCarried(Entity entity) => _touching.TryGetValue(entity, out int ticks) && ticks == 0;
 
     internal virtual bool CanCollideWith(Entity entity)
     {

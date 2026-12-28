@@ -152,7 +152,10 @@ public sealed class CarriageEntity : OrientedContraptionEntity
         return RelocationInteraction.Find(player) ?? base.FindInteraction(block, player);
     }
 
-    internal override Vector3d Strike(Entity entity, Vector3d motion) => TrainImpact.Strike(this, entity, motion);
+    internal override Vector3d Strike(Entity entity, Vector3d motion, Vector3d ridden)
+    {
+        return TrainImpact.Strike(this, entity, motion, ridden);
+    }
 
     internal override void ShareSwitch(ItemInstance filter, bool isOn)
     {

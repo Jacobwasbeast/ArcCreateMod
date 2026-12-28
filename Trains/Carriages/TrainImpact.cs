@@ -37,9 +37,9 @@ internal static class TrainImpact
             Receive(player, buffer.ReadVarInt(), buffer.ReadVarInt()));
     }
 
-    internal static Vector3d Strike(CarriageEntity body, Entity entity, Vector3d motion)
+    internal static Vector3d Strike(CarriageEntity body, Entity entity, Vector3d motion, Vector3d ridden)
     {
-        Vector3d carried = body.Moved;
+        Vector3d carried = body.Moved - ridden;
         Vector3d difference = carried - new Vector3d(entity.Xd, entity.Yd, entity.Zd);
         double speed = difference.Length;
         if (!TrainSettings.HurtsMobs.IsOn || !entity.OnGround || entity is ItemEntity ||

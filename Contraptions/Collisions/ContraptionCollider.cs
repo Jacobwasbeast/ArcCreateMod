@@ -33,7 +33,7 @@ internal sealed class ContraptionCollider
 
     internal static Action<Entity, Vector3d, float> SendMotion { get; set; } = (player, motion, limbSwing) => { };
 
-    internal void Collide(ContraptionEntity contraption)
+    internal void Collide(ContraptionEntity contraption, IReadOnlyList<ContraptionEntity> loaded)
     {
         if (contraption.Contraption == null || contraption.Removed)
             return;
@@ -44,7 +44,7 @@ internal sealed class ContraptionCollider
         ContraptionRotation rotation = contraption.Rotation;
         foreach (Entity entity in _nearby)
             if (contraption.CanCollideWith(entity) && IsHandledHere(entity))
-                Collide(contraption, entity, rotation);
+                Collide(contraption, entity, rotation, RiderCarry.Find(loaded, contraption, entity));
         _nearby.Clear();
     }
 
@@ -57,7 +57,8 @@ internal sealed class ContraptionCollider
         return player.Level.IsClientSide && player.IsLocalPlayer() && player.IsAlive();
     }
 
-    private void Collide(ContraptionEntity contraption, Entity entity, ContraptionRotation rotation)
+    private void Collide(ContraptionEntity contraption, Entity entity, ContraptionRotation rotation,
+        RiderCarry other)
     {
         bool isPlayer = entity is Player;
         AABB box = entity.BoundingBox;
@@ -67,8 +68,9 @@ internal sealed class ContraptionCollider
         double shortened = isPlayer && height > 1.0 ? height - PlayerShortening : height;
         var middle = new Vector3d(0.0, height * 0.5, 0.0);
         bool isCarried = contraption.IsCarrying(entity);
-        Vector3d placed = isCarried ? start + contraption.GetMotionAt(start) with { Y = 0.0 } : start;
-        Vector3d approach = isCarried ? new Vector3d(0.0, contraption.Moved.Y, 0.0) : contraption.Moved;
+        Vector3d carry = isCarried ? contraption.GetMotionAt(start) with { Y = 0.0 } : other.Motion;
+        Vector3d placed = other.IsDone ? start : start + carry;
+        Vector3d approach = isCarried ? new Vector3d(0.0, contraption.Moved.Y, 0.0) : contraption.Moved - carry;
         Vector3d local = rotation.TurnToLocal(placed + middle - contraption.Anchor - Vector3d.Half) + Vector3d.Half -
                          new Vector3d(0.0, (height - shortened) * 0.5, 0.0);
         var extents = new Vector3d((box.MaxX - box.MinX) * 0.5 + Tolerance, shortened * 0.5 + Tolerance,
@@ -76,11 +78,11 @@ internal sealed class ContraptionCollider
         Vector3d localMotion = rotation.ToLocal.Transform(motion - approach);
         CollisionResponse response = _collider.Collide(contraption.Contraption.Colliders, local, extents,
             rotation.ToLocal, localMotion, entity.MaxUpStep, !rotation.IsTilted);
-        Resolve(contraption, entity, rotation, response, localMotion);
+        Resolve(contraption, entity, rotation, response, localMotion, other);
     }
 
     private static void Resolve(ContraptionEntity contraption, Entity entity, ContraptionRotation rotation,
-        CollisionResponse response, Vector3d localMotion)
+        CollisionResponse response, Vector3d localMotion, RiderCarry other)
     {
         var motion = new Vector3d(entity.Xd, entity.Yd, entity.Zd);
         Vector3d unlimited = motion;
@@ -126,7 +128,8 @@ internal sealed class ContraptionCollider
             motion = Slide(motion, unlimited, normal, slide);
         SetMotion(entity, motion);
         if (isPushed || onSurface)
-            Settle(contraption, entity, push, motion, onSurface, bounce != 0.0 || slide == 0.0, rotation.IsTilted);
+            Settle(contraption, entity, push, motion, onSurface, bounce != 0.0 || slide == 0.0, rotation.IsTilted,
+                other);
     }
 
     private static Vector3d FindContact(Entity entity, ContraptionRotation rotation, CollisionResponse response,
@@ -176,13 +179,13 @@ internal sealed class ContraptionCollider
     }
 
     private static void Settle(ContraptionEntity contraption, Entity entity, Vector3d push, Vector3d motion,
-        bool onSurface, bool canWalk, bool isTilted)
+        bool onSurface, bool canWalk, bool isTilted, RiderCarry other)
     {
         Vector3d allowed = WorldMovement.Limit(entity, push);
         entity.SetPos(entity.X + allowed.X, entity.Y + allowed.Y, entity.Z + allowed.Z);
         entity.HurtMarked = true;
-        motion = contraption.Strike(entity, motion);
-        Vector3d carried = Vector3d.Zero;
+        motion = contraption.Strike(entity, motion, other.Motion);
+        Vector3d carried = other.IsDone ? other.Motion : Vector3d.Zero;
         if (onSurface)
         {
             contraption.MarkTouching(entity);
@@ -191,6 +194,10 @@ internal sealed class ContraptionCollider
                 entity.OnGround = true;
             if (entity is ItemEntity && (canWalk || !isTilted))
                 motion = new Vector3d(motion.X * 0.5, motion.Y, motion.Z * 0.5);
+        }
+
+        if (onSurface && !other.IsDone)
+        {
             carried = contraption.GetMotionAt(new Vector3d(entity.X, entity.Y, entity.Z));
             allowed = WorldMovement.Limit(entity, carried);
             entity.SetPos(entity.X + allowed.X, entity.Y, entity.Z + allowed.Z);

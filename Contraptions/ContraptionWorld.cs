@@ -48,7 +48,7 @@ internal sealed class ContraptionWorld
             if (loaded[i].Removed)
                 loaded.RemoveAt(i);
             else
-                _collider.Collide(loaded[i]);
+                _collider.Collide(loaded[i], loaded);
         }
     }
 
