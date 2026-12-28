@@ -9,6 +9,8 @@ internal sealed class PackagerSlot : SimpleContainer, IWorldlyContainer
     private static readonly int[] s_slots = { 0 };
 
     private readonly PackagerBlockEntity _packager;
+    private ItemInstance _handedOut = ItemInstance.Empty;
+    private long _handedOutAt;
 
     internal PackagerSlot(PackagerBlockEntity packager) : base("block.create.packager", "", false, s_slots.Length)
     {
@@ -23,7 +25,12 @@ internal sealed class PackagerSlot : SimpleContainer, IWorldlyContainer
 
     public override ItemInstance RemoveItem(uint slot, int count)
     {
-        return count <= 0 || !_packager.CanTakeBox ? ItemInstance.Empty : _packager.TakeBox();
+        if (count <= 0 || !_packager.CanTakeBox)
+            return ItemInstance.Empty;
+        ItemInstance box = _packager.TakeBox();
+        _handedOut = box.Copy();
+        _handedOutAt = _packager.Level.GetGameTime();
+        return box;
     }
 
     public override ItemInstance RemoveItemNoUpdate(int slot) => _packager.TakeBox();
@@ -32,8 +39,11 @@ internal sealed class PackagerSlot : SimpleContainer, IWorldlyContainer
     {
         if (item.IsEmpty())
             _packager.TakeBox();
+        else if (IsReturned(item))
+            _packager.ReturnBox(item.Copy());
         else
             _packager.Receive(item.Copy());
+        _handedOut = ItemInstance.Empty;
     }
 
     public override void SetChanged()
@@ -49,4 +59,10 @@ internal sealed class PackagerSlot : SimpleContainer, IWorldlyContainer
     public bool CanTakeItemThroughFace(int slot, ItemInstance item, Direction face) => _packager.CanTakeBox;
 
     public override void ClearContent() => _packager.TakeBox();
+
+    private bool IsReturned(ItemInstance item)
+    {
+        return !_handedOut.IsEmpty() && _packager.Box.IsEmpty() &&
+               _handedOutAt == _packager.Level.GetGameTime() && ItemInstance.Matches(_handedOut, item, true);
+    }
 }

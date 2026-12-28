@@ -37,7 +37,7 @@ public sealed class RepackagerBlockEntity : PackagerBlockEntity
         if (repacking == null)
             return;
         List<CountedItem> packages = repacking.Repack(orderId, Level.Random);
-        TakeParts(storage, orderId);
+        TakeParts(storage, orderId, repacking.CountParts(orderId));
         foreach (CountedItem package in packages)
             if (package.Count > 0)
                 Queue(package);
@@ -82,15 +82,17 @@ public sealed class RepackagerBlockEntity : PackagerBlockEntity
         return null;
     }
 
-    private void TakeParts(IStorage<ItemVariant> storage, int orderId)
+    private void TakeParts(IStorage<ItemVariant> storage, int orderId, int count)
     {
         using Transaction transaction = Transaction.OpenOuter();
         CollectViews(storage, transaction);
         foreach (IStorageView<ItemVariant> view in _views)
         {
+            if (count <= 0)
+                break;
             ItemVariant resource = view.Resource;
             if (resource.Item is PackageItem && PackageFragment.Of(resource.ToStack())?.OrderId == orderId)
-                view.Extract(resource, 1, transaction);
+                count -= (int)view.Extract(resource, 1, transaction);
         }
 
         transaction.Commit();

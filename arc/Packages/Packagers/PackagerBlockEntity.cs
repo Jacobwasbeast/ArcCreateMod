@@ -7,6 +7,7 @@ using ArcCreate.Packages.Orders;
 using ArcCreate.Packages.Ports;
 using ArcCreate.Stock.Links;
 using ArcCreate.Stock.Networks;
+using ArcCreate.Worlds;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Core;
@@ -118,6 +119,12 @@ public class PackagerBlockEntity : BlockEntity, IBlockEntityClientSerializable, 
         return box;
     }
 
+    internal void ReturnBox(ItemInstance box)
+    {
+        Box = box;
+        MarkChanged();
+    }
+
     internal bool CanReceive(ItemInstance box)
     {
         return PackageItem.IsPackage(box) && Box.IsEmpty() && _queue.Count == 0 && !IsMoving && Unpack(box, true);
@@ -223,7 +230,7 @@ public class PackagerBlockEntity : BlockEntity, IBlockEntityClientSerializable, 
     public CompoundTag ToClientTag(CompoundTag tag)
     {
         SaveShown(tag);
-        return tag;
+        return ClientTag.Fit(tag);
     }
 
     public override void Load(CompoundTag tag)

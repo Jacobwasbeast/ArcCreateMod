@@ -8,6 +8,7 @@ using ArcCreate.Contraptions.Geometry;
 using ArcCreate.Logistics;
 using ArcCreate.Packages.Packagers;
 using ArcCreate.Ponder.Levels;
+using ArcCreate.Worlds;
 using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Core;
 using ConsolesForever.Items;
@@ -127,7 +128,7 @@ public sealed class FrogportBlockEntity : PortBlockEntity, IChainPort
     public override CompoundTag ToClientTag(CompoundTag tag)
     {
         tag.PutBoolean(ExpectingTag, _isExpecting);
-        return SavePose(base.ToClientTag(tag));
+        return ClientTag.Fit(SavePose(base.ToClientTag(tag)));
     }
 
     protected override void Check()

@@ -20,6 +20,8 @@ internal sealed class Repacking
         return IsComplete(part.OrderId);
     }
 
+    internal int CountParts(int orderId) => _orders[orderId].Count;
+
     internal List<CountedItem> Repack(int orderId, Random random)
     {
         string address = "";
@@ -70,16 +72,23 @@ internal sealed class Repacking
 
     private static bool TakePattern(ItemSummary summary, IReadOnlyList<CountedItem> pattern)
     {
-        foreach (CountedItem item in pattern)
+        int taken = 0;
+        for (; taken < pattern.Count; taken++)
         {
-            if (item.Stack.IsEmpty())
+            ItemInstance ingredient = pattern[taken].Stack;
+            if (ingredient.IsEmpty())
                 continue;
-            if (summary.CountOf(item.Stack) <= 0)
-                return false;
-            summary.Add(item.Stack, -1);
+            if (summary.CountOf(ingredient) <= 0)
+                break;
+            summary.Add(ingredient, -1);
         }
 
-        return true;
+        if (taken == pattern.Count)
+            return true;
+        while (--taken >= 0)
+            if (!pattern[taken].Stack.IsEmpty())
+                summary.Add(pattern[taken].Stack, 1);
+        return false;
     }
 
     private static void PackRest(ItemSummary summary, IReadOnlyList<CountedItem> wanted, List<CountedItem> packages,
