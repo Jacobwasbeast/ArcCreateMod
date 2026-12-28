@@ -151,7 +151,7 @@ internal sealed class ContraptionCollider
     private static bool IsClimbable(BlockState state)
     {
         Block block = state.GetBlock();
-        return block == Blocks.Ladder || block == Blocks.Vine || block == Blocks.Scaffolding;
+        return block == Blocks.Ladder || block == Blocks.Vine || block == Blocks.Scaffolding || block.Climbable;
     }
 
     private static Vector3d StopAgainst(Vector3d motion, Vector3d push, double carriedUp)
