@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Arc.Api.Event.Player;
 using ArcCreate.Settings.Server;
 using ConsolesForever.Blocks;
+using ConsolesForever.Blocks.BlockEntities;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
 using ConsolesForever.Entities.Players;
@@ -102,20 +103,22 @@ internal static class MirroredBuilding
                 continue;
             targets.Add(target);
             level.LevelEvent(LevelEvent.ParticlesDestroyBlock, target, Block.GetStateId(state));
+            BlockEntity blockEntity = level.GetBlockEntity(target);
             level.RemoveBlock(target);
             if (!player.IsCreative())
-                Harvest(level, player, pos, target, state);
+                Harvest(level, player, pos, target, state, blockEntity);
         }
 
         SymmetryChannel.ShowEffect(player, mirror.Pos, targets);
     }
 
-    private static void Harvest(Level level, Player player, BlockPos dropPos, BlockPos pos, BlockState state)
+    private static void Harvest(Level level, Player player, BlockPos dropPos, BlockPos pos, BlockState state,
+        BlockEntity blockEntity)
     {
         ItemInstance tool = player.GetMainHandItem();
         ItemInstance used = tool.IsEmpty() ? tool : tool.Copy();
         if (!tool.IsEmpty())
             tool.MineBlock(level, state, pos, player);
-        state.GetBlock().PlayerDestroy(level, player, dropPos, state, null, used);
+        state.GetBlock().PlayerDestroy(level, player, dropPos, state, blockEntity, used);
     }
 }

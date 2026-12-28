@@ -69,11 +69,9 @@ public sealed class BacktankBlockEntity : KineticBlockEntity
         RequestSync();
     }
 
-    internal ItemInstance MakeItem()
+    internal ItemInstance MakeItem(BacktankBlock shell)
     {
-        ItemInstance made = _item.IsEmpty()
-            ? new ItemInstance(((BacktankBlock)GetState().GetBlock()).Worn)
-            : _item.Copy();
+        ItemInstance made = _item.IsEmpty() ? new ItemInstance(shell.Worn) : _item.Copy();
         AirTank.SetAir(made, _air);
         return made;
     }

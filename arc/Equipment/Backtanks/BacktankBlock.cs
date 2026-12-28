@@ -92,14 +92,14 @@ public sealed class BacktankBlock : HorizontalKineticBlock
 
     public override ItemInstance GetCloneItemInstance(Level level, BlockPos pos, BlockState state)
     {
-        return level.GetBlockEntity(pos) is BacktankBlockEntity tank ? tank.MakeItem() : new ItemInstance(Worn);
+        return level.GetBlockEntity(pos) is BacktankBlockEntity tank ? tank.MakeItem(this) : new ItemInstance(Worn);
     }
 
     public override void SpawnResources(Level level, BlockPos pos, BlockState state, float chance, int lootBonus)
     {
         if (!level.IsClientSide && level.GetBlockEntity(pos) is BacktankBlockEntity tank &&
             level.Random.NextFloat() <= chance)
-            PopResource(level, pos, tank.MakeItem());
+            PopResource(level, pos, tank.MakeItem(this));
     }
 
     public override void PlayerDestroy(Level level, Player player, BlockPos pos, BlockState state,
@@ -107,7 +107,7 @@ public sealed class BacktankBlock : HorizontalKineticBlock
     {
         base.PlayerDestroy(level, player, pos, state, blockEntity, tool);
         if (blockEntity is BacktankBlockEntity tank)
-            PopResource(level, pos, tank.MakeItem());
+            PopResource(level, pos, tank.MakeItem(this));
     }
 
     private static bool CanEquip(Player player)
