@@ -4,6 +4,7 @@ using Arc.Api.Client.Event.Player;
 using Arc.Api.Client.KeyBindings;
 using Arc.Api.Client.Networking;
 using ArcCreate.Equipment.Toolboxes;
+using ArcCreate.Inputs;
 using ConsolesForever.Client;
 using ConsolesForever.Client.Gui.Scenes;
 using ConsolesForever.Client.Players;
@@ -53,7 +54,7 @@ internal static class ToolbeltKey
             while (s_binding.WasPressed(pad))
                 isPressed = true;
             if (isPressed && game.Screen == null && game.LocalPlayers[pad] is { } player && player.IsAlive() &&
-                !ConsoleUIController.Instance.GetMenuDisplayed(pad))
+                !FlightButtons.AreUsedBy(player) && !ConsoleUIController.Instance.GetMenuDisplayed(pad))
                 Open(player);
         }
     }
