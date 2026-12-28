@@ -23,6 +23,8 @@ internal readonly struct ClipboardSheet
     private const float ArrowInset = 28.0f;
     private const float Margin = 8.0f;
     private const float ButtonGap = 6.0f;
+    private const float ShadePad = 2.0f;
+    private const uint ShadeColour = 0x96000000;
 
     private readonly float _height;
 
@@ -66,6 +68,12 @@ internal readonly struct ClipboardSheet
     internal bool IsOnButton(float x, float y)
     {
         return x >= ButtonX && x < ButtonX + ButtonSize && y >= ButtonY && y < ButtonY + ButtonSize;
+    }
+
+    /// <summary>Matches the keyboard's shade, which leaves a plain rectangle around the board's uneven edge.</summary>
+    internal void DrawShade(MenuPainter painter)
+    {
+        painter.Rect(Left - ShadePad, Top - ShadePad, Right + ShadePad, Bottom + ShadePad, ShadeColour);
     }
 
     internal void Draw(MenuPainter painter)

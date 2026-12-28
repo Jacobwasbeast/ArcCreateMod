@@ -233,6 +233,8 @@ internal sealed class ClipboardScene : UILegacyScene
         _rows.Measure(Entries, typedRow, KeyboardDock.Text);
         if (IsTyping)
             Reveal(_typedRow);
+        if (typedRow != None)
+            sheet.DrawShade(painter);
         sheet.Draw(painter);
         drawer.DrawEntries(_pages, _rows, _scroll, IsTyping ? None : _focus, typedRow);
         drawer.DrawMore(_scroll > 0.0f, _scroll < MostScroll(sheet));
