@@ -69,7 +69,7 @@ Create's translations are used when the game runs in one of its languages. Words
 ## Building
 
 Put `ArcLoader`, `ArcLoaderAPI` and `ConsolesForever` next to the `ArcMods` folder and build each of them, then run
-this here. It needs Arc API 0.69 or newer.
+this here. It needs Arc API 0.70 or newer.
 
 ```bash
 dotnet build -c Release
