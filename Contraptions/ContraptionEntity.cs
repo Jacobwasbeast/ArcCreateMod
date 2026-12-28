@@ -25,7 +25,6 @@ public abstract class ContraptionEntity : Entity
     private const double PlacementLift = 1.0 / 16.0;
 
     private readonly Dictionary<Entity, int> _touching = new();
-    private ListTag _savedRiders;
     private Vector3d? _exit;
     private bool _isStarted;
     private bool _isStopped;
@@ -122,7 +121,6 @@ public abstract class ContraptionEntity : Entity
             return;
         }
 
-        _savedRiders = null;
         ForgetTouching();
         StartStep();
         if (!_isStarted)
@@ -299,19 +297,7 @@ public abstract class ContraptionEntity : Entity
         SaveMoved(tag, false);
     }
 
-    public sealed override void ReadAdditionalSaveData(CompoundTag tag)
-    {
-        LoadMoved(tag);
-        if (!Level.IsClientSide && tag.Contains(RidingTag, Tag.TagList))
-            _savedRiders = tag.GetList(RidingTag, Tag.TagCompound);
-    }
-
-    internal ListTag TakeSavedRiders()
-    {
-        ListTag riders = GetPassengers().Count == 0 ? _savedRiders : null;
-        _savedRiders = null;
-        return riders;
-    }
+    public sealed override void ReadAdditionalSaveData(CompoundTag tag) => LoadMoved(tag);
 
     internal virtual void SaveMoved(CompoundTag tag, bool forClients)
     {
