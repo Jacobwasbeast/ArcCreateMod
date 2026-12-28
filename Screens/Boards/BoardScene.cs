@@ -186,6 +186,8 @@ internal abstract class BoardScene : UILegacyScene
 
     protected virtual bool ScrollPast(BoardCell from, int down) => false;
 
+    protected virtual bool CanMove(BoardCell from, BoardCell to) => true;
+
     protected virtual void WatchText(int kind, string text)
     {
     }
@@ -312,7 +314,7 @@ internal abstract class BoardScene : UILegacyScene
         }
 
         int next = Cells.FindNext(_focus, across, down);
-        if (next != BoardCells.None)
+        if (next != BoardCells.None && CanMove(_focus, Cells[next]))
             SetFocus(Cells[next]);
     }
 

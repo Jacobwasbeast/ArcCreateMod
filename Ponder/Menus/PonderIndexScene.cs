@@ -133,12 +133,22 @@ internal sealed class PonderIndexScene : BoardScene
         int next = Math.Clamp(_tag + pages, 0, PonderTags.All.Count - 1);
         if (next == _tag)
             return;
-        Play(SoundEvents.UIFocus);
         ShowTag(next);
-        FocusOn(TagCell, next);
-        _first = Math.Clamp(_first, next - Rows + 1, next);
-        UpdateTooltips();
+        Enter(TagCell, next);
     }
+
+    protected override bool Nudge(BoardCell cell, int steps)
+    {
+        if (cell.Kind == TagCell && steps > 0 && _items.Count > 0)
+            Enter(ItemCell, 0);
+        else if (cell.Kind == ItemCell && steps < 0 && cell.Index % Columns == 0)
+            Enter(TagCell, _tag);
+        else
+            return false;
+        return true;
+    }
+
+    protected override bool CanMove(BoardCell from, BoardCell to) => from.Kind == to.Kind;
 
     protected override void Scroll(int rows) => _first = Math.Clamp(_first + rows, 0, MostFirst);
 
@@ -157,6 +167,14 @@ internal sealed class PonderIndexScene : BoardScene
             if (other == item)
                 return true;
         return false;
+    }
+
+    private void Enter(int kind, int index)
+    {
+        Play(SoundEvents.UIFocus);
+        FocusOn(kind, index);
+        _first = Math.Clamp(_first, _tag - Rows + 1, _tag);
+        UpdateTooltips();
     }
 
     private void ShowTag(int tag)
