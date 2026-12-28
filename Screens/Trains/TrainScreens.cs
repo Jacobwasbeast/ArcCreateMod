@@ -20,7 +20,11 @@ internal static class TrainScreens
     {
         s_station = ClientScreenType.Register(new Identifier(CreateMod.Id, "train_station"),
             (pad, data, layer) => new TrainStationScene(pad, layer, (BlockPos)data));
-        StockScreens.Listen(StationPackets.Menu, (player, pos, buffer) => s_station.Open(player.UserIndex, pos));
+        StockScreens.Listen(StationPackets.Menu, (player, pos, buffer) =>
+        {
+            if (player.Level.GetBlockEntity(pos) is StationBlockEntity { Station: not null })
+                s_station.Open(player.UserIndex, pos);
+        });
         ButtonPromptCallback.Event.Register(Show);
     }
 
