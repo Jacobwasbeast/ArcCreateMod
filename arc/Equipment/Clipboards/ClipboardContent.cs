@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using ArcCreate.Worlds;
 using ConsolesForever.Items;
 using ConsolesForever.Nbt;
 
@@ -107,9 +108,7 @@ internal sealed class ClipboardContent
         string text = ClipboardEntry.MarkAddress(address);
         if (Has(text) || Has(ClipboardEntry.MarkAddress(" " + address)))
             return false;
-        FindFreePage().Add(new ClipboardEntry(text));
-        Kind = ClipboardKind.Written;
-        return true;
+        return TryAdd(new ClipboardEntry(text));
     }
 
     internal void AddMissing(ClipboardContent source)
@@ -120,10 +119,8 @@ internal sealed class ClipboardContent
                 if (!Has(entry.Text))
                     missing.Add(new ClipboardEntry(entry.Text, entry.IsChecked));
         foreach (ClipboardEntry entry in missing)
-        {
-            FindFreePage().Add(entry);
-            Kind = ClipboardKind.Written;
-        }
+            if (!TryAdd(entry))
+                return;
     }
 
     private static CompoundTag FindTag(ItemInstance item)
@@ -140,11 +137,23 @@ internal sealed class ClipboardContent
         return false;
     }
 
+    private bool TryAdd(ClipboardEntry entry)
+    {
+        List<ClipboardEntry> page = FindFreePage();
+        if (page == null || ClientTag.Measure(Save()) + ClientTag.Measure(entry.Save()) > PacketSize.Largest)
+            return false;
+        page.Add(entry);
+        Kind = ClipboardKind.Written;
+        return true;
+    }
+
     private List<ClipboardEntry> FindFreePage()
     {
         foreach (List<ClipboardEntry> page in Pages)
             if (page.Count < FullPage)
                 return page;
+        if (Pages.Count >= MostPages)
+            return null;
         var added = new List<ClipboardEntry>();
         Pages.Add(added);
         return added;
