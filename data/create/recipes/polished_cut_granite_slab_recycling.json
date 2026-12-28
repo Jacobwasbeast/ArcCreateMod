@@ -1,5 +1,6 @@
 {
   "type": "minecraft:crafting_shapeless",
+  "group": "create_cut_granite",
   "ingredients": [
     {
       "item": "create:polished_cut_granite_slab"

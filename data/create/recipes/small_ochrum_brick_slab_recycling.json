@@ -1,5 +1,6 @@
 {
   "type": "minecraft:crafting_shapeless",
+  "group": "create_cut_ochrum",
   "ingredients": [
     {
       "item": "create:small_ochrum_brick_slab"

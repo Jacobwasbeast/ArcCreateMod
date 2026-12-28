@@ -1,5 +1,6 @@
 {
   "type": "minecraft:crafting_shapeless",
+  "group": "create_doors",
   "ingredients": [
     {
       "tag": "minecraft:wooden_doors"

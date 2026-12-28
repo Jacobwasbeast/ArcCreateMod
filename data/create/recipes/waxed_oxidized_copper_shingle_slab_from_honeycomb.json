@@ -1,5 +1,6 @@
 {
   "type": "minecraft:crafting_shapeless",
+  "group": "create_copper_shingles",
   "ingredients": [
     {
       "item": "create:oxidized_copper_shingle_slab"

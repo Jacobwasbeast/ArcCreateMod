@@ -1,5 +1,6 @@
 {
   "type": "minecraft:crafting_shapeless",
+  "group": "create_cut_veridium",
   "ingredients": [
     {
       "item": "create:cut_veridium_brick_slab"

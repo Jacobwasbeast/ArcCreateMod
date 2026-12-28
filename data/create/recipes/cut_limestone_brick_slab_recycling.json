@@ -1,5 +1,6 @@
 {
   "type": "minecraft:crafting_shapeless",
+  "group": "create_cut_limestone",
   "ingredients": [
     {
       "item": "create:cut_limestone_brick_slab"

@@ -1,5 +1,6 @@
 {
   "type": "minecraft:crafting_shapeless",
+  "group": "create_cut_diorite",
   "ingredients": [
     {
       "item": "create:small_diorite_brick_slab"

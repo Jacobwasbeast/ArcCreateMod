@@ -1,5 +1,6 @@
 {
   "type": "minecraft:crafting_shapeless",
+  "group": "create_cut_andesite",
   "ingredients": [
     {
       "item": "create:small_andesite_brick_slab"

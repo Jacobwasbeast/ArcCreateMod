@@ -1,5 +1,6 @@
 {
   "type": "minecraft:crafting_shapeless",
+  "group": "create_cut_scoria",
   "ingredients": [
     {
       "item": "create:cut_scoria_brick_slab"

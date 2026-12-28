@@ -1,5 +1,6 @@
 {
   "type": "minecraft:crafting_shapeless",
+  "group": "create_valve_handles",
   "ingredients": [
     {
       "tag": "c:dyes/orange"

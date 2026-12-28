@@ -1,5 +1,6 @@
 {
   "type": "minecraft:crafting_shapeless",
+  "group": "create_cut_asurine",
   "ingredients": [
     {
       "item": "create:small_asurine_brick_slab"

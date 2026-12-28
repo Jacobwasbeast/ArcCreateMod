@@ -1,5 +1,6 @@
 {
   "type": "minecraft:crafting_shapeless",
+  "group": "create_cut_crimsite",
   "ingredients": [
     {
       "item": "create:polished_cut_crimsite_slab"

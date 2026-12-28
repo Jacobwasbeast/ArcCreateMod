@@ -1,5 +1,6 @@
 {
   "type": "minecraft:crafting_shapeless",
+  "group": "create_sand_paper",
   "ingredients": [
     {
       "item": "minecraft:paper"
