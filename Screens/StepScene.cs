@@ -26,7 +26,7 @@ internal sealed class StepScene : PanelScene
     protected override string Title =>
         L10N.GetString("create.gui.sequenced_gearshift.instruction") + " " + (_request.Index + 1);
 
-    protected override float ListHeight => MenuLegacyList.SliderStep * RowCount;
+    protected override float ListHeight => List.Step(MenuLegacyListKind.Slider) * RowCount;
 
     private Instruction Step
     {

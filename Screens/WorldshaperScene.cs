@@ -58,7 +58,7 @@ internal sealed class WorldshaperScene : PanelScene
 
     protected override string Title => _request.Title;
 
-    protected override float ListHeight => MenuLegacyList.SliderStep * LongestList;
+    protected override float ListHeight => List.Step(MenuLegacyListKind.Slider) * LongestList;
 
     protected override float HeaderHeight => IconBox + HeaderGap;
 

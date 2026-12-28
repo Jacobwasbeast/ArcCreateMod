@@ -20,7 +20,7 @@ internal sealed class SequenceScene : PanelScene
 
     protected override string Title => L10N.GetString("create.gui.sequenced_gearshift.title");
 
-    protected override float ListHeight => MenuLegacyList.ButtonStep * Sequence.MostSteps;
+    protected override float ListHeight => List.Step(MenuLegacyListKind.Button) * Sequence.MostSteps;
 
     public override int GetSceneType() => CreateScreens.SequenceId;
 

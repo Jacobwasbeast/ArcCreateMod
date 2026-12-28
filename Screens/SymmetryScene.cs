@@ -41,7 +41,7 @@ internal sealed class SymmetryScene : PanelScene
 
     protected override string Title => _request.Title;
 
-    protected override float ListHeight => MenuLegacyList.SliderStep * RowCount;
+    protected override float ListHeight => List.Step(MenuLegacyListKind.Slider) * RowCount;
 
     protected override float HeaderHeight => PreviewHeight + PreviewGap;
 
