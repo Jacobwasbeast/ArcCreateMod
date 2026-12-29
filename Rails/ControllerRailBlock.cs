@@ -11,7 +11,7 @@ using ConsolesForever.Levels;
 
 namespace ArcCreate.Rails;
 
-public sealed class ControllerRailBlock : BaseRailBlock, ICartRail, IWrenchable
+public sealed class ControllerRailBlock : BaseRailBlock, IWrenchable
 {
     internal const int MaxPower = 15;
     private const double Still = 0.0001;
@@ -28,8 +28,6 @@ public sealed class ControllerRailBlock : BaseRailBlock, ICartRail, IWrenchable
         RegisterDefaultState(StateDefinition.Any().SetValue(Shape, RailShape.NorthSouth).SetValue(Power, 0)
             .SetValue(Backwards, false));
     }
-
-    bool ICartRail.KeepsShape => false;
 
     internal static AbstractProperty<bool> Backwards { get; } =
         (AbstractProperty<bool>)BooleanProperty.Create("backwards");
@@ -91,28 +89,28 @@ public sealed class ControllerRailBlock : BaseRailBlock, ICartRail, IWrenchable
             PlaceAndNotify(level, pos, state.SetValue(Power, power));
     }
 
-    void ICartRail.OnCartPassed(Level level, BlockPos pos, BlockState state, Minecart cart)
+    public override void OnMinecartPassed(Level level, BlockPos pos, BlockState state, Minecart minecart)
     {
         Direction push = GetPush(state);
-        double speed = cart.GetMaxSpeed() * state.GetValue(Power) / MaxPower;
-        var furnace = cart as MinecartFurnace;
+        double speed = minecart.GetMaxSpeed() * state.GetValue(Power) / MaxPower;
+        var furnace = minecart as MinecartFurnace;
         if (furnace != null)
         {
             furnace.PushX = push.StepX;
             furnace.PushZ = push.StepZ;
         }
 
-        bool followsPush = cart.Xd * push.StepX + cart.Zd * push.StepZ >= 0.0 ||
-                           cart.Xd * cart.Xd + cart.Yd * cart.Yd + cart.Zd * cart.Zd < Still;
+        bool followsPush = minecart.Xd * push.StepX + minecart.Zd * push.StepZ >= 0.0 ||
+                           minecart.Xd * minecart.Xd + minecart.Yd * minecart.Yd + minecart.Zd * minecart.Zd < Still;
         if (followsPush && speed > 0.0)
         {
-            cart.Xd = push.StepX * speed;
-            cart.Yd = 0.0;
-            cart.Zd = push.StepZ * speed;
+            minecart.Xd = push.StepX * speed;
+            minecart.Yd = 0.0;
+            minecart.Zd = push.StepZ * speed;
             return;
         }
 
-        StraightRails.Brake(pos, cart);
+        StraightRails.Brake(pos, minecart);
         if (furnace == null)
             return;
         furnace.PushX = 0.0;

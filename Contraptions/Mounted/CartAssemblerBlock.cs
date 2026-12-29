@@ -16,7 +16,7 @@ using ConsolesForever.Sounds;
 
 namespace ArcCreate.Contraptions.Mounted;
 
-public sealed class CartAssemblerBlock : BaseRailBlock, IEntityBlock, ICartRail, IWrenchable, IStrippable
+public sealed class CartAssemblerBlock : BaseRailBlock, IEntityBlock, IWrenchable, IStrippable
 {
     private const float SoundRange = 16.0f;
 
@@ -44,7 +44,7 @@ public sealed class CartAssemblerBlock : BaseRailBlock, IEntityBlock, ICartRail,
             .SetValue(s_rail, AssemblerRail.Powered).SetValue(s_powered, false).SetValue(Backwards, false));
     }
 
-    bool ICartRail.KeepsShape => true;
+    public override bool KeepsShape => true;
 
     private static AbstractProperty<bool> Backwards => ControllerRailBlock.Backwards;
 
@@ -69,11 +69,11 @@ public sealed class CartAssemblerBlock : BaseRailBlock, IEntityBlock, ICartRail,
         return DefaultBlockState.SetValue(s_rail, rail).SetValue(s_shape, shape).SetValue(Backwards, isBackwards);
     }
 
-    void ICartRail.OnCartPassed(Level level, BlockPos pos, BlockState state, Minecart cart)
+    public override void OnMinecartPassed(Level level, BlockPos pos, BlockState state, Minecart minecart)
     {
-        if (!level.IsClientSide && CanAssembleTo(cart) &&
+        if (!level.IsClientSide && CanAssembleTo(minecart) &&
             level.GetBlockEntity(pos) is CartAssemblerBlockEntity assembler)
-            assembler.Queue(cart);
+            assembler.Queue(minecart);
     }
 
     public override AbstractProperty<RailShape> GetShapeProperty() => s_shape;
