@@ -25,8 +25,7 @@ internal static class TrackRenderers
         TrackOutlines.Register();
         RelocationOutline.Register();
         RelocationPick.Register();
-        ClientTickEvents.EndClientTick.Register(RelocationPick.Tick);
-        ClientTickEvents.EndClientTick.Register(CurveBreaking.Tick);
+        CurveBreaking.Register();
         ClientTickEvents.EndClientTick.Register(TrackPreview.Tick);
         ClientTickEvents.EndClientTick.Register(TargetPreview.Tick);
     }

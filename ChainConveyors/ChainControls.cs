@@ -1,4 +1,5 @@
 using Arc.Api.Client.Event.Lifecycle;
+using Arc.Api.Client.Event.Player;
 using Arc.Api.Client.Hints;
 using Arc.Api.Client.Networking;
 using Arc.Api.Event;
@@ -20,6 +21,9 @@ internal static class ChainControls
     {
         ConveyorIndex.Register();
         ClientTickEvents.EndClientTick.Register(ChainHands.Tick);
+        ClientPreUseCallback.Event.Register(player =>
+            !player.HandsBusy && player is MultiplayerLocalPlayer { UserIndex: >= 0 } user &&
+            ChainHands.Of(user).TakeBox(user));
         ButtonPromptCallback.Event.Register(ShowPrompt);
         ClientPlayNetworking.RegisterGlobalReceiver(ChainPackets.Break, (client, handler, buffer, sender) =>
             ShowBreak(handler.Level, buffer.ReadBlockPos(), buffer.ReadBlockPos()));

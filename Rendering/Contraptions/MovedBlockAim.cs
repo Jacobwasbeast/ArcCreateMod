@@ -1,3 +1,4 @@
+using Arc.Api.Client.Event.Player;
 using Arc.Api.Client.Hints;
 using Arc.Api.Client.Networking;
 using ArcCreate.Contraptions;
@@ -19,9 +20,10 @@ internal static class MovedBlockAim
     {
         s_world = world;
         ButtonPromptCallback.Event.Register(ShowPrompt);
+        ClientPreUseCallback.Event.Register(player => !player.HandsBusy && Use(player));
     }
 
-    internal static bool Use(LocalPlayer player)
+    private static bool Use(LocalPlayer player)
     {
         if (player.IsSpectator() || !Find(player, out ContraptionEntity entity, out MovedBlock block))
             return false;

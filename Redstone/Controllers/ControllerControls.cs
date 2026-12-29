@@ -1,3 +1,4 @@
+using Arc.Api.Client.Event.Player;
 using Arc.Api.Client.Hints;
 using Arc.Api.Client.Networking;
 using Arc.Api.Event;
@@ -28,6 +29,7 @@ internal static class ControllerControls
     {
         ButtonPromptCallback.Event.Register(ShowPrompt);
         ClientPlayConnectionEvents.Disconnect.Register((handler, client) => ControllerSession.StopAll());
+        MovementInputCallback.Event.Register((player, input) => ControllerSession.Of(player).Tick(player, input));
         LecternControllerBlockEntity.UserChanged += FollowLectern;
         var phase = new Identifier(CreateMod.Id, "controllers");
         UseBlockCallback.Event.AddPhaseOrdering(phase, Event.DefaultPhase);

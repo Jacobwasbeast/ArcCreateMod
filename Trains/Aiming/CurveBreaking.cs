@@ -1,7 +1,10 @@
+using Arc.Api.Client.Event.Lifecycle;
+using Arc.Api.Client.Event.Player;
 using Arc.Api.Client.Networking;
-using ArcCreate.Settings;
 using ArcCreate.Screens;
+using ArcCreate.Settings;
 using ArcCreate.Trains.Placement;
+using ArcCreate.Trains.Relocation;
 using ArcCreate.Trains.Targets;
 using ArcCreate.Trains.Tracks;
 using ArcCreate.Wrenches;
@@ -34,11 +37,17 @@ internal sealed class CurveBreaking
     private int _ticks;
     private bool _isHeld;
 
-    internal static void Hold(LocalPlayer player, bool isPressed) => s_all[player.UserIndex]._isHeld |= isPressed;
+    internal static void Register()
+    {
+        ClientTickEvents.EndClientTick.Register(Tick);
+        ClientPreAttackCallback.Event.Register((player, clicked) => !player.HandsBusy && Hold(player));
+        ClientPreUseCallback.Event.Register(player =>
+            !player.HandsBusy && !RelocationPick.Of(player).IsActive && Use(player));
+    }
 
     internal static void Forget(int pad) => s_all[pad] = new CurveBreaking();
 
-    internal static void Tick(Minecraft game)
+    private static void Tick(Minecraft game)
     {
         if (game.AppPaused)
             return;
@@ -47,7 +56,15 @@ internal sealed class CurveBreaking
                 s_all[player.UserIndex].Tick(player);
     }
 
-    internal static bool Use(MultiplayerLocalPlayer player)
+    private static bool Hold(LocalPlayer player)
+    {
+        if (TrackAim.Of(player).Curve == null)
+            return false;
+        s_all[player.UserIndex]._isHeld = true;
+        return true;
+    }
+
+    private static bool Use(LocalPlayer player)
     {
         if (TrackAim.Of(player).Curve is not { } hit)
             return false;
@@ -65,7 +82,7 @@ internal sealed class CurveBreaking
         return true;
     }
 
-    private static void Send(MultiplayerLocalPlayer player, CurveHit hit, bool isWrenched)
+    private static void Send(LocalPlayer player, CurveHit hit, bool isWrenched)
     {
         ClientPlayNetworking.Send(player.PacketListener, TrackPackets.Break,
             TrackPackets.WriteBreak(hit.Curve, hit.Location.ToBlockPos(), isWrenched));

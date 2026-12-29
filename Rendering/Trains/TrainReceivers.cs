@@ -28,6 +28,7 @@ internal static class TrainReceivers
         TrainImpact.Report = (player, body, damage) =>
             ClientPlayNetworking.Send(((LocalPlayer)player).PacketListener, TrainImpact.Struck,
                 PacketByteBufs.Create().WriteVarInt(body.Id).WriteVarInt(damage));
+        DriveSession.Register();
         Listen(DrivePackets.Start,
             (session, buffer) => session.Start(buffer.ReadVarInt(), buffer.ReadBlockPos()));
         Listen(DrivePackets.Stop, (session, buffer) => session.Stop());

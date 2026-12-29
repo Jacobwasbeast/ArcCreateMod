@@ -1,4 +1,5 @@
 using System;
+using Arc.Api.Client.Event.Player;
 using Arc.Api.Client.Networking;
 using Arc.Api.Networking;
 using ArcCreate.Fluids;
@@ -53,6 +54,13 @@ internal sealed class DriveSession
     internal DriveStatus Status { get; private set; }
     internal bool HasWhistle => Body?.Carriage is { } carriage && TrainWhistle.Find(carriage.Train) != null;
 
+    internal static void Register()
+    {
+        MovementInputCallback.Event.Register((player, input) => Of(player).Tick(player, input));
+        ClientPreAttackCallback.Event.Register((player, clicked) =>
+            Of(player) is { IsDriving: true, HasWhistle: true });
+    }
+
     internal static DriveSession Of(LocalPlayer player) => s_sessions[player.UserIndex];
 
     internal static DriveSession Of(int pad) => s_sessions[pad];
@@ -100,7 +108,7 @@ internal sealed class DriveSession
         Status = status;
     }
 
-    internal void Tick(LocalPlayer player, Input input)
+    private void Tick(LocalPlayer player, Input input)
     {
         if (!IsDriving)
             return;

@@ -1,3 +1,5 @@
+using Arc.Api.Client.Event.Lifecycle;
+using Arc.Api.Client.Event.Player;
 using Arc.Api.Client.Networking;
 using ArcCreate.Screens;
 using ArcCreate.Trains.Carriages;
@@ -33,9 +35,11 @@ internal sealed class RelocationPick
             if (player is LocalPlayer { UserIndex: >= 0 } local && !local.IsPassenger())
                 Of(local).Start(local, body);
         };
+        ClientTickEvents.EndClientTick.Register(Tick);
+        ClientPreUseCallback.Event.Register(player => !player.HandsBusy && Of(player).Use(player));
     }
 
-    internal static void Tick(Minecraft game)
+    private static void Tick(Minecraft game)
     {
         if (game.AppPaused)
             return;
@@ -44,7 +48,7 @@ internal sealed class RelocationPick
                 Of(player).Tick(player);
     }
 
-    internal bool Use(LocalPlayer player)
+    private bool Use(LocalPlayer player)
     {
         if (!IsActive)
             return false;
