@@ -1,3 +1,4 @@
+using Arc.Api.Client.Screen;
 using ArcCreate.Rendering.Schematics;
 using ConsolesForever.Client;
 using ConsolesForever.Client.Gui.Scenes;
@@ -6,7 +7,7 @@ using ConsolesForever.Util.Text;
 
 namespace ArcCreate.Screens.Schematics;
 
-internal sealed class QuillScene : TypingScene
+internal sealed class QuillScene : PanelScene
 {
     private const int NameRow = 0;
     private const int ConvertRow = 1;
@@ -36,7 +37,7 @@ internal sealed class QuillScene : TypingScene
     {
         if (id == NameRow)
         {
-            RequestText(NameRow, L10N.GetString(TitleKey), _title, LongestTitle);
+            TextPrompt.Open(this, TitleKey, _title, LongestTitle, TakeTitle);
             return;
         }
 
@@ -45,7 +46,7 @@ internal sealed class QuillScene : TypingScene
         NavigateBack();
     }
 
-    protected override void TakeText(int row, string text)
+    private void TakeTitle(string text)
     {
         if (text.Length == 0)
             return;

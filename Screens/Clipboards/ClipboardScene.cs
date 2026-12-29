@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using Arc.Api.Client.Networking;
+using Arc.Api.Client.Screen;
 using Arc.Api.Networking;
 using ArcCreate.Equipment.Clipboards;
 using ArcCreate.Worlds;
@@ -79,8 +80,6 @@ internal sealed class ClipboardScene : UILegacyScene
     public override int GetSceneType() => CreateScreens.ClipboardId;
 
     public override bool InputBlocked() => IsTyping;
-
-    public override void HandleDestroy() => KeyboardDock.Destroy(GetCallbackUniqueId());
 
     public override void Tick()
     {
@@ -229,7 +228,7 @@ internal sealed class ClipboardScene : UILegacyScene
     {
         var sheet = new ClipboardSheet(Frame);
         var drawer = new ClipboardPainter(painter, sheet, _art);
-        int typedRow = IsTyping && KeyboardDock.IsOpen ? _typedRow : None;
+        int typedRow = IsTyping ? _typedRow : None;
         _rows.Measure(Entries, typedRow, KeyboardDock.Text);
         if (IsTyping)
             Reveal(_typedRow);
@@ -250,15 +249,6 @@ internal sealed class ClipboardScene : UILegacyScene
             Send();
         _art.Destroy();
         base.Destroy();
-    }
-
-    private static int TextReturned(object context, bool accepted)
-    {
-        ConsoleUIController.Instance.EnterCallbackIdCriticalSection();
-        if (ConsoleUIController.Instance.GetSceneFromCallbackId((uint)context) is ClipboardScene scene)
-            scene.AcceptText(accepted);
-        ConsoleUIController.Instance.LeaveCallbackIdCriticalSection();
-        return 0;
     }
 
     private string GetPageText()
@@ -285,32 +275,18 @@ internal sealed class ClipboardScene : UILegacyScene
         UpdateTooltips();
     }
 
-    private void AcceptText(bool isAccepted)
-    {
-        if (!IsTyping)
-            return;
-        string text = Entries[_typedRow].Text;
-        if (isAccepted)
-        {
-            var letters = new char[ClipboardEntry.LongestText + 1];
-            KeyboardDock.GetText(letters, ClipboardEntry.LongestText);
-            int length = Array.IndexOf(letters, '\0');
-            text = new string(letters, 0, length < 0 ? letters.Length : length);
-        }
-
-        Keep(text, isAccepted && IsTypist);
-    }
-
     private void KeepTyped()
     {
         if (!IsTyping)
             return;
-        string text = KeyboardDock.Text;
-        int row = _typedRow;
-        _typedRow = None;
+        Entries[_typedRow].Text = KeyboardDock.Text;
         KeyboardDock.Destroy(GetCallbackUniqueId());
-        _typedRow = row;
-        Keep(text, false);
+    }
+
+    private void CancelText()
+    {
+        if (IsTyping)
+            Keep(Entries[_typedRow].Text, false);
     }
 
     private void Keep(string text, bool goesOn)
@@ -433,14 +409,10 @@ internal sealed class ClipboardScene : UILegacyScene
         }
 
         _focus = row;
-        _typedRow = row;
-        uint busy = KeyboardDock.RequestKeyboard(L10N.GetString("block.create.clipboard"), Entries[row].Text,
-            (uint)PlayerId, ClipboardEntry.LongestText, TextReturned, GetCallbackUniqueId(),
-            KeyboardMode.KeyboardMode0);
-        if (busy == 0)
-            return;
-        _typedRow = None;
-        if (isNew)
+        if (TextPrompt.Open(this, "block.create.clipboard", Entries[row].Text, ClipboardEntry.LongestText,
+                _ => Keep(KeyboardDock.Text, IsTypist), CancelText))
+            _typedRow = row;
+        else if (isNew)
             Entries.RemoveAt(row);
     }
 

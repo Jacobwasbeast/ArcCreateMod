@@ -1,5 +1,6 @@
 using System;
 using System.Globalization;
+using Arc.Api.Client.Screen;
 using ArcCreate.Rendering.Schematics;
 using ArcCreate.Schematics.Blueprints;
 using ArcCreate.Schematics.Templates;
@@ -11,7 +12,7 @@ using ConsolesForever.Util.Text;
 
 namespace ArcCreate.Screens.Schematics;
 
-internal sealed class PlacementScene : TypingScene
+internal sealed class PlacementScene : PanelScene
 {
     private const int AxisCount = 3;
     private const int RotationRow = 3;
@@ -19,6 +20,7 @@ internal sealed class PlacementScene : TypingScene
     private const int FirstLabel = 5;
     private const int LongestNumber = 9;
     private const int Furthest = 29_999_999;
+    private const string PositionKey = "create.schematic.position";
     private const string AxisNames = "XYZ";
 
     private static readonly string[] s_rotations = { "none", "cw90", "cw180", "cw270" };
@@ -61,7 +63,7 @@ internal sealed class PlacementScene : TypingScene
     public override void OnListPress(int id)
     {
         if (id < AxisCount)
-            RequestText(id, GetAxisTitle(id), Write(_corner[id]), LongestNumber);
+            TextPrompt.Open(this, PositionKey, Write(_corner[id]), LongestNumber, text => TakeCorner(id, text));
     }
 
     public override void OnListSlide(int id, int value)
@@ -89,18 +91,18 @@ internal sealed class PlacementScene : TypingScene
         base.Destroy();
     }
 
-    protected override void TakeText(int row, string text)
+    private void TakeCorner(int axis, string text)
     {
         if (!int.TryParse(text, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out int number))
             return;
-        _corner[row] = Math.Clamp(number, -Furthest, Furthest);
+        _corner[axis] = Math.Clamp(number, -Furthest, Furthest);
         _isChanged = true;
-        List.SetText(row, Write(_corner[row]));
+        List.SetText(axis, Write(_corner[axis]));
     }
 
     private static string GetAxisTitle(int axis)
     {
-        return L10N.GetString("create.schematic.position") + " " + AxisNames[axis];
+        return L10N.GetString(PositionKey) + " " + AxisNames[axis];
     }
 
     private static string GetOption(string key, string name)

@@ -2,13 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using Arc.Api.Client.Networking;
+using Arc.Api.Client.Screen;
 using ArcCreate.Redstone.DisplayLinks;
 using ArcCreate.Redstone.DisplayLinks.Sources;
 using ArcCreate.Redstone.DisplayLinks.Targets;
 using ConsolesForever.Blocks;
 using ConsolesForever.Client;
 using ConsolesForever.Client.Gui.Components;
-using ConsolesForever.Client.Gui.Components.Keyboard;
 using ConsolesForever.Client.Gui.Hud;
 using ConsolesForever.Client.Gui.Scenes;
 using ConsolesForever.Client.Players;
@@ -16,7 +16,6 @@ using ConsolesForever.Core;
 using ConsolesForever.Items;
 using ConsolesForever.Levels;
 using ConsolesForever.Nbt;
-using ConsolesForever.Platform;
 using ConsolesForever.Util.Text;
 
 namespace ArcCreate.Screens;
@@ -46,7 +45,6 @@ internal sealed class DisplayLinkScene : PanelScene
     private readonly int _rows = 1;
     private int _source;
     private int _line;
-    private int _typedRow = -1;
 
     internal DisplayLinkScene(int pad, UILayer layer, DisplayLinkRequest request) : base(pad, layer)
     {
@@ -78,10 +76,6 @@ internal sealed class DisplayLinkScene : PanelScene
         Source?.GetOptions(new DisplayContext(_link)) ?? Array.Empty<DisplayOption>();
 
     public override int GetSceneType() => CreateScreens.DisplayLinkId;
-
-    public override bool InputBlocked() => _typedRow >= 0;
-
-    public override void HandleDestroy() => KeyboardDock.Destroy(GetCallbackUniqueId());
 
     public override void OnListPress(int id)
     {
@@ -145,25 +139,8 @@ internal sealed class DisplayLinkScene : PanelScene
         return icon == null || icon.IsEmpty() ? new ItemInstance(block) : icon;
     }
 
-    private static int TextReturned(object context, bool accepted)
+    private void TakeText(int row, string text)
     {
-        ConsoleUIController.Instance.EnterCallbackIdCriticalSection();
-        if (ConsoleUIController.Instance.GetSceneFromCallbackId((uint)context) is DisplayLinkScene scene)
-            scene.AcceptText(accepted);
-        ConsoleUIController.Instance.LeaveCallbackIdCriticalSection();
-        return 0;
-    }
-
-    private void AcceptText(bool isAccepted)
-    {
-        int row = _typedRow;
-        _typedRow = -1;
-        if (!isAccepted || row < 0)
-            return;
-        var letters = new char[DisplayOption.LongestText + 1];
-        KeyboardDock.GetText(letters, DisplayOption.LongestText);
-        int length = Array.IndexOf(letters, '\0');
-        string text = new string(letters, 0, length < 0 ? letters.Length : length).Trim();
         _settings.PutString(Options[row - OptionRow].Name, text);
         List.SetText(row, text);
     }
@@ -238,11 +215,7 @@ internal sealed class DisplayLinkScene : PanelScene
             return;
         }
 
-        _typedRow = row;
-        uint busy = KeyboardDock.RequestKeyboard(L10N.GetString(option.TitleKey), _settings.GetString(option.Name),
-            (uint)PlayerId, DisplayOption.LongestText, TextReturned, GetCallbackUniqueId(),
-            KeyboardMode.KeyboardMode0);
-        if (busy != 0)
-            _typedRow = -1;
+        TextPrompt.Open(this, option.TitleKey, _settings.GetString(option.Name), DisplayOption.LongestText,
+            text => TakeText(row, text));
     }
 }

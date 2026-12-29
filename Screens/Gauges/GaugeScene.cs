@@ -3,7 +3,6 @@ using System.Globalization;
 using ArcCreate.Packages;
 using ArcCreate.Screens.Boards;
 using ArcCreate.Stock.Gauges;
-using static ArcCreate.Screens.Gauges.GaugeCells;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Client.Gui.Components;
@@ -11,6 +10,7 @@ using ConsolesForever.Client.Gui.Scenes;
 using ConsolesForever.Items;
 using ConsolesForever.Sounds;
 using ConsolesForever.Util.Text;
+using static ArcCreate.Screens.Gauges.GaugeCells;
 
 namespace ArcCreate.Screens.Gauges;
 
@@ -226,7 +226,7 @@ internal sealed class GaugeScene : AddressBoardScene
                 _draft.SwitchUnit();
                 break;
             case AddressField:
-                RequestText(AddressField, L10N.GetString(AddressKey), _draft.Settings.Address,
+                RequestText(AddressField, AddressKey, _draft.Settings.Address,
                     PackageAddress.Longest);
                 break;
             case SavedButton:

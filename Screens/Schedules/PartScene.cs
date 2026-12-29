@@ -247,10 +247,10 @@ internal sealed class PartScene : BoardScene
         switch (setting)
         {
             case TextSetting text:
-                RequestText(kind, L10N.GetString(setting.TitleKey), text.Text, text.Longest);
+                RequestText(kind, setting.TitleKey, text.Text, text.Longest);
                 break;
             case TypedNumberSetting number:
-                RequestText(kind, L10N.GetString(setting.TitleKey), number.Print(), number.Digits);
+                RequestText(kind, setting.TitleKey, number.Print(), number.Digits);
                 break;
             case ItemSetting item:
                 Play(SoundEvents.UIPress);

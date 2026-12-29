@@ -130,11 +130,11 @@ internal sealed class TrainStationScene : BoardScene
         switch (cell.Kind)
         {
             case NameField:
-                RequestText(NameField, L10N.GetString("arccreate.station.name"), _station.Station.Name,
+                RequestText(NameField, "arccreate.station.name", _station.Station.Name,
                     StationPackets.LongestName);
                 break;
             case TrainField:
-                RequestText(TrainField, L10N.GetString("arccreate.station.train_name"), Train.Name,
+                RequestText(TrainField, "arccreate.station.train_name", Train.Name,
                     StationPackets.LongestTrainName);
                 break;
             case BuildButton when FindRefusal() == null:

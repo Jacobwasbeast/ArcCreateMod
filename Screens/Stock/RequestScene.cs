@@ -423,7 +423,7 @@ internal sealed class RequestScene : AddressBoardScene
         switch (cell.Kind)
         {
             case SearchField:
-                RequestText(SearchField, L10N.GetString(KeyPrefix + "search_items"), _stock.Query, LongestQuery);
+                RequestText(SearchField, KeyPrefix + "search_items", _stock.Query, LongestQuery);
                 break;
             case LockButton:
                 _isLocked = !_isLocked;
@@ -435,7 +435,7 @@ internal sealed class RequestScene : AddressBoardScene
                 Play(SoundEvents.UIPress);
                 break;
             case AddressField:
-                RequestText(AddressField, L10N.GetString(KeyPrefix + "package_address"), _address,
+                RequestText(AddressField, KeyPrefix + "package_address", _address,
                     PackageAddress.Longest);
                 break;
             case SavedButton:

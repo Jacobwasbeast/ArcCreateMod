@@ -136,7 +136,7 @@ internal sealed class RequesterScene : AddressBoardScene
                 Play(SoundEvents.UIPress);
                 break;
             case AddressField when press == BoardPress.Use && !isHeld:
-                RequestText(AddressField, L10N.GetString(KeyPrefix + "requester_address"), _address,
+                RequestText(AddressField, KeyPrefix + "requester_address", _address,
                     PackageAddress.Longest);
                 break;
             case SavedButton when press == BoardPress.Use && !isHeld:

@@ -27,7 +27,7 @@ public sealed class PackageFilterScreen : AddressScreen<PackageFilterMenu>
     protected override SceneSection EndSection => Clear + 1;
     protected override SceneSection AddressSection => Typed;
     protected override SceneSection SavedSection => Saved;
-    protected override string AddressPrompt => L10N.GetString("arccreate.filter.package_address");
+    protected override string AddressKey => "arccreate.filter.package_address";
     protected override string AddressHint => L10N.GetString("arccreate.filter.package_address_hint");
     protected override string MissingAddress => L10N.GetString("arccreate.port.no_address");
 

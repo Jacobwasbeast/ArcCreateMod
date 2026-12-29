@@ -36,7 +36,7 @@ public sealed class PortScreen : AddressScreen<PortMenu>
     protected override SceneSection EndSection => Receives + 1;
     protected override SceneSection AddressSection => Typed;
     protected override SceneSection SavedSection => Saved;
-    protected override string AddressPrompt => L10N.GetString(Prefix + "catch_packages");
+    protected override string AddressKey => Prefix + "catch_packages";
     protected override string AddressHint => L10N.GetString(Prefix + "catch_packages_empty") + ". " +
                                              L10N.GetString(Prefix + "catch_packages_wildcard") + ".";
     protected override string MissingAddress => L10N.GetString("arccreate.port.no_address");

@@ -128,7 +128,7 @@ internal sealed class CategoryScene : BoardScene
                 break;
             case NameField when !isFar:
                 _renamed = cell.Index;
-                RequestText(NameField, L10N.GetString(KeyPrefix + "category_name"),
+                RequestText(NameField, KeyPrefix + "category_name",
                     Categories[cell.Index].GetHoverName(), TickerPackets.LongestName);
                 break;
             case UpButton when cell.Index > 0:

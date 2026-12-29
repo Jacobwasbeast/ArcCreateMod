@@ -1,5 +1,6 @@
 using System;
 using Arc.Api.Client.Networking;
+using Arc.Api.Client.Screen;
 using Arc.Api.Networking;
 using Arc.Api.Util;
 using ArcCreate.Worlds;
@@ -31,7 +32,6 @@ internal abstract class BoardScene : UILegacyScene
 
     private BoardCell _focus = new(BoardCells.None, 0, 0.0f, 0.0f, 0.0f, 0.0f);
     private int _typed = BoardCells.None;
-    private int _typingLimit;
     private int _held;
     private int _repeats;
     private int _leastHeight;
@@ -55,9 +55,7 @@ internal abstract class BoardScene : UILegacyScene
     protected int Step => _repeats > FastRepeats ? FastStep : 1;
     protected LocalPlayer Player => Minecraft.GetInstance().LocalPlayers[PlayerId];
 
-    public override bool InputBlocked() => _typed != BoardCells.None;
-
-    public override void HandleDestroy() => KeyboardDock.Destroy(GetCallbackUniqueId());
+    public override bool InputBlocked() => TextPrompt.IsOpen(this);
 
     public override bool Measure()
     {
@@ -81,7 +79,7 @@ internal abstract class BoardScene : UILegacyScene
     public override void Tick()
     {
         base.Tick();
-        if (InputBlocked() && KeyboardDock.IsOpen)
+        if (InputBlocked())
             WatchText(_typed, KeyboardDock.Text);
     }
 
@@ -258,7 +256,7 @@ internal abstract class BoardScene : UILegacyScene
 
     protected void DrawField(MenuPainter painter, BoardCell cell, string text, string hint)
     {
-        bool isTyping = _typed == cell.Kind;
+        bool isTyping = _typed == cell.Kind && InputBlocked();
         MenuLegacyList.TextField(painter, cell.X, cell.Y, cell.Right, cell.Bottom, text, isTyping || IsFocused(cell),
             1.0f);
         if (text.Length == 0 && !isTyping)
@@ -272,14 +270,10 @@ internal abstract class BoardScene : UILegacyScene
         painter.Text(painter.Trim(text, (int)room), (int)x, (int)y, colour ?? MenuLegacyArt.DefaultLabel, false);
     }
 
-    protected void RequestText(int kind, string title, string text, int limit)
+    protected void RequestText(int kind, string titleKey, string text, int limit)
     {
-        _typed = kind;
-        _typingLimit = limit;
-        uint busy = KeyboardDock.RequestKeyboard(title, text, (uint)PlayerId, (uint)limit, TextReturned,
-            GetCallbackUniqueId(), KeyboardMode.KeyboardMode0);
-        if (busy != 0)
-            _typed = BoardCells.None;
+        if (TextPrompt.Open(this, titleKey, text, limit, typed => TakeText(kind, typed)))
+            _typed = kind;
     }
 
     protected void SetPrompts(string use, string third, string fourth, string left = null, string right = null)
@@ -301,27 +295,6 @@ internal abstract class BoardScene : UILegacyScene
     }
 
     protected static void Play(SoundEvent sound) => ConsoleUIController.Instance.PlayUISFX(sound);
-
-    private static int TextReturned(object context, bool accepted)
-    {
-        ConsoleUIController.Instance.EnterCallbackIdCriticalSection();
-        if (ConsoleUIController.Instance.GetSceneFromCallbackId((uint)context) is BoardScene scene)
-            scene.FinishText(accepted);
-        ConsoleUIController.Instance.LeaveCallbackIdCriticalSection();
-        return 0;
-    }
-
-    private void FinishText(bool accepted)
-    {
-        int kind = _typed;
-        _typed = BoardCells.None;
-        if (!accepted)
-            return;
-        var typed = new char[_typingLimit + 1];
-        KeyboardDock.GetText(typed, _typingLimit);
-        int length = Array.IndexOf(typed, '\0');
-        TakeText(kind, new string(typed, 0, length < 0 ? _typingLimit : length).Trim());
-    }
 
     private void Move(int across, int down)
     {

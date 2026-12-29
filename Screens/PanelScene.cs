@@ -1,4 +1,5 @@
 using System;
+using Arc.Api.Client.Screen;
 using ConsolesForever.Client.Gui.Components;
 using ConsolesForever.Client.Gui.Scenes;
 
@@ -23,6 +24,8 @@ internal abstract class PanelScene : UILegacyScene
     protected virtual float SideRoom => 0.0f;
 
     private float BodyHeight => ListHeight + HeaderHeight;
+
+    public override bool InputBlocked() => TextPrompt.IsOpen(this);
 
     public override bool Measure()
     {
