@@ -8,7 +8,7 @@ using ConsolesForever.Core;
 
 namespace ArcCreate.Rendering.Tracks;
 
-internal sealed class TiltedTrackModel : WrappedModel
+internal sealed class TiltedTrackModel : ContextualBlockModel
 {
     private const double RightAngle = 90.0;
     private const double HalfTurn = 180.0;

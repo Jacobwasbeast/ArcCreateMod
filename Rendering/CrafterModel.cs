@@ -7,7 +7,7 @@ using ConsolesForever.Core;
 
 namespace ArcCreate.Rendering;
 
-internal sealed class CrafterModel : WrappedModel
+internal sealed class CrafterModel : ContextualBlockModel
 {
     private const string Model = "block/mechanical_crafter/block";
     private const string Side = "crafter_side";

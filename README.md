@@ -38,7 +38,7 @@ Server settings are in `config/create/server.properties`, and most are also in t
 
 ## Building
 
-There is no download, so you build it yourself. You need .NET 10 and Arc API 0.71 or newer.
+There is no download, so you build it yourself. You need .NET 10 and Arc API 0.72.2 or newer.
 
 1. Put `ArcLoader`, `ArcLoaderAPI` and `ConsolesForever` next to the `ArcMods` folder and build each one.
 2. Run `dotnet build -c Release` here.

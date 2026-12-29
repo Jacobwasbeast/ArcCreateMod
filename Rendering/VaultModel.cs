@@ -8,7 +8,7 @@ using ConsolesForever.Core;
 
 namespace ArcCreate.Rendering;
 
-internal sealed class VaultModel : WrappedModel
+internal sealed class VaultModel : ContextualBlockModel
 {
     private const string Model = "block/item_vault";
     private const string Art = "vault/vault_";

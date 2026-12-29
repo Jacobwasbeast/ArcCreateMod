@@ -11,7 +11,7 @@ using ConsolesForever.Core;
 
 namespace ArcCreate.Rendering;
 
-internal sealed class BeltCasingModel : WrappedModel
+internal sealed class BeltCasingModel : ContextualBlockModel
 {
     private const string Folder = "block/belt_casing/";
     private static readonly string[] s_covers = { "andesite_belt_cover_x", "andesite_belt_cover_z",

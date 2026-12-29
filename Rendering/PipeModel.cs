@@ -7,7 +7,7 @@ using ConsolesForever.Core;
 
 namespace ArcCreate.Rendering;
 
-internal sealed class PipeModel : WrappedModel
+internal sealed class PipeModel : ContextualBlockModel
 {
     private readonly DirectionAxis _across;
 

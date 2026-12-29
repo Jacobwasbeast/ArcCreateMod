@@ -6,7 +6,7 @@ using ConsolesForever.Core;
 
 namespace ArcCreate.Rendering;
 
-internal sealed class TankModel : WrappedModel
+internal sealed class TankModel : ContextualBlockModel
 {
     private const int NoSide = -1;
 
