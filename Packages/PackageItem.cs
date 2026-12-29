@@ -54,6 +54,8 @@ public sealed class PackageItem : Item
         return tooltipData.Player.IsUsingItem() ? StringId.TooltipsReleaseBow : StringId.TooltipsThrow;
     }
 
+    public override bool CanFitInsideContainerItems() => false;
+
     public override InteractionResultHolder Use(Level level, Player player, InteractionHand hand)
     {
         ItemInstance box = player.GetItemInHand(hand);

@@ -10,6 +10,8 @@ public sealed class ToolboxItem : BlockItem
     {
     }
 
+    public override bool CanFitInsideContainerItems() => false;
+
     internal static ItemInstance Make(ToolboxBlockEntity toolbox, ToolboxBlock block)
     {
         var item = new ItemInstance(block);

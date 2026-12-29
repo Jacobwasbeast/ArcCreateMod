@@ -1,7 +1,5 @@
 using System;
 using System.Collections.Generic;
-using ConsolesForever.Blocks;
-using ConsolesForever.Blocks.Containers;
 using ConsolesForever.Items;
 using ConsolesForever.Menus.Containers;
 using Random = ConsolesForever.Util.Math.Random;
@@ -15,10 +13,7 @@ internal sealed class PackageLoad
     internal IReadOnlyList<ItemInstance> Stacks => _stacks;
     internal bool IsEmpty => _stacks.Count == 0;
 
-    internal static bool IsBulky(ItemInstance stack)
-    {
-        return PackageItem.IsPackage(stack) || Block.ByItem(stack.GetItem()) is ShulkerBoxBlock;
-    }
+    internal static bool IsBulky(ItemInstance stack) => !stack.GetItem().CanFitInsideContainerItems();
 
     internal int CountRoom(ItemInstance stack)
     {

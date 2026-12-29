@@ -1,3 +1,5 @@
+using Arc.Api.GameRules;
+using ArcCreate.Settings.Server;
 using ConsolesForever.Blocks.Containers;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Blocks.Transport;
@@ -8,6 +10,7 @@ using ConsolesForever.Entities.Vehicles;
 using ConsolesForever.Items;
 using ConsolesForever.Items.Recipes;
 using ConsolesForever.Levels;
+using ConsolesForever.Server;
 using ConsolesForever.Util.Text;
 
 namespace ArcCreate.Contraptions.Mounted;
@@ -29,6 +32,12 @@ public sealed class CartStructureItem : Item
     }
 
     public override GroupType CraftingGroup => GroupType.Vehicles;
+
+    public override bool CanFitInsideContainerItems()
+    {
+        return MinecraftServer.Instance is { } server &&
+               ModGameRules.Of(server).GetBoolean(WorldRules.CartsInContainers);
+    }
 
     public override string GetDescriptionId(int auxValue) => Description;
 

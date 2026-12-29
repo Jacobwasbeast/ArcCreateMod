@@ -2,6 +2,7 @@ using System;
 using Arc.Api.Transfer;
 using ArcCreate.Decoration;
 using ArcCreate.Notices;
+using ArcCreate.Packages;
 using ArcCreate.Settings;
 using ArcCreate.Wrenches;
 using ConsolesForever.Blocks;
@@ -114,11 +115,16 @@ public sealed class ItemHatchBlock : HorizontalBlock, IEntityBlock
         level.RemoveBlockEntity(pos);
     }
 
+    private static bool CanTake(ItemInstance stack)
+    {
+        return stack.GetItem().CanFitInsideContainerItems() || PackageItem.IsPackage(stack);
+    }
+
     private static bool Deposit(Inventory inventory, int slot, ItemHatchBlockEntity hatch,
         IStorage<ItemVariant> storage)
     {
         ItemInstance stack = inventory.GetItem((uint)slot);
-        if (stack.IsEmpty() || Item.IsShulkerBox(stack.GetItem()) || !hatch.Filter.Accepts(stack) ||
+        if (stack.IsEmpty() || !CanTake(stack) || !hatch.Filter.Accepts(stack) ||
             !ItemStorages.Insert(storage, stack, false, out int moved))
             return false;
         inventory.RemoveItem((uint)slot, moved);

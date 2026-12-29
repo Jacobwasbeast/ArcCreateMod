@@ -1,7 +1,4 @@
 using System;
-using ArcCreate.Contraptions.Mounted;
-using ConsolesForever.Blocks;
-using ConsolesForever.Blocks.Containers;
 using ConsolesForever.Core;
 using ConsolesForever.Items;
 using ConsolesForever.Menus.Containers;
@@ -55,11 +52,7 @@ public sealed class ToolboxInventory : SimpleContainer, IWorldlyContainer
         Array.Fill(_filters, ItemInstance.Empty);
     }
 
-    internal static bool CanHold(ItemInstance item)
-    {
-        return item.GetItem() is not ToolboxItem and not CartStructureItem &&
-               Block.ByItem(item.GetItem()) is not ShulkerBoxBlock;
-    }
+    internal static bool CanHold(ItemInstance item) => item.GetItem().CanFitInsideContainerItems();
 
     internal static bool CanShare(ItemInstance first, ItemInstance second)
     {
