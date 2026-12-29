@@ -22,8 +22,6 @@ internal static class ControllerItemRenderer
     private static readonly Identifier s_powered = new(CreateMod.Id, ControllerPads.PoweredBody);
     private static readonly Identifier s_button = new(CreateMod.Id, ControllerPads.Button);
 
-    private static ItemTransforms s_transforms;
-
     internal static void Register()
     {
         ModelLoadingRegistry.Register(Load);
@@ -35,7 +33,6 @@ internal static class ControllerItemRenderer
         context.AddModel(s_body);
         context.AddModel(s_powered);
         context.AddModel(s_button);
-        s_transforms = ModelTransforms.Read(context, s_body);
     }
 
     private static void Render(ItemRenderer renderer, ItemInstance stack, LivingEntity holder, TransformType view,
@@ -47,14 +44,8 @@ internal static class ControllerItemRenderer
         bool isShown = session != null && (isFirstPerson || view == TransformType.GUI) &&
                        ReferenceEquals(stack, LinkedControllerItem.FindHeld(player));
         float partialTicks = Minecraft.GetInstance().Timer.RenderPartialTicks;
-        GlStateManager.PopMatrix();
-        GlStateManager.PopMatrix();
-        GlStateManager.PushMatrix();
-        ItemTransforms.Apply(s_transforms.GetTransform(view), leftHand);
-        GlStateManager.PushMatrix();
         if (isShown && isFirstPerson)
             Raise(session.GetEquip(partialTicks), leftHand ? -1.0f : 1.0f);
-        GlStateManager.Translatef(-0.5f, -0.5f, -0.5f);
         bool isPowered = isShown && session.Mode != ControllerMode.Idle && session.Lectern == null;
         Draw(renderer, stack, isPowered ? s_powered : s_body, alpha);
         for (int button = 0; isPowered && button < MoveButtons.Count; button++)
@@ -69,9 +60,10 @@ internal static class ControllerItemRenderer
 
     private static void Raise(float equip, float side)
     {
-        GlStateManager.Translatef(0.0f, equip * RaisedShift, equip * RaisedShift * side);
+        GlStateManager.Translatef(0.5f, 0.5f + equip * RaisedShift, 0.5f + equip * RaisedShift * side);
         GlStateManager.Rotatef(equip * RaisedTurn * side, 0.0f, 1.0f, 0.0f);
         GlStateManager.Rotatef(equip * RaisedTurn, 0.0f, 0.0f, 1.0f);
+        GlStateManager.Translatef(-0.5f, -0.5f, -0.5f);
     }
 
     private static void Draw(ItemRenderer renderer, ItemInstance stack, Identifier model, float alpha)

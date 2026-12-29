@@ -97,6 +97,19 @@ public sealed class SlidingDoorBlock : DoorBlock, IEntityBlock, IWrenchable
         return true;
     }
 
+    public override void SetOpen(Level level, BlockPos pos, bool open)
+    {
+        BlockState state = level.GetBlockState(pos);
+        if (state.GetBlock() != this || state.GetValue(Open) == open)
+            return;
+        state = WithOpen(state, open);
+        Change(level, pos, state, OpenFlags);
+        BlockPos besidePos = GetBeside(pos, state);
+        if (IsPair(state, level.GetBlockState(besidePos)))
+            SetOpen(level, besidePos, open);
+        PlaySound(level, pos, open);
+    }
+
     public bool Turn(Level level, BlockPos pos, BlockState state, Direction face, Player player)
     {
         if (face.Axis != DirectionAxis.Y)
@@ -107,25 +120,12 @@ public sealed class SlidingDoorBlock : DoorBlock, IEntityBlock, IWrenchable
 
     public override Item GetResource(BlockState state, Random random, int lootBonus) => Item.ByBlock(this);
 
-    internal void SlideTo(Level level, BlockPos pos, bool open)
-    {
-        BlockState state = level.GetBlockState(pos);
-        if (state.GetBlock() != this || state.GetValue(Open) == open)
-            return;
-        state = SetOpen(state, open);
-        Change(level, pos, state, OpenFlags);
-        BlockPos besidePos = GetBeside(pos, state);
-        if (IsPair(state, level.GetBlockState(besidePos)))
-            SlideTo(level, besidePos, open);
-        PlaySound(level, pos, open);
-    }
-
     internal void Show(Level level, BlockPos pos, BlockState state)
     {
         Change(level, pos, state.SetValue(Shown, true), UpdateAll);
     }
 
-    private static BlockState SetOpen(BlockState state, bool open)
+    private static BlockState WithOpen(BlockState state, bool open)
     {
         state = state.SetValue(Open, open);
         return open ? state.SetValue(Shown, false) : state;
@@ -150,7 +150,7 @@ public sealed class SlidingDoorBlock : DoorBlock, IEntityBlock, IWrenchable
     private void Toggle(Level level, BlockPos pos, BlockState state)
     {
         bool open = !state.GetValue(Open);
-        state = SetOpen(state, open);
+        state = WithOpen(state, open);
         Change(level, pos, state, OpenFlags);
         BlockPos besidePos = GetBeside(pos, state);
         BlockState beside = level.GetBlockState(besidePos);
@@ -166,14 +166,14 @@ public sealed class SlidingDoorBlock : DoorBlock, IEntityBlock, IWrenchable
         if (level.IsClientSide || powered == state.GetValue(Powered))
             return;
         bool changes = powered != state.GetValue(Open);
-        state = SetOpen(state, powered).SetValue(Powered, powered);
+        state = WithOpen(state, powered).SetValue(Powered, powered);
         if (changes)
         {
             PlaySound(level, pos, powered);
             BlockPos besidePos = GetBeside(pos, state);
             BlockState beside = level.GetBlockState(besidePos);
             if (IsPair(state, beside))
-                Change(level, besidePos, SetOpen(beside, powered).SetValue(Powered, powered), UpdateClients);
+                Change(level, besidePos, WithOpen(beside, powered).SetValue(Powered, powered), UpdateClients);
         }
 
         Change(level, pos, state, UpdateClients);

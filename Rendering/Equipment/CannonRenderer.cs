@@ -30,15 +30,12 @@ internal static class CannonRenderer
     private static readonly Identifier s_body = new(CreateMod.Id, "item/potato_cannon/item");
     private static readonly Identifier s_cog = new(CreateMod.Id, "item/potato_cannon/cog");
 
-    private static ItemTransforms s_transforms;
-
     internal static void Register()
     {
         ModelLoadingRegistry.Register(context =>
         {
             context.AddModel(s_body);
             context.AddModel(s_cog);
-            s_transforms = ModelTransforms.Read(context, s_body);
         });
         BuiltinItemRendererRegistry.Register(CreateCannons.Cannon, Render);
         GadgetHands.Add(CreateCannons.Cannon, new CannonPose());
@@ -55,7 +52,7 @@ internal static class CannonRenderer
         if (holder is LocalPlayer player && FindHand(player, stack) is { } hand)
             turn += RotationClock.FullTurn *
                     Math.Clamp(GadgetRecoil.Of(player.UserIndex, hand).Get(partialTicks) * KickTurns, 0.0f, 1.0f);
-        ItemPainter painter = ItemPainter.Start(renderer, stack, alpha, s_transforms.GetTransform(view), leftHand);
+        ItemPainter painter = ItemPainter.Start(renderer, stack, alpha);
         painter.Draw(s_body);
         GlStateManager.Translatef(0.0f, CogHeight, 0.0f);
         GlStateManager.Rotatef(turn, 0.0f, 0.0f, 1.0f);

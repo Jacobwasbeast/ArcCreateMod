@@ -13,7 +13,7 @@ using ConsolesForever.Util.Text;
 
 namespace ArcCreate.Equipment.Cannons;
 
-public sealed class PotatoCannonItem : Item, IAirTool, ISteadyTool
+public sealed class PotatoCannonItem : AirTool, ISteadyTool
 {
     private const int Durability = 100;
     private const int EnchantmentValue = 1;
@@ -37,7 +37,7 @@ public sealed class PotatoCannonItem : Item, IAirTool, ISteadyTool
         SetMaxDamage(Durability);
     }
 
-    public int UsesPerTank => EquipmentSettings.CannonShots.Value;
+    internal override int UsesPerTank => EquipmentSettings.CannonShots.Value;
 
     internal static ItemInstance FindAmmo(Player player)
     {

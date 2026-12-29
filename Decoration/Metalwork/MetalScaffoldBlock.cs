@@ -28,6 +28,8 @@ public sealed class MetalScaffoldBlock : PropertyBlock, IWrenchable
         SetClimbable();
     }
 
+    public override bool ActsAsScaffolding => true;
+
     private static AbstractProperty<bool> Hanging { get; } =
         (AbstractProperty<bool>)BooleanProperty.Create("bottom");
 

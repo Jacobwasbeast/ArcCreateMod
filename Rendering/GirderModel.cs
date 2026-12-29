@@ -6,7 +6,7 @@ using ConsolesForever.Core;
 
 namespace ArcCreate.Rendering;
 
-internal sealed class GirderModel : ContextualBlockModel
+internal sealed class GirderModel : WrappedModel
 {
     private readonly DirectionAxis _along;
 

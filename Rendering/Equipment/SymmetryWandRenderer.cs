@@ -23,8 +23,6 @@ internal static class SymmetryWandRenderer
     private static readonly Identifier s_coreGlow = new(CreateMod.Id, "item/wand_of_symmetry/core_glow");
     private static readonly Identifier s_bits = new(CreateMod.Id, "item/wand_of_symmetry/bits");
 
-    private static ItemTransforms s_transforms;
-
     internal static void Register()
     {
         ModelLoadingRegistry.Register(context =>
@@ -33,7 +31,6 @@ internal static class SymmetryWandRenderer
             context.AddModel(s_core);
             context.AddModel(s_coreGlow);
             context.AddModel(s_bits);
-            s_transforms = ModelTransforms.Read(context, s_body);
         });
         BuiltinItemRendererRegistry.Register(SymmetryWandItem.Wand, Render);
     }
@@ -42,7 +39,7 @@ internal static class SymmetryWandRenderer
         float alpha, bool leftHand)
     {
         double time = RotationClock.GetTime(Minecraft.GetInstance().Timer.RenderPartialTicks) / TicksPerSecond;
-        ItemPainter painter = ItemPainter.Start(renderer, stack, alpha, s_transforms.GetTransform(view), leftHand);
+        ItemPainter painter = ItemPainter.Start(renderer, stack, alpha);
         painter.Draw(s_body);
         painter.DrawGlowing(s_core, holder);
         painter.DrawGlowing(s_coreGlow, holder);

@@ -28,7 +28,7 @@ internal static class JuttingAim
             return;
         Vec3 eye = camera.GetEyePosition(partialTick);
         Vec3 view = camera.GetViewVector(partialTick);
-        double reach = game.GameMode.GetPickRange();
+        double reach = game.Player.GetBlockReach();
         if (game.HitResult is { Type: not HitResultType.Miss } hit)
             reach = hit.Location.DistanceTo(eye);
         foreach (BlockEntity entity in s_loaded)

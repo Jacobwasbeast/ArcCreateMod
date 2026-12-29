@@ -2,7 +2,6 @@ using System;
 using ArcCreate.Wrenches;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
-using ConsolesForever.Blocks.Containers;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
 using ConsolesForever.Entities;
@@ -118,6 +117,29 @@ public abstract class CopycatBlock : BoxedBlock, IEntityBlock, IWrenchable
     {
         BlockState material = CopycatMaterials.Get(level, pos);
         return material.GetBlock().GetDestroyProgress(material, player, level, pos);
+    }
+
+    public override float GetExplosionResistance(BlockState state, LevelSource levelSource, BlockPos pos, Entity entity)
+    {
+        BlockState material = CopycatMaterials.Get(levelSource, pos);
+        return material.GetBlock().GetExplosionResistance(material, levelSource, pos, entity);
+    }
+
+    public override float GetFriction(BlockState state, LevelSource levelSource, BlockPos pos)
+    {
+        BlockState material = CopycatMaterials.Get(levelSource, pos);
+        return material.GetBlock().GetFriction(material, levelSource, pos);
+    }
+
+    public override BlockState GetParticleState(BlockState state, LevelSource levelSource, BlockPos pos)
+    {
+        return CopycatMaterials.Get(levelSource, pos);
+    }
+
+    public override SoundType GetSoundType(BlockState state, LevelSource levelSource, BlockPos pos)
+    {
+        BlockState material = CopycatMaterials.Get(levelSource, pos);
+        return material.GetBlock().GetSoundType(material, levelSource, pos);
     }
 
     public override void FallOn(Level level, BlockPos pos, Entity entity, float fallDistance)

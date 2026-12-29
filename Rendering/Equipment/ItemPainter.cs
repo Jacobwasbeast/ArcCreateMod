@@ -26,14 +26,9 @@ internal readonly struct ItemPainter
         _alpha = alpha;
     }
 
-    internal static ItemPainter Start(ItemRenderer renderer, ItemInstance stack, float alpha, ItemTransform transform,
-        bool leftHand)
+    internal static ItemPainter Start(ItemRenderer renderer, ItemInstance stack, float alpha)
     {
-        GlStateManager.PopMatrix();
-        GlStateManager.PopMatrix();
-        GlStateManager.PushMatrix();
-        ItemTransforms.Apply(transform, leftHand);
-        GlStateManager.PushMatrix();
+        GlStateManager.Translatef(0.5f, 0.5f, 0.5f);
         return new ItemPainter(renderer, stack, alpha);
     }
 

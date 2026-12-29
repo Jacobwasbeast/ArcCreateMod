@@ -1,5 +1,4 @@
 using System;
-using ArcCreate.Assemblies;
 using ConsolesForever.Core;
 using ConsolesForever.Entities;
 using ConsolesForever.Entities.Players;
@@ -9,7 +8,7 @@ using ConsolesForever.Levels;
 
 namespace ArcCreate.Equipment.Backtanks;
 
-public sealed class BacktankItem : WornItem, IBarredItem
+public sealed class BacktankItem : WornItem
 {
     internal const int BarColour = 0xEFEFEF;
     private readonly BlockItem _placer;
@@ -33,9 +32,9 @@ public sealed class BacktankItem : WornItem, IBarredItem
         return _placer.UseOn(player, level, pos, hand, direction, hitX, hitY, hitZ, simulate);
     }
 
-    bool IBarredItem.HasBar(ItemInstance stack) => true;
+    public override bool IsBarVisible(ItemInstance item) => true;
 
-    float IBarredItem.GetBarFill(ItemInstance stack) => AirTank.GetFill(stack);
+    public override int GetBarWidth(ItemInstance item) => (int)MathF.Round(AirTank.GetFill(item) * MaxBarWidth);
 
-    int IBarredItem.GetBarColour(ItemInstance stack) => BarColour;
+    public override int GetBarColour(ItemInstance item) => BarColour;
 }

@@ -37,8 +37,6 @@ internal static class WorldshaperRenderer
     private static readonly Identifier s_wheel = new(CreateMod.Id, "item/handheld_worldshaper/accelerator");
     private static readonly Dictionary<string, ItemInstance> s_icons = new();
 
-    private static ItemTransforms s_transforms;
-
     internal static void Register()
     {
         ModelLoadingRegistry.Register(context =>
@@ -47,7 +45,6 @@ internal static class WorldshaperRenderer
             context.AddModel(s_core);
             context.AddModel(s_coreGlow);
             context.AddModel(s_wheel);
-            s_transforms = ModelTransforms.Read(context, s_body);
         });
         BuiltinItemRendererRegistry.Register(WorldshaperItem.Shaper, Render);
         GadgetHands.Add(WorldshaperItem.Shaper, new WorldshaperPose());
@@ -80,7 +77,7 @@ internal static class WorldshaperRenderer
                 0.0f, 1.0f)
             : 0.0f;
         float light = hand == null ? Math.Clamp((float)Math.Sin(time * PulsePace), 0.0f, 1.0f) : kick;
-        ItemPainter painter = ItemPainter.Start(renderer, stack, alpha, s_transforms.GetTransform(view), leftHand);
+        ItemPainter painter = ItemPainter.Start(renderer, stack, alpha);
         if (view == TransformType.GUI)
             DrawIcon(renderer, GetIcon(stack), alpha);
         painter.Draw(s_body);

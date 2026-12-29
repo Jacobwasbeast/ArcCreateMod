@@ -1,10 +1,11 @@
 using Arc.Api.Client.Models;
-using Arc.Api.Util;
-using ArcCreate.Equipment.Clipboards;
 using Arc.Api.Client.Rendering;
+using Arc.Api.Util;
 using ArcCreate.Equipment.Backtanks;
+using ArcCreate.Equipment.Clipboards;
 using ArcCreate.Equipment.Toolboxes;
 using ArcCreate.Rendering.Hats;
+using ConsolesForever.Client;
 using ConsolesForever.Client.Models;
 
 namespace ArcCreate.Rendering.Equipment;
@@ -24,6 +25,7 @@ internal static class EquipmentRenderers
             if (HeadSpot.Find(renderer.GetModel()) != null)
                 helper.Register(new HatLayer(renderer));
         });
+        AirTool.FindViewer = () => Minecraft.GetInstance().Player;
         PlayerAims.Register();
         AirReadout.Register();
         GripRenderer.Register();

@@ -30,7 +30,7 @@ internal sealed class TrackAim
             return;
         Vec3 eye = camera.GetEyePosition(partialTick);
         Vec3 view = camera.GetViewVector(partialTick);
-        double reach = game.GameMode.GetPickRange();
+        double reach = player.GetBlockReach();
         if (game.HitResult is { Type: not HitResultType.Miss } hit)
             reach = hit.Location.DistanceTo(eye);
         var from = new Vector3d(eye.X, eye.Y, eye.Z);

@@ -6,7 +6,7 @@ using ConsolesForever.Client.Models;
 
 namespace ArcCreate.Rendering;
 
-internal sealed class TunnelModel : ContextualBlockModel
+internal sealed class TunnelModel : WrappedModel
 {
     private const string Folder = "block/tunnel/brass_tunnel/";
     private const string Top = "tunnel/brass_tunnel_top";

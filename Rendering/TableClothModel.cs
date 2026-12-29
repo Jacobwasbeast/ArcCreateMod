@@ -6,7 +6,7 @@ using ConsolesForever.Core;
 
 namespace ArcCreate.Rendering;
 
-internal sealed class TableClothModel : ContextualBlockModel
+internal sealed class TableClothModel : WrappedModel
 {
     private const int Sides = 4;
 

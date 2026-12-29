@@ -5,7 +5,7 @@ using ConsolesForever.Core;
 
 namespace ArcCreate.Rendering;
 
-internal sealed class PipeOpeningModel : ContextualBlockModel
+internal sealed class PipeOpeningModel : WrappedModel
 {
     private readonly Direction _side;
 

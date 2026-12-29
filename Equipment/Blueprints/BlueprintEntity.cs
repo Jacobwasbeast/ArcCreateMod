@@ -1,7 +1,6 @@
 using System;
 using ArcCreate.Contraptions.Geometry;
 using ArcCreate.Deployers;
-using ArcCreate.Equipment.Grips;
 using ArcCreate.Wrenches;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.Redstone;
@@ -269,7 +268,7 @@ public sealed class BlueprintEntity : HangingEntity
 
     private Vec3 FindAimedAt(Player player)
     {
-        double reach = ExtendoGripItem.GetEntityReach(player);
+        double reach = Math.Max(player.GetBlockReach(), player.GetEntityReach());
         Vec3 eye = player.GetEyePosition(1.0f);
         Vec3 look = player.GetViewVector(1.0f);
         Vec3 target = Vec3.NewTemp(eye.X + look.X * reach, eye.Y + look.Y * reach, eye.Z + look.Z * reach);

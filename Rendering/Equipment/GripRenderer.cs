@@ -35,8 +35,6 @@ internal static class GripRenderer
     private static readonly Identifier s_pointing = Name("block/deployer/hand_pointing");
     private static readonly Identifier s_holding = Name("block/deployer/hand_holding");
 
-    private static ItemTransforms s_transforms;
-
     internal static void Register()
     {
         ModelLoadingRegistry.Register(Load);
@@ -46,7 +44,7 @@ internal static class GripRenderer
 
     internal static void ApplyTransform(TransformType view, bool leftHand)
     {
-        ItemTransforms.Apply(s_transforms.GetTransform(view), leftHand);
+        ItemTransforms.Apply(ItemTransforms.FromModel(ModelLoadingRegistry.GetModel(s_grip), view), leftHand);
     }
 
     internal static bool HoldsSolidBlock(ItemInstance held)
@@ -64,7 +62,6 @@ internal static class GripRenderer
                      s_holding
                  })
             context.AddModel(model);
-        s_transforms = ModelTransforms.Read(context, s_grip);
     }
 
     private static void Render(ItemRenderer renderer, ItemInstance stack, LivingEntity holder, TransformType view,
@@ -84,7 +81,7 @@ internal static class GripRenderer
                 : s_punching;
         }
 
-        ItemPainter painter = ItemPainter.Start(renderer, stack, alpha, s_transforms.GetTransform(view), leftHand);
+        ItemPainter painter = ItemPainter.Start(renderer, stack, alpha);
         painter.Draw(s_grip);
         DrawLinks(painter, stretch, hand);
         GlStateManager.Translatef(0.0f, Pixel, 0.0f);

@@ -59,7 +59,7 @@ internal static class AirTank
         Warn(player, before, after, DepletedLevel, "create.backtank.depleted");
     }
 
-    internal static bool TryPower(Player player, IAirTool tool)
+    internal static bool TryPower(Player player, AirTool tool)
     {
         if (player.IsCreative())
             return true;

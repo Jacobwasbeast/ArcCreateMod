@@ -6,7 +6,7 @@ using ConsolesForever.Client.Models;
 
 namespace ArcCreate.Rendering;
 
-internal sealed class HideableModel : ContextualBlockModel
+internal sealed class HideableModel : WrappedModel
 {
     private readonly Predicate<BlockState> _isShown;
 

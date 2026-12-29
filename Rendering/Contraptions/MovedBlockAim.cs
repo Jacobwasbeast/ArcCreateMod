@@ -65,7 +65,7 @@ internal static class MovedBlockAim
         Vec3 eye = player.GetEyePosition(1.0f);
         var from = new Vector3d(eye.X, eye.Y, eye.Z);
         Vec3 view = player.GetViewVector(1.0f);
-        double reach = player.Minecraft.GameModes[player.UserIndex].GetPickRange();
+        double reach = player.GetBlockReach();
         if (player.Minecraft.HitResult is { Type: not HitResultType.Miss, Location: { } hit })
             reach = System.Math.Min(reach, (new Vector3d(hit.X, hit.Y, hit.Z) - from).Length);
         foreach (ContraptionEntity entity in s_world.GetLoaded(player.Level))

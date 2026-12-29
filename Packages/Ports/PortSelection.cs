@@ -1,4 +1,3 @@
-using ConsolesForever.Client;
 using ConsolesForever.Client.Players;
 using ConsolesForever.Core;
 using ConsolesForever.Items;
@@ -42,7 +41,7 @@ internal sealed class PortSelection
 
     private static BlockPos? FindPlace(LocalPlayer player)
     {
-        HitResult hit = player.Pick(Minecraft.GetInstance().GameModes[player.UserIndex].GetPickRange(), 1.0f);
+        HitResult hit = player.Pick(player.GetBlockReach(), 1.0f);
         if (hit is not { Type: HitResultType.Block })
             return null;
         BlockPos pos = hit.AsBlockPos;

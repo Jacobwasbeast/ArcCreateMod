@@ -19,6 +19,7 @@ internal sealed class CopycatModel : JavaBakedModel
         Particle = plain.Particle;
         Sprite = plain.Sprite;
         AmbientOcclusion = plain.AmbientOcclusion;
+        Display = plain.Display;
         _crops = crops;
     }
 

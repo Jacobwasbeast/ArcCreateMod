@@ -1,5 +1,4 @@
 using System;
-using ArcCreate.Assemblies;
 using ArcCreate.Gauges;
 using ArcCreate.Settings.Server;
 using ArcCreate.Worlds;
@@ -15,7 +14,7 @@ using Random = ConsolesForever.Util.Math.Random;
 
 namespace ArcCreate.Materials.Legends;
 
-internal sealed class ChromaticCompoundItem : Item, IBarredItem, IDroppedItem
+internal sealed class ChromaticCompoundItem : Item, IDroppedItem
 {
     private const string LightTag = "CollectingLight";
     private const int StackSize = 16;
@@ -37,14 +36,11 @@ internal sealed class ChromaticCompoundItem : Item, IBarredItem, IDroppedItem
         SetMaxStackSize(StackSize);
     }
 
-    public float GetBarFill(ItemInstance stack)
-    {
-        return Math.Min(GetLight(stack) / (float)RecipeSettings.LightForRadiance.Value, 1.0f);
-    }
+    public override bool IsBarVisible(ItemInstance item) => GetLight(item) > 0;
 
-    public int GetBarColour(ItemInstance stack) => ColourMix.Mix(DimBar, BrightBar, GetBarFill(stack));
+    public override int GetBarWidth(ItemInstance item) => (int)MathF.Round(GetFill(item) * MaxBarWidth);
 
-    public bool HasBar(ItemInstance stack) => GetLight(stack) > 0;
+    public override int GetBarColour(ItemInstance item) => ColourMix.Mix(DimBar, BrightBar, GetFill(item));
 
     public override Rarity GetRarity(ItemInstance itemInstance) => Rarity.Uncommon;
 
@@ -59,6 +55,11 @@ internal sealed class ChromaticCompoundItem : Item, IBarredItem, IDroppedItem
     }
 
     private static int GetLight(ItemInstance stack) => stack.Tag?.GetInt(LightTag) ?? 0;
+
+    private static float GetFill(ItemInstance stack)
+    {
+        return Math.Min(GetLight(stack) / (float)RecipeSettings.LightForRadiance.Value, 1.0f);
+    }
 
     private static void Become(ItemEntity entity, Item item, double rise)
     {

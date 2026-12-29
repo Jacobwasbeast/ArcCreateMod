@@ -150,7 +150,7 @@ internal sealed class GlueSelection
             if (!entity.Removed)
                 _nearby.Add((SuperGlueEntity)entity);
         Aimed = null;
-        double reach = Minecraft.GetInstance().GameMode.GetPickRange() + ExtraReach;
+        double reach = player.GetBlockReach() + ExtraReach;
         Vec3 view = player.GetViewVector(1.0f);
         double eyeY = player.Y + player.GetEyeHeight();
         var eye = new Vec3(player.X, eyeY, player.Z);

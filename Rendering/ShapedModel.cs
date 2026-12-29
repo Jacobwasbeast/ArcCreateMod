@@ -19,6 +19,7 @@ internal sealed class ShapedModel : JavaBakedModel
         Particle = original.Particle;
         Sprite = original.Sprite;
         AmbientOcclusion = original.AmbientOcclusion;
+        Display = original.Display;
     }
 
     internal static void Load(ModelLoadingContext context)

@@ -7,7 +7,7 @@ using ConsolesForever.Util.Math;
 
 namespace ArcCreate.Rendering.Connected;
 
-internal sealed class JoinedModel : ContextualBlockModel
+internal sealed class JoinedModel : WrappedModel
 {
     private readonly JoinedQuad[][] _joined;
 
