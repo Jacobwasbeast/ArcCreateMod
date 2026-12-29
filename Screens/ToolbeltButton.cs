@@ -3,7 +3,7 @@ using Arc.Api.Client.Event.Lifecycle;
 using ArcCreate.Equipment.Toolboxes;
 using ArcCreate.Rendering;
 using ConsolesForever.Client;
-using ConsolesForever.Client.Gui.Components;
+using ConsolesForever.Client.Gui.Components.Touch;
 using ConsolesForever.Client.Players;
 using ConsolesForever.Platform;
 
@@ -12,24 +12,17 @@ namespace ArcCreate.Screens;
 internal static class ToolbeltButton
 {
     private const int CheckInterval = 10;
-    private const int PlacesFromRight = 3;
 
-    private static readonly HudButton s_button = new(GuiSheet.GetIcon(11, 3), PlacesFromRight);
+    private static readonly HudButton s_button = new(GuiSheet.GetIcon(11, 3), ToolbeltKey.Open);
     private static readonly List<ToolboxBlockEntity> s_found = new();
 
     private static int s_ticks;
 
-    internal static void Register() => ClientTickEvents.EndClientTick.Register(Check);
-
-    internal static bool Press(MenuRect area, float x, float y)
+    internal static void Register()
     {
-        if (!s_button.Contains(area, x, y))
-            return false;
-        ToolbeltKey.Open(s_button.Player);
-        return true;
+        TouchControls.Register(s_button);
+        ClientTickEvents.EndClientTick.Register(Check);
     }
-
-    internal static void Draw(Minecraft game) => s_button.Draw(game);
 
     private static void Check(Minecraft game)
     {
