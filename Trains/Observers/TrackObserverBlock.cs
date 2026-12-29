@@ -1,5 +1,4 @@
 using ArcCreate.Decoration;
-using ArcCreate.Redstone;
 using ArcCreate.Wrenches;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
@@ -10,7 +9,7 @@ using ConsolesForever.Levels;
 
 namespace ArcCreate.Trains.Observers;
 
-public sealed class TrackObserverBlock : PropertyBlock, IEntityBlock, IDustFixture, IWrenchable
+public sealed class TrackObserverBlock : PropertyBlock, IEntityBlock, IWrenchable
 {
     private const int FullSignal = 15;
 
@@ -29,7 +28,7 @@ public sealed class TrackObserverBlock : PropertyBlock, IEntityBlock, IDustFixtu
 
     public BlockEntity NewBlockEntity(Level level, int data) => CreateObservers.ObserverType.Instantiate();
 
-    public bool ConnectsToDust(BlockState state, Direction direction) => true;
+    public override bool ConnectsToRedstone(BlockState state, Direction direction) => direction != null;
 
     public override bool IsSignalSource(BlockState state) => true;
 

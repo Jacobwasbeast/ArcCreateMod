@@ -1,3 +1,6 @@
+using ArcCreate.Decoration;
+using ConsolesForever.Blocks;
+using ConsolesForever.Blocks.Redstone;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
 using ConsolesForever.Levels;
@@ -17,13 +20,16 @@ public sealed class PoweredLatchBlock : GateBlock
 
     protected override int Delay => 1;
 
-    public override bool ConnectsToDust(BlockState state, Direction direction) => direction.Axis.IsHorizontal();
+    public override bool ConnectsToRedstone(BlockState state, Direction direction)
+    {
+        return direction != null && direction.Axis.IsHorizontal();
+    }
 
     public override void Tick(Level level, BlockPos pos, BlockState state, Random random)
     {
         bool isBackPowered = IsPowered(state);
         bool isSidePowered = state.GetValue(PoweredSide);
-        bool hasBack = HasInput(level, pos, state);
+        bool hasBack = ShouldTurnOn(level, pos, state);
         bool hasSide = HasSideInput(level, pos, state);
         BlockState changed = state;
         if (isBackPowered != hasBack)
@@ -44,19 +50,28 @@ public sealed class PoweredLatchBlock : GateBlock
             Change(level, pos, changed);
     }
 
-    protected override bool CanSwitch(BlockState state) => IsPowered(state) == state.GetValue(PoweredSide);
-
-    protected override void Notice(Level level, BlockPos pos, BlockState state)
+    public override void CheckTickOnNeighbor(Level level, BlockPos pos, BlockState state)
     {
         bool isBackPowered = IsPowered(state);
         bool isSidePowered = state.GetValue(PoweredSide);
-        if (isBackPowered != HasInput(level, pos, state) || isSidePowered != HasSideInput(level, pos, state))
+        if (isBackPowered != ShouldTurnOn(level, pos, state) || isSidePowered != HasSideInput(level, pos, state))
             Schedule(level, pos, state, isBackPowered || isSidePowered);
     }
 
+    protected override bool CanSwitch(BlockState state) => IsPowered(state) == state.GetValue(PoweredSide);
+
     private static bool HasSideInput(Level level, BlockPos pos, BlockState state)
     {
-        Direction facing = FacingOf(state);
+        Direction facing = HorizontalBlock.FacingOf(state);
         return HasInput(level, pos, facing.GetClockWise()) || HasInput(level, pos, facing.GetCounterClockWise());
+    }
+
+    private static bool HasInput(Level level, BlockPos pos, Direction side)
+    {
+        BlockPos beside = pos.Relative(side);
+        if (level.GetSignal(beside, side) > 0)
+            return true;
+        BlockState neighbour = level.GetBlockState(beside);
+        return neighbour.GetBlock() == Blocks.RedstoneWire && neighbour.GetValue(RedStoneWireBlock.Power) > 0;
     }
 }

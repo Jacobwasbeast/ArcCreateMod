@@ -26,9 +26,9 @@ public sealed class SmartObserverBlock : DetectorBlock
 
     public override BlockEntity NewBlockEntity(Level level, int data) => CreateDetectors.ObserverType.Instantiate();
 
-    public override bool ConnectsToDust(BlockState state, Direction direction)
+    public override bool ConnectsToRedstone(BlockState state, Direction direction)
     {
-        return direction != FacingOf(state).GetOpposite();
+        return direction != null && direction != FacingOf(state).GetOpposite();
     }
 
     public override bool IsSignalSource(BlockState state) => IsPowered(state);

@@ -47,5 +47,5 @@ public sealed class PulseBlock : GateBlock, IEntityBlock
             Change(level, pos, state.SetValue(Inverted, isInverted));
     }
 
-    protected override bool IsOn(BlockState state) => IsPowering(state) ^ state.GetValue(Inverted);
+    public override bool IsOn(BlockState state) => IsPowering(state) ^ state.GetValue(Inverted);
 }

@@ -13,7 +13,7 @@ using ConsolesForever.Util.Math;
 
 namespace ArcCreate.Contraptions.Elevators;
 
-public sealed class ElevatorContactBlock : TurnableBlock, IEntityBlock, IDustFixture
+public sealed class ElevatorContactBlock : TurnableBlock, IEntityBlock
 {
     private const int FullSignal = 15;
     private const int ReachedLight = 10;
@@ -153,5 +153,8 @@ public sealed class ElevatorContactBlock : TurnableBlock, IEntityBlock, IDustFix
             : 0;
     }
 
-    public bool ConnectsToDust(BlockState state, Direction direction) => direction != FacingOf(state).GetOpposite();
+    public override bool ConnectsToRedstone(BlockState state, Direction direction)
+    {
+        return direction != null && direction != FacingOf(state).GetOpposite();
+    }
 }

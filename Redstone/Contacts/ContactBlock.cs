@@ -10,7 +10,7 @@ using ConsolesForever.Util.Math;
 
 namespace ArcCreate.Redstone.Contacts;
 
-public sealed class ContactBlock : TurnableBlock, IDustFixture
+public sealed class ContactBlock : TurnableBlock
 {
     private const int FullSignal = 15;
     private const int PoweredBit = 8;
@@ -97,7 +97,10 @@ public sealed class ContactBlock : TurnableBlock, IDustFixture
         return state.GetValue(Powered) && direction != FacingOf(state).GetOpposite() ? FullSignal : 0;
     }
 
-    public bool ConnectsToDust(BlockState state, Direction direction) => direction != FacingOf(state).GetOpposite();
+    public override bool ConnectsToRedstone(BlockState state, Direction direction)
+    {
+        return direction != null && direction != FacingOf(state).GetOpposite();
+    }
 
     private static void Refresh(Level level, BlockPos pos, BlockState state)
     {

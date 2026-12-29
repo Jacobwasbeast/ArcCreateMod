@@ -31,9 +31,9 @@ public sealed class ThresholdSwitchBlock : DetectorBlock
 
     public override BlockEntity NewBlockEntity(Level level, int data) => CreateDetectors.ThresholdType.Instantiate();
 
-    public override bool ConnectsToDust(BlockState state, Direction direction)
+    public override bool ConnectsToRedstone(BlockState state, Direction direction)
     {
-        return direction.GetOpposite() != TargetOf(state);
+        return direction != null && direction.GetOpposite() != TargetOf(state);
     }
 
     public override bool IsSignalSource(BlockState state) => true;

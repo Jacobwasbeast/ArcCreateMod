@@ -16,7 +16,7 @@ using ConsolesForever.Util;
 
 namespace ArcCreate.Redstone.Detectors;
 
-public abstract class DetectorBlock : PropertyBlock, IWrenchable, IEntityBlock, IDustFixture
+public abstract class DetectorBlock : PropertyBlock, IWrenchable, IEntityBlock
 {
     protected const int FullSignal = 15;
 
@@ -55,7 +55,7 @@ public abstract class DetectorBlock : PropertyBlock, IWrenchable, IEntityBlock, 
 
     public abstract BlockEntity NewBlockEntity(Level level, int data);
 
-    public abstract bool ConnectsToDust(BlockState state, Direction direction);
+    public abstract override bool ConnectsToRedstone(BlockState state, Direction direction);
 
     public override bool IsCubeShaped(BlockState state) => false;
 

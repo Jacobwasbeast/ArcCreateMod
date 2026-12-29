@@ -5,7 +5,6 @@ using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.Redstone;
 using ConsolesForever.Blocks.States;
 using ConsolesForever.Core;
-using ConsolesForever.Entities;
 using ConsolesForever.Entities.Players;
 using ConsolesForever.Items;
 using ConsolesForever.Levels;
@@ -15,7 +14,7 @@ using Random = ConsolesForever.Util.Math.Random;
 
 namespace ArcCreate.Redstone.Diodes;
 
-public abstract class GateBlock : HorizontalBlock, IDustFixture
+public abstract class GateBlock : DiodeBlock, IWrenchable
 {
     private const int High = -1;
     private const int VeryHigh = -2;
@@ -25,11 +24,14 @@ public abstract class GateBlock : HorizontalBlock, IDustFixture
     private const float OffPitch = 0.5f;
     private const float SoundRange = 16.0f;
 
-    private static readonly BoxSet s_plate = new((0.0, 0.0, 0.0, 16.0, 2.0, 16.0));
+    private readonly Property[] _properties;
 
-    protected GateBlock(params Property[] others) : base(Material.Decoration, Combine(others))
+    protected GateBlock(params Property[] others) : base(false)
     {
-        RegisterDefaultState(DefaultBlockState.SetValue(Facing, Direction.North).SetValue(Powered, false)
+        _properties = Combine(others);
+        StoresAllStates = true;
+        DerivedInit();
+        RegisterDefaultState(DefaultBlockState.SetValue(FacingProperty, Direction.North).SetValue(Powered, false)
             .SetValue(Powering, false));
     }
 
@@ -41,91 +43,75 @@ public abstract class GateBlock : HorizontalBlock, IDustFixture
 
     protected abstract int Delay { get; }
 
+    protected virtual AbstractProperty<bool> Switch => Powering;
+
     internal static bool IsPowered(BlockState state) => state.GetValue(Powered);
 
     internal static bool IsPowering(BlockState state) => state.GetValue(Powering);
 
-    public virtual bool ConnectsToDust(BlockState state, Direction direction)
+    public override BlockStateDefinition CreateBlockStateDefinition()
     {
-        return direction.Axis == FacingOf(state).Axis;
+        return new BlockStateDefinition(this, _properties, (uint)_properties.Length);
     }
 
-    public override BlockState GetStateForPlacement(Level level, BlockPos pos, Direction direction, float hitX,
-        float hitY, float hitZ, int auxValue, LivingEntity placer)
+    public override BlockState GetBlockState(int data) => DefaultBlockState;
+
+    public override int ConvertBlockStateToLegacyData(BlockState state) => 0;
+
+    public override BlockRenderShape GetRenderShape(BlockState state) => BlockRenderShape.Model;
+
+    public override Item GetResource(BlockState state, Random random, int lootBonus) => Item.ByBlock(this);
+
+    public override ItemInstance GetCloneItemInstance(Level level, BlockPos pos, BlockState state)
     {
-        return DefaultBlockState.SetValue(Facing, placer.GetDirection().GetOpposite());
+        return new ItemInstance(Item.ByBlock(this));
     }
 
-    public override bool MayPlace(Level level, BlockPos pos)
-    {
-        return base.MayPlace(level, pos) && CanSurvive(level, pos, DefaultBlockState);
-    }
+    public override int GetTurnOnDelay(BlockState state) => Delay;
 
-    public override bool CanSurvive(Level level, BlockPos pos, BlockState state)
-    {
-        return level.GetBlockState(pos.Below()).IsTopSolidBlocking();
-    }
+    public override BlockState GetOnBlock(BlockState state) => state.SetValue(Powered, true);
 
-    public override void SetPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer,
-        ItemInstance item)
-    {
-        if (HasInput(level, pos, state))
-            level.AddToTickNextTick(pos, this, 1);
-    }
+    public override BlockState GetOffBlock(BlockState state) => state.SetValue(Powered, false);
 
-    public override void OnPlace(Level level, BlockPos pos, BlockState state)
+    public override bool IsOn(BlockState state) => IsPowering(state);
+
+    public override bool ConnectsToRedstone(BlockState state, Direction direction)
     {
-        base.OnPlace(level, pos, state);
-        UpdateFront(level, pos, state);
+        return direction != null && direction.Axis == HorizontalBlock.FacingOf(state).Axis;
     }
 
     public override void OnRemove(Level level, BlockPos pos, BlockState state)
     {
         base.OnRemove(level, pos, state);
-        UpdateFront(level, pos, state);
+        UpdateNeighborsInFront(level, pos, state);
     }
 
     public override void NeighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos)
     {
-        if (level.IsClientSide)
-            return;
-        if (CanSurvive(level, pos, state))
-        {
-            Notice(level, pos, state);
-            return;
-        }
+        if (!level.IsClientSide)
+            base.NeighborChanged(state, level, pos, block, fromPos);
+    }
 
-        SpawnResources(level, pos, state, 0);
-        level.RemoveBlock(pos);
-        foreach (Direction side in Direction.Values)
-            level.UpdateNeighborsAt(pos.Relative(side), this, false);
+    public override void CheckTickOnNeighbor(Level level, BlockPos pos, BlockState state)
+    {
+        bool isPowered = IsPowered(state);
+        if (isPowered != ShouldTurnOn(level, pos, state))
+            Schedule(level, pos, state, isPowered);
     }
 
     public override void Tick(Level level, BlockPos pos, BlockState state, Random random)
     {
-        bool hasInput = HasInput(level, pos, state);
+        bool hasInput = ShouldTurnOn(level, pos, state);
         if (IsPowered(state))
         {
             if (!hasInput)
-                Change(level, pos, state.SetValue(Powered, false));
+                Change(level, pos, GetOffBlock(state));
             return;
         }
 
-        Change(level, pos, state.SetValue(Powered, true));
+        Change(level, pos, GetOnBlock(state));
         if (!hasInput)
             level.AddToTickNextTick(pos, this, Delay, VeryHigh);
-    }
-
-    public override bool IsSignalSource(BlockState state) => true;
-
-    public override int GetSignal(BlockState state, LevelSource levelSource, BlockPos pos, Direction direction)
-    {
-        return FacingOf(state) == direction && IsOn(state) ? SignalMax : SignalNone;
-    }
-
-    public override int GetDirectSignal(BlockState state, LevelSource levelSource, BlockPos pos, Direction direction)
-    {
-        return GetSignal(state, levelSource, pos, direction);
     }
 
     public override bool TestUse() => true;
@@ -147,54 +133,36 @@ public abstract class GateBlock : HorizontalBlock, IDustFixture
         return true;
     }
 
-    protected virtual AbstractProperty<bool> Switch => Powering;
+    public override BlockState Rotate(BlockState state, Rotation rotation)
+    {
+        return state.SetValue(FacingProperty, rotation.Rotate(HorizontalBlock.FacingOf(state)));
+    }
+
+    public override BlockState Mirror(BlockState state, Mirror mirror)
+    {
+        return Rotate(state, mirror.GetRotation(HorizontalBlock.FacingOf(state)));
+    }
+
+    public bool Turn(Level level, BlockPos pos, BlockState state, Direction face, Player player)
+    {
+        return face.Axis == DirectionAxis.Y && CanSurvive(level, pos, state) &&
+               level.SetBlock(pos, Rotate(state, Rotation.Clockwise90), UpdateAll, false);
+    }
 
     protected virtual bool CanSwitch(BlockState state) => true;
-
-    protected virtual bool IsOn(BlockState state) => IsPowering(state);
-
-    protected override BoxSet GetBoxes(BlockState state) => s_plate;
-
-    protected virtual void Notice(Level level, BlockPos pos, BlockState state)
-    {
-        bool isPowered = IsPowered(state);
-        if (isPowered != HasInput(level, pos, state))
-            Schedule(level, pos, state, isPowered);
-    }
 
     protected void Schedule(Level level, BlockPos pos, BlockState state, bool isTurningOff)
     {
         if (level.IsBlockToBeTickedAt(pos, this))
             return;
         int priority = isTurningOff ? VeryHigh : High;
-        level.AddToTickNextTick(pos, this, Delay, LeadsToDiode(level, pos, state) ? ExtremelyHigh : priority);
-    }
-
-    protected static bool HasInput(Level level, BlockPos pos, BlockState state)
-    {
-        return HasInput(level, pos, FacingOf(state));
-    }
-
-    protected static bool HasInput(Level level, BlockPos pos, Direction side)
-    {
-        BlockPos beside = pos.Relative(side);
-        if (level.GetSignal(beside, side) > 0)
-            return true;
-        BlockState neighbour = level.GetBlockState(beside);
-        return neighbour.GetBlock() == Blocks.RedstoneWire && neighbour.GetValue(RedStoneWireBlock.Power) > 0;
+        level.AddToTickNextTick(pos, this, Delay, ShouldPrioritize(level, pos, state) ? ExtremelyHigh : priority);
     }
 
     protected void Change(Level level, BlockPos pos, BlockState state)
     {
         level.SetBlock(pos, state, UpdateClients, false);
-        UpdateFront(level, pos, state);
-    }
-
-    private static bool LeadsToDiode(Level level, BlockPos pos, BlockState state)
-    {
-        Direction front = FacingOf(state).GetOpposite();
-        BlockState next = level.GetBlockState(pos.Relative(front));
-        return DiodeBlock.IsDiode(next) && next.GetValue(Facing) != front;
+        UpdateNeighborsInFront(level, pos, state);
     }
 
     private static Property[] Combine(Property[] others)
@@ -202,16 +170,8 @@ public abstract class GateBlock : HorizontalBlock, IDustFixture
         var properties = new Property[others.Length + 3];
         properties[0] = Powered;
         properties[1] = Powering;
-        properties[2] = Facing;
+        properties[2] = FacingProperty;
         Array.Copy(others, 0, properties, 3, others.Length);
         return properties;
-    }
-
-    private void UpdateFront(Level level, BlockPos pos, BlockState state)
-    {
-        Direction facing = FacingOf(state);
-        BlockPos front = pos.Relative(facing.GetOpposite());
-        level.NeighborChanged(front, this, pos);
-        level.UpdateNeighborsAtExceptFromFacing(front, this, facing);
     }
 }

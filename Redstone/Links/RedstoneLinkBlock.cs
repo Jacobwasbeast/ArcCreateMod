@@ -15,7 +15,7 @@ using DirectionalBlock = ArcCreate.Decoration.DirectionalBlock;
 
 namespace ArcCreate.Redstone.Links;
 
-public sealed class RedstoneLinkBlock : DirectionalBlock, IWrenchable, IEntityBlock, IDustFixture
+public sealed class RedstoneLinkBlock : DirectionalBlock, IWrenchable, IEntityBlock
 {
     private const int FullSignal = 15;
     private const float SetVolume = 0.25f;
@@ -41,7 +41,7 @@ public sealed class RedstoneLinkBlock : DirectionalBlock, IWrenchable, IEntityBl
 
     public BlockEntity NewBlockEntity(Level level, int data) => CreateLinks.LinkType.Instantiate();
 
-    public bool ConnectsToDust(BlockState state, Direction direction) => true;
+    public override bool ConnectsToRedstone(BlockState state, Direction direction) => direction != null;
 
     public override AABB GetClipAABB(BlockState state, LevelSource levelSource, BlockPos pos)
     {

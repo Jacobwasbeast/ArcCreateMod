@@ -1,5 +1,6 @@
 using System;
 using Arc.Api.Util;
+using ArcCreate.Decoration;
 using ArcCreate.Logistics.Filters;
 using ArcCreate.Settings;
 using ConsolesForever.Blocks.BlockEntities;
@@ -67,7 +68,7 @@ public abstract class PulseBlockEntity : BlockEntity, ITickable, INumbered
         BlockState state = Level.GetBlockState(Pos);
         if (side != Direction.UP || state.GetBlock() is not PulseBlock)
             return null;
-        return FilterSlot.Centred(Direction.UP, SlotHeight, PulseBlock.FacingOf(state));
+        return FilterSlot.Centred(Direction.UP, SlotHeight, HorizontalBlock.FacingOf(state));
     }
 
     void INumbered.OnNumberChanged() => Elapsed = Math.Clamp(Elapsed, 0, Delay);
