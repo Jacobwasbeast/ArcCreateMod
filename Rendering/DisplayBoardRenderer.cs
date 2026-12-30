@@ -106,7 +106,7 @@ internal sealed class DisplayBoardRenderer : KineticRenderer
         float room)
     {
         int page = FindPage(font, letter);
-        font.UseTexture(builder, page, true, color, Alpha);
+        font.UseTexture(builder, page, color, Alpha);
         builder.SetColor(color, Alpha);
         font.X = x + (room - GetAdvance(font, letter)) / 2.0f;
         font.Y = y;

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "create",
   "name": "Create (Arc port)",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "An unofficial port of Create. Built from the fork, never downloaded.",
   "license": "MIT code, all rights reserved art. See LICENSE.md",
   "assembly": "ArcCreate.dll",
