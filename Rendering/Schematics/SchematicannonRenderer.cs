@@ -29,7 +29,6 @@ internal sealed class SchematicannonRenderer : BlockEntityRenderer
     {
         s_connector.Request(context);
         s_pipe.Request(context);
-        LoneBlocks.Reload();
     }
 
     public override void Render(BlockEntity blockEntity, double x, double y, double z, float a, int breakProgress,

@@ -56,7 +56,7 @@ internal sealed class CurveMesh
     internal void Draw(Level level, float x, float y, float z)
     {
         long time = RotationClock.Ticks;
-        bool isStale = _list == NoList || _loads != TrackModels.Loads;
+        bool isStale = _list == NoList || _loads != ModelLoads.Count;
         if (isStale || time - _checked >= LightInterval)
         {
             _checked = time;
@@ -93,7 +93,7 @@ internal sealed class CurveMesh
     private void Record()
     {
         Release();
-        _loads = TrackModels.Loads;
+        _loads = ModelLoads.Count;
         _list = GlStateManager.GenLists(1);
         BufferBuilder builder = Tesselator.GetInstance().Builder;
         GlStateManager.NewList(_list, 0);

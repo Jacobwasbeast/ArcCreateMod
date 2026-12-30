@@ -50,6 +50,7 @@ public sealed class CreateClient : IClientModInitializer
 {
     public void OnInitializeClient()
     {
+        ModelLoads.Register();
         ModelLoadingRegistry.Register(SpinningParts.Load);
         DecorationRenderers.Register();
         RedstoneRenderers.Register();

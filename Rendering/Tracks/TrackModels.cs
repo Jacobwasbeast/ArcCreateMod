@@ -16,7 +16,6 @@ internal static class TrackModels
     private static readonly Identifier s_top = new(CreateMod.Id, Girder + "top");
     private static readonly Identifier s_bottom = new(CreateMod.Id, Girder + "bottom");
 
-    internal static int Loads { get; private set; }
     internal static JavaBakedModel Tie => ModelLoadingRegistry.GetModel(s_tie);
     internal static JavaBakedModel Left => ModelLoadingRegistry.GetModel(s_left);
     internal static JavaBakedModel Right => ModelLoadingRegistry.GetModel(s_right);
@@ -26,7 +25,6 @@ internal static class TrackModels
 
     internal static void Load(ModelLoadingContext context)
     {
-        Loads++;
         foreach (Identifier model in new[] { s_tie, s_left, s_right, s_beam, s_top, s_bottom })
             context.AddModel(model);
         context.ModifyAfterBake((variant, atlas, model) =>

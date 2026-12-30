@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using ArcCreate.Ponder.Building;
 using ArcCreate.Ponder.Levels;
+using ArcCreate.Rendering;
 using ArcCreate.Rendering.Contraptions;
 using ConsolesForever.Blocks;
 using ConsolesForever.Blocks.BlockEntities;
@@ -23,6 +24,7 @@ internal sealed class SectionPicture : IDisposable
     private readonly HashSet<BlockPos> _stale = new();
     private readonly List<BlockEntity> _entities = new();
     private Selection _shown = Selection.Nothing;
+    private int _loads = ModelLoads.Count;
 
     internal IReadOnlyList<BlockEntity> Entities => _entities;
 
@@ -55,6 +57,12 @@ internal sealed class SectionPicture : IDisposable
 
     internal void Update(SceneLevel level)
     {
+        if (_loads != ModelLoads.Count)
+        {
+            _loads = ModelLoads.Count;
+            _stale.UnionWith(_cells.Keys);
+        }
+
         if (_stale.Count == 0)
             return;
         level.Shown = _shown.Blocks;

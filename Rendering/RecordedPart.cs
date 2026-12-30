@@ -11,10 +11,9 @@ namespace ArcCreate.Rendering;
 internal abstract class RecordedPart
 {
     protected const int NoList = -1;
-    private static int s_loads;
     private readonly Identifier _model;
     private readonly int[] _lists;
-    private int _loaded;
+    private int _loads;
 
     protected RecordedPart(string model, int lists)
     {
@@ -22,8 +21,6 @@ internal abstract class RecordedPart
         _lists = new int[lists];
         Array.Fill(_lists, NoList);
     }
-
-    internal static void Reload() => s_loads++;
 
     internal void Request(ModelLoadingContext context) => context.AddModel(_model);
 
@@ -33,9 +30,9 @@ internal abstract class RecordedPart
 
     protected int GetList(int index)
     {
-        if (_loaded != s_loads)
+        if (_loads != ModelLoads.Count)
         {
-            _loaded = s_loads;
+            _loads = ModelLoads.Count;
             for (int i = 0; i < _lists.Length; i++)
             {
                 if (_lists[i] != NoList)

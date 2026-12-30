@@ -17,13 +17,11 @@ internal static class LoneBlocks
     private const int MostLists = 64;
     private static readonly BlockPos s_size = new(1, 1, 1);
     private static readonly Dictionary<BlockState, int> s_lists = new();
-    private static bool s_isStale;
-
-    internal static void Reload() => s_isStale = true;
+    private static int s_loads;
 
     internal static int Find(Level level, BlockState state)
     {
-        if (s_isStale || s_lists.Count >= MostLists)
+        if (s_loads != ModelLoads.Count || s_lists.Count >= MostLists)
             Clear();
         if (!s_lists.TryGetValue(state, out int list))
         {
@@ -40,7 +38,7 @@ internal static class LoneBlocks
             if (list != NoList)
                 GlStateManager.DeleteLists(list, 1);
         s_lists.Clear();
-        s_isStale = false;
+        s_loads = ModelLoads.Count;
     }
 
     private static int Record(Level level, BlockState state)

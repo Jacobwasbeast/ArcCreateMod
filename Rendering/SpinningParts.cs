@@ -43,7 +43,6 @@ internal static class SpinningParts
 
     internal static void Load(ModelLoadingContext context)
     {
-        RecordedPart.Reload();
         foreach (SpinningPart part in new[]
                  {
                      Shaft, ShaftHalf, Cogwheel, CogwheelShaft, LargeCogwheel, CrankBase, CrankHandle, MillstoneCog,

@@ -21,21 +21,27 @@ internal sealed class ContraptionPicture : IContraptionPicture
 
     private readonly List<RecordedCell> _cells = new();
     private readonly Contraption _contraption;
+    private readonly int _version;
+    private readonly int _loads = ModelLoads.Count;
 
     internal ContraptionPicture(ContraptionLevel level, Contraption contraption, ContraptionPicture before)
     {
         _contraption = contraption;
-        Version = contraption.Version;
+        _version = contraption.Version;
         AddActors();
         AddEntities(level, before);
         level.ShownEntities = Entities;
         Record(level);
     }
 
-    internal int Version { get; }
     internal Dictionary<BlockPos, BlockEntity> Entities { get; } = new();
     internal IReadOnlyList<RecordedCell> Cells => _cells;
     internal List<PaintedActor> Actors { get; } = new();
+
+    internal bool Shows(Contraption contraption)
+    {
+        return _contraption == contraption && _version == contraption.Version && _loads == ModelLoads.Count;
+    }
 
     public BlockEntity Find(BlockPos local)
     {

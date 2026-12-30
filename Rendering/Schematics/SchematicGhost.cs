@@ -37,6 +37,7 @@ internal sealed class SchematicGhost
     private readonly List<BlockEntity> _entities = new();
     private readonly List<BlockPos> _waiting = new();
     private readonly BlockPos _sections;
+    private int _loads = ModelLoads.Count;
     private int _section;
     private int _cell;
 
@@ -70,6 +71,8 @@ internal sealed class SchematicGhost
 
     internal void Build()
     {
+        if (_loads != ModelLoads.Count)
+            Restart();
         long end = Stopwatch.GetTimestamp() + Stopwatch.Frequency / StepsPerSecond;
         while (!IsBuilt && Stopwatch.GetTimestamp() < end)
             BuildList();
@@ -109,6 +112,15 @@ internal sealed class SchematicGhost
         }
 
         GlStateManager.DisablePolygonOffset();
+    }
+
+    private void Restart()
+    {
+        _loads = ModelLoads.Count;
+        Dispose();
+        _waiting.Clear();
+        _section = 0;
+        _cell = 0;
     }
 
     private void BuildList()
