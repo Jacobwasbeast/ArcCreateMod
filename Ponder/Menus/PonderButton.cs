@@ -12,14 +12,17 @@ internal static class PonderButton
 {
     private const int ShownTicks = 120;
 
-    private static readonly HudButton s_button = new(GuiSheet.GetIcon(3, 9), PonderKey.Open);
+    private static readonly HudButton s_button = new(GuiSheet.GetIcon(3, 9), PonderKey.Open)
+    {
+        NameId = "arccreate.touch.ponder"
+    };
 
     private static string s_held;
     private static int s_ticksLeft;
 
     internal static void Register()
     {
-        TouchControls.Register(s_button);
+        TouchControls.Register(CreateMod.Id + ":ponder", s_button);
         ClientTickEvents.EndClientTick.Register(Check);
     }
 

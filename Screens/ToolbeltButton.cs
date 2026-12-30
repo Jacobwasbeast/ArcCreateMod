@@ -13,14 +13,18 @@ internal static class ToolbeltButton
 {
     private const int CheckInterval = 10;
 
-    private static readonly HudButton s_button = new(GuiSheet.GetIcon(11, 3), ToolbeltKey.Open);
+    private static readonly HudButton s_button = new(GuiSheet.GetIcon(11, 3), ToolbeltKey.Open)
+    {
+        NameId = "arccreate.touch.toolbelt"
+    };
+
     private static readonly List<ToolboxBlockEntity> s_found = new();
 
     private static int s_ticks;
 
     internal static void Register()
     {
-        TouchControls.Register(s_button);
+        TouchControls.Register(CreateMod.Id + ":toolbelt", s_button);
         ClientTickEvents.EndClientTick.Register(Check);
     }
 
