@@ -144,7 +144,7 @@ public sealed class WorldshaperItem : Item, ISteadyTool
     {
         if (!level.IsClientSide)
             return;
-        player.Field0x738.AddCooldown(Shaper, MenuPause);
+        player.Cooldowns.AddCooldown(Shaper, MenuPause);
         Opening?.Invoke(player, hand);
     }
 }

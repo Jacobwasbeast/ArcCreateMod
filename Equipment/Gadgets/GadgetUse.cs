@@ -60,7 +60,7 @@ internal static class GadgetUse
         if (ticks <= 0)
             return;
         bool isPaired = player.GetItemInHand(GetOther(hand)).GetItem() == held.GetItem();
-        player.Field0x738.AddCooldown(held.GetItem(), isPaired ? ticks * PairedNumerator / PairedDenominator : ticks);
+        player.Cooldowns.AddCooldown(held.GetItem(), isPaired ? ticks * PairedNumerator / PairedDenominator : ticks);
     }
 
     internal static void Kick(Player player, InteractionHand hand)

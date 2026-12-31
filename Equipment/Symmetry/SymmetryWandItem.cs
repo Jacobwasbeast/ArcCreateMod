@@ -32,7 +32,7 @@ public sealed class SymmetryWandItem : Item
     {
         if (simulate)
             return InteractionResult.Success;
-        player.Field0x738.AddCooldown(this, Pause);
+        player.Cooldowns.AddCooldown(this, Pause);
         if (player.IsSneaking())
             Open(player, level, hand);
         else if (!level.IsClientSide && hand == InteractionHand.MainHand)
@@ -45,7 +45,7 @@ public sealed class SymmetryWandItem : Item
         ItemInstance wand = player.GetItemInHand(hand);
         if (player.IsSneaking())
         {
-            player.Field0x738.AddCooldown(this, Pause);
+            player.Cooldowns.AddCooldown(this, Pause);
             Open(player, level, hand);
         }
         else if (!level.IsClientSide && PlacedMirror.Of(wand) is { } mirror)

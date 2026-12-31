@@ -29,7 +29,7 @@ public sealed class BeltConnectorItem : Item
             return InteractionResult.Success;
         }
 
-        player.Field0x738.AddCooldown(this, Cooldown);
+        player.Cooldowns.AddCooldown(this, Cooldown);
         if (first is not { } start || !BeltChain.IsShaft(level, start))
         {
             var tag = held.Tag ?? new CompoundTag();

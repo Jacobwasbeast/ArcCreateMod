@@ -66,7 +66,7 @@ public sealed class ClipboardItem : BlockItem
 
     private void Open(Level level, Player player, ItemInstance held)
     {
-        player.Field0x738.AddCooldown(this, MenuPause);
+        player.Cooldowns.AddCooldown(this, MenuPause);
         if (level.IsClientSide)
         {
             Opening?.Invoke(player, held);
