@@ -69,7 +69,7 @@ internal static class SpinningParts
         ToolboxParts.Request(context);
         BlueprintRenderer.Request(context);
         HatParts.Request(context);
-        ObjModels.Load(context);
+        ObjModelLoader.Register(context);
         WheelPart.Load(context);
         TankModels.Load(context);
         PipeModels.Load(context);

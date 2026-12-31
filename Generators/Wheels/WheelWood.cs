@@ -17,8 +17,8 @@ internal sealed class WheelWood
     {
         Index = index;
         Planks = planks;
-        PlanksTexture = "minecraft:block/" + name + "_planks";
-        LogTexture = "minecraft:block/" + name + logSuffix;
+        PlanksTexture = "block/" + name + "_planks";
+        LogTexture = "block/" + name + logSuffix;
         LogTopTexture = LogTexture + "_top";
     }
 
